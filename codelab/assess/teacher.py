@@ -59,6 +59,13 @@ def own_attempt_for_teacher(user: str, attempt):
 
 
 def _apply(doc, data: dict) -> None:
+	# The browser sends the opening and closing time as milliseconds since the epoch (no time zone to get wrong).
+	for ms_key, field in (("start_ms", "start_datetime"), ("end_ms", "end_datetime")):
+		if data.get(ms_key) is not None:
+			try:
+				data[field] = clock.from_ms(data[ms_key])
+			except (ValueError, OverflowError, OSError):
+				raise InvalidAttempt(_("The date is not valid."))
 	for key in TEST_FIELDS:
 		if key in data:
 			value = data[key]

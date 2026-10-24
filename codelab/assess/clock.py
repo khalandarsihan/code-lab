@@ -24,6 +24,17 @@ def to_ms(value) -> int | None:
 	return int(dt.timestamp() * 1000)
 
 
+def from_ms(ms) -> datetime:
+	"""The database datetime (naive, in the site's time zone) for milliseconds since the epoch."""
+	if isinstance(ms, bool) or not isinstance(ms, (int, float)):
+		raise ValueError("not a time")
+	try:
+		zone = ZoneInfo(get_system_timezone())
+	except Exception:
+		zone = ZoneInfo("UTC")
+	return datetime.fromtimestamp(ms / 1000, tz=zone).replace(tzinfo=None)
+
+
 def iso(value) -> str | None:
 	return str(get_datetime(value)) if value else None
 

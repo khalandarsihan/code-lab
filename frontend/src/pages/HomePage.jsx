@@ -1,7 +1,9 @@
-import { CalendarClock, CheckCircle2, Flame, History } from 'lucide-react'
+import { CheckCircle2, Flame, History } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { listCourses, getHome } from '../adapters/courseAdapter.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { firstName, plural } from '../courses/format.js'
+import UpcomingTests from '../tests/UpcomingTests.jsx'
 import ContinueCard from '../home/ContinueCard.jsx'
 import CourseCard from '../home/CourseCard.jsx'
 import CourseCatalogue from '../home/CourseCatalogue.jsx'
@@ -42,6 +44,7 @@ export default function HomePage() {
 }
 
 function HomeContent({ home, courses }) {
+  const { t } = useTranslation()
   const myCourses = home.courseProgress
   const firstCourse = courses[0]
   return (
@@ -82,10 +85,9 @@ function HomeContent({ home, courses }) {
             <Card padding="md"><WeeklyChart days={home.weeklyActivity} /></Card>
           </section>
           <section aria-labelledby="tests">
-            <div className="section-head"><h2 id="tests">Upcoming tests</h2></div>
+            <div className="section-head"><h2 id="tests">{t('tests.upcoming.title')}</h2></div>
             <Card padding="sm">
-              {/* The list stays empty until tests are scheduled by teachers (a later release). */}
-              <EmptyState compact icon={<CalendarClock size={26} />} title="No tests scheduled">When your teacher sets a test, it will show up here.</EmptyState>
+              <UpcomingTests tests={home.upcomingTests ?? []} />
             </Card>
           </section>
         </div>
