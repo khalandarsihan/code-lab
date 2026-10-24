@@ -29,6 +29,8 @@ jobs:
         run: npm run verify-lessons
       - name: Unit tests (SQL checks, attempt queue, route guard and role redirects, login errors, course progress, design tokens)
         run: npm run test:unit
+      - name: English and Arabic strings match (and docs/translation-review.md is current)
+        run: npm run check-translations
       - name: Build (local mode)
         run: npm run build
       - name: Install browser for the smoke test

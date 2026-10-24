@@ -24,13 +24,13 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={api}>
       {children}
       <div className="ds-toasts" role="region" aria-label={t('common.notifications')} aria-live="polite">
-        {toasts.map((t) => {
-          const Icon = ICONS[t.tone]
+        {toasts.map((toast) => {
+          const Icon = ICONS[toast.tone]
           return (
-            <div key={t.key} className={`ds-toast ds-toast-${t.tone}`} role={t.tone === 'error' ? 'alert' : 'status'}>
+            <div key={toast.key} className={`ds-toast ds-toast-${toast.tone}`} role={toast.tone === 'error' ? 'alert' : 'status'}>
               <Icon size={18} aria-hidden="true" />
-              <span>{t.message}</span>
-              <button type="button" className="ds-icon-button" aria-label={t('common.dismiss')} onClick={() => dismiss(t.key)}><X size={16} aria-hidden="true" /></button>
+              <span>{toast.message}</span>
+              <button type="button" className="ds-icon-button" aria-label={t('common.dismiss')} onClick={() => dismiss(toast.key)}><X size={16} aria-hidden="true" /></button>
             </div>
           )
         })}

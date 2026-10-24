@@ -20,7 +20,8 @@
     "test:e2e:frappe": "playwright test -c playwright.frappe.config.js",
     "test:unit": "node --test \"tests/unit/*.test.mjs\"",
     "translation-review": "node scripts/translation-review.mjs",
-    "check-translations": "node scripts/translation-review.mjs --check"
+    "check-translations": "node scripts/translation-review.mjs --check",
+    "test:e2e:tests": "playwright test -c playwright.tests.config.js"
   },
   "dependencies": {
     "@codemirror/lang-css": "^6.3.1",

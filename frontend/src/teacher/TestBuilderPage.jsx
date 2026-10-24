@@ -204,7 +204,7 @@ function DetailsStep({ form, set, errors, locked }) {
         <input type="number" min={0} max={100} value={form.passPercentage} onChange={(e) => set({ passPercentage: e.target.value })} {...bind('pass', 'f-pass')} />
       </Field>
       <Field id="f-release" label={t('teacherTests.builder.fRelease')}>
-        <select value={form.resultsRelease} onChange={(e) => set({ resultsRelease: e.target.value })}>
+        <select id="f-release" value={form.resultsRelease} onChange={(e) => set({ resultsRelease: e.target.value })}>
           {RELEASE_OPTIONS.map((o) => <option key={o} value={o}>{t(`teacherTests.release.${o}`)}</option>)}
         </select>
       </Field>

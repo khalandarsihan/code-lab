@@ -125,13 +125,13 @@
 
 /* ---- Modal ---- */
 .ds-overlay { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: var(--ds-space-4); background: rgb(15 23 42 / 0.55); }
-.ds-overlay.is-drawer { place-items: stretch; justify-items: end; padding: 0; }
+.ds-overlay.is-drawer { place-items: stretch; justify-items: end; padding: 0; grid-template-rows: minmax(0, 1fr); }
 .ds-modal { display: flex; flex-direction: column; inline-size: min(100%, 520px); max-block-size: 90vh; background: var(--ds-surface); border-radius: var(--ds-radius-lg); box-shadow: var(--ds-shadow-lg); color: var(--ds-text); }
 .ds-modal.is-wide { inline-size: min(100%, 860px); }
-.ds-modal-drawer { inline-size: min(100%, 520px); max-block-size: none; block-size: 100%; border-radius: 0; border-start-start-radius: var(--ds-radius-lg); border-end-start-radius: var(--ds-radius-lg); }
+.ds-modal-drawer { inline-size: min(100%, 520px); max-block-size: none; block-size: 100%; min-block-size: 0; border-radius: 0; border-start-start-radius: var(--ds-radius-lg); border-end-start-radius: var(--ds-radius-lg); }
 .ds-modal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-3); padding: var(--ds-space-4) var(--ds-space-5); border-block-end: 1px solid var(--ds-border); }
 .ds-modal-head h2 { margin: 0; font-size: var(--ds-text-xl); }
-.ds-modal-body { padding: var(--ds-space-5); overflow: auto; flex: 1; }
+.ds-modal-body { padding: var(--ds-space-5); overflow: auto; flex: 1; min-block-size: 0; }
 .ds-modal-foot { display: flex; justify-content: flex-end; gap: var(--ds-space-3); padding: var(--ds-space-4) var(--ds-space-5); border-block-start: 1px solid var(--ds-border); }
 
 /* ---- Skeleton ---- */
