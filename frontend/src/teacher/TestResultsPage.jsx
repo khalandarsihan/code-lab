@@ -108,7 +108,7 @@ export default function TestResultsPage() {
                         )}
                       </th>
                       <td><StatusBadge s={s} /></td>
-                      <td>{s.attempt ? <bdi>{`${formatNumber(s.totalScore)} / ${formatNumber(s.maxScore)} (${formatPercent(s.percentage)})`}</bdi> : '—'}{s.passed === true && ' ✓'}{s.passed === false && ' ✗'}</td>
+                      <td>{s.attempt ? <bdi dir="ltr">{`${formatNumber(s.totalScore)} / ${formatNumber(s.maxScore)} (${formatPercent(s.percentage)})`}</bdi> : '—'}{s.passed === true && ' ✓'}{s.passed === false && ' ✗'}</td>
                       <td>{s.submittedAt ? formatDateTime(s.submittedAt) : '—'}</td>
                       <td>{minutes(s.timeTakenSeconds)} {s.timeTakenSeconds != null && t('teacherTests.results.minShort')}</td>
                       <td>{s.attempt ? formatNumber(s.focusLostCount) : '—'}</td>
@@ -127,7 +127,7 @@ export default function TestResultsPage() {
 }
 
 function Stat({ label, value }) {
-  return <div className="stat-box"><dt>{label}</dt><dd>{value}</dd></div>
+  return <div className="stat-box"><dt>{label}</dt><dd><bdi dir="ltr">{value}</bdi></dd></div>
 }
 
 const TONES = { Marked: 'success', Marking: 'warning', Submitted: 'primary', 'Auto-submitted': 'primary', 'In progress': 'warning', Missed: 'danger', 'Not started': 'neutral' }

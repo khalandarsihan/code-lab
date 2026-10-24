@@ -20,19 +20,30 @@ Nothing is loaded from a CDN at runtime (Pyodide and the SQLite WebAssembly file
 
 Students and teachers sign in on the app's **own login page** and never need the Frappe desk. Students get a
 home page (continue learning, courses, results, streak), teachers get their classes and a table of their
-students. Test scheduling, the full teacher heatmap and Arabic/RTL are not built yet.
+students. Teachers can also schedule **timed tests** that are marked on the server by a separate, sandboxed
+**marker service**, see a **class heatmap**, and everyone can use the app in **English or Arabic (right to left)**.
 
 ## Feature tour
 
 | | |
 | --- | --- |
 | **Sign in.** Its own page, with clear errors, show/hide password and a link to Frappe's password reset. No sign-up: admins create accounts. | ![Login](docs/screenshots/login.png) |
-| **Student home.** Continue learning, streak, my courses with progress rings, recent results, a weekly chart, upcoming tests (empty for now) and all courses by grade band with search and category filters. | ![Student home](docs/screenshots/student-home.png) |
+| **Student home.** Continue learning, streak, my courses with progress rings, recent results, a weekly chart, upcoming tests and all courses by grade band with search and category filters. | ![Student home](docs/screenshots/student-home.png) |
 | **A course.** Description, level, time, progress, and the ordered lessons with their status and task counts. | ![Course page](docs/screenshots/course.png) |
 | **A lesson.** The lab itself (unchanged), with a Home > Course > Lesson breadcrumb, Previous/Next lesson and Back to course. | ![Lesson](docs/screenshots/lesson.png) |
 | **Teacher home.** Class cards and a student table with completion per course and last active; search, sort, and a read-only panel per student. | ![Teacher home](docs/screenshots/teacher-home.png) |
+| **Tests on the student home.** Upcoming and open tests with a countdown and status; nothing is shown before it opens. | ![Student home with tests](docs/screenshots/student-home-tests-en.png) |
+| **Teacher: tests.** Draft, scheduled, open and closed tests per class; duplicate, close, results. | ![Tests list](docs/screenshots/teacher-tests-en.png) |
+| **Teacher: test builder.** Details, classes, questions (own multiple choice, or code tasks from the course browser), review and publish. | ![Test builder](docs/screenshots/test-builder-en.png) |
+| **Teacher: results.** Summary, score distribution, a row per student, CSV export, release. | ![Results](docs/screenshots/test-results-en.png) |
+| **Teacher: one attempt.** Every answer, the automatic marking, override with a reason, comment, audit list. | ![Attempt](docs/screenshots/test-attempt-en.png) |
+| **Student: result.** After release: score, correct answers and the student's own results; never a solution. | ![Result](docs/screenshots/test-result-en.png) |
+| **Teacher: class heatmap.** Student against task: passed first try, passed later, attempted, stuck. | ![Heatmap](docs/screenshots/heatmap-en.png) |
+| **Arabic, right to left.** The same screens, mirrored: tests list, results, one attempt, heatmap, student result. | ![Tests list, Arabic](docs/screenshots/teacher-tests-ar.png) ![Results, Arabic](docs/screenshots/test-results-ar.png) ![Attempt, Arabic](docs/screenshots/test-attempt-ar.png) ![Heatmap, Arabic](docs/screenshots/heatmap-ar.png) ![Result, Arabic](docs/screenshots/test-result-ar.png) |
 
-The screenshots are made with demo data from the test site: `cd frontend && PW_CHROMIUM_PATH=… npm run screenshots`.
+The first five screenshots are made with demo data from the mock site: `cd frontend && PW_CHROMIUM_PATH=… npm run screenshots`.
+The test, results, heatmap and Arabic ones (`docs/screenshots/*-en.png` and `*-ar.png`) come from a real Frappe site with the
+marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of that file lists the variables).
 
 ## Contents
 
@@ -42,6 +53,7 @@ The screenshots are made with demo data from the test site: `cd frontend && PW_C
 * [Routes and role redirects](#routes-and-role-redirects)
 * [Courses: adding a course and assigning lessons](#courses-adding-a-course-and-assigning-lessons)
 * [Architecture](#architecture)
+* [Timed tests, marking and the class heatmap](#timed-tests-marking-and-the-class-heatmap) (marker, security model, deploy, creating tests, heatmap thresholds, English and Arabic)
 * [Data model](#data-model)
 * [Permissions](#permissions)
 * [API reference](#api-reference)
@@ -138,6 +150,14 @@ The app is a single page at `/codelab`; the route is the part after `#` (so `htt
 | `/course/:slug` | everyone signed in | One course with its ordered lessons. |
 | `/course/:slug/lesson/:lessonId` | everyone signed in | The lab (Python, HTML/CSS or SQL workspace). |
 | `/teacher` | teachers and admins | Classes and students. Students are sent to `/home`. |
+| `/test/:testId` | students | Test introduction: rules, window, duration, Start. |
+| `/test/:testId/take` | students | The test itself (loaded on demand): timer, navigator, autosave, submit. |
+| `/test/:testId/result` | students | The result, once released. |
+| `/teacher/tests` | teachers and admins | Tests list. |
+| `/teacher/tests/new`, `/teacher/tests/:id/edit` | teachers and admins | The test builder. |
+| `/teacher/tests/:id/results` | teachers and admins | Results, per-student panel, override, release, CSV. |
+| `/teacher/tests/:id/preview` | teachers and admins | The test as a student sees it (nothing is stored). |
+| `/teacher/class/:classId/heatmap` | teachers and admins | The class heatmap. |
 | `/lesson/:id` | | The old address; redirects to the course route (bookmarks keep working). |
 
 * **Guests** are sent to `/login?next=<where they were going>` and returned there after signing in
@@ -220,6 +240,175 @@ flowchart LR
 * The front end picks its backend **at build time** with `VITE_BACKEND` (`local` by default, `frappe` for
   `npm run build:frappe` / `dev:frappe`). Only the chosen adapters are bundled, so a Frappe build contains no
   lesson JSON and therefore no solutions (CI checks this with `npm run check-no-solutions`).
+
+## Timed tests, marking and the class heatmap
+
+Teachers can schedule **tests** for their classes. A test is a list of questions (multiple choice, or code tasks taken from
+the courses) with a window (start and end), a duration and a release policy. Every rule is enforced **on the server**; the
+browser only draws what the server tells it.
+
+### Architecture with the marker
+
+```mermaid
+flowchart LR
+  subgraph Browser["Browser"]
+    UI["React app<br/>student test, teacher tests,<br/>results, heatmap, English / Arabic"]
+    CLOCK["server clock<br/>(performance.now + best round trip)"]
+    Q[("autosave queue<br/>localStorage, write-ahead")]
+    UI --- CLOCK
+    UI --- Q
+  end
+  subgraph Frappe["Frappe site (codelab app)"]
+    API["codelab.api<br/>start / save / submit, teacher tests,<br/>results, overrides, heatmap"]
+    RULES["assess/rules.py<br/>status, deadline, release (pure)"]
+    SCHED["scheduler: every minute<br/>auto-submit, status, release, retry marking"]
+    WORKER["queue worker (long)<br/>mark_attempt"]
+    DB[("MariaDB<br/>Lab Test, Class, Item,<br/>Attempt, Answer, Score Change")]
+    API --> RULES --> DB
+    SCHED --> DB
+    WORKER --> DB
+  end
+  subgraph Isolated["Isolated host or container: no route to the internet"]
+    M["marker service (Node)<br/>shared secret"]
+    C["fresh sandboxed child process<br/>per answer<br/>Pyodide / jsdom / sql.js"]
+    M --> C
+  end
+  UI -->|"session cookie + CSRF"| API
+  API -.->|"submit: enqueue after commit"| WORKER
+  WORKER -->|"POST /mark: stored code + the lesson's tests"| M
+```
+
+* The test's own state is on the server: **status** (Draft, Scheduled, Open, Closed) is computed from the window each time, and
+  an attempt's **deadline** is the earlier of *start + duration* and the *end of the window*.
+* **One attempt per student per test**, enforced by a database unique constraint, so two tabs or a double click cannot start two.
+* A late answer is refused (409); an attempt that is not submitted by its deadline is **auto-submitted** by the next request that
+  touches it or by the scheduler, whichever is first.
+* The browser's own Check result is **never** used for a test: the marker re-runs the stored answer with the same checkers.
+* Answers autosave (write-ahead to `localStorage`, coalesced per question, retried with backoff). Leaving the page is counted
+  (informational only) and nothing else about the student's computer is observed.
+
+### Test data model
+
+| DocType | Purpose |
+| --- | --- |
+| **Lab Test** | `title`, `teacher`, `course`, `status` (computed), `is_published`, `start_datetime`, `end_datetime`, `duration_minutes`, `pass_percentage`, `instructions`, `allow_hints`, `allow_check_during_test`, `results_release` (*Immediately after submit* / *After test window closes* / *Manual*), `total_marks`, `classes` (table **Lab Test Class**), `items` (table **Lab Test Item**) |
+| **Lab Test Item** | `item_type` (*Code task* or *Multiple choice*), `sequence`, `marks`; code tasks point at a lesson and task (`lesson`, `task_id`); multiple choice has `question`, `options`, `explanation` and `correct_option` (**permission level 1**: never sent to students before release) |
+| **Lab Test Attempt** | One per student per test (unique `(test, student)`): `status` (In progress / Submitted / Auto-submitted / Marking / Marked), `started_at`, `deadline`, `submitted_at`, `auto_submitted`, `focus_lost_count`, `marking_status`, `marking_tries`, `total_score`, `max_score`, `released`, `comment` |
+| **Lab Test Answer** | One per question: the stored `answer` (an option number or the code), `auto_score`, `final_score`, `overridden`, safe marking `details` (tests passed / total, the student's own error text), `teacher_comment` |
+| **Lab Test Score Change** | Audit row for every override: who, when, old score, new score, reason |
+
+A score exists only when `marking_status` is *Marked*; the API never shows a number for an answer that has not been marked.
+
+### Marking flow
+
+1. `submit_test` stores the submission, scores the multiple choice questions immediately and sets the attempt to **Marking**.
+2. After the database commit it queues `codelab.assess.marking.mark_attempt` on the `long` queue.
+3. The worker sends each code answer (runtime, code, the lesson's tests, the database name for SQL) to the marker `POST /mark`
+   with the shared secret. The marker runs it in a **fresh sandboxed child process** and returns `[{label, pass}]`.
+4. Frappe stores the score (marks × tests passed / total), the safe details and recomputes the attempt total. If the marker
+   is down it retries with a delay (1, 2, 5, 10, 20 minutes, five tries); then the attempt shows **Marking failed** with a
+   **Retry marking** button for the teacher. A request the marker rejects (wrong secret, invalid job) is not retried.
+5. The teacher can **override** any score (with a reason; every change is kept in the audit list), add comments, and **release**
+   results (one student or all). Release can also be automatic, by policy.
+
+The service itself is in [`marker/`](marker/README.md): contract, settings, tests, and its full security model.
+
+### Security model and residual risks
+
+What the server guarantees: the clock, the window, the single attempt, who can read what (a student sees nothing of a test
+before it opens, never another student's attempt, and no solutions or correct options before release), and that scores come
+from the marker or the teacher, never from the browser.
+
+Marking runs **untrusted student code**. The layers, outside in: container (non-root, read-only file system, no capabilities, **no
+network**, CPU / memory / pids limits) → shared-secret authentication → a fresh child process per answer with an empty
+environment → the Node permission model (no file writes, child processes, workers, addons) and `--disallow-code-generation-from-strings`
+→ hard timeout, memory watchdog and output cap → best-effort blocking of Python's route to JavaScript → jsdom with scripts off.
+
+Residual risks, in short (the long version is in [`marker/README.md`](marker/README.md#residual-risk-read-this)):
+
+* **The Python-to-JavaScript blocking is not a security boundary**, and Node's permission model is a seat belt, not a sandbox.
+  It does not cover the network, so **the container or host firewall must provide network isolation**. Do not run the marker on
+  a host that can reach the database or other internal services.
+* Memory is limited by polling (every 100 ms); the container limit is the hard ceiling.
+* A burst of submissions can fill the marker's queue (`503`, retried); each Python answer costs about 4–5 s of CPU on a cold start.
+  Give the marker its own host.
+* **What was run and what was not.** The marker's abuse and escape tests, all 56 reference solutions through the sandbox, and a
+  full real-stack run (Frappe, worker, scheduler and marker) were run. The **Docker image and compose file were not built or run**
+  where this was developed; build and test them yourself (see below) before relying on the container settings.
+* HTML/CSS tests run without executing the student's JavaScript. Python `assert` tests run in the student's namespace, as in the
+  browser's Check. SQL tasks that depend on earlier data-changing tasks send those solution statements (the `replay`) to the student.
+
+### Deploy the marker
+
+```bash
+# 1. on the marker host (or use marker/deploy/docker-compose.yml: an internal network with no internet)
+cd marker && npm ci
+export MARKER_SHARED_SECRET="$(openssl rand -hex 32)"   # keep it out of git; 24+ characters
+npm start                                               # 127.0.0.1:8710 (MARKER_HOST / MARKER_PORT to change)
+
+# 2. tell Frappe where it is (site_config.json, not git)
+bench --site <site> set-config codelab_marker_url "http://<marker-host>:8710"
+bench --site <site> set-config codelab_marker_secret "<the same secret>"   # or env CODELAB_MARKER_SECRET
+
+# 3. the pieces Frappe needs
+bench --site <site> migrate                  # creates the test DocTypes and the Arabic content translations
+bench --site <site> scheduler enable         # the scheduler runs codelab.assess.scheduler.tick every minute
+bench worker --queue short,default,long      # (or a worker that serves `long`: marking runs there)
+```
+
+Check it works: `curl http://<marker-host>:8710/healthz` answers `{"ok":true}`; run one test as a student and the attempt moves
+from *Marking* to *Marked* within about a minute; `bench --site <site> doctor` shows the workers and the scheduler. Without the
+two `codelab_marker_*` settings nothing is sent and attempts stay in *Marking* for a teacher to score by hand.
+Marker tests: `cd marker && npm test` (about 3 minutes) and `npm run verify-lessons`.
+
+### How to create a test (teachers)
+
+1. **Tests** in the top bar → **New test**.
+2. **Details**: title, start and end of the window, duration, pass mark, when results are released, whether hints and the Check
+   button are allowed during the test, and instructions.
+3. **Classes**: tick the classes that take it. Every student in them gets it on their home page.
+4. **Questions**: write multiple choice questions (mark the correct option), and pick code tasks from the course browser. Set the
+   marks of each. A code task is marked by running the student's code against the task's own tests.
+5. **Review** → **Preview** (see it as a student, nothing is stored) → **Publish**. A published test is *Scheduled* until the
+   start, *Open* inside the window, *Closed* after it. After a student has started, the questions, marks and duration are locked.
+6. **Results**: scores and a distribution chart, one row per student, **Export CSV**, a panel per student with their answers, the
+   automatic marking, an override with a reason, a comment, and **Release**.
+
+### Class heatmap
+
+`/teacher/class/:classId/heatmap`: every student (rows) against every task of a course (columns). A cell is one of
+*not started*, *attempted*, *passed first try*, *passed after several attempts*, or *stuck*, each with a different symbol so
+colour is never the only signal. It also lists the most missed task and the students who may need help; select a cell to
+see the attempts and the latest code.
+
+A student is **stuck** on a task when they have not passed it and either:
+
+* they have made `stuck_attempts` or more attempts (default **5**, allowed 2–50), or
+* `stuck_time_multiple` (default **3**, `0` turns the rule off) times the class's median time on that task has been spent on it.
+  The time rule needs at least 3 students with a time for the task and never applies below 120 seconds.
+
+Teachers can change both on the page ("What counts as stuck"); the API takes `stuck_attempts` and `stuck_time_multiple`.
+The classification is plain Python (`codelab/heatmap.py`) and the whole page is four queries (a test asserts the query count).
+
+### Languages: English and Arabic (right to left)
+
+* The interface language is chosen on the login page or in the user menu. It is kept in `localStorage` and saved on the Frappe
+  **User** (`language`), so it follows the person to another computer. `<html lang dir>` follows it; layouts use logical CSS
+  properties, so Arabic mirrors correctly. Code, the editor, the console and SQL tables stay left to right. Fonts (IBM Plex Sans
+  Arabic) are bundled; nothing is loaded from a CDN. Numbers use Latin digits in both languages.
+* **Add or change interface text**: edit `frontend/src/i18n/locales/en.json` and `ar.json` (same keys; Arabic has the six plural
+  forms `_zero`, `_one`, `_two`, `_few`, `_many`, `_other`). Use `t('section.key')` in components; never concatenate sentences.
+  `npm run check-translations` fails when the two files differ or `docs/translation-review.md` is stale; `npm run translation-review`
+  regenerates that file, a list of every Arabic string next to its English for a reviewer.
+* **Translate course content**: lessons, tasks and courses accept an optional `ar` object (lesson: `title`, `story`; task:
+  `instruction`, `hints`; course: `title`, `description`). It is stored in a `translations` JSON field by the importer. Anything
+  without a translation falls back to English, and the app marks English-only text so it still reads correctly in an Arabic page.
+  14 lesson titles and the course titles have an Arabic version today; **task instructions and stories do not yet**.
+* **Server messages** are in `codelab/translations/ar.csv` (Frappe's translation mechanism, 93 messages).
+* **Language setup on a site**: `bench --site <site> migrate` (adds the fields), then re-import lessons if you add `ar` text
+  (`bench --site <site> codelab-import-lessons`). Arabic is available to everyone; there is nothing to switch on.
+* **The Arabic is a first draft and has not been reviewed by a native speaker.** Give `docs/translation-review.md` to a reviewer.
+  Error text produced by Python and SQL themselves stays in English.
 
 ## Data model
 
@@ -405,6 +594,32 @@ The 20 most recent attempts of one student of the teacher's class (lesson, task,
 one attempt submitted (read-only; web lessons return `{html, css, js}` as JSON text). The student's own code, never a solution.
 Students outside the teacher's classes answer 404.
 
+### Tests, results, heatmap and language
+
+Same rules as above (session cookie, CSRF on POST). Teacher methods work only on the teacher's own tests and classes
+(admins see all); student methods only on the student's own attempt. Wrong state gets **409** (`TestNotOpen`, `TestClosed`,
+`AlreadyAttempted`, `DeadlinePassed`, `ResultNotReleased`); a student asking for a test they cannot take gets **404**.
+
+| Method | Verb | Who | Purpose |
+| --- | --- | --- | --- |
+| `get_upcoming_tests()` | GET | student | Cards for the home page (state, window, countdown inputs, score if released) and the server time |
+| `get_test_intro(test)` | GET | student | Rules and window of one test (no questions) |
+| `start_test(test)` | POST | student | Create the one attempt; returns its deadline (server time) |
+| `get_test_session(test)` | GET | student | Questions and the student's saved answers while the attempt is in progress; never solutions or correct options |
+| `save_answer(attempt, item, answer)` | POST | student | Autosave one answer; refused after the deadline; rate limited (default 40 per 10 s per user) |
+| `record_focus_lost(attempt)` | POST | student | Count one "left the page" (informational) |
+| `submit_test(attempt)` | POST | student | Submit; queues marking |
+| `get_test_result(attempt)` | GET | student | Only after release: score, per-question result, correct options, the student's own check results |
+| `create_test(data)`, `update_test(test, data)` | POST | teacher | Save a draft or edit a test (questions, marks and duration lock once someone has started) |
+| `publish_test(test)`, `unpublish_test(test)`, `duplicate_test(test)`, `close_test(test)`, `delete_test(test)` | POST | teacher | Lifecycle (unpublish and delete are refused after attempts exist) |
+| `get_test(test)`, `list_tests(class_name=None, status=None)`, `preview_test(test)`, `browse_course_tasks(course=None)` | GET | teacher | Builder and list data (the course browser includes solutions, for teachers only) |
+| `get_test_results(test)`, `get_attempt_detail(attempt)`, `export_results_csv(test)` | GET | teacher | Results, one attempt with answers and audit, CSV |
+| `override_score(answer, score, comment=None)`, `set_attempt_comment(attempt, comment)` | POST | teacher | Change a score (kept in the audit list), comment |
+| `release_results(test, attempt=None)`, `retry_marking(test, attempt=None)` | POST | teacher | Release one or all; queue marking again |
+| `get_class_heatmap(class_name, course=None, stuck_attempts=None, stuck_time_multiple=None)` | GET | teacher | The whole heatmap in one aggregated call |
+| `get_heatmap_cell(class_name, student, lesson, task_id)` | GET | teacher | The attempts and latest code behind one cell |
+| `set_language(language)` | POST | everyone signed in | Save `en` or `ar` on the user; `get_session` returns it as `language` |
+
 ### `import_lessons()` (POST, admin only)
 
 Same as the bench command below; returns `{created, updated, unchanged, removed, kept_with_attempts, tracks, courses}`.
@@ -471,10 +686,25 @@ without it a random one is printed).
 | Frappe build contains no solutions | `npm run check-no-solutions` (after `build:frappe`) | Node |
 | README screenshots | `npm run screenshots` | Chromium |
 
-GitHub Actions (`.github/workflows/ci.yml`) runs two jobs: **frontend** (verify-lessons, unit tests, local build, smoke test,
-the Frappe-mode browser tests against the mock site, Frappe build, no-solutions check) and **frappe-tests** (a real v15 bench
-with MariaDB and Redis: ruff, the pure-Python tests, all Python tests, the migration patches again, the lesson import and demo
-seed twice, and the student import command in dry-run and for real). The test against a real Frappe site is not in CI.
+Added with tests, marking, the heatmap and Arabic:
+
+| What | Command | Needs |
+| --- | --- | --- |
+| Test rules, scheduling, attempts, autosave, results, overrides, marking flow, heatmap, translations (Python) | `bench --site <site> run-tests --app codelab` | a bench; the marker integration tests (`test_marker_integration`) run only when `CODELAB_TEST_MARKER_URL` and `CODELAB_TEST_MARKER_SECRET` point at a running marker |
+| Marker unit, abuse and **escape** tests (infinite loop, memory bomb, fork bomb, file and environment reads, fourteen routes to `import js`, network spy, `ATTACH DATABASE`, ...) | `cd marker && npm test` | Node (about 3 minutes) |
+| All 56 reference solutions marked correct through the sandbox | `cd marker && npm run verify-lessons` | Node |
+| Front end unit tests: server-clock countdown and auto-submit, autosave queue (write-ahead, coalescing, 409 closes the attempt), test form validation, heatmap logic, route guard, language switching and `dir` | `cd frontend && npm run test:unit` | Node |
+| English and Arabic strings match, review file current | `npm run check-translations` | Node |
+| **Real-stack end-to-end, English and Arabic**: teacher builds and publishes a test; student starts it, answers a multiple choice and a code task, submits; the marker marks it; the teacher overrides a score and releases; the student sees the result; any uncaught page error fails it | `CODELAB_URL=… CODELAB_TEACHER=… CODELAB_TEACHER_PASSWORD=… CODELAB_STUDENT=… CODELAB_STUDENT_PASSWORD=… npm run test:e2e:tests` | a running bench with the demo seed, a worker, the scheduler and a marker, and `npm run build:frappe`; **not in CI** |
+
+GitHub Actions (`.github/workflows/ci.yml`) runs three jobs: **frontend** (verify-lessons, unit tests, translation check, local build,
+smoke test, the Frappe-mode browser tests against the mock site, Frappe build, no-solutions check), **marker** (its tests including the
+escape tests, all reference solutions through the sandbox, and the container build and read-only run checks) and **frappe-tests** (a real
+v15 bench with MariaDB and Redis, **with the real marker running** so the marking integration tests run: ruff, the pure-Python tests,
+all Python tests, the migration patches again, the lesson import and demo seed twice, and the student import command in dry-run and for
+real). The two end-to-end tests against a real Frappe site (`test:e2e:frappe`, `test:e2e:tests`) are not in CI: they need a full bench
+with a worker, scheduler and marker. The workflow changes have not been seen running on GitHub from here (the `docker build` step in the
+marker job in particular could not be built in the development environment), so check the first CI run.
 
 ## Running the front end on its own (local mode)
 
@@ -822,9 +1052,9 @@ the last four do nothing useful (`revealSolution` returns the solution from the 
 
 ### Frappe backend: known limits and trade-offs
 
-* **Passing is decided in the browser.** The server validates ranges and the real number of tests, but it cannot
+* **Practice: passing is decided in the browser.** The server validates ranges and the real number of tests, but it cannot
   tell whether the code really passed: a determined student can send `tests_passed = tests_total`. Treat this data
-  as practice analytics, not as assessment. Server-side checking (needed for graded tests) is future work.
+  as practice analytics, not as assessment. Tests are different: the marker re-runs the stored answer (see *Timed tests*).
 * **Tests are visible to the browser** (checks run there). `assert` expressions and SQL `solutionQuery` texts are
   inside the tests, so a determined student can read answers from the network tab. Solutions themselves are never sent
   before `reveal_solution`.
@@ -865,3 +1095,22 @@ the last four do nothing useful (`revealSolution` returns the solution from the 
 * Times in "recent results" and "last active" are the server's own local time (Frappe stores no time zone for them).
 * The "Back to the home page" link on the login page goes to the site root (`/`); point your site's home page where you
   want it, or change `siteHomeUrl` in `frontend/src/adapters/frappe/api.js`.
+
+### Tests, marking, the heatmap and Arabic: known limits
+
+* **The marker's isolation is only as good as its container.** See *Security model and residual risks*. The Docker artifacts are unverified.
+* **Python tests cost about 4–5 s each on a cold start** (Pyodide loads in every fresh process). A class of 30 submitting at once with
+  two marker workers takes a few minutes to finish marking; raise `MARKER_CONCURRENCY` on a bigger host.
+* **Marking needs the queue worker, the scheduler and the marker.** Missing any of them leaves attempts in *Marking* (the teacher
+  sees "Marking failed" with a retry after five tries, or can score by hand).
+* **Focus loss is informational.** It counts how often the student left the page; it is not proctoring, and nothing else
+  (no camera, no screen) is observed. A student can still look things up on another device.
+* **Offline work is lost at the deadline.** Autosave needs a connection; an answer that reaches the server after the deadline is
+  refused (409) and the attempt is closed with what was saved.
+* **Test fidelity.** HTML/CSS tests run in jsdom without the student's JavaScript. Python and SQL error text stays in English.
+* **Heatmap.** Time-based "stuck" uses time reported by the browser; with fewer than 3 time samples for a task only the attempts
+  rule applies. Classes are not assigned to courses, so the teacher picks the course to look at.
+* **Arabic.** The translation is unreviewed (`docs/translation-review.md`); course text (task instructions, stories) is mostly
+  English; the Arabic layout was checked in Chromium only, on the screens in the screenshots and the e2e flow, not on every screen or on a phone.
+* **Test windows and times** are the server's own local time zone.
+* **Not built (by design):** AI features, payments, messaging, webcam or screen proctoring.

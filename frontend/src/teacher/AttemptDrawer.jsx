@@ -48,7 +48,7 @@ function Detail({ d, testId, onChanged }) {
     <>
       <p className="muted">{d.student} · {t('teacherTests.results.status')}: <Badge>{d.status}</Badge></p>
       <dl className="stat-row">
-        <div className="stat-box"><dt>{t('teacherTests.results.score')}</dt><dd>{formatNumber(d.totalScore)} / {formatNumber(d.maxScore)}</dd></div>
+        <div className="stat-box"><dt>{t('teacherTests.results.score')}</dt><dd><bdi dir="ltr">{formatNumber(d.totalScore)} / {formatNumber(d.maxScore)}</bdi></dd></div>
         <div className="stat-box"><dt>{t('teacherTests.results.percent')}</dt><dd>{formatPercent(d.percentage)}</dd></div>
         <div className="stat-box"><dt>{t('teacherTests.results.focusLost')}</dt><dd>{formatNumber(d.focusLostCount)}</dd></div>
       </dl>
@@ -107,7 +107,7 @@ function AnswerBlock({ a, onSaved }) {
       <div className="item-head">
         <strong>{t('teacherTests.results.answerN', { number: formatNumber(a.sequence) })}</strong>
         {a.overridden && <Badge tone="primary">{t('teacherTests.results.overridden')}</Badge>}
-        <Badge tone={a.finalScore == null ? 'warning' : 'neutral'}>{a.finalScore == null ? t('teacherTests.results.notMarked') : <bdi>{`${formatNumber(a.finalScore)} / ${formatNumber(a.marks)}`}</bdi>}</Badge>
+        <Badge tone={a.finalScore == null ? 'warning' : 'neutral'}>{a.finalScore == null ? t('teacherTests.results.notMarked') : <bdi dir="ltr">{`${formatNumber(a.finalScore)} / ${formatNumber(a.marks)}`}</bdi>}</Badge>
       </div>
       {isMcq ? (
         <>
