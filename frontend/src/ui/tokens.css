@@ -1,0 +1,121 @@
+/*
+ * Code Lab design tokens. Every colour, size and radius of the app shell comes from here.
+ * (The lab workspaces keep the variables in styles.css; these all start with --ds- so they never clash.)
+ *
+ * Colour pairs are chosen for WCAG AA (4.5:1 for text). tests/unit/designTokens.test.mjs checks them.
+ * Spacing and layout use logical properties (margin-inline, padding-inline, inset-inline-start, ...) so the
+ * app can switch to right-to-left later without touching the components.
+ */
+:root {
+  color-scheme: light;
+
+  /* Brand + surfaces */
+  --ds-bg: #f5f7ff;
+  --ds-surface: #ffffff;
+  --ds-surface-2: #eef1fb;
+  --ds-border: #dde2f2;
+  --ds-border-strong: #b9c1dc;
+  --ds-text: #14172b;
+  --ds-text-muted: #4a5170;
+  --ds-primary: #4338ca;
+  --ds-primary-hover: #3730a3;
+  --ds-primary-ink: #ffffff;
+  --ds-primary-soft: #e8eaff;
+  --ds-primary-soft-ink: #312e81;
+  --ds-focus: #1a56db;
+
+  /* Status */
+  --ds-success: #15803d;
+  --ds-success-soft: #dcfce7;
+  --ds-success-ink: #14532d;
+  --ds-warning: #b45309;
+  --ds-warning-soft: #fef3c7;
+  --ds-warning-ink: #78350f;
+  --ds-danger: #b91c1c;
+  --ds-danger-soft: #fee2e2;
+  --ds-danger-ink: #7f1d1d;
+
+  /* Course accents: strong (text and fills on white), soft (tinted background), ink (text on the soft tint). */
+  --ds-accent-blue: #1d4ed8;
+  --ds-accent-blue-soft: #dbeafe;
+  --ds-accent-blue-ink: #1e3a8a;
+  --ds-accent-indigo: #4338ca;
+  --ds-accent-indigo-soft: #e0e7ff;
+  --ds-accent-indigo-ink: #312e81;
+  --ds-accent-purple: #7e22ce;
+  --ds-accent-purple-soft: #f3e8ff;
+  --ds-accent-purple-ink: #581c87;
+  --ds-accent-pink: #be185d;
+  --ds-accent-pink-soft: #fce7f3;
+  --ds-accent-pink-ink: #831843;
+  --ds-accent-orange: #c2410c;
+  --ds-accent-orange-soft: #ffedd5;
+  --ds-accent-orange-ink: #7c2d12;
+  --ds-accent-amber: #b45309;
+  --ds-accent-amber-soft: #fef3c7;
+  --ds-accent-amber-ink: #78350f;
+  --ds-accent-green: #15803d;
+  --ds-accent-green-soft: #dcfce7;
+  --ds-accent-green-ink: #14532d;
+  --ds-accent-teal: #0f766e;
+  --ds-accent-teal-soft: #ccfbf1;
+  --ds-accent-teal-ink: #134e4a;
+
+  /* Type (the lab sets the root size to 18px, so these are a little smaller than they look in rem) */
+  --ds-font: 'Inter Variable', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --ds-font-mono: ui-monospace, 'Cascadia Code', Consolas, Menlo, monospace;
+  --ds-text-xs: 0.72rem;
+  --ds-text-sm: 0.82rem;
+  --ds-text-md: 0.92rem;
+  --ds-text-lg: 1.08rem;
+  --ds-text-xl: 1.3rem;
+  --ds-text-2xl: 1.6rem;
+  --ds-text-3xl: 2.1rem;
+  --ds-leading-tight: 1.2;
+  --ds-leading-normal: 1.5;
+  --ds-weight-normal: 450;
+  --ds-weight-medium: 550;
+  --ds-weight-bold: 700;
+
+  /* Spacing (4px steps) */
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 24px;
+  --ds-space-6: 32px;
+  --ds-space-7: 48px;
+  --ds-space-8: 72px;
+
+  /* Shape */
+  --ds-radius-sm: 8px;
+  --ds-radius-md: 12px;
+  --ds-radius-lg: 18px;
+  --ds-radius-xl: 28px;
+  --ds-radius-full: 999px;
+
+  /* Elevation */
+  --ds-shadow-sm: 0 1px 2px rgb(20 23 43 / 0.06), 0 1px 3px rgb(20 23 43 / 0.06);
+  --ds-shadow-md: 0 4px 12px rgb(20 23 43 / 0.08), 0 2px 4px rgb(20 23 43 / 0.05);
+  --ds-shadow-lg: 0 18px 40px rgb(20 23 43 / 0.16), 0 6px 12px rgb(20 23 43 / 0.06);
+
+  --ds-content-width: 1180px;
+  --ds-topbar-height: 64px;
+}
+
+/* Accent helper: <div data-accent="teal"> gives every child --accent, --accent-soft and --accent-ink. */
+[data-accent='blue'] { --accent: var(--ds-accent-blue); --accent-soft: var(--ds-accent-blue-soft); --accent-ink: var(--ds-accent-blue-ink); }
+[data-accent='indigo'] { --accent: var(--ds-accent-indigo); --accent-soft: var(--ds-accent-indigo-soft); --accent-ink: var(--ds-accent-indigo-ink); }
+[data-accent='purple'] { --accent: var(--ds-accent-purple); --accent-soft: var(--ds-accent-purple-soft); --accent-ink: var(--ds-accent-purple-ink); }
+[data-accent='pink'] { --accent: var(--ds-accent-pink); --accent-soft: var(--ds-accent-pink-soft); --accent-ink: var(--ds-accent-pink-ink); }
+[data-accent='orange'] { --accent: var(--ds-accent-orange); --accent-soft: var(--ds-accent-orange-soft); --accent-ink: var(--ds-accent-orange-ink); }
+[data-accent='amber'] { --accent: var(--ds-accent-amber); --accent-soft: var(--ds-accent-amber-soft); --accent-ink: var(--ds-accent-amber-ink); }
+[data-accent='green'] { --accent: var(--ds-accent-green); --accent-soft: var(--ds-accent-green-soft); --accent-ink: var(--ds-accent-green-ink); }
+[data-accent='teal'] { --accent: var(--ds-accent-teal); --accent-soft: var(--ds-accent-teal-soft); --accent-ink: var(--ds-accent-teal-ink); }
+
+body {
+  font-family: var(--ds-font);
+  background: var(--ds-bg);
+  color: var(--ds-text);
+  -webkit-font-smoothing: antialiased;
+}

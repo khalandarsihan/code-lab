@@ -52,18 +52,61 @@ bench --site <site> codelab-import-lessons                       # load the less
 bench restart                                                    # production only
 ```
 
-Then open `https://<site>/codelab`. A logged-out visitor is sent to `/login?redirect-to=/codelab`.
+Then open `https://<site>/codelab`. A logged-out visitor sees the app's own login page (`/codelab#/login`); students and teachers never need the Frappe desk.
 
 * **Roles.** `Code Lab Student` and `Code Lab Teacher` are created on install (and re-checked after each
-  `migrate`). **System Manager** acts as the admin. Give a user a role in the normal User form.
-  Students get no access to the desk (`/app`); their landing page is `/codelab`.
-* **Classes.** As admin, open *Lab Class*, pick the teacher and add the students (each needs the Student role).
+  `migrate`). **System Manager** acts as the admin. Neither Code Lab role has desk access, so Frappe makes their
+  users **Website Users** (they can never open `/app`), and both roles land on `/codelab` after *any* login, including
+  Frappe's own `/login` page. See [Accounts, roles and classes](#accounts-roles-and-classes).
+* **Classes.** As admin, open *Lab Class*, pick the teacher and add the students (each needs the Student role),
+  or import a whole class from a CSV (below).
 * **Updating.** `git pull` in `apps/codelab` (or `bench update`), rebuild the front end (`npm run build:frappe`),
   `bench --site <site> migrate`, `bench --site <site> codelab-import-lessons`.
 * **Behind a sub-path or proxy.** The bundle uses relative paths; the `/codelab` page turns them into
   `<site prefix>/assets/codelab/frontend/...`. Nothing else needs configuring.
 * **Rate limit.** Default 30 attempts per user per minute. Override in `site_config.json`:
   `{"codelab_attempt_rate_limit": {"limit": 30, "seconds": 60}}`.
+
+## Accounts, roles and classes
+
+Accounts are created by admins; the app has no sign-up page. Users sign in on the app's own page
+(`/codelab#/login`, which uses Frappe's session cookie and CSRF token). Students land on `/home`, teachers and
+admins on `/teacher` (admins also get a link to the Frappe desk).
+
+**One account by hand** (as a System Manager, in the desk): *User → Add User*, enter the email and name, untick
+"Send Welcome Email" if the site cannot send mail, then add the role **Code Lab Student** or **Code Lab Teacher** and
+nothing else. Frappe makes them a *Website User* automatically (no desk). Then set a password
+(*Set new password* in the User form) or use *Reset password* so they get the standard Frappe email. Add students to
+a class in *Lab Class* (the teacher is the class's `teacher` field).
+
+**A whole class from a CSV** (admin only, a bench command):
+
+```csv
+email,first_name,last_name
+asha.verma@school.org,Asha,Verma
+ravi.kumar@school.org,Ravi,Kumar
+```
+
+```bash
+# 1. check the file, change nothing
+bench --site <site> codelab-import-students students.csv --class "Class 7A" --dry-run
+# 2. new class, new accounts, generated passwords written to a private file
+bench --site <site> codelab-import-students students.csv --create-class "Class 7A" --teacher t@school.org --grade 7
+# or: add to an existing class (ID or exact title), and email each new student Frappe's password-reset link instead
+bench --site <site> codelab-import-students students.csv --class CLASS-00001 --send-reset-emails
+```
+
+* Columns: `email` (required), `first_name` (or `full_name`), `last_name`. Header names are forgiving; extra columns are ignored.
+* **Validation.** The whole file is checked first and every problem is listed with its line number (bad or duplicate
+  emails, missing names, an address that already belongs to a teacher/admin, an unknown class, ...). If anything is
+  wrong **nothing is written**. `--dry-run` prints what would happen and also writes nothing.
+* **Safe to repeat.** Existing students are reused (their passwords are not touched) and only added to the class if
+  they are not in it yet.
+* **Passwords.** By default each new student gets a random password, written to `./codelab-passwords-<time>.csv`
+  (or `--passwords-file PATH`), created with owner-only permissions and **never overwritten**. Passwords are never
+  printed. The file is git-ignored (`codelab-passwords-*.csv`); hand the passwords out and delete it.
+  With `--send-reset-emails` no password is made; Frappe's standard reset email is sent instead (the site needs a
+  default outgoing email account).
 
 ## Architecture
 

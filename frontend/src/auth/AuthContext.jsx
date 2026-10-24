@@ -1,0 +1,76 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { clearSession, getSession, login as doLogin, logout as doLogout, mode, onSessionLost } from '../adapters/sessionAdapter.js'
+
+const AuthContext = createContext(null)
+
+// Things this browser keeps about the person who was using it. (Unsent attempts and drafts are kept per
+// user on purpose: they are sent / restored when the same person signs in again.)
+const LOCAL_KEYS = ['codelab.lastLesson']
+function forgetLocalState() {
+  for (const key of LOCAL_KEYS) {
+    try {
+      localStorage.removeItem(key)
+    } catch {
+      /* storage blocked: nothing to forget */
+    }
+  }
+}
+
+function stateFromError(e) {
+  if (e?.kind === 'auth') return { status: 'guest', session: null, error: null }
+  if (e?.status === 403) return { status: 'denied', session: null, error: e.message }
+  return { status: 'error', session: null, error: e?.message ?? 'Something went wrong.' }
+}
+
+/** Knows who is signed in. Reads the session once on start (the cookie keeps it across reloads). */
+export function AuthProvider({ children }) {
+  const [state, setState] = useState({ status: 'loading', session: null, error: null })
+
+  const refresh = useCallback(() => {
+    setState({ status: 'loading', session: null, error: null })
+    return getSession().then(
+      (session) => setState({ status: 'authed', session, error: null }),
+      (e) => setState(stateFromError(e)),
+    )
+  }, [])
+
+  useEffect(() => {
+    refresh()
+  }, [refresh])
+
+  // The server says the session is gone (expired, signed out in another tab): show the login page.
+  useEffect(
+    () =>
+      onSessionLost(() => {
+        clearSession()
+        setState((s) => (s.status === 'authed' ? { status: 'guest', session: null, error: null } : s))
+      }),
+    [],
+  )
+
+  const login = useCallback(async (usr, pwd) => {
+    try {
+      const session = await doLogin(usr, pwd)
+      setState({ status: 'authed', session, error: null })
+      return session
+    } catch (e) {
+      if (e?.noAccess) return void setState(stateFromError(e)) // signed in, but no Code Lab role: the guard explains
+      throw e // an ApiError for the login page to explain
+    }
+  }, [])
+
+  const logout = useCallback(async () => {
+    await doLogout()
+    forgetLocalState()
+    setState({ status: 'guest', session: null, error: null })
+  }, [])
+
+  const value = useMemo(() => ({ ...state, mode, login, logout, refresh }), [state, login, logout, refresh])
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export function useAuth() {
+  const value = useContext(AuthContext)
+  if (!value) throw new Error('useAuth must be used inside <AuthProvider>')
+  return value
+}

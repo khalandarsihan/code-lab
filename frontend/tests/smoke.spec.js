@@ -64,7 +64,7 @@ test('SQL: the Database panel lists the tables and previews rows, and the lesson
 })
 
 test('Next stays locked until the task passes, and the lesson picker lists both tracks', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/lesson')
   await expect(page.getByRole('heading', { name: 'Task 1', level: 2 })).toBeVisible()
   await expect(page.getByRole('button', { name: /Next/ })).toBeDisabled()
   await page.getByRole('button', { name: 'Lessons' }).click()

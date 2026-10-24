@@ -17,9 +17,18 @@ test.describe.configure({ mode: 'serial' })
 
 const api = async (request, method) => (await (await request.get(`/api/method/codelab.api.${method}`)).json()).message
 
-test('logged out visitors are sent to the login page', async ({ page }) => {
+test('logged out visitors are sent to the app\'s own login page', async ({ page }) => {
   await page.goto('/codelab')
-  await expect(page).toHaveURL(/\/login\?redirect-to=\/codelab/)
+  await expect(page).toHaveURL(/\/codelab#\/login/)
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
+})
+
+test('signing in through the login page lands on the student home', async ({ page }) => {
+  await page.goto('/codelab#/login')
+  await page.getByLabel('Email or username').fill(USER)
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(/#\/home$/)
 })
 
 test.describe('as a student', () => {
@@ -93,7 +102,7 @@ test.describe('as a student', () => {
   test('logging out returns to the login page', async ({ page }) => {
     await page.goto(`/codelab#/lesson/${LESSON}`)
     await page.getByRole('link', { name: 'Log out' }).click()
-    await expect(page).toHaveURL(/\/login/)
+    await expect(page).toHaveURL(/#\/login/)
     const res = await page.request.get('/api/method/codelab.api.get_tracks')
     expect(res.status()).toBe(401)
   })

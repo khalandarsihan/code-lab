@@ -12,3 +12,7 @@ __pycache__
 codelab/public/frontend
 codelab/lesson_data
 .env.local
+frontend/dist-frappe-test
+# generated passwords for imported students must never be committed
+codelab-passwords-*.csv
+*.passwords.csv

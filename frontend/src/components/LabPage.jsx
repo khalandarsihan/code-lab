@@ -3,8 +3,8 @@ import { useLesson } from '../hooks/useLesson.js'
 import { useProgress } from '../hooks/useProgress.js'
 import { useRunner } from '../hooks/useRunner.js'
 import { getDraft, saveDraft, clearDraft, recordCheck, revealSolution, flushPending } from '../adapters/progressAdapter.js'
-import { logout } from '../adapters/sessionAdapter.js'
-import { useSession } from '../hooks/useSession.js'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext.jsx'
 import { useSaveState } from '../hooks/useSaveState.js'
 import LabTopBar from './LabTopBar.jsx'
 import TaskPanel from './TaskPanel.jsx'
@@ -13,7 +13,6 @@ import LessonPicker from './LessonPicker.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
 
 const LAST_KEY = 'codelab.lastLesson'
-const readHash = () => decodeURIComponent(location.hash.replace(/^#\/lesson\//, '')) || null
 const safeGet = (k) => { try { return localStorage.getItem(k) } catch { return null } }
 
 // SQL keeps one editor text per task (a query is rewritten for each task); the
@@ -23,14 +22,13 @@ const starterCode = (lesson) =>
   perTaskCode(lesson) ? {} : typeof lesson.starter === 'string' ? lesson.starter : { html: '', css: '', js: '', ...lesson.starter }
 
 export default function LabPage() {
-  const { ready, session, error: sessionError } = useSession()
-  if (sessionError) return <div className="page-message" role="alert">{sessionError}</div>
-  if (!ready) return <div className="page-message">Loading…</div>
-  return <Lab session={session} />
+  const { session, logout } = useAuth()
+  return <Lab session={session.local ? null : session} onLogout={logout} />
 }
 
-function Lab({ session }) {
-  const [lessonId, setLessonId] = useState(readHash)
+function Lab({ session, onLogout }) {
+  const { lessonId = null } = useParams() // /lesson/:lessonId
+  const navigate = useNavigate()
   const { catalog, lesson, error, firstLessonId, nextLessonId } = useLesson(lessonId)
   const [taskIndex, setTaskIndex] = useState(0)
   const [code, setCode] = useState(null)
@@ -52,21 +50,19 @@ function Lab({ session }) {
     [perTask, task],
   )
 
-  const openLesson = useCallback((id) => {
-    location.hash = `#/lesson/${encodeURIComponent(id)}`
-    setPickerOpen(false)
-  }, [])
+  const openLesson = useCallback(
+    (id, options) => {
+      navigate(`/lesson/${encodeURIComponent(id)}`, options)
+      setPickerOpen(false)
+    },
+    [navigate],
+  )
 
-  // Which lesson: URL hash, else the last one used, else the first.
-  useEffect(() => {
-    const onHash = () => setLessonId(readHash())
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
-  }, [])
+  // Which lesson: the URL, else the last one used, else the first.
   useEffect(() => {
     if (!lessonId && firstLessonId) {
       const last = safeGet(LAST_KEY)
-      openLesson(catalog.some((l) => l.id === last) ? last : firstLessonId)
+      openLesson(catalog.some((l) => l.id === last) ? last : firstLessonId, { replace: true })
     }
   }, [lessonId, firstLessonId, catalog, openLesson])
   useEffect(() => {
@@ -157,7 +153,7 @@ function Lab({ session }) {
         getSeconds={getSeconds}
         onOpenLessons={() => setPickerOpen(true)}
         session={session}
-        onLogout={logout}
+        onLogout={onLogout}
       />
       <main className={`lab-main${fullscreen ? ' is-fullscreen' : ''}`}>
         <TaskPanel

@@ -1,4 +1,8 @@
-// Who is using the app. Local mode has no accounts (getSession() resolves to null).
-//   getSession() -> Promise<{ user, fullName, roles } | null>
+// Who is using the app. `@backend` is chosen at build time (see lessonAdapter.js).
+//   getSession() -> Promise<{ user, fullName, roles, role, image, local }>   rejects with kind 'auth' for a guest
+//   login(usr, pwd) -> Promise<session>   (Frappe only; rejects with an ApiError)
 //   logout()     -> Promise<void>
+//   clearSession() forgets the cached user
+//   mode: 'frappe' | 'local';  links: { desk, passwordReset, siteHome };  onSessionLost(fn) -> unsubscribe
+// Local mode: getSession() is always the demo learner (local: true) and there is no login.
 export * from '@backend/session.js'
