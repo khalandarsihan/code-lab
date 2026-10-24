@@ -3,6 +3,7 @@
 import csv
 import io
 import json
+import time
 from datetime import timedelta
 
 import frappe
@@ -416,3 +417,38 @@ class TestAuditTrailDoctypeIsReadOnlyForTeachers(TeacherCase):
 	def test_score_changes_are_not_editable_through_the_desk(self):
 		meta = frappe.get_meta("Lab Test Score Change")
 		self.assertTrue(all(f.read_only for f in meta.fields))
+
+
+class TestBuilderHelpers(TeacherCase):
+	def test_preview_is_the_student_view_without_answers_and_stores_nothing(self):
+		before = frappe.db.count("Lab Test Attempt")
+		with as_user(self.t1):
+			preview = api.preview_test(self.test.name)
+		text = json.dumps(preview)
+		for secret in ("correct_option", "explanation", "SOLUTION-"):
+			self.assertNotIn(secret, text)
+		self.assertEqual([i["type"] for i in preview["items"]], ["mcq", "code"])
+		self.assertEqual(frappe.db.count("Lab Test Attempt"), before)
+		with as_user(self.t2), self.assertRaises(frappe.DoesNotExistError):
+			api.preview_test(self.test.name)
+		with as_user(self.s1), self.assertRaises(frappe.PermissionError):
+			api.preview_test(self.test.name)
+
+	def test_browse_course_tasks_shows_instruction_and_solution_to_teachers_only(self):
+		make_lesson("browse-lesson", task_count=2)
+		with as_user(self.t1):
+			courses = api.browse_course_tasks()
+		lessons = {lesson["id"]: lesson for c in courses for lesson in c["lessons"]}
+		task = lessons["browse-lesson"]["tasks"][0]
+		self.assertEqual((task["task_id"], task["solution"], task["instruction"]), ("task1", "SOLUTION-task1", "Do thing 1"))
+		with as_user(self.s1), self.assertRaises(frappe.PermissionError):
+			api.browse_course_tasks()
+
+	def test_times_may_be_sent_as_epoch_milliseconds(self):
+		now_ms = int(time.time() * 1000)
+		with as_user(self.t1):
+			created = api.create_test(payload([self.class1], start_ms=now_ms - 600_000, end_ms=now_ms + 3_600_000))
+			self.assertEqual(created["start_ms"], now_ms - 600_000)
+			self.assertEqual(api.publish_test(created["id"])["status"], "Open")
+			with self.assertRaises(InvalidAttempt):
+				api.update_test(created["id"], {"start_ms": "soon"})

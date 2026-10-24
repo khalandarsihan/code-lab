@@ -15,6 +15,10 @@ import Spinner from './ui/Spinner.jsx'
 // The lab (editors, Pyodide, SQL) and the teacher pages are only loaded when someone opens them.
 const LabPage = lazy(() => import('./components/LabPage.jsx'))
 const TeacherPage = lazy(() => import('./pages/TeacherPage.jsx'))
+const TestsListPage = lazy(() => import('./teacher/TestsListPage.jsx'))
+const TestBuilderPage = lazy(() => import('./teacher/TestBuilderPage.jsx'))
+const TestResultsPage = lazy(() => import('./teacher/TestResultsPage.jsx'))
+const TestPreviewPage = lazy(() => import('./teacher/TestPreviewPage.jsx'))
 const TestSessionPage = lazy(() => import('./tests/TestSessionPage.jsx'))
 
 const loading = (
@@ -36,6 +40,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/course/:slug/lesson/:lessonId" element={<LabPage />} />
           <Route path="/test/:testId/take" element={<TestSessionPage />} />
+          <Route path="/teacher/tests/:testId/preview" element={<TestPreviewPage />} />
           <Route path="/lesson" element={<LessonRedirect />} />
           <Route path="/lesson/:lessonId" element={<LessonRedirect />} />
           <Route element={<AppShell />}>
@@ -45,6 +50,10 @@ export default function App() {
             <Route path="/test/:testId" element={<TestIntroPage />} />
             <Route path="/test/:testId/result" element={<TestResultPage />} />
             <Route path="/teacher" element={<TeacherPage />} />
+            <Route path="/teacher/tests" element={<TestsListPage />} />
+            <Route path="/teacher/tests/new" element={<TestBuilderPage />} />
+            <Route path="/teacher/tests/:testId/edit" element={<TestBuilderPage />} />
+            <Route path="/teacher/tests/:testId/results" element={<TestResultsPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Route>

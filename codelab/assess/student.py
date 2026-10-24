@@ -223,6 +223,14 @@ def _mcq_item(item) -> dict:
 	}
 
 
+def build_items(test: str, allow_hints: bool, allow_check: bool) -> list[dict]:
+	"""The items as a student gets them: no correct answers, no solutions."""
+	return [
+		_code_item(i, allow_hints, allow_check) if i.item_type == rules.ITEM_CODE else _mcq_item(i)
+		for i in service.items_of(test)
+	]
+
+
 @frappe.whitelist(allow_guest=True)
 def get_test_session(test):
 	"""The questions of the student's own running attempt, their saved answers, and the server's clock.
@@ -251,10 +259,7 @@ def get_test_session(test):
 		return {**base, "finished": True, "items": [], "answers": {}}
 
 	allow_hints, allow_check = bool(row.allow_hints), bool(row.allow_check_during_test)
-	items = [
-		_code_item(i, allow_hints, allow_check) if i.item_type == rules.ITEM_CODE else _mcq_item(i)
-		for i in service.items_of(test)
-	]
+	items = build_items(test, allow_hints, allow_check)
 	answers = {a.item: a.answer or "" for a in service.answers_of(attempt.name)}
 	return {
 		**base,

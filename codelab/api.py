@@ -973,6 +973,7 @@ from codelab.assess.student import (  # noqa: E402,F401
 	submit_test,
 )
 from codelab.assess.teacher import (  # noqa: E402,F401
+	browse_course_tasks,
 	close_test,
 	create_test,
 	delete_test,
@@ -983,6 +984,7 @@ from codelab.assess.teacher import (  # noqa: E402,F401
 	get_test_results,
 	list_tests,
 	override_score,
+	preview_test,
 	publish_test,
 	release_results,
 	retry_marking,

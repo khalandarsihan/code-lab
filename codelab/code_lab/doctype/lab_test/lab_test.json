@@ -114,8 +114,7 @@
   },
   {
    "fieldname": "instructions",
-   "fieldtype": "Text Editor",
-   "ignore_xss_filter": 0,
+   "fieldtype": "Text",
    "label": "Instructions"
   },
   {

@@ -621,3 +621,73 @@ def retry_marking(test, attempt=None):
 		filters["name"] = row.name
 	names = frappe.get_all("Lab Test Attempt", filters=filters, pluck="name")
 	return {"queued": marking.reset_for_retry(names), "marker_configured": marking.configured()}
+
+
+@frappe.whitelist(allow_guest=True)
+def preview_test(test):
+	"""The test exactly as a student will get it (no answers, no solutions), for "preview as a student". Stores nothing."""
+	from codelab.assess.student import build_items
+
+	user = require_teacher()
+	doc = own_test(user, test)
+	return {
+		"attempt": None,
+		"test": doc.name,
+		"title": doc.title,
+		"status": "In progress",
+		"finished": False,
+		"preview": True,
+		"instructions": doc.instructions or "",
+		"allow_hints": bool(doc.allow_hints),
+		"allow_check": bool(doc.allow_check_during_test),
+		"duration_minutes": doc.duration_minutes,
+		"items": build_items(doc.name, bool(doc.allow_hints), bool(doc.allow_check_during_test)),
+		"answers": {},
+		**clock.server_time(),
+	}
+
+
+@frappe.whitelist(allow_guest=True)
+def browse_course_tasks(course=None):
+	"""Published courses with their lessons and tasks, with each task's instruction AND solution, for the test builder."""
+	require_teacher()
+	filters = {"is_published": 1}
+	if course:
+		filters["name"] = text_arg(course, "course", 140)
+	courses = frappe.get_all("Lab Course", filters=filters, fields=["name", "title", "icon", "accent_color"], order_by="sequence asc, title asc")
+	out = []
+	for c in courses:
+		lessons = frappe.get_all(
+			"Lab Lesson",
+			filters={"course": c.name, "is_published": 1},
+			fields=["name", "title", "runtime"],
+			order_by="sequence_in_course asc, sequence asc",
+		)
+		entries = []
+		for lesson in lessons:
+			tasks = frappe.get_all(
+				"Lab Task",
+				filters={"parent": lesson.name, "parenttype": "Lab Lesson"},
+				fields=["task_id", "sequence", "instruction", "solution", "example", "tests"],
+				order_by="sequence asc, idx asc",
+			)
+			entries.append(
+				{
+					"id": lesson.name,
+					"title": lesson.title,
+					"runtime": lesson.runtime,
+					"tasks": [
+						{
+							"task_id": t.task_id,
+							"sequence": t.sequence,
+							"instruction": t.instruction,
+							"example": t.example or "",
+							"solution": decode_code(lesson.runtime, t.solution),
+							"test_count": len(loads(t.tests, [])),
+						}
+						for t in tasks
+					],
+				}
+			)
+		out.append({"slug": c.name, "title": c.title, "icon": c.icon, "accent_color": c.accent_color, "lessons": entries})
+	return out

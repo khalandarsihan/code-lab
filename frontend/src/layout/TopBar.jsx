@@ -1,4 +1,4 @@
-import { BookOpen, GraduationCap, Home } from 'lucide-react'
+import { BookOpen, ClipboardList, GraduationCap, Home } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { isTeacherRole, roleHome } from '../auth/routing.js'
@@ -18,7 +18,8 @@ export default function TopBar() {
         <nav aria-label="Main" className="app-nav">
           <NavLink to="/home"><Home size={18} aria-hidden="true" /><span>Home</span></NavLink>
           <NavLink to="/courses"><BookOpen size={18} aria-hidden="true" /><span>Courses</span></NavLink>
-          {teacher && <NavLink to="/teacher"><GraduationCap size={18} aria-hidden="true" /><span>Teacher</span></NavLink>}
+          {teacher && <NavLink to="/teacher" end><GraduationCap size={18} aria-hidden="true" /><span>Teacher</span></NavLink>}
+          {teacher && <NavLink to="/teacher/tests"><ClipboardList size={18} aria-hidden="true" /><span>Tests</span></NavLink>}
         </nav>
         <UserMenu />
       </div>
