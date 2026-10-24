@@ -198,3 +198,8 @@ def default_items():
 def item_names(test):
 	"""{sequence: item row name} of a test document."""
 	return {i.sequence: i.name for i in test.items}
+
+
+def reset_save_rate_limit():
+	"""The autosave limiter counts per user in a 10 second window; tests that save a lot start from zero."""
+	frappe.cache().delete_keys("codelab:answer-save")

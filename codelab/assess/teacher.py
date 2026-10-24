@@ -597,3 +597,20 @@ def export_results_csv(test):
 			+ [("" if per_item.get(i.name) is None else per_item[i.name]) for i in items]
 		)
 	return {"filename": f"{doc.name}-results.csv", "content": out.getvalue()}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def retry_marking(test, attempt=None):
+	"""Try the automatic marking again for attempts still in "Marking" (all of the test's, or one)."""
+	from codelab.assess import marking
+
+	user = require_teacher()
+	doc = own_test(user, test)
+	filters = {"test": doc.name, "status": rules.MARKING}
+	if attempt:
+		row = own_attempt_for_teacher(user, attempt)
+		if row.test != doc.name:
+			service.not_found(_("Attempt"), str(attempt))
+		filters["name"] = row.name
+	names = frappe.get_all("Lab Test Attempt", filters=filters, pluck="name")
+	return {"queued": marking.reset_for_retry(names), "marker_configured": marking.configured()}

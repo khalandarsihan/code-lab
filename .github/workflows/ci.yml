@@ -42,6 +42,45 @@ jobs:
       - name: The Frappe build must not contain lesson solutions
         run: npm run check-no-solutions
 
+  # The marker service: it re-runs students' test answers on the server, so its tests include hostile
+  # student code (infinite loops, memory bombs, fork bombs, "import js", network calls, ...).
+  marker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: marker/package-lock.json
+      - name: Install the marker
+        working-directory: marker
+        run: npm ci
+      - name: Unit, abuse and escape tests
+        working-directory: marker
+        run: npm test
+      - name: Every reference solution marked correct through the sandbox
+        working-directory: marker
+        run: npm run verify-lessons
+      - name: The browser checkers still agree (they are shared with the marker)
+        working-directory: frontend
+        run: npm ci && npm run verify-lessons
+      - name: The container image builds and runs as a non-root user with a read-only file system
+        run: |
+          docker build -f marker/Dockerfile -t codelab-marker .
+          docker run -d --name marker --init --read-only --tmpfs /tmp:size=64m,mode=1777,noexec,nosuid,nodev \
+            --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 2g --user 10001:10001 \
+            -e MARKER_SHARED_SECRET=ci-secret-ci-secret-ci-secret-1234 -p 127.0.0.1:8710:8710 codelab-marker
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8710/healthz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8710/healthz
+          curl -fsS -H 'content-type: application/json' -H 'x-marker-secret: ci-secret-ci-secret-ci-secret-1234' \
+            -d '{"runtime":"python","code":"print(\"ok\")","tests":[{"label":"ok","stdoutIncludes":"ok"}]}' \
+            http://127.0.0.1:8710/mark | grep -q '"pass":true'
+          docker exec marker id -u | grep -qx 10001
+          ! docker exec marker sh -c 'touch /app/x' 2>/dev/null
+          docker rm -f marker
+
   # The Frappe app: all Python tests, on a real v15 bench with MariaDB and Redis.
   frappe-tests:
     runs-on: ubuntu-latest
@@ -107,10 +146,19 @@ jobs:
       - name: Pure-Python unit tests (progress arithmetic, student CSV reader)
         run: |
           cd codelab-src
-          python -m unittest codelab.tests.test_stats codelab.tests.test_student_csv
+          python -m unittest codelab.tests.test_stats codelab.tests.test_student_csv codelab.tests.test_assess_rules
 
-      - name: Python tests (API, permissions, courses, patches, import, student import)
+      - name: Start the marker service (the integration tests talk to the real one)
+        run: |
+          cd codelab-src/marker && npm ci
+          MARKER_SHARED_SECRET=ci-integration-secret-0123456789 nohup node src/server.mjs > /tmp/marker.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8710/healthz && break; sleep 1; done
+
+      - name: Python tests (API, permissions, courses, tests and marking, patches, import, student import)
         working-directory: /home/runner/frappe-bench
+        env:
+          CODELAB_TEST_MARKER_URL: http://127.0.0.1:8710
+          CODELAB_TEST_MARKER_SECRET: ci-integration-secret-0123456789
         run: bench --site "$SITE" run-tests --app codelab
 
       - name: The migration patches can be run again on a finished site (they change nothing)

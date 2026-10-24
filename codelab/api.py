@@ -985,6 +985,7 @@ from codelab.assess.teacher import (  # noqa: E402,F401
 	override_score,
 	publish_test,
 	release_results,
+	retry_marking,
 	set_attempt_comment,
 	unpublish_test,
 	update_test,

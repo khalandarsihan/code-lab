@@ -4,12 +4,21 @@
 
 const SETUP = `
 import sys, io
+# 0 = no limit (the browser). The marker service sets a limit so a runaway print cannot fill memory.
+_CL_OUTPUT_LIMIT = 0
+class _CodeLabOutputLimit(BaseException):
+    pass
 class _CodeLabCapture(io.TextIOBase):
     def __init__(self, kind, log):
         super().__init__()
         self.kind = kind
         self.log = log
+        self.size = 0
     def write(self, s):
+        if _CL_OUTPUT_LIMIT:
+            self.size += len(s)
+            if self.size > _CL_OUTPUT_LIMIT:
+                raise _CodeLabOutputLimit()
         self.log.append((self.kind, s))
         return len(s)
     def flush(self):
@@ -23,6 +32,8 @@ def _cl_exec(code, ns):
         exec(compile(code, '<your code>', 'exec'), ns)
     except SystemExit:
         return None
+    except _CodeLabOutputLimit:
+        return ('Your program printed far too much output.', None)
     except BaseException as e:
         line = None
         if isinstance(e, SyntaxError):
@@ -41,8 +52,10 @@ def _cl_exec(code, ns):
     return None
 `
 
-export function setupEngine(pyodide) {
+/** `outputLimit` (characters per stream) is only used by the marker service; the browser leaves it off. */
+export function setupEngine(pyodide, { outputLimit = 0 } = {}) {
   pyodide.runPython(SETUP)
+  if (outputLimit) pyodide.runPython(`_CL_OUTPUT_LIMIT = ${Number(outputLimit) | 0}`)
 }
 
 function stdinReader(text) {

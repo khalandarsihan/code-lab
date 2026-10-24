@@ -19,6 +19,8 @@
   "released",
   "focus_lost_count",
   "marking_error",
+  "marking_tries",
+  "marking_next_try",
   "marked_on",
   "teacher_comment",
   "section_answers",
@@ -124,6 +126,18 @@
    "fieldname": "marking_error",
    "fieldtype": "Small Text",
    "label": "Marking Error",
+   "read_only": 1
+  },
+  {
+   "fieldname": "marking_tries",
+   "fieldtype": "Int",
+   "label": "Marking Tries",
+   "read_only": 1
+  },
+  {
+   "fieldname": "marking_next_try",
+   "fieldtype": "Datetime",
+   "label": "Next Marking Try",
    "read_only": 1
   },
   {

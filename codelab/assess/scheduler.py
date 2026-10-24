@@ -17,6 +17,7 @@ def tick() -> dict:
 		"auto_submitted": auto_submit_overdue(),
 		"statuses": refresh_statuses(),
 		"released": release_due(),
+		"marking_retries": retry_marking(),
 	}
 
 
@@ -71,3 +72,13 @@ def release_due() -> int:
 				released += 1
 	_commit()
 	return released
+
+
+def retry_marking() -> int:
+	from codelab.assess import marking
+
+	try:
+		return marking.retry_due()
+	except Exception:
+		frappe.log_error(title="codelab: queueing marking retries failed")
+		return 0

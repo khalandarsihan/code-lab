@@ -27,6 +27,7 @@ from codelab.tests.utils import (
 	make_teacher,
 	make_test,
 	prepare,
+	reset_save_rate_limit,
 )
 
 
@@ -51,6 +52,7 @@ class AssessCase(FrappeTestCase):
 		cls.class2 = make_class("As class 2", cls.t2, [cls.s3])
 
 	def setUp(self):
+		reset_save_rate_limit()
 		self.test = make_test(self.t1, [self.class1])
 		self.ids = item_names(self.test)  # {1: mcq row, 2: code row}
 

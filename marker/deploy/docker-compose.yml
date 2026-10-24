@@ -1,0 +1,56 @@
+# Example: run the marker next to Frappe. Copy the `marker` service (and the network) into your own compose file.
+#
+#   export MARKER_SHARED_SECRET="$(openssl rand -hex 32)"      # keep it out of git; give the same value to Frappe
+#   docker compose -f marker/deploy/docker-compose.yml up -d --build
+#
+# What this gives the marker:
+#   - runs as an unprivileged user (uid 10001), never root
+#   - read-only root file system; the only writable place is a small in-memory /tmp (child processes get an empty cwd there)
+#   - ALL Linux capabilities dropped, no privilege escalation
+#   - NO route to the internet or to anything else: the network below is `internal: true`, so the only
+#     peers it can talk to are the containers attached to it (Frappe's backend/worker, if you attach them)
+#   - the shared secret is the ONLY environment variable it needs (and the marker's child processes never see it)
+#   - CPU, memory and process-count limits
+services:
+  marker:
+    build:
+      context: ../..
+      dockerfile: marker/Dockerfile
+    image: codelab-marker:latest
+    restart: unless-stopped
+    init: true                       # a tiny init process reaps the short-lived job processes
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777,noexec,nosuid,nodev
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      MARKER_SHARED_SECRET: ${MARKER_SHARED_SECRET:?set MARKER_SHARED_SECRET to a random string of 24+ characters}
+      MARKER_CONCURRENCY: "2"
+    networks: [marker_internal]
+    # Not published to the host. Frappe reaches it as http://marker:8710 over the internal network.
+    expose: ["8710"]
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2g                  # hard ceiling for the whole container (the marker kills a single job at ~900 MB)
+    mem_limit: 2g
+    memswap_limit: 2g                 # no swap
+    cpus: 2.0
+    pids_limit: 128                   # a fork bomb hits this wall long before it matters
+    ulimits:
+      nofile: { soft: 1024, hard: 1024 }
+      core: 0
+
+  # Example: attach your Frappe containers to the same internal network so they can call the marker.
+  # frappe-backend:
+  #   networks: [default, marker_internal]
+  # frappe-worker:                    # the queue worker is what calls the marker (frappe.enqueue)
+  #   networks: [default, marker_internal]
+
+networks:
+  marker_internal:
+    internal: true                    # no gateway: containers on it cannot reach the internet
