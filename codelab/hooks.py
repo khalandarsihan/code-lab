@@ -16,3 +16,16 @@ after_migrate = "codelab.install.after_migrate"
 website_route_rules = [
 	{"from_route": "/codelab/<path:app_path>", "to_route": "codelab"},
 ]
+
+# Row-level rules for attempts, progress and classes (see codelab/permissions.py).
+permission_query_conditions = {
+	"Lab Task Attempt": "codelab.permissions.student_data_query_conditions",
+	"Lab Task Progress": "codelab.permissions.student_data_query_conditions",
+	"Lab Class": "codelab.permissions.class_query_conditions",
+}
+
+has_permission = {
+	"Lab Task Attempt": "codelab.permissions.has_student_data_permission",
+	"Lab Task Progress": "codelab.permissions.has_student_data_permission",
+	"Lab Class": "codelab.permissions.has_class_permission",
+}

@@ -1,0 +1,118 @@
+"""Factories shared by the Code Lab tests. Everything they create lives in the test transaction
+(or is removed by tearDown helpers), so tests do not leak into each other."""
+
+import json
+
+import frappe
+
+from codelab.install import STUDENT_ROLE, TEACHER_ROLE, ensure_roles
+
+PY_TESTS = [
+	{"label": "Uses print", "sourceIncludes": "print("},
+	{"label": "Says hello", "stdoutIncludes": "hello"},
+]
+
+
+def prepare():
+	ensure_roles()
+
+
+def make_user(email: str, roles=(), enabled=1, first_name=None):
+	if frappe.db.exists("User", email):
+		user = frappe.get_doc("User", email)
+	else:
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": email,
+				"first_name": first_name or email.split("@")[0],
+				"send_welcome_email": 0,
+				"enabled": enabled,
+				"user_type": "System User",
+			}
+		)
+		user.insert(ignore_permissions=True)
+	user.enabled = enabled
+	user.user_type = "System User"
+	user.roles = []
+	for role in roles:
+		user.append("roles", {"role": role})
+	user.save(ignore_permissions=True)
+	return user.name
+
+
+def make_student(email):
+	return make_user(email, [STUDENT_ROLE])
+
+
+def make_teacher(email):
+	return make_user(email, [TEACHER_ROLE])
+
+
+def make_track(slug="python", title="Python", sequence=1):
+	if frappe.db.exists("Lab Track", slug):
+		return slug
+	return frappe.get_doc({"doctype": "Lab Track", "title": title, "slug": slug, "sequence": sequence}).insert(ignore_permissions=True).name
+
+
+def make_lesson(lesson_id="t-hello", published=1, task_count=2, runtime="python", tests=None, hints=None, track="python", **extra):
+	"""A small Python lesson. Task solutions are the string `SOLUTION-<task_id>` so leaks are easy to spot."""
+	make_track(track)
+	if frappe.db.exists("Lab Lesson", lesson_id):
+		frappe.delete_doc("Lab Lesson", lesson_id, force=1, ignore_permissions=True)
+	doc = frappe.get_doc(
+		{
+			"doctype": "Lab Lesson",
+			"lesson_id": lesson_id,
+			"track": track,
+			"title": f"Lesson {lesson_id}",
+			"grade": 6,
+			"runtime": runtime,
+			"story": "A story",
+			"starter": "# start\n",
+			"is_published": published,
+			"tasks": [
+				{
+					"task_id": f"task{i}",
+					"sequence": i,
+					"instruction": f"Do thing {i}",
+					"hints": json.dumps(hints if hints is not None else ["hint one", "hint two"]),
+					"solution": f"SOLUTION-task{i}",
+					"tests": json.dumps(tests if tests is not None else PY_TESTS),
+				}
+				for i in range(1, task_count + 1)
+			],
+			**extra,
+		}
+	)
+	doc.insert(ignore_permissions=True)
+	return doc.name
+
+
+def make_class(title, teacher, students=(), name_suffix=""):
+	doc = frappe.get_doc(
+		{
+			"doctype": "Lab Class",
+			"title": title,
+			"grade": 6,
+			"academic_year": "2026-27",
+			"teacher": teacher,
+			"students": [{"student": s} for s in students],
+		}
+	)
+	doc.insert(ignore_permissions=True)
+	return doc.name
+
+
+class as_user:
+	"""`with as_user("a@x.test"):` runs the block as that user."""
+
+	def __init__(self, user):
+		self.user = user
+
+	def __enter__(self):
+		self.previous = frappe.session.user
+		frappe.set_user(self.user)
+
+	def __exit__(self, *exc):
+		frappe.set_user(self.previous)

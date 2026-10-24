@@ -1,0 +1,92 @@
+{
+ "actions": [],
+ "creation": "2026-10-24 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "task_id",
+  "sequence",
+  "instruction",
+  "example",
+  "hints",
+  "starter",
+  "solution",
+  "tests",
+  "skills"
+ ],
+ "fields": [
+  {
+   "description": "Matches the task id in the lesson JSON.",
+   "fieldname": "task_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Task Id",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sequence",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Sequence"
+  },
+  {
+   "fieldname": "instruction",
+   "fieldtype": "Text",
+   "in_list_view": 1,
+   "label": "Instruction",
+   "reqd": 1
+  },
+  {
+   "fieldname": "example",
+   "fieldtype": "Code",
+   "label": "Example"
+  },
+  {
+   "description": "JSON list of hint strings.",
+   "fieldname": "hints",
+   "fieldtype": "Code",
+   "label": "Hints",
+   "options": "JSON"
+  },
+  {
+   "description": "Optional. Only SQL tasks have their own starter text.",
+   "fieldname": "starter",
+   "fieldtype": "Code",
+   "label": "Starter"
+  },
+  {
+   "description": "Never sent to students except through reveal_solution.",
+   "fieldname": "solution",
+   "fieldtype": "Code",
+   "label": "Solution",
+   "permlevel": 1
+  },
+  {
+   "description": "JSON list of test objects (see the README test schema).",
+   "fieldname": "tests",
+   "fieldtype": "Code",
+   "label": "Tests",
+   "options": "JSON",
+   "reqd": 1
+  },
+  {
+   "description": "Comma-separated skill tags.",
+   "fieldname": "skills",
+   "fieldtype": "Data",
+   "label": "Skills"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-10-24 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Code Lab",
+ "name": "Lab Task",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

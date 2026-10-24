@@ -34,4 +34,3 @@ def ensure_roles():
 				role.save(ignore_permissions=True)
 		else:
 			frappe.get_doc({"doctype": "Role", "role_name": name, **settings}).insert(ignore_permissions=True)
-	frappe.db.commit()
