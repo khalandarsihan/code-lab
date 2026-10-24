@@ -1,8 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import CodeEditor from './CodeEditor.jsx'
 import { MAX_ROWS_SHOWN } from '../runners/sqlEngine.js'
-
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 function Cell({ value }) {
   if (value === null || value === undefined) return <td className="null">NULL</td>
@@ -28,48 +27,49 @@ function DataTable({ columns, rows, caption }) {
 }
 
 function DatabasePanel({ schema, onPreview, preview, open, onToggle }) {
+  const { t } = useTranslation()
   const [expanded, setExpanded] = useState({})
   return (
-    <aside className={`db-panel${open ? '' : ' closed'}`} aria-label="Database">
+    <aside className={`db-panel${open ? '' : ' closed'}`} aria-label={t('lab.database')}>
       <button className="db-toggle" onClick={onToggle} aria-expanded={open}>
-        🗄 Database {open ? '▾' : '▸'}
+        🗄 {t('lab.database')} {open ? '▾' : '▸'}
       </button>
       {open && (
         <div className="db-body">
-          {schema.length === 0 && <p className="db-empty">No tables yet.</p>}
-          {schema.map((t) => {
-            const isOpen = expanded[t.name] ?? true
+          {schema.length === 0 && <p className="db-empty">{t('lab.noTables')}</p>}
+          {schema.map((tb) => {
+            const isOpen = expanded[tb.name] ?? true
             return (
-              <section key={t.name} className="db-table">
+              <section key={tb.name} className="db-table">
                 <div className="db-table-head">
                   <button
                     className="db-table-name"
                     aria-expanded={isOpen}
-                    onClick={() => setExpanded((e) => ({ ...e, [t.name]: !isOpen }))}
+                    onClick={() => setExpanded((e) => ({ ...e, [tb.name]: !isOpen }))}
                   >
-                    {isOpen ? '▾' : '▸'} {t.name}
+                    {isOpen ? '▾' : '▸'} {tb.name}
                   </button>
-                  <button className="btn btn-small" onClick={() => onPreview(t.name)} aria-label={`Preview the first 5 rows of ${t.name}`}>
-                    Preview
+                  <button className="btn btn-small" onClick={() => onPreview(tb.name)} aria-label={t('lab.preview5', { table: tb.name })}>
+                    {t('lab.previewBtn')}
                   </button>
                 </div>
                 {isOpen && (
                   <ul className="db-columns">
-                    {t.columns.map((c) => (
+                    {tb.columns.map((c) => (
                       <li key={c.name}>
                         <span className="col-name">{c.name}</span>{' '}
                         <span className="col-type">{c.type || 'ANY'}</span>
-                        {c.pk && <span className="col-tag pk" title="Primary key">PK</span>}
-                        {c.references && <span className="col-tag fk" title={`Foreign key to ${c.references}`}>→ {c.references}</span>}
-                        {c.notNull && !c.pk && <span className="col-tag">NOT NULL</span>}
+                        {c.pk && <span className="col-tag pk" title={t('lab.primaryKey')}>{t('lab.pk')}</span>}
+                        {c.references && <span className="col-tag fk" title={t('lab.foreignKey', { target: c.references })}>→ {c.references}</span>}
+                        {c.notNull && !c.pk && <span className="col-tag">{t('lab.notNull')}</span>}
                       </li>
                     ))}
                   </ul>
                 )}
-                {preview?.table === t.name && (
+                {preview?.table === tb.name && (
                   <div className="db-preview">
-                    <DataTable columns={preview.data.columns} rows={preview.data.rows} caption={`First rows of ${t.name}`} />
-                    <p className="sql-count">First {Math.min(5, preview.data.rows.length)} rows of {t.name}</p>
+                    <DataTable columns={preview.data.columns} rows={preview.data.rows} caption={t('lab.firstRows', { table: tb.name })} />
+                    <p className="sql-count">{t('lab.firstN', { n: Math.min(5, preview.data.rows.length), table: tb.name })}</p>
                   </div>
                 )}
               </section>
@@ -82,6 +82,7 @@ function DatabasePanel({ schema, onPreview, preview, open, onToggle }) {
 }
 
 export default function SqlWorkspace({ code, onCodeChange, runner, toolbar, lesson }) {
+  const { t } = useTranslation()
   const { status, running, lastRun, run, runner: sql } = runner
   const schema = sql.getSchema()
   const [panelOpen, setPanelOpen] = useState(true)
@@ -102,7 +103,7 @@ export default function SqlWorkspace({ code, onCodeChange, runner, toolbar, less
   const doReset = async () => {
     setPreview(null)
     await sql.loadDatabase(lesson.database)
-    setNotice('Database reset. All tables are back to how the lesson started.')
+    setNotice(t('lab.dbReset'))
   }
   const doPreview = async (table) => {
     const data = await sql.preview(table)
@@ -114,27 +115,27 @@ export default function SqlWorkspace({ code, onCodeChange, runner, toolbar, less
   const log = out?.log ?? []
   const lastLog = log[log.length - 1]
   const changeText = (e) =>
-    e.kind === 'changes' ? `OK, ${plural(e.changes, 'row')} changed` : e.kind === 'ok' ? 'OK' : `${plural(e.rowCount, 'row')} returned`
+    e.kind === 'changes' ? t('lab.rowsChanged', { count: e.changes }) : e.kind === 'ok' ? t('lab.ok') : t('lab.rowsReturned', { count: e.rowCount })
 
   return (
     <div className="workspace sql">
       {toolbar}
       <div className="sql-body">
         <div className="sql-main">
-          <div className="editor-pane" role="group" aria-label="SQL editor">
-            <CodeEditor language="sql" value={code} onChange={onCodeChange} label="SQL editor" schema={editorSchema} />
+          <div className="editor-pane" role="group" aria-label={t('lab.sqlEditor')}>
+            <CodeEditor language="sql" value={code} onChange={onCodeChange} label={t('lab.sqlEditor')} schema={editorSchema} />
           </div>
           <div className="run-row">
             <button className="btn btn-run" onClick={doRun} disabled={running || loading}>
-              {running ? 'Running…' : '▶ Run'}
+              {running ? t('lab.running') : t('lab.run')}
             </button>
-            <button className="btn" onClick={doReset} disabled={running || loading}>↺ Reset database</button>
-            {loading && <span className="status-note">⏳ Loading SQL (first time only)…</span>}
-            <span className="tab-tip">Tip: press Esc, then Tab, to leave the editor.</span>
+            <button className="btn" onClick={doReset} disabled={running || loading}>{t('lab.resetDb')}</button>
+            {loading && <span className="status-note">{t('lab.loadingSql')}</span>}
+            <span className="tab-tip">{t('lab.escTip')}</span>
           </div>
-          <div className="sql-results" role="region" aria-label="Results" aria-live="polite">
+          <div className="sql-results" role="region" aria-label={t('lab.results')} aria-live="polite">
             {notice && <div className="sql-notice">{notice}</div>}
-            {lastRun?.timedOut && <div className="console-error">Your query took too long. Check for a join without a condition. The database was reset.</div>}
+            {lastRun?.timedOut && <div className="console-error">{t('lab.queryTooLong')}</div>}
             {lastRun?.error && <div className="console-error">{lastRun.error.message}</div>}
             {out?.error && (
               <div className="console-error">
@@ -144,23 +145,23 @@ export default function SqlWorkspace({ code, onCodeChange, runner, toolbar, less
             )}
             {result && (
               <>
-                <DataTable columns={result.columns} rows={result.rows} caption="Query result" />
+                <DataTable columns={result.columns} rows={result.rows} caption={t('lab.queryResult')} />
                 <p className="sql-count">
                   {result.total > MAX_ROWS_SHOWN
-                    ? `${result.total} rows - showing first ${MAX_ROWS_SHOWN} rows`
-                    : plural(result.total, 'row')}
+                    ? t('lab.rowsShowing', { total: result.total, shown: MAX_ROWS_SHOWN })
+                    : t('lab.rows', { count: result.total })}
                 </p>
               </>
             )}
             {out && !result && !out.error && lastLog && <div className="sql-ok">{changeText(lastLog)}</div>}
             {log.length > 1 && (
-              <ol className="sql-log" aria-label="What each statement did">
+              <ol className="sql-log" aria-label={t('lab.statementLog')}>
                 {log.map((e, i) => (
                   <li key={i}><code>{e.sql.length > 60 ? e.sql.slice(0, 57) + '…' : e.sql}</code> → {changeText(e)}</li>
                 ))}
               </ol>
             )}
-            {!lastRun && !notice && <div className="sql-empty">Press Run to see the result of your query.</div>}
+            {!lastRun && !notice && <div className="sql-empty">{t('lab.pressRunSql')}</div>}
           </div>
         </div>
         <DatabasePanel

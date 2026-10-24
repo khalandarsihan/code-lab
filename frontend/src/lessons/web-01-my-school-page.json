@@ -4,6 +4,7 @@
   "course": "html-css-basics",
   "runtime": "web",
   "title": "My School page",
+  "ar": { "title": "صفحة مدرستي" },
   "grade": 6,
   "story": "Every school can have a website. A web page is made of tags like `<h1>` and `<p>`. Let's build the My School page!",
   "starter": {

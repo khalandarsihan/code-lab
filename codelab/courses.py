@@ -11,6 +11,7 @@ from pathlib import Path
 import frappe
 
 from codelab.lessons import slugify
+from codelab.translations_util import dump_for_import
 
 COURSES_FILE = Path(__file__).parent / "data" / "courses.json"
 
@@ -30,10 +31,14 @@ def default_course_for_track(track_slug: str) -> dict | None:
 def ensure_course(values: dict) -> str:
 	"""Create the course if it does not exist yet; an existing course is left exactly as it is."""
 	slug = values["slug"]
+	translations = dump_for_import(values, ("title", "description"))
 	if frappe.db.exists("Lab Course", slug):
+		# Only translations that are not there yet are added; everything else an admin edited stays.
+		if translations and not frappe.db.get_value("Lab Course", slug, "translations"):
+			frappe.db.set_value("Lab Course", slug, "translations", translations)
 		return slug
-	fields = {k: v for k, v in values.items() if k != "tracks"}
-	frappe.get_doc({"doctype": "Lab Course", "is_published": 1, **fields}).insert(ignore_permissions=True)
+	fields = {k: v for k, v in values.items() if k not in ("tracks", "ar")}
+	frappe.get_doc({"doctype": "Lab Course", "is_published": 1, "translations": translations, **fields}).insert(ignore_permissions=True)
 	return slug
 
 

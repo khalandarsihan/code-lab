@@ -13,7 +13,8 @@
   "starter",
   "solution",
   "tests",
-  "skills"
+  "skills",
+  "translations"
  ],
  "fields": [
   {
@@ -76,6 +77,13 @@
    "fieldname": "skills",
    "fieldtype": "Data",
    "label": "Skills"
+  },
+  {
+   "description": "Optional translations as JSON, for example {\"ar\": {\"title\": \"...\"}}. Missing text falls back to English.",
+   "fieldname": "translations",
+   "fieldtype": "Code",
+   "label": "Translations",
+   "options": "JSON"
   }
  ],
  "index_web_pages_for_search": 0,

@@ -4,6 +4,7 @@
   "course": "html-css-basics",
   "runtime": "web",
   "title": "Image, link and a styled box",
+  "ar": { "title": "صورة ورابط وصندوق منسّق" },
   "grade": 8,
   "story": "A good school website has a picture and a link to learn more. Let's add them and put the picture in a nice box!",
   "starter": {

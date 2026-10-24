@@ -1,4 +1,9 @@
 // Small formatting helpers for dates, durations and names. Plain functions.
+// Text comes from the locale files: pass the `t` of react-i18next to get the active language (English by default).
+import { formatDayMonth, weekdayShort } from '../i18n/format.js'
+import { plainT } from '../i18n/plain.js'
+
+export { weekdayShort }
 
 /** The server sends "2026-10-24 17:07:49.123456" (its own local time, no zone). */
 export function parseServerDate(value) {
@@ -11,37 +16,37 @@ export function parseServerDate(value) {
 const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 
 /** "just now", "5 min ago", "3 h ago", "yesterday", "4 days ago", "12 Oct". */
-export function timeAgo(value, now = new Date()) {
+export function timeAgo(value, now = new Date(), t = plainT) {
   const d = parseServerDate(value)
   if (!d) return ''
   const seconds = Math.max(0, Math.round((now - d) / 1000))
-  if (seconds < 45) return 'just now'
-  if (seconds < 3600) return `${Math.max(1, Math.round(seconds / 60))} min ago`
+  if (seconds < 45) return t('time.justNow')
+  if (seconds < 3600) return t('time.minutesAgo', { count: Math.max(1, Math.round(seconds / 60)) })
   const days = Math.round((startOfDay(now) - startOfDay(d)) / 86_400_000)
-  if (days <= 0) return `${Math.floor(seconds / 3600)} h ago`
-  if (days === 1) return 'yesterday'
-  if (days < 7) return `${days} days ago`
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  if (days <= 0) return t('time.hoursAgo', { count: Math.floor(seconds / 3600) })
+  if (days === 1) return t('time.yesterday')
+  if (days < 7) return t('time.daysAgo', { count: days })
+  return formatDayMonth(d)
 }
 
 /** Seconds -> "45 s", "3 min", "1 h 5 min". */
-export function formatDuration(seconds) {
+export function formatDuration(seconds, t = plainT) {
   const s = Math.max(0, Math.round(seconds ?? 0))
-  if (s < 60) return `${s} s`
+  if (s < 60) return t('duration.s', { s })
   const m = Math.floor(s / 60)
-  if (m < 60) return m < 10 && s % 60 ? `${m} min ${s % 60} s` : `${m} min`
+  if (m < 60) return m < 10 && s % 60 ? t('duration.minS', { m, s: s % 60 }) : t('duration.min', { m })
   const h = Math.floor(m / 60)
-  return m % 60 ? `${h} h ${m % 60} min` : `${h} h`
+  return m % 60 ? t('duration.hMin', { h, m: m % 60 }) : t('duration.h', { h })
 }
 
 /** estimated_hours -> "3 h", "45 min", "" when unknown. */
-export function formatHours(hours) {
+export function formatHours(hours, t = plainT) {
   if (!hours) return ''
-  if (hours < 1) return `${Math.round(hours * 60)} min`
-  return `${Number.isInteger(hours) ? hours : Math.round(hours * 10) / 10} h`
+  if (hours < 1) return t('duration.min', { m: Math.round(hours * 60) })
+  return t('duration.h', { h: Number.isInteger(hours) ? hours : Math.round(hours * 10) / 10 })
 }
 
-export const firstName = (fullName) => (fullName ?? '').trim().split(/\s+/)[0] || 'there'
+export const firstName = (fullName, fallback = 'there') => (fullName ?? '').trim().split(/\s+/)[0] || fallback
 
 export function initials(name) {
   const parts = (name ?? '').trim().split(/\s+/).filter(Boolean)
@@ -50,9 +55,3 @@ export function initials(name) {
 }
 
 export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
-
-/** 'YYYY-MM-DD' -> "Mon" (for the weekly chart). */
-export function weekdayShort(day) {
-  const [y, m, d] = day.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short' })
-}

@@ -4,6 +4,7 @@
 //   listLessons() -> Promise<[{ id, track, course, title, grade, runtime, taskCount }]>
 //   getLesson(id) -> Promise<Lesson | null>     (the lesson has `course`, the course slug)
 import courseDefs from '../../../../codelab/data/courses.json'
+import { localizedLesson, localizedLessonTitle } from '../localizeContent.js'
 
 const modules = import.meta.glob('../../lessons/*.json', { eager: true })
 
@@ -27,7 +28,7 @@ export async function listLessons() {
     id: l.id,
     track: l.track,
     course: l.course,
-    title: l.title,
+    title: localizedLessonTitle(l),
     grade: l.grade,
     runtime: l.runtime,
     taskCount: l.tasks.length,
@@ -38,13 +39,13 @@ export async function getLesson(id) {
   const lesson = lessons.find((l) => l.id === id)
   if (!lesson) return null
   const { sequenceInCourse: _s, ...rest } = lesson
-  return structuredClone(rest)
+  return structuredClone(localizedLesson(rest))
 }
 
 /** Lesson facts for the course pages (local mode only): ids, counts and the order inside the course. */
 export function lessonMeta() {
   return lessons.map((l) => ({
-    id: l.id, title: l.title, grade: l.grade, runtime: l.runtime, course: l.course,
+    id: l.id, title: localizedLessonTitle(l), grade: l.grade, runtime: l.runtime, course: l.course,
     taskCount: l.tasks.length, taskIds: l.tasks.map((t) => t.id), sequence: l.sequenceInCourse,
   }))
 }

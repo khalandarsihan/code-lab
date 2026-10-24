@@ -5,6 +5,7 @@
   "runtime": "sql",
   "database": "cricket",
   "title": "Aggregates: COUNT, SUM, AVG, MIN, MAX",
+  "ar": { "title": "دوال التجميع: COUNT وSUM وAVG وMIN وMAX" },
   "grade": 10,
   "story": "Cricket is full of numbers: total runs, average age, highest score. Aggregate functions squash many rows into one answer.",
   "starter": "-- Write your SQL below\n",

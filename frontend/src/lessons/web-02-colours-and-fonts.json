@@ -4,6 +4,7 @@
   "course": "html-css-basics",
   "runtime": "web",
   "title": "Colours and fonts",
+  "ar": { "title": "الألوان والخطوط" },
   "grade": 7,
   "story": "Plain pages look boring. CSS is a language that adds colours and fonts. Make the school page bright and friendly!",
   "starter": {

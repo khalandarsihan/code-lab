@@ -1,6 +1,6 @@
 // Session helpers for the Frappe backend: who is logged in, logging in and logging out.
 // Login uses Frappe's own /api/method/login (session cookie + CSRF), so the app never needs the desk.
-import { ApiError, clearCsrfToken, deskUrl, get, onUnauthorized, passwordResetUrl, postMethod, siteHomeUrl, sitePrefix } from './api.js'
+import { ApiError, clearCsrfToken, deskUrl, get, onUnauthorized, passwordResetUrl, post, postMethod, siteHomeUrl, sitePrefix } from './api.js'
 
 let session = null
 
@@ -15,6 +15,7 @@ export function getSession() {
       roles: info.roles,
       role: info.role,
       image: asUrl(info.image),
+      language: info.language ?? null,
       local: false,
     }),
     (e) => {
@@ -69,3 +70,9 @@ export const links = { desk: deskUrl, passwordReset: passwordResetUrl, siteHome:
 
 /** fn() is called when the server says the session is gone (a 401 on a normal call). Returns an unsubscribe. */
 export const onSessionLost = onUnauthorized
+
+/** Store the language on the signed-in user's Frappe account. Rejects for a guest (the caller ignores that). */
+export async function saveLanguage(language) {
+  if (!session) return
+  await post('set_language', { language })
+}

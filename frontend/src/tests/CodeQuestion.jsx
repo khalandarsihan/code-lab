@@ -40,7 +40,8 @@ export default function CodeQuestion({ item, value, onChange, allowCheck, allowH
         <div className="task-scroll">
           <h2 className="task-heading">{t('tests.session.question', { number: formatNumber(item.sequence) })}</h2>
           <p className="muted test-lab-marks">{t('tests.session.marks', { count: item.marks })}</p>
-          <div className="instruction"><Markup text={task.instruction} /></div>
+          <div className="instruction" {...(task.translated === false ? { lang: 'en', dir: 'ltr' } : {})}><Markup text={task.instruction} /></div>
+          {task.translated === false && <p className="english-only"><span className="ds-badge ds-badge-neutral">{t('lab.englishOnly')}</span></p>}
           {task.example && (
             <div className="example">
               <div className="example-label">{t('tests.session.example')}</div>

@@ -108,7 +108,7 @@ export default function TestResultsPage() {
                         )}
                       </th>
                       <td><StatusBadge s={s} /></td>
-                      <td>{s.attempt ? `${formatNumber(s.totalScore)} / ${formatNumber(s.maxScore)} (${formatPercent(s.percentage)})` : '—'}{s.passed === true && ' ✓'}{s.passed === false && ' ✗'}</td>
+                      <td>{s.attempt ? <bdi>{`${formatNumber(s.totalScore)} / ${formatNumber(s.maxScore)} (${formatPercent(s.percentage)})`}</bdi> : '—'}{s.passed === true && ' ✓'}{s.passed === false && ' ✗'}</td>
                       <td>{s.submittedAt ? formatDateTime(s.submittedAt) : '—'}</td>
                       <td>{minutes(s.timeTakenSeconds)} {s.timeTakenSeconds != null && t('teacherTests.results.minShort')}</td>
                       <td>{s.attempt ? formatNumber(s.focusLostCount) : '—'}</td>

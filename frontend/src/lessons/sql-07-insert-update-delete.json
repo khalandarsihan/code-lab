@@ -5,6 +5,7 @@
   "runtime": "sql",
   "database": "cricket",
   "title": "INSERT, UPDATE and DELETE",
+  "ar": { "title": "INSERT وUPDATE وDELETE" },
   "grade": 11,
   "story": "The league has a new player! These commands change the data. Careful: `UPDATE` and `DELETE` without `WHERE` change every row. If you make a mess, press Reset database.",
   "starter": "-- Write your SQL below\n",

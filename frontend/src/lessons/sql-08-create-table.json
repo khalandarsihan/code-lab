@@ -5,6 +5,7 @@
   "runtime": "sql",
   "database": "school",
   "title": "Creating a table",
+  "ar": { "title": "إنشاء جدول" },
   "grade": 11,
   "story": "The school wants to track after-school clubs. A new table needs a name, columns with types, a primary key, and foreign keys to link to other tables.",
   "starter": "-- Write your SQL below\n",

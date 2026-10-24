@@ -4,6 +4,7 @@
   "course": "python-basics",
   "runtime": "python",
   "title": "Print and strings",
+  "ar": { "title": "الطباعة والنصوص" },
   "grade": 6,
   "story": "Cricket scorers write names and numbers on a big board. Today you will make Python write on the screen, just like a scoreboard!",
   "starter": "# Type your code below.\n",

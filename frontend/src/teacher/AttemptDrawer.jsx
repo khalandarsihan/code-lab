@@ -107,7 +107,7 @@ function AnswerBlock({ a, onSaved }) {
       <div className="item-head">
         <strong>{t('teacherTests.results.answerN', { number: formatNumber(a.sequence) })}</strong>
         {a.overridden && <Badge tone="primary">{t('teacherTests.results.overridden')}</Badge>}
-        <Badge tone={a.finalScore == null ? 'warning' : 'neutral'}>{a.finalScore == null ? t('teacherTests.results.notMarked') : `${formatNumber(a.finalScore)} / ${formatNumber(a.marks)}`}</Badge>
+        <Badge tone={a.finalScore == null ? 'warning' : 'neutral'}>{a.finalScore == null ? t('teacherTests.results.notMarked') : <bdi>{`${formatNumber(a.finalScore)} / ${formatNumber(a.marks)}`}</bdi>}</Badge>
       </div>
       {isMcq ? (
         <>

@@ -35,6 +35,16 @@ const lessons = readdirSync(lessonDir)
   .sort()
   .map((f) => ({ file: f, data: JSON.parse(readFileSync(join(lessonDir, f), 'utf8')) }))
 
+// Optional translations: an "ar" object on a lesson (title, story), a task (instruction, hints) or a course (title, description).
+function checkTranslation(where, node, allowed) {
+  if (node.ar === undefined) return
+  if (!node.ar || typeof node.ar !== 'object' || Array.isArray(node.ar)) return problem(where, '"ar" must be an object')
+  for (const [k, v] of Object.entries(node.ar)) {
+    if (!allowed.includes(k)) problem(where, `"ar" has an unknown key "${k}" (allowed: ${allowed.join(', ')})`)
+    else if (k === 'hints' ? !(Array.isArray(v) && v.every((h) => typeof h === 'string')) : typeof v !== 'string') problem(where, `"ar.${k}" has the wrong type`)
+  }
+}
+
 // ---- structure -------------------------------------------------------------
 const ids = new Set()
 for (const { file, data: l } of lessons) {
@@ -55,8 +65,10 @@ for (const { file, data: l } of lessons) {
     problem(name, 'has no tasks')
     continue
   }
+  checkTranslation(name, l, ['title', 'story'])
   const taskIds = new Set()
   for (const t of l.tasks) {
+    checkTranslation(`${name}/${t.id ?? '?'}`, t, ['instruction', 'hints'])
     for (const k of ['id', 'instruction', 'hints', 'solution', 'tests']) {
       if (t[k] === undefined) problem(`${name}/${t.id ?? '?'}`, `missing "${k}"`)
     }
@@ -87,6 +99,7 @@ const COLORS = ['blue', 'indigo', 'purple', 'pink', 'orange', 'amber', 'green', 
 const CATEGORIES = ['Python', 'Web', 'Databases', 'Linux', 'Git', 'Docker', 'Other']
 const usedCourses = new Set(lessons.map(({ data: l }) => l.course ?? courses.find((c) => c.tracks?.includes(trackSlug(l.track ?? '')))?.slug))
 for (const c of courses) {
+  checkTranslation(`course ${c.slug}`, c, ['title', 'description'])
   if (!SLUG.test(c.slug ?? '')) problem(`course ${c.slug}`, 'bad slug')
   if (!c.title) problem(`course ${c.slug}`, 'missing title')
   if (!ICONS.includes(c.icon)) problem(`course ${c.slug}`, `icon "${c.icon}" is not in the fixed set`)

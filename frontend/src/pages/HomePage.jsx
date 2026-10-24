@@ -2,7 +2,7 @@ import { CheckCircle2, Flame, History } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { listCourses, getHome } from '../adapters/courseAdapter.js'
 import { useAuth } from '../auth/AuthContext.jsx'
-import { firstName, plural } from '../courses/format.js'
+import { firstName } from '../courses/format.js'
 import UpcomingTests from '../tests/UpcomingTests.jsx'
 import ContinueCard from '../home/ContinueCard.jsx'
 import CourseCard from '../home/CourseCard.jsx'
@@ -19,7 +19,8 @@ import Skeleton from '../ui/Skeleton.jsx'
 import './pages.css'
 
 export default function HomePage() {
-  usePageTitle('Home')
+  const { t } = useTranslation()
+  usePageTitle(t('home.title'))
   const { session } = useAuth()
   const { status, data, error, reload } = useAsync(async () => {
     const [home, courses] = await Promise.all([getHome(), listCourses()])
@@ -29,11 +30,11 @@ export default function HomePage() {
   return (
     <div className="page">
       <header>
-        <h1>Welcome back, {firstName(session.fullName)}!</h1>
+        <h1>{t('home.welcome', { name: firstName(session.fullName, t('common.there')) })}</h1>
         <p className="muted">
           {status === 'ready' && data.home.streakDays > 0
-            ? `You are on a ${plural(data.home.streakDays, 'day')} streak. Keep it going!`
-            : 'What will you build today?'}
+            ? t('home.streak', { count: data.home.streakDays })
+            : t('home.whatBuild')}
         </p>
       </header>
       {status === 'loading' && <HomeSkeleton />}
@@ -52,36 +53,36 @@ function HomeContent({ home, courses }) {
       <div className="home-top">
         <ContinueCard item={home.continueLearning} firstCourse={firstCourse} />
         <div className="home-stats">
-          <StatTile tone="orange" icon={<Flame size={24} />} value={home.streakDays} label={home.streakDays === 1 ? 'day streak' : 'day streak'} />
-          <StatTile tone="green" icon={<CheckCircle2 size={24} />} value={home.totalCompletedTasks} label="tasks completed" />
+          <StatTile tone="orange" icon={<Flame size={24} />} value={home.streakDays} label={t('home.dayStreak')} />
+          <StatTile tone="green" icon={<CheckCircle2 size={24} />} value={home.totalCompletedTasks} label={t('home.tasksCompleted')} />
         </div>
       </div>
 
       <section aria-labelledby="my-courses">
-        <div className="section-head"><h2 id="my-courses">My courses</h2></div>
+        <div className="section-head"><h2 id="my-courses">{t('home.myCourses')}</h2></div>
         {myCourses.length ? (
           <div className="course-row">
             {myCourses.map((c) => <CourseCard key={c.slug} course={c} variant="progress" />)}
           </div>
         ) : (
-          <Card padding="md"><p className="muted my-courses-empty">The courses you start will show up here, with your progress.</p></Card>
+          <Card padding="md"><p className="muted my-courses-empty">{t('home.myCoursesEmpty')}</p></Card>
         )}
       </section>
 
       <div className="home-cols">
         <section aria-labelledby="recent">
-          <div className="section-head"><h2 id="recent">Recent results</h2></div>
+          <div className="section-head"><h2 id="recent">{t('home.recent')}</h2></div>
           <Card padding="sm">
             {home.recentResults.length ? (
               <RecentResults results={home.recentResults} />
             ) : (
-              <EmptyState compact icon={<History size={26} />} title="No results yet">Solve a task and press Check. Your results will appear here.</EmptyState>
+              <EmptyState compact icon={<History size={26} />} title={t('home.noResultsTitle')}>{t('home.noResults')}</EmptyState>
             )}
           </Card>
         </section>
         <div className="home-side">
           <section aria-labelledby="week">
-            <div className="section-head"><h2 id="week">This week</h2></div>
+            <div className="section-head"><h2 id="week">{t('home.thisWeek')}</h2></div>
             <Card padding="md"><WeeklyChart days={home.weeklyActivity} /></Card>
           </section>
           <section aria-labelledby="tests">
@@ -94,7 +95,7 @@ function HomeContent({ home, courses }) {
       </div>
 
       <section aria-labelledby="browse">
-        <div className="section-head"><h2 id="browse">Browse all courses</h2></div>
+        <div className="section-head"><h2 id="browse">{t('home.browse')}</h2></div>
         <CourseCatalogue courses={courses} />
       </section>
     </>
@@ -102,8 +103,9 @@ function HomeContent({ home, courses }) {
 }
 
 function HomeSkeleton() {
+  const { t } = useTranslation()
   return (
-    <div aria-busy="true" aria-label="Loading your home page" role="status" className="home-skeleton">
+    <div aria-busy="true" aria-label={t('home.loadingHome')} role="status" className="home-skeleton">
       <div className="home-top">
         <Card padding="lg"><Skeleton width="30%" height={20} /><br /><Skeleton width="60%" height={32} /><br /><Skeleton height={10} /><br /><Skeleton width={200} height={52} radius="18px" /></Card>
         <div className="home-stats"><Card padding="md"><Skeleton height={48} /></Card><Card padding="md"><Skeleton height={48} /></Card></div>

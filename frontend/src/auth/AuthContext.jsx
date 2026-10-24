@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { clearSession, getSession, login as doLogin, logout as doLogout, mode, onSessionLost } from '../adapters/sessionAdapter.js'
+import { clearSession, getSession, login as doLogin, logout as doLogout, mode, onSessionLost, saveLanguage } from '../adapters/sessionAdapter.js'
+import i18n, { isSupported, setLanguage } from '../i18n/index.js'
 
 const AuthContext = createContext(null)
 
@@ -29,7 +30,11 @@ export function AuthProvider({ children }) {
   const refresh = useCallback(() => {
     setState({ status: 'loading', session: null, error: null })
     return getSession().then(
-      (session) => setState({ status: 'authed', session, error: null }),
+      (session) => {
+        // Reopening the app: the language saved on the account wins over this browser's copy.
+        if (isSupported(session.language) && session.language !== i18n.language) setLanguage(session.language)
+        setState({ status: 'authed', session, error: null })
+      },
       (e) => setState(stateFromError(e)),
     )
   }, [])
@@ -51,6 +56,8 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (usr, pwd) => {
     try {
       const session = await doLogin(usr, pwd)
+      // Signing in: the language chosen on the login page is the person's choice, so it is saved on the account.
+      if (!session.local && session.language !== i18n.language) await saveLanguage(i18n.language).catch(() => {})
       setState({ status: 'authed', session, error: null })
       return session
     } catch (e) {

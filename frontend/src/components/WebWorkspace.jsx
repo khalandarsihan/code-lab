@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import CodeEditor from './CodeEditor.jsx'
 import { buildDocument } from '../runners/webDocument.js'
@@ -10,6 +11,7 @@ const TABS = [
 ]
 
 export default function WebWorkspace({ code, onCodeChange, runner, toolbar }) {
+  const { t } = useTranslation()
   const [tab, setTab] = useState('html')
   const [live, setLive] = useState(true)
   const { run, lastRun } = runner
@@ -39,7 +41,7 @@ export default function WebWorkspace({ code, onCodeChange, runner, toolbar }) {
     <div className="workspace web">
       {toolbar}
       <div className="web-editors">
-        <div className="tabs" role="tablist" aria-label="Code files" onKeyDown={onTabKey}>
+        <div className="tabs" role="tablist" aria-label={t('lab.codeFiles')} onKeyDown={onTabKey}>
           {visibleTabs.map((t) => (
             <button
               key={t.key}
@@ -56,7 +58,7 @@ export default function WebWorkspace({ code, onCodeChange, runner, toolbar }) {
             </button>
           ))}
           {!visibleTabs.some((t) => t.key === 'js') && (
-            <button className="tab tab-add" onClick={() => setTab('js')}>+ JS</button>
+            <button className="tab tab-add" onClick={() => setTab('js')}>{t('lab.addJs')}</button>
           )}
         </div>
         <div className="editor-pane" role="tabpanel" id="tab-panel" aria-labelledby={`tab-${tab}`}>
@@ -65,21 +67,21 @@ export default function WebWorkspace({ code, onCodeChange, runner, toolbar }) {
             language={active.language}
             value={code[tab] ?? ''}
             onChange={(v) => onCodeChange({ ...code, [tab]: v })}
-            label={`${active.label} code editor`}
+            label={t('lab.editorFor', { name: active.label })}
           />
         </div>
       </div>
       <div className="run-row">
-        <button className="btn btn-run" onClick={() => run(code)}>▶ Run</button>
+        <button className="btn btn-run" onClick={() => run(code)}>{t('lab.run')}</button>
         <label className="live-toggle">
-          <input type="checkbox" checked={live} onChange={(e) => setLive(e.target.checked)} /> Live preview
+          <input type="checkbox" checked={live} onChange={(e) => setLive(e.target.checked)} /> {t('lab.livePreview')}
         </label>
-        <span className="tab-tip">Tip: press Esc, then Tab, to leave the editor.</span>
+        <span className="tab-tip">{t('lab.escTip')}</span>
       </div>
       <div className="preview">
-        <div className="console-title">Preview</div>
+        <div className="console-title">{t('lab.preview')}</div>
         <iframe
-          title="Preview of your web page"
+          title={t('lab.previewTitle')}
           sandbox="allow-scripts"
           srcDoc={srcDoc}
           className="preview-frame"

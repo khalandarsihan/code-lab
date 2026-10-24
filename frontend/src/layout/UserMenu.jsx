@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import LanguageSwitcher from '../i18n/LanguageSwitcher.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ExternalLink, LogOut, User } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext.jsx'
@@ -9,10 +11,9 @@ import Badge from '../ui/Badge.jsx'
 import Button from '../ui/Button.jsx'
 import Modal from '../ui/Modal.jsx'
 
-const ROLE_LABEL = { student: 'Student', teacher: 'Teacher', admin: 'Administrator' }
-
 /** The person's name with a small menu: profile and sign out (and the Frappe desk for admins). */
 export default function UserMenu({ compact = false }) {
+  const { t } = useTranslation()
   const { session, logout } = useAuth()
   const toast = useToast()
   const [open, setOpen] = useState(false)
@@ -48,35 +49,36 @@ export default function UserMenu({ compact = false }) {
   async function signOut() {
     setOpen(false)
     await logout()
-    toast.success('You are signed out.')
+    toast.success(t('userMenu.signedOut'))
   }
 
   return (
     <div className="user-menu" ref={root}>
       <button ref={button} type="button" className="user-menu-button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <Avatar name={session.fullName} src={session.image} size={32} />
-        {!compact && <span className="user-menu-name">{firstName(session.fullName)}</span>}
-        <span className="ds-sr-only">Account menu for {session.fullName}</span>
+        {!compact && <span className="user-menu-name">{firstName(session.fullName, t('common.there'))}</span>}
+        <span className="ds-sr-only">{t('userMenu.accountFor', { name: session.fullName })}</span>
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       {open && (
-        <div className="user-menu-list" role="menu" aria-label="Account">
-          <button type="button" role="menuitem" onClick={() => (setOpen(false), setProfile(true))}><User size={18} aria-hidden="true" /> Profile</button>
-          {desk && <a role="menuitem" href={desk}><ExternalLink size={18} aria-hidden="true" /> Frappe desk</a>}
-          {!session.local && <button type="button" role="menuitem" onClick={signOut}><LogOut size={18} aria-hidden="true" /> Sign out</button>}
+        <div className="user-menu-list" role="menu" aria-label={t('userMenu.account')}>
+          <button type="button" role="menuitem" onClick={() => (setOpen(false), setProfile(true))}><User size={18} aria-hidden="true" /> {t('userMenu.profile')}</button>
+          {desk && <a role="menuitem" href={desk}><ExternalLink size={18} aria-hidden="true" /> {t('userMenu.desk')}</a>}
+          <LanguageSwitcher variant="menu" />
+          {!session.local && <button type="button" role="menuitem" onClick={signOut}><LogOut size={18} aria-hidden="true" /> {t('userMenu.signOut')}</button>}
         </div>
       )}
       {profile && (
-        <Modal title="Your profile" onClose={() => setProfile(false)} footer={<Button onClick={() => setProfile(false)}>Close</Button>}>
+        <Modal title={t('userMenu.yourProfile')} onClose={() => setProfile(false)} footer={<Button onClick={() => setProfile(false)}>{t('common.close')}</Button>}>
           <div className="profile">
             <Avatar name={session.fullName} src={session.image} size={72} />
             <div>
               <p className="profile-name">{session.fullName}</p>
               {!session.local && <p className="profile-email">{session.user}</p>}
-              <Badge tone="primary">{session.local ? 'Demo mode' : ROLE_LABEL[session.role] ?? session.role}</Badge>
+              <Badge tone="primary">{session.local ? t('userMenu.demoMode') : t(`userMenu.role.${session.role}`, { defaultValue: session.role })}</Badge>
             </div>
           </div>
-          {session.local && <p className="profile-note">This demo keeps your progress in this browser only. Nothing is sent anywhere.</p>}
+          {session.local && <p className="profile-note">{t('userMenu.demoNote')}</p>}
         </Modal>
       )}
     </div>

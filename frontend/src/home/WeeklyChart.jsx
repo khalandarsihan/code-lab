@@ -1,22 +1,24 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
-import { plural, weekdayShort } from '../courses/format.js'
+import { weekdayShort } from '../i18n/format.js'
 
 const W = 320, H = 150, TOP = 12, BOTTOM = 26, LEFT = 4, BAR = 26
 
 /** Attempts per day for the last 7 days: one series, so no legend; the title says what it is. A table version is for screen readers. */
 export default function WeeklyChart({ days }) {
+  const { t } = useTranslation()
   const [hover, setHover] = useState(null)
   const total = days.reduce((n, d) => n + d.attempts, 0)
   const top = Math.max(4, ...days.map((d) => d.attempts))
   const plotH = H - TOP - BOTTOM
   const step = (W - LEFT) / days.length
   const y = (v) => TOP + plotH - (v / top) * plotH
-  const summary = `Checks per day over the last 7 days: ${days.map((d) => `${weekdayShort(d.date)} ${d.attempts}`).join(', ')}.`
+  const summary = t('home.weeklySummary', { days: days.map((d) => `${weekdayShort(d.date)} ${d.attempts}`).join(', ') })
 
   return (
     <figure className="weekly">
       <figcaption className="weekly-caption">
-        <strong>{total}</strong> {total === 1 ? 'check' : 'checks'} in the last 7 days
+        {t('home.checksLast7', { count: total })}
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} className="weekly-svg">
         {[0, 0.5, 1].map((f) => (
@@ -40,7 +42,7 @@ export default function WeeklyChart({ days }) {
               {hover === i && (
                 <g>
                   <rect x={Math.min(Math.max(x + BAR / 2 - 38, 2), W - 78)} y={Math.max(TOP + plotH - h - 30, 0)} width={76} height={22} rx={6} className="weekly-tip" />
-                  <text x={Math.min(Math.max(x + BAR / 2, 40), W - 40)} y={Math.max(TOP + plotH - h - 15, 15)} textAnchor="middle" className="weekly-tip-text">{plural(d.attempts, 'check')}</text>
+                  <text x={Math.min(Math.max(x + BAR / 2, 40), W - 40)} y={Math.max(TOP + plotH - h - 15, 15)} textAnchor="middle" className="weekly-tip-text">{t('home.check', { count: d.attempts })}</text>
                 </g>
               )}
             </g>
@@ -48,8 +50,8 @@ export default function WeeklyChart({ days }) {
         })}
       </svg>
       <table className="ds-sr-only">
-        <caption>Checks per day, last 7 days</caption>
-        <thead><tr><th scope="col">Day</th><th scope="col">Checks</th></tr></thead>
+        <caption>{t('home.weeklyCaption')}</caption>
+        <thead><tr><th scope="col">{t('home.day')}</th><th scope="col">{t('home.checks')}</th></tr></thead>
         <tbody>{days.map((d) => <tr key={d.date}><th scope="row">{d.date}</th><td>{d.attempts}</td></tr>)}</tbody>
       </table>
     </figure>

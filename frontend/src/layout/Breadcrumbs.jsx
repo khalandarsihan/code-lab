@@ -1,10 +1,12 @@
+import { useTranslation } from 'react-i18next'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 /** items: [{ label, to? }]. The last one is the current page and is not a link. */
 export default function Breadcrumbs({ items }) {
+  const { t } = useTranslation()
   return (
-    <nav aria-label="Breadcrumb" className="crumbs">
+    <nav aria-label={t('nav.breadcrumb')} className="crumbs">
       <ol>
         {items.map((item, i) => {
           const last = i === items.length - 1

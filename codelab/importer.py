@@ -15,6 +15,7 @@ from frappe import _
 
 from codelab.courses import course_for_track, default_courses, ensure_course
 from codelab.lessons import SLUG_PATTERN, dumps, encode_code, normalize_skills, slugify
+from codelab.translations_util import dump_for_import
 
 SAVEPOINT = "codelab_import_lessons"
 
@@ -75,6 +76,7 @@ def lesson_values(data: dict, sequence: int, track: str, course: str | None = No
 		"starter": encode_code(runtime, data.get("starter")),
 		"skills": normalize_skills(data.get("skills")),
 		"imported": 1,
+		"translations": dump_for_import(data, ("title", "story")),
 		"tasks": [
 			{
 				"task_id": t["id"],
@@ -86,14 +88,15 @@ def lesson_values(data: dict, sequence: int, track: str, course: str | None = No
 				"solution": encode_code(runtime, t.get("solution")),
 				"tests": dumps(t.get("tests") or []),
 				"skills": normalize_skills(t.get("skills")),
+				"translations": dump_for_import(t, ("instruction", "hints")),
 			}
 			for i, t in enumerate(data["tasks"], start=1)
 		],
 	}
 
 
-TASK_FIELDS = ("task_id", "sequence", "instruction", "example", "hints", "starter", "solution", "tests", "skills")
-LESSON_FIELDS = ("track", "course", "sequence_in_course", "title", "grade", "runtime", "database", "sequence", "story", "starter", "skills", "imported")
+TASK_FIELDS = ("task_id", "sequence", "instruction", "example", "hints", "starter", "solution", "tests", "skills", "translations")
+LESSON_FIELDS = ("track", "course", "sequence_in_course", "title", "grade", "runtime", "database", "sequence", "story", "starter", "skills", "imported", "translations")
 
 
 def _differs(doc, values: dict) -> bool:
@@ -166,9 +169,11 @@ def _resolve_course(data: dict, track_slug: str, track_title: str, track_sequenc
 	"""(course slug, whether the lesson file named it). Without "course", the track decides."""
 	explicit = data.get("course")
 	if explicit:
-		if frappe.db.exists("Lab Course", explicit):
-			return explicit, True
 		built_in = next((c for c in default_courses() if c["slug"] == explicit), None)
+		if frappe.db.exists("Lab Course", explicit):
+			if built_in:
+				ensure_course(built_in)  # an existing course is not changed; missing translations are added
+			return explicit, True
 		if built_in:
 			return ensure_course(built_in), True
 		frappe.throw(

@@ -51,7 +51,7 @@ function Result({ result, testId }) {
 
       <Card padding="lg" className="result-summary">
         <div className="result-score">
-          <p className="result-big">{formatNumber(result.totalScore)} <span>/ {formatNumber(result.maxScore)}</span></p>
+          <p className="result-big"><bdi>{formatNumber(result.totalScore)} <span>/ {formatNumber(result.maxScore)}</span></bdi></p>
           <p className="result-pct">{formatPercent(result.percentage)}</p>
         </div>
         <div>
@@ -89,7 +89,7 @@ function ItemHead({ item }) {
     <div className="result-item-head">
       <h2>{t('tests.session.question', { number: formatNumber(item.sequence) })}</h2>
       <Badge tone={item.score >= item.marks ? 'success' : item.score > 0 ? 'warning' : 'danger'}>
-        {formatNumber(item.score)} / {formatNumber(item.marks)}
+        <bdi>{formatNumber(item.score)} / {formatNumber(item.marks)}</bdi>
       </Badge>
     </div>
   )

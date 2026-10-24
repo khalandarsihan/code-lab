@@ -17,6 +17,7 @@ from codelab.constants import CLOSED_TEST_VISIBLE_DAYS
 from codelab.exceptions import ResultNotReleased
 from codelab.guards import require_user, text_arg
 from codelab.lessons import decode_code, loads, split_skills, sql_replay
+from codelab.translations_util import has_translation, pick, request_language
 
 
 # ---------------------------------------------------------------------------
@@ -172,25 +173,27 @@ def start_test(test):
 # ---------------------------------------------------------------------------
 def _code_item(item, allow_hints: bool, allow_check: bool) -> dict:
 	lesson = frappe.db.get_value(
-		"Lab Lesson", item.lesson, ["name", "title", "runtime", "database", "starter", "story", "track"], as_dict=True
+		"Lab Lesson", item.lesson, ["name", "title", "runtime", "database", "starter", "story", "track", "translations"], as_dict=True
 	)
 	tasks = frappe.get_all(
 		"Lab Task",
 		filters={"parent": item.lesson, "parenttype": "Lab Lesson", "parentfield": "tasks"},
-		fields=["task_id", "sequence", "instruction", "example", "hints", "starter", "tests", "skills", "solution"],
+		fields=["task_id", "sequence", "instruction", "example", "hints", "starter", "tests", "skills", "solution", "translations"],
 		order_by="sequence asc, idx asc",
 	)
 	index = next((i for i, t in enumerate(tasks) if t.task_id == item.task_id), None)
 	task = tasks[index]
 	runtime = lesson.runtime
-	out_task = {"id": task.task_id, "instruction": task.instruction}
+	out_task = {"id": task.task_id, "instruction": pick(task.translations, "instruction", task.instruction)}
+	if request_language():
+		out_task["translated"] = has_translation(task.translations, "instruction")
 	if task.example:
 		out_task["example"] = task.example
 	if task.starter:
 		out_task["starter"] = task.starter
 	if task.skills:
 		out_task["skills"] = split_skills(task.skills)
-	out_task["hints"] = loads(task.hints, []) if allow_hints else []
+	out_task["hints"] = pick(task.translations, "hints", loads(task.hints, [])) if allow_hints else []
 	# Tests go to the browser only when students may use Check. Otherwise nothing about them leaves the server.
 	out_task["tests"] = loads(task.tests, []) if allow_check else []
 	payload = {
@@ -199,7 +202,7 @@ def _code_item(item, allow_hints: bool, allow_check: bool) -> dict:
 		"type": "code",
 		"marks": item.marks,
 		"lesson_id": lesson.name,
-		"lesson_title": lesson.title,
+		"lesson_title": pick(lesson.translations, "title", lesson.title),
 		"runtime": runtime,
 		"story": lesson.story or "",
 		"starter": decode_code(runtime, lesson.starter),

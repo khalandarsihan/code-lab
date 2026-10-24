@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next'
 import { Grid3x3, SearchX, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useMemo } from 'react'
 import { getClassOverview } from '../adapters/courseAdapter.js'
 import { filterStudents, sortStudents } from '../courses/teacher.js'
 import { timeAgo } from '../courses/format.js'
+import { formatNumber } from '../i18n/format.js'
 import { errorText, useAsync } from '../hooks/useAsync.js'
 import Avatar from '../ui/Avatar.jsx'
 import Card from '../ui/Card.jsx'
@@ -12,10 +14,10 @@ import ErrorState from '../ui/ErrorState.jsx'
 import ProgressBar from '../ui/ProgressBar.jsx'
 import ProgressRing from '../ui/ProgressRing.jsx'
 import Skeleton from '../ui/Skeleton.jsx'
-import { plural } from '../courses/format.js'
 
 /** One class: a card (title, grade, number of students, overall completion) and the table of its students. */
 export default function ClassSection({ cls, query, sort, onOpenStudent }) {
+  const { t } = useTranslation()
   const { status, data, error, reload } = useAsync(() => getClassOverview(cls.name), [cls.name])
   const rows = useMemo(() => (data ? sortStudents(filterStudents(data.students, query), sort) : []), [data, query, sort])
   const titleId = `class-${cls.name}`
@@ -26,35 +28,35 @@ export default function ClassSection({ cls, query, sort, onOpenStudent }) {
         <div>
           <h2 id={titleId}>{cls.title}</h2>
           <p className="muted">
-            {cls.grade ? `Grade ${cls.grade} · ` : ''}{cls.academicYear ? `${cls.academicYear} · ` : ''}{plural(cls.studentCount, 'student')}
+            {cls.grade ? `${t('teacherHome.gradeLine', { grade: cls.grade })} · ` : ''}{cls.academicYear ? `${cls.academicYear} · ` : ''}{t('teacherHome.studentCount', { count: cls.studentCount })}
           </p>
         </div>
         <div className="class-completion">
-          <Link className="ds-btn ds-btn-secondary ds-btn-sm" to={`/teacher/class/${encodeURIComponent(cls.name)}/heatmap`}><Grid3x3 size={16} aria-hidden="true" /> Heatmap</Link>
-          <ProgressRing value={cls.completionPercent} size={64} label={`${cls.title}: ${cls.completionPercent}% of all tasks completed`} />
-          <span className="muted">overall completion</span>
+          <Link className="ds-btn ds-btn-secondary ds-btn-sm" to={`/teacher/class/${encodeURIComponent(cls.name)}/heatmap`}><Grid3x3 size={16} aria-hidden="true" /> {t('teacherHome.heatmap')}</Link>
+          <ProgressRing value={cls.completionPercent} size={64} label={t('teacherHome.classCompletion', { title: cls.title, percent: cls.completionPercent })} />
+          <span className="muted">{t('teacherHome.overallCompletion')}</span>
         </div>
       </Card>
 
-      {status === 'loading' && <Card padding="md"><div role="status" aria-label="Loading students"><Skeleton height={40} /><br /><Skeleton height={40} /><br /><Skeleton height={40} /></div></Card>}
+      {status === 'loading' && <Card padding="md"><div role="status" aria-label={t('teacherHome.loadingStudents')}><Skeleton height={40} /><br /><Skeleton height={40} /><br /><Skeleton height={40} /></div></Card>}
       {status === 'error' && <ErrorState message={errorText(error)} onRetry={reload} />}
       {status === 'ready' && data.students.length === 0 && (
-        <Card><EmptyState icon={<Users size={28} />} title="No students in this class yet">An administrator can add students to the class.</EmptyState></Card>
+        <Card><EmptyState icon={<Users size={28} />} title={t('teacherHome.noStudentsTitle')}>{t('teacherHome.noStudents')}</EmptyState></Card>
       )}
       {status === 'ready' && data.students.length > 0 && rows.length === 0 && (
-        <Card><EmptyState compact icon={<SearchX size={26} />} title="No students match your search" /></Card>
+        <Card><EmptyState compact icon={<SearchX size={26} />} title={t('teacherHome.noMatch')} /></Card>
       )}
       {status === 'ready' && rows.length > 0 && (
         <Card padding="none" className="table-card">
           <div className="table-scroll">
             <table className="student-table">
-              <caption className="ds-sr-only">Students of {cls.title}</caption>
+              <caption className="ds-sr-only">{t('teacherHome.studentsOf', { title: cls.title })}</caption>
               <thead>
                 <tr>
-                  <th scope="col">Student</th>
+                  <th scope="col">{t('teacherHome.student')}</th>
                   {data.courses.map((c) => <th scope="col" key={c.slug}>{c.title}</th>)}
-                  <th scope="col">Overall</th>
-                  <th scope="col">Last active</th>
+                  <th scope="col">{t('teacherHome.overall')}</th>
+                  <th scope="col">{t('teacherHome.lastActive')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -71,14 +73,14 @@ export default function ClassSection({ cls, query, sort, onOpenStudent }) {
                       return (
                         <td key={c.slug} data-accent={c.accentColor}>
                           <div className="cell-bar">
-                            <ProgressBar value={p.percent} label={`${s.fullName}, ${c.title}: ${p.percent}%`} size="sm" />
+                            <ProgressBar value={p.percent} label={t('teacherHome.studentCourse', { student: s.fullName, course: c.title, percent: p.percent })} size="sm" />
                             <span>{p.percent}%</span>
                           </div>
                         </td>
                       )
                     })}
                     <td><strong>{s.completionPercent}%</strong></td>
-                    <td className="muted">{s.lastActive ? timeAgo(s.lastActive) : 'Never'}</td>
+                    <td className="muted">{s.lastActive ? timeAgo(s.lastActive, new Date(), t) : t('teacherHome.never')}</td>
                   </tr>
                 ))}
               </tbody>

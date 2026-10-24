@@ -5,12 +5,14 @@ import courseDefs from '../../../../codelab/data/courses.json'
 import { buildHome, countsFromLocal, courseTotals, lessonRows, nextLessonId, summarizeCourses } from '../../courses/courseProgress.js'
 import { readAll } from '../draftStore.js'
 import { lessonMeta } from './lessons.js'
+import { localizedCourse } from '../localizeContent.js'
 import { readActivity } from './progress.js'
 
-const courses = courseDefs.map((c) => ({
-  slug: c.slug, title: c.title, description: c.description, gradeBand: c.grade_band, category: c.category,
-  icon: c.icon, accentColor: c.accent_color, estimatedHours: c.estimated_hours, sequence: c.sequence,
-}))
+const courseList = () =>
+  courseDefs.map((c) => localizedCourse({
+    slug: c.slug, title: c.title, description: c.description, gradeBand: c.grade_band, category: c.category,
+    icon: c.icon, accentColor: c.accent_color, estimatedHours: c.estimated_hours, sequence: c.sequence, ar: c.ar,
+  }))
 
 const iso = (d) => (d ? d.toISOString() : null)
 
@@ -22,12 +24,13 @@ function snapshot() {
 }
 
 export async function listCourses() {
+  const courses = courseList()
   const { lessons, counts } = snapshot()
   return summarizeCourses(courses, lessons, counts).map(({ course, rows, totals }) => ({ ...course, ...totals, nextLessonId: nextLessonId(rows) }))
 }
 
 export async function getCourse(slug) {
-  const course = courses.find((c) => c.slug === slug)
+  const course = courseList().find((c) => c.slug === slug)
   if (!course) return null
   const { lessons, counts } = snapshot()
   const rows = lessonRows(lessons.filter((l) => l.course === slug), counts)
@@ -40,7 +43,7 @@ export async function getCourse(slug) {
 
 export async function getHome() {
   const { lessons, progress, activity } = snapshot()
-  return buildHome({ courses, lessons, progress, activity })
+  return buildHome({ courses: courseList(), lessons, progress, activity })
 }
 
 // ---- teachers need a server with accounts and classes -----------------------------------------------

@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import { ArrowRight, BookOpen, CheckCircle2, Circle, Clock, Compass, ListChecks, PlayCircle } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { getCourse } from '../adapters/courseAdapter.js'
-import { formatHours, plural } from '../courses/format.js'
+import { formatHours } from '../courses/format.js'
+import { formatNumber } from '../i18n/format.js'
 import { errorText, useAsync } from '../hooks/useAsync.js'
 import { usePageTitle } from '../hooks/usePageTitle.js'
 import Breadcrumbs from '../layout/Breadcrumbs.jsx'
@@ -16,31 +18,29 @@ import ProgressRing from '../ui/ProgressRing.jsx'
 import Skeleton from '../ui/Skeleton.jsx'
 import './pages.css'
 
-const RUNTIME = { python: 'Python', web: 'HTML & CSS', sql: 'SQL' }
-const STATUS_TEXT = { completed: 'Completed', in_progress: 'In progress', not_started: 'Not started' }
-
 export default function CoursePage() {
+  const { t } = useTranslation()
   const { slug } = useParams()
   const { status, data: course, error, reload } = useAsync(() => getCourse(slug), [slug])
-  usePageTitle(course?.title ?? 'Course')
+  usePageTitle(course?.title ?? t('courses.title'))
 
   if (status === 'loading') return <CourseSkeleton />
   if (status === 'error') return <div className="page"><ErrorState message={errorText(error)} onRetry={reload} /></div>
   if (!course) {
     return (
       <div className="page">
-        <EmptyState icon={<Compass size={28} />} title="We can't find that course" action={<Button as={Link} to="/courses" variant="primary">See all courses</Button>}>
-          It may have been renamed or is not published yet.
+        <EmptyState icon={<Compass size={28} />} title={t('courses.page.notFoundTitle')} action={<Button as={Link} to="/courses" variant="primary">{t('courses.page.seeAll')}</Button>}>
+          {t('courses.page.notFound')}
         </EmptyState>
       </div>
     )
   }
 
   const next = course.lessons.find((l) => l.id === course.nextLessonId)
-  const startLabel = course.status === 'completed' ? 'Review the course' : course.started ? 'Continue' : 'Start the course'
+  const startLabel = course.status === 'completed' ? t('courses.page.reviewCourse') : course.started ? t('courses.continue') : t('courses.page.startCourse')
   return (
     <div className="page" data-accent={course.accentColor}>
-      <Breadcrumbs items={[{ label: 'Home', to: '/home' }, { label: 'Courses', to: '/courses' }, { label: course.title }]} />
+      <Breadcrumbs items={[{ label: t('nav.home'), to: '/home' }, { label: t('courses.title'), to: '/courses' }, { label: course.title }]} />
 
       <header className="course-hero">
         <CourseIcon name={course.icon} accent={course.accentColor} tile={72} size={36} />
@@ -50,9 +50,9 @@ export default function CoursePage() {
           <div className="course-hero-badges">
             {course.gradeBand && <Badge>{course.gradeBand}</Badge>}
             <Badge tone="accent">{course.category}</Badge>
-            <Badge icon={<BookOpen size={12} aria-hidden="true" />}>{plural(course.lessonCount, 'lesson')}</Badge>
-            <Badge icon={<ListChecks size={12} aria-hidden="true" />}>{plural(course.taskCount, 'task')}</Badge>
-            {course.estimatedHours > 0 && <Badge icon={<Clock size={12} aria-hidden="true" />}>About {formatHours(course.estimatedHours)}</Badge>}
+            <Badge icon={<BookOpen size={12} aria-hidden="true" />}>{t('courses.lesson', { count: course.lessonCount })}</Badge>
+            <Badge icon={<ListChecks size={12} aria-hidden="true" />}>{t('courses.task', { count: course.taskCount })}</Badge>
+            {course.estimatedHours > 0 && <Badge icon={<Clock size={12} aria-hidden="true" />}>{t('courses.page.about', { hours: formatHours(course.estimatedHours, t) })}</Badge>}
           </div>
           {next && (
             <Button as={Link} to={`/course/${course.slug}/lesson/${next.id}`} variant="primary" size="lg" iconEnd={<ArrowRight size={18} className="ds-icon-flip" />}>
@@ -61,15 +61,15 @@ export default function CoursePage() {
           )}
         </div>
         <div className="course-hero-progress">
-          <ProgressRing value={course.percent} size={96} stroke={9} label={`${course.title}: ${course.percent}% complete`} />
-          <p><strong>{course.completedTasks}</strong> of {course.taskCount} tasks done</p>
+          <ProgressRing value={course.percent} size={96} stroke={9} label={t('courses.complete', { title: course.title, percent: course.percent })} />
+          <p>{t('courses.page.tasksDone', { done: formatNumber(course.completedTasks), total: formatNumber(course.taskCount) })}</p>
         </div>
       </header>
 
       <section aria-labelledby="lessons">
-        <div className="section-head"><h2 id="lessons">Lessons</h2></div>
+        <div className="section-head"><h2 id="lessons">{t('courses.page.lessons')}</h2></div>
         {course.lessons.length === 0 ? (
-          <Card><EmptyState icon={<BookOpen size={28} />} title="No lessons yet">Lessons will appear here when they are added.</EmptyState></Card>
+          <Card><EmptyState icon={<BookOpen size={28} />} title={t('courses.page.noLessonsTitle')}>{t('courses.page.noLessons')}</EmptyState></Card>
         ) : (
           <ol className="lesson-list">
             {course.lessons.map((l, i) => <LessonRow key={l.id} lesson={l} index={i + 1} course={course} />)}
@@ -81,9 +81,10 @@ export default function CoursePage() {
 }
 
 function LessonRow({ lesson, index, course }) {
+  const { t } = useTranslation()
   const done = lesson.status === 'completed'
   const started = lesson.status === 'in_progress'
-  const label = done ? 'Review' : started ? 'Continue' : 'Start'
+  const label = done ? t('courses.review') : started ? t('courses.continue') : t('courses.start')
   const Icon = done ? CheckCircle2 : started ? PlayCircle : Circle
   return (
     <li>
@@ -93,18 +94,18 @@ function LessonRow({ lesson, index, course }) {
           <h3>
             <Link className="stretched" to={`/course/${course.slug}/lesson/${lesson.id}`}>
               <span className="lesson-num">{index}.</span> {lesson.title}
-              <span className="ds-sr-only"> — {STATUS_TEXT[lesson.status]}</span>
+              <span className="ds-sr-only"> — {t(`status.${lesson.status}`)}</span>
             </Link>
           </h3>
           <p className="lesson-meta">
-            <Badge>{RUNTIME[lesson.runtime] ?? lesson.runtime}</Badge>
-            <span>{plural(lesson.taskCount, 'task')}</span>
-            {lesson.grade ? <span>Grade {lesson.grade}</span> : null}
+            <Badge>{t(`runtime.${lesson.runtime}`, { defaultValue: lesson.runtime })}</Badge>
+            <span>{t('courses.task', { count: lesson.taskCount })}</span>
+            {lesson.grade ? <span>{t('courses.page.grade', { grade: lesson.grade })}</span> : null}
           </p>
         </div>
         <div className="lesson-progress">
-          <ProgressBar value={lesson.completedTasks} max={lesson.taskCount} label={`${lesson.title}: ${lesson.completedTasks} of ${lesson.taskCount} tasks`} size="sm" />
-          <span>{lesson.completedTasks}/{lesson.taskCount} tasks</span>
+          <ProgressBar value={lesson.completedTasks} max={lesson.taskCount} label={t('courses.page.lessonTasks', { title: lesson.title, done: lesson.completedTasks, total: lesson.taskCount })} size="sm" />
+          <span>{t('courses.page.lessonTasksShort', { done: lesson.completedTasks, total: lesson.taskCount })}</span>
         </div>
         <span className="lesson-cta" aria-hidden="true">{label} <ArrowRight size={16} className="ds-icon-flip" /></span>
       </Card>
@@ -113,8 +114,9 @@ function LessonRow({ lesson, index, course }) {
 }
 
 function CourseSkeleton() {
+  const { t } = useTranslation()
   return (
-    <div className="page" role="status" aria-busy="true" aria-label="Loading the course">
+    <div className="page" role="status" aria-busy="true" aria-label={t('courses.page.loadingCourse')}>
       <Skeleton width={240} height={16} />
       <Card padding="lg"><Skeleton width="40%" height={36} /><br /><Skeleton width="80%" height={18} /><br /><Skeleton width={180} height={52} radius="18px" /></Card>
       {[0, 1, 2].map((i) => <Card key={i} padding="md"><Skeleton height={44} /></Card>)}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import PythonWorkspace from './PythonWorkspace.jsx'
 import WebWorkspace from './WebWorkspace.jsx'
 import SqlWorkspace from './SqlWorkspace.jsx'
@@ -11,22 +12,23 @@ const workspaces = {
 }
 
 export default function Workspace({ runtime, fullscreen, onToggleFullscreen, onReset, ...props }) {
+  const { t } = useTranslation()
   const Impl = workspaces[runtime]
   const toolbar = (
     <div className="ws-toolbar">
-      <span className="ws-title">Workspace</span>
+      <span className="ws-title">{t('lab.workspace')}</span>
       <div>
-        <button className="btn btn-small" onClick={onReset}>↺ Reset</button>
+        <button className="btn btn-small" onClick={onReset}>{t('lab.reset')}</button>
         <button
           className="btn btn-small"
           onClick={onToggleFullscreen}
           aria-pressed={fullscreen}
         >
-          {fullscreen ? '⤡ Exit full screen' : '⤢ Full screen'}
+          {fullscreen ? t('lab.exitFullscreen') : t('lab.fullscreen')}
         </button>
       </div>
     </div>
   )
-  if (!Impl) return <div className="workspace">This kind of lesson ({runtime}) is not available yet.</div>
+  if (!Impl) return <div className="workspace">{t('lab.notAvailable', { runtime })}</div>
   return <Impl {...props} toolbar={toolbar} />
 }

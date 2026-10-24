@@ -5,6 +5,7 @@
   "runtime": "sql",
   "database": "school",
   "title": "SELECT and columns",
+  "ar": { "title": "SELECT والأعمدة" },
   "grade": 9,
   "story": "The school office keeps every student's details in a database. SQL is the language we use to ask the database questions. Look at the Database panel on the right to see the tables.",
   "starter": "-- Write your SQL below\n",

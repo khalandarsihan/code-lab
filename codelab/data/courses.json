@@ -9,7 +9,13 @@
     "accent_color": "blue",
     "estimated_hours": 3,
     "sequence": 1,
-    "tracks": ["python"]
+    "tracks": [
+      "python"
+    ],
+    "ar": {
+      "title": "أساسيات بايثون",
+      "description": "الطباعة والمتغيّرات والإدخال والحلقات: اكتب برامجك الحقيقية الأولى وشاهدها تعمل فوراً."
+    }
   },
   {
     "slug": "html-css-basics",
@@ -21,7 +27,13 @@
     "accent_color": "orange",
     "estimated_hours": 3,
     "sequence": 2,
-    "tracks": ["html-css"]
+    "tracks": [
+      "html-css"
+    ],
+    "ar": {
+      "title": "أساسيات HTML وCSS",
+      "description": "ابنِ صفحة ويب خاصة بك ونسّقها: عناوين وألوان وخطوط وصور وروابط وصناديق."
+    }
   },
   {
     "slug": "sql-fundamentals",
@@ -33,6 +45,12 @@
     "accent_color": "teal",
     "estimated_hours": 6,
     "sequence": 3,
-    "tracks": ["sql"]
+    "tracks": [
+      "sql"
+    ],
+    "ar": {
+      "title": "أساسيات SQL",
+      "description": "اطرح أسئلة على قواعد بيانات حقيقية للمدرسة والكريكيت: SELECT وWHERE والربط والتجميع وتعديل البيانات."
+    }
   }
 ]

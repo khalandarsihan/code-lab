@@ -16,7 +16,8 @@
   "accent_color",
   "estimated_hours",
   "section_about",
-  "description"
+  "description",
+  "translations"
  ],
  "fields": [
   {
@@ -104,6 +105,13 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description"
+  },
+  {
+   "description": "Optional translations as JSON, for example {\"ar\": {\"title\": \"...\"}}. Missing text falls back to English.",
+   "fieldname": "translations",
+   "fieldtype": "Code",
+   "label": "Translations",
+   "options": "JSON"
   }
  ],
  "index_web_pages_for_search": 0,

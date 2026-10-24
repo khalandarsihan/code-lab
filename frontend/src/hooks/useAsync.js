@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
+import i18n from '../i18n/index.js'
 
 /** A readable sentence for a failed request (see adapters/frappe/api.js for the kinds). */
-export function errorText(e) {
-  if (e?.kind === 'network') return "We couldn't reach the server. Check your internet connection."
-  if (e?.kind === 'retry') return 'The server had a problem. Please try again in a moment.'
-  return e?.message || 'Something went wrong.'
+export function errorText(e, t = i18n.t.bind(i18n)) {
+  if (e?.kind === 'network') return t('errors.network')
+  if (e?.kind === 'retry') return t('errors.server')
+  return e?.message || t('errors.generic')
 }
 
 /**

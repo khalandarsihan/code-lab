@@ -1,4 +1,5 @@
 // Searching, filtering and grouping the course catalogue. Plain functions.
+import { plainT } from '../i18n/plain.js'
 
 /** "Grades 6-8" -> 6 (so bands sort by where they start); no number -> last. */
 export function bandOrder(band) {
@@ -6,10 +7,10 @@ export function bandOrder(band) {
   return n ? Number(n[0]) : Number.POSITIVE_INFINITY
 }
 
-export const bandLabel = (band) => band || 'Other courses'
+export const bandLabel = (band, t = plainT) => band || t('courses.otherCourses')
 
 /** [{ band, label, courses }] sorted by grade band, courses keep their own order inside each band. */
-export function groupByGradeBand(courses) {
+export function groupByGradeBand(courses, t = plainT) {
   const groups = new Map()
   for (const c of courses) {
     const key = c.gradeBand ?? ''
@@ -18,7 +19,7 @@ export function groupByGradeBand(courses) {
   }
   return [...groups.entries()]
     .sort(([a], [b]) => bandOrder(a) - bandOrder(b) || a.localeCompare(b))
-    .map(([band, list]) => ({ band, label: bandLabel(band), courses: list }))
+    .map(([band, list]) => ({ band, label: bandLabel(band, t), courses: list }))
 }
 
 /** Categories that exist, in the order they first appear, with how many courses each has. */

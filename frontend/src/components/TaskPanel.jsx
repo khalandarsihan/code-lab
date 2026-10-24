@@ -1,5 +1,8 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Markup from './Markup.jsx'
+import Badge from '../ui/Badge.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
 
 export default function TaskPanel({
@@ -7,6 +10,7 @@ export default function TaskPanel({
   onCheck, onPrev, onNext, onRevealHint, onUseSolution, onSolutionViewed, onRevealSolution, saveState,
   lessonComplete, nextLesson, onOpenLesson, onOpenLessons, onBackToCourse,
 }) {
+  const { t } = useTranslation()
   const [confirmSolution, setConfirmSolution] = useState(false)
   const [solution, setSolution] = useState(null) // text/object once revealed; the server only sends it on request
   const [solutionError, setSolutionError] = useState(null)
@@ -29,25 +33,26 @@ export default function TaskPanel({
     : Object.entries(solution).filter(([, v]) => v.trim()).map(([k, v]) => `/* ${k.toUpperCase()} */\n${v}`).join('\n')
 
   return (
-    <section className="task-panel" aria-label="Task guide">
+    <section className="task-panel" aria-label={t('lab.taskGuide')}>
       <div className="task-scroll">
         {taskIndex === 0 && lesson.story && <div className="story"><Markup text={lesson.story} /></div>}
 
         <h2 ref={headingRef} tabIndex={-1} className="task-heading">
-          Task {taskIndex + 1}
-          {passed && <span className="badge-pass"> ✓ Done</span>}
+          {t('lab.task', { number: taskIndex + 1 })}
+          {passed && <span className="badge-pass"> {t('lab.done')}</span>}
         </h2>
-        <div className="instruction"><Markup text={task.instruction} /></div>
+        <div className="instruction" {...(task.translated === false ? { lang: 'en', dir: 'ltr' } : {})}><Markup text={task.instruction} /></div>
+        {task.translated === false && <p className="english-only"><Badge tone="neutral">{t('lab.englishOnly')}</Badge></p>}
 
         {task.example && (
           <div className="example">
-            <div className="example-label">Example</div>
+            <div className="example-label">{t('lab.example')}</div>
             <pre><code>{task.example}</code></pre>
           </div>
         )}
 
         <button className="btn btn-primary btn-big" onClick={onCheck} disabled={checking}>
-          {checking ? 'Checking…' : 'Check my work'}
+          {checking ? t('lab.checking') : t('lab.check')}
         </button>
         <SaveNote state={saveState} />
 
@@ -55,14 +60,14 @@ export default function TaskPanel({
           {results && (
             <div className={`results ${allPass ? 'results-pass' : 'results-fail'}`}>
               <div className="results-title">
-                {allPass ? '🎉 Great job! Everything passed.' : `${results.filter((r) => r.pass).length} of ${results.length} checks passed`}
+                {allPass ? t('lab.allPassed') : t('lab.checksPassed', { passed: results.filter((r) => r.pass).length, total: results.length })}
               </div>
               <ul>
                 {results.map((r, i) => (
                   <li key={i} className={r.pass ? 'pass' : 'fail'}>
                     <span className="mark" aria-hidden="true">{r.pass ? '✓' : '✗'}</span>
                     <span>
-                      <span className="sr-only">{r.pass ? 'Passed: ' : 'Not yet: '}</span>
+                      <span className="sr-only">{r.pass ? t('lab.passed') : t('lab.notYet')}</span>
                       {r.label}
                       {!r.pass && r.hint && <span className="result-hint">{r.hint}</span>}
                       {!r.pass && r.detail && <span className="result-detail">{r.detail}</span>}
@@ -70,30 +75,30 @@ export default function TaskPanel({
                   </li>
                 ))}
               </ul>
-              {!allPass && outcome.runError && <div className="note-error">Your code had a problem: {outcome.runError}</div>}
+              {!allPass && outcome.runError && <div className="note-error">{t('lab.codeProblem', { message: outcome.runError })}</div>}
             </div>
           )}
         </div>
 
         <div className="help">
           {task.hints?.slice(0, hintsShown).map((h, i) => (
-            <div key={i} className="hint"><strong>Hint {i + 1}:</strong> <Markup text={h} /></div>
+            <div key={i} className="hint"><strong>{t('lab.hint', { number: i + 1 })}</strong> <Markup text={h} /></div>
           ))}
           <div className="help-actions">
             {task.hints && hintsShown < task.hints.length && (
               <button className="btn" onClick={() => onRevealHint(hintsShown + 1)}>
-                💡 {hintsShown === 0 ? 'Show a hint' : 'Show another hint'}
+                💡 {hintsShown === 0 ? t('lab.showHint') : t('lab.showAnotherHint')}
               </button>
             )}
-            <button className="btn" onClick={() => setConfirmSolution(true)}>Show solution</button>
+            <button className="btn" onClick={() => setConfirmSolution(true)}>{t('lab.showSolution')}</button>
           </div>
           {solutionError && <div className="note-error" role="alert">{solutionError}</div>}
           {solution != null && (
             <div className="solution">
-              <div className="example-label">Solution</div>
+              <div className="example-label">{t('lab.solution')}</div>
               <pre><code>{solutionText}</code></pre>
               <button className="btn" onClick={() => onUseSolution(solution)}>
-                Put this in my {isCode ? 'editor' : 'editors'}
+                {isCode ? t('lab.putInEditor') : t('lab.putInEditors')}
               </button>
             </div>
           )}
@@ -101,34 +106,34 @@ export default function TaskPanel({
 
         {lessonComplete && isLast && (
           <div className="lesson-done">
-            <h3>🏆 Lesson complete!</h3>
+            <h3>{t('lab.lessonComplete')}</h3>
             <div className="help-actions">
-              {nextLesson && <button className="btn btn-primary" onClick={() => onOpenLesson(nextLesson)}>Next lesson</button>}
-              {!nextLesson && onBackToCourse && <button className="btn btn-primary" onClick={onBackToCourse}>Back to course</button>}
-              <button className="btn" onClick={onOpenLessons}>Choose a lesson</button>
+              {nextLesson && <button className="btn btn-primary" onClick={() => onOpenLesson(nextLesson)}>{t('lab.nextLessonBtn')}</button>}
+              {!nextLesson && onBackToCourse && <button className="btn btn-primary" onClick={onBackToCourse}>{t('lab.backToCourse')}</button>}
+              <button className="btn" onClick={onOpenLessons}>{t('lab.chooseLesson')}</button>
             </div>
           </div>
         )}
       </div>
 
-      <nav className="task-nav" aria-label="Task navigation">
-        <button className="btn" onClick={onPrev} disabled={taskIndex === 0}>← Previous</button>
+      <nav className="task-nav" aria-label={t('lab.taskNav')}>
+        <button className="btn" onClick={onPrev} disabled={taskIndex === 0}><ChevronLeft size={16} aria-hidden="true" className="ds-icon-flip" /> {t('common.previous')}</button>
         <button
           className="btn btn-primary"
           onClick={onNext}
           disabled={!passed || isLast}
-          title={!passed ? 'Pass the checks to unlock the next task' : undefined}
+          title={!passed ? t('lab.nextLocked') : undefined}
         >
-          {!passed ? '🔒 Next' : 'Next →'}
+          {!passed ? t('lab.lockedNext') : <>{t('common.next')} <ChevronRight size={16} aria-hidden="true" className="ds-icon-flip" /></>}
         </button>
       </nav>
 
       {confirmSolution && (
         <ConfirmDialog
-          title="Show the solution?"
-          message="Try the hints first. The solution will show you the answer for this task."
-          confirmLabel="Show solution"
-          cancelLabel="Keep trying"
+          title={t('lab.solutionTitle')}
+          message={t('lab.solutionMessage')}
+          confirmLabel={t('lab.showSolution')}
+          cancelLabel={t('lab.keepTrying')}
           onCancel={() => setConfirmSolution(false)}
           onConfirm={async () => {
             setConfirmSolution(false)
@@ -137,7 +142,7 @@ export default function TaskPanel({
               setSolution(await onRevealSolution())
               onSolutionViewed()
             } catch (e) {
-              setSolutionError(e.message || 'The solution could not be loaded.')
+              setSolutionError(e.message || t('lab.solutionError'))
             }
           }}
         />
@@ -148,12 +153,13 @@ export default function TaskPanel({
 
 /** "Saved" / "Saving…" / "Not saved yet" note under the Check button (only used when a server stores attempts). */
 function SaveNote({ state }) {
+  const { t } = useTranslation()
   if (!state || state.status === 'idle') return null
   const text = {
-    saving: 'Saving…',
-    saved: '✓ Saved',
-    queued: `Not saved yet - we will keep trying${state.pending > 1 ? ` (${state.pending} waiting)` : ''}`,
-    error: state.message || 'This could not be saved.',
+    saving: t('lab.saving'),
+    saved: t('lab.saved'),
+    queued: state.pending > 1 ? t('lab.queuedMany', { count: state.pending }) : t('lab.queued'),
+    error: state.message || t('lab.saveError'),
   }[state.status]
   return (
     <div className={`save-note save-${state.status}`} role="status" aria-live="polite">

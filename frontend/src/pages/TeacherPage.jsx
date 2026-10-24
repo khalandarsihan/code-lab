@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { ExternalLink, GraduationCap, Search } from 'lucide-react'
 import { useState } from 'react'
 import { listClasses } from '../adapters/courseAdapter.js'
@@ -16,7 +17,8 @@ import './pages.css'
 import '../teacher/teacher.css'
 
 export default function TeacherPage() {
-  usePageTitle('Teacher home')
+  const { t } = useTranslation()
+  usePageTitle(t('teacherHome.title'))
   const { session } = useAuth()
   const desk = deskLink(session)
   const { status, data: classes, error, reload } = useAsync(listClasses)
@@ -28,18 +30,18 @@ export default function TeacherPage() {
     <div className="page">
       <header className="teacher-head">
         <div>
-          <h1>Hello, {session.fullName}</h1>
-          <p className="muted">Here is how your classes are getting on.</p>
+          <h1>{t('teacherHome.hello', { name: session.fullName })}</h1>
+          <p className="muted">{t('teacherHome.intro')}</p>
         </div>
-        {desk && <a className="ds-link teacher-desk" href={desk}><ExternalLink size={16} aria-hidden="true" /> Open the Frappe desk</a>}
+        {desk && <a className="ds-link teacher-desk" href={desk}><ExternalLink size={16} aria-hidden="true" /> {t('teacherHome.openDesk')}</a>}
       </header>
 
-      {status === 'loading' && <div role="status" aria-label="Loading your classes" aria-busy="true"><Card padding="md"><Skeleton width="30%" height={26} /><br /><Skeleton height={120} /></Card></div>}
+      {status === 'loading' && <div role="status" aria-label={t('teacherHome.loadingClasses')} aria-busy="true"><Card padding="md"><Skeleton width="30%" height={26} /><br /><Skeleton height={120} /></Card></div>}
       {status === 'error' && <ErrorState message={errorText(error)} onRetry={reload} />}
       {status === 'ready' && classes.length === 0 && (
         <Card>
-          <EmptyState icon={<GraduationCap size={28} />} title="You have no classes yet">
-            An administrator creates your classes and adds the students. When that is done they will show up here.
+          <EmptyState icon={<GraduationCap size={28} />} title={t('teacherHome.noClassesTitle')}>
+            {t('teacherHome.noClasses')}
           </EmptyState>
         </Card>
       )}
@@ -48,13 +50,13 @@ export default function TeacherPage() {
           <div className="teacher-tools">
             <div className="search-box">
               <Search size={18} aria-hidden="true" />
-              <label htmlFor="student-search" className="ds-sr-only">Search students</label>
-              <input id="student-search" type="search" placeholder="Search students" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
+              <label htmlFor="student-search" className="ds-sr-only">{t('teacherHome.searchStudents')}</label>
+              <input id="student-search" type="search" placeholder={t('teacherHome.searchStudents')} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
             </div>
             <label className="sort-box">
-              <span>Sort by</span>
+              <span>{t('teacherHome.sortBy')}</span>
               <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                {SORTS.map((s) => <option key={s.id} value={s.id}>{t(s.labelKey)}</option>)}
               </select>
             </label>
           </div>

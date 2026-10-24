@@ -2,9 +2,9 @@
 import { parseServerDate } from './format.js'
 
 export const SORTS = [
-  { id: 'name', label: 'Name' },
-  { id: 'completion', label: 'Completion (highest first)' },
-  { id: 'active', label: 'Last active (latest first)' },
+  { id: 'name', label: 'Name', labelKey: 'teacherHome.sortName' },
+  { id: 'completion', label: 'Completion (highest first)', labelKey: 'teacherHome.sortCompletion' },
+  { id: 'active', label: 'Last active (latest first)', labelKey: 'teacherHome.sortActive' },
 ]
 
 /** Students whose name or email contains every word of the query. */
@@ -39,5 +39,5 @@ export function codeBlocks(runtime, code) {
       /* not JSON: show it as it is */
     }
   }
-  return [{ label: runtime === 'sql' ? 'SQL' : runtime === 'web' ? 'Code' : 'Python', text: code }]
+  return [{ label: runtime === 'sql' ? 'SQL' : runtime === 'web' ? 'Code' : 'Python', text: code }] // names of languages: not translated
 }

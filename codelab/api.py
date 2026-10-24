@@ -25,6 +25,7 @@ from codelab.guards import text_arg as _text
 from codelab.install import STUDENT_ROLE, TEACHER_ROLE
 from codelab.lessons import decode_code, loads, split_skills, sql_replay
 from codelab.permissions import ADMIN_ROLE, is_admin, is_teacher, student_ids_taught_by
+from codelab.translations_util import has_translation, pick, request_language
 
 
 # ---------------------------------------------------------------------------
@@ -122,7 +123,23 @@ def get_session():
 		"roles": sorted(roles & {STUDENT_ROLE, TEACHER_ROLE, ADMIN_ROLE}),
 		"role": _role_of(user),
 		"image": frappe.db.get_value("User", user, "user_image") or None,
+		"language": frappe.db.get_value("User", user, "language") or None,
 	}
+
+
+LANGUAGES = ("en", "ar")
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def set_language(language):
+	"""Remember the current user's language on their Frappe User (so server messages and lesson text follow it)."""
+	user = _require_user()
+	language = _text(language, "language", 10).lower()
+	if language not in LANGUAGES:
+		raise InvalidAttempt(_("That language is not available."))
+	frappe.db.set_value("User", user, "language", language)
+	frappe.local.lang = language
+	return {"language": language}
 
 
 # ---------------------------------------------------------------------------
@@ -169,8 +186,10 @@ def list_lessons(track=None):
 	lessons = frappe.get_all(
 		"Lab Lesson",
 		filters=filters,
-		fields=["name", "track", "course", "title", "grade", "runtime", "sequence", "skills"],
+		fields=["name", "track", "course", "title", "grade", "runtime", "sequence", "skills", "translations"],
 	)
+	for lesson in lessons:
+		lesson.title = pick(lesson.translations, "title", lesson.title)
 	tracks = {t.name: t for t in frappe.get_all("Lab Track", fields=["name", "title", "sequence"])}
 	task_counts = dict(frappe.db.sql("select parent, count(*) from `tabLab Task` where parenttype = 'Lab Lesson' group by parent"))
 	lessons.sort(key=lambda row: (tracks[row.track].sequence or 0, row.sequence or 0, row.name))
@@ -203,14 +222,14 @@ def get_lesson(lesson_id):
 	lesson = frappe.db.get_value(
 		"Lab Lesson",
 		lesson_id,
-		["name", "track", "course", "title", "grade", "runtime", "database", "story", "starter", "skills"],
+		["name", "track", "course", "title", "grade", "runtime", "database", "story", "starter", "skills", "translations"],
 		as_dict=True,
 	)
 	runtime = lesson.runtime
 	rows = frappe.get_all(
 		"Lab Task",
 		filters={"parent": lesson_id, "parenttype": "Lab Lesson", "parentfield": "tasks"},
-		fields=["name", "task_id", "sequence", "instruction", "example", "hints", "starter", "tests", "skills"],
+		fields=["name", "task_id", "sequence", "instruction", "example", "hints", "starter", "tests", "skills", "translations"],
 		order_by="sequence asc, idx asc",
 	)
 
@@ -228,10 +247,13 @@ def get_lesson(lesson_id):
 	for row in rows:
 		task = {
 			"id": row.task_id,
-			"instruction": row.instruction,
-			"hints": loads(row.hints, []),
+			"instruction": pick(row.translations, "instruction", row.instruction),
+			"hints": pick(row.translations, "hints", loads(row.hints, [])),
 			"tests": loads(row.tests, []),
 		}
+		if request_language():
+			# English-only text is flagged so the app can say so.
+			task["translated"] = has_translation(row.translations, "instruction")
 		if row.example:
 			task["example"] = row.example
 		if row.starter:
@@ -249,9 +271,9 @@ def get_lesson(lesson_id):
 		"track": frappe.db.get_value("Lab Track", lesson.track, "title"),
 		"course": lesson.course,
 		"runtime": runtime,
-		"title": lesson.title,
+		"title": pick(lesson.translations, "title", lesson.title),
 		"grade": lesson.grade,
-		"story": lesson.story or "",
+		"story": pick(lesson.translations, "story", lesson.story or ""),
 		"starter": decode_code(runtime, lesson.starter),
 		"tasks": tasks,
 	}
@@ -441,14 +463,15 @@ def reveal_solution(lesson_id, task_id):
 # ---------------------------------------------------------------------------
 COURSE_FIELDS = [
 	"name", "title", "description", "grade_band", "category", "icon", "accent_color", "estimated_hours", "sequence",
+	"translations",
 ]  # fmt: skip
 
 
 def _course_dict(course) -> dict:
 	return {
 		"slug": course.name,
-		"title": course.title,
-		"description": course.description or "",
+		"title": pick(course.translations, "title", course.title),
+		"description": pick(course.translations, "description", course.description or ""),
 		"grade_band": course.grade_band or "",
 		"category": course.category,
 		"icon": course.icon,
@@ -475,10 +498,11 @@ def _published_catalog(course_slug=None):
 	lessons = frappe.get_all(
 		"Lab Lesson",
 		filters={"is_published": 1, "course": ["in", [c.name for c in courses]]},
-		fields=["name", "title", "course", "grade", "runtime", "sequence", "sequence_in_course"],
+		fields=["name", "title", "course", "grade", "runtime", "sequence", "sequence_in_course", "translations"],
 	)
 	by_course = {}
 	for lesson in lessons:
+		lesson.title = pick(lesson.translations, "title", lesson.title)
 		by_course.setdefault(lesson.course, []).append(lesson)
 	return courses, by_course, _task_counts()
 

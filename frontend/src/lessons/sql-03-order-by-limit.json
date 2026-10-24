@@ -5,6 +5,7 @@
   "runtime": "sql",
   "database": "school",
   "title": "ORDER BY and LIMIT",
+  "ar": { "title": "ORDER BY وLIMIT" },
   "grade": 9,
   "story": "Which students are the youngest? Who comes first in the register? `ORDER BY` sorts the rows, and `LIMIT` keeps only the first few.",
   "starter": "-- Write your SQL below\n",

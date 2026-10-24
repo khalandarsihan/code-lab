@@ -4,6 +4,7 @@
   "course": "python-basics",
   "runtime": "python",
   "title": "Loops: multiplication tables",
+  "ar": { "title": "الحلقات التكرارية: جداول الضرب" },
   "grade": 8,
   "story": "Writing a multiplication table by hand takes ages. A loop tells Python to repeat work, so one short program can write a whole table!",
   "starter": "# Type your code below.\n",

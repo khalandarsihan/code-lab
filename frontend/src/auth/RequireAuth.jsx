@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext.jsx'
 import { decide } from './routing.js'
@@ -17,6 +18,7 @@ function FullPage({ children }) {
  * wait, show the page, send the visitor somewhere else, or explain why nothing can be shown.
  */
 export default function RequireAuth() {
+  const { t } = useTranslation()
   const { status, session, error, refresh, logout } = useAuth()
   const { pathname, search } = useLocation()
   const decision = decide({ status, session, pathname, search })
@@ -28,27 +30,25 @@ export default function RequireAuth() {
       return (
         <FullPage>
           <p role="status" className="auth-wait">
-            <Spinner size={22} /> Loading…
+            <Spinner size={22} /> {t('auth.loading')}
           </p>
         </FullPage>
       )
     case 'denied':
       return (
         <FullPage>
-          <h1>No access yet</h1>
-          <p>
-            You are signed in, but this account has not been set up for Code Lab. Ask your teacher or administrator to add you.
-          </p>
+          <h1>{t('auth.noAccessTitle')}</h1>
+          <p>{t('auth.noAccess')}</p>
           {error && <p className="auth-detail">{error}</p>}
-          <Button variant="primary" onClick={logout}>Sign out</Button>
+          <Button variant="primary" onClick={logout}>{t('auth.signOut')}</Button>
         </FullPage>
       )
     case 'error':
       return (
         <FullPage>
-          <h1>We can't reach Code Lab</h1>
+          <h1>{t('auth.cantReach')}</h1>
           <p role="alert">{error}</p>
-          <Button variant="primary" onClick={refresh}>Try again</Button>
+          <Button variant="primary" onClick={refresh}>{t('ui.tryAgain')}</Button>
         </FullPage>
       )
     default:

@@ -18,6 +18,7 @@ from codelab.exceptions import InvalidAttempt
 from codelab.guards import require_teacher, text_arg
 from codelab.lessons import decode_code, loads
 from codelab.permissions import is_admin
+from codelab.translations_util import pick
 
 TEST_FIELDS = (
 	"title", "instructions", "course", "start_datetime", "end_datetime", "duration_minutes", "allow_hints",
@@ -654,13 +655,13 @@ def browse_course_tasks(course=None):
 	filters = {"is_published": 1}
 	if course:
 		filters["name"] = text_arg(course, "course", 140)
-	courses = frappe.get_all("Lab Course", filters=filters, fields=["name", "title", "icon", "accent_color"], order_by="sequence asc, title asc")
+	courses = frappe.get_all("Lab Course", filters=filters, fields=["name", "title", "icon", "accent_color", "translations"], order_by="sequence asc, title asc")
 	out = []
 	for c in courses:
 		lessons = frappe.get_all(
 			"Lab Lesson",
 			filters={"course": c.name, "is_published": 1},
-			fields=["name", "title", "runtime"],
+			fields=["name", "title", "runtime", "translations"],
 			order_by="sequence_in_course asc, sequence asc",
 		)
 		entries = []
@@ -674,7 +675,7 @@ def browse_course_tasks(course=None):
 			entries.append(
 				{
 					"id": lesson.name,
-					"title": lesson.title,
+					"title": pick(lesson.translations, "title", lesson.title),
 					"runtime": lesson.runtime,
 					"tasks": [
 						{
@@ -689,5 +690,5 @@ def browse_course_tasks(course=None):
 					],
 				}
 			)
-		out.append({"slug": c.name, "title": c.title, "icon": c.icon, "accent_color": c.accent_color, "lessons": entries})
+		out.append({"slug": c.name, "title": pick(c.translations, "title", c.title), "icon": c.icon, "accent_color": c.accent_color, "lessons": entries})
 	return out

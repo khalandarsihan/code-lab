@@ -5,6 +5,7 @@
   "runtime": "sql",
   "database": "cricket",
   "title": "WHERE and comparison operators",
+  "ar": { "title": "WHERE وعوامل المقارنة" },
   "grade": 9,
   "story": "Our cricket league has six teams. Use `WHERE` to pick only the rows you want, like picking only the bowlers from a squad. Open the Database panel to see the cricket tables.",
   "starter": "-- Write your SQL below\n",

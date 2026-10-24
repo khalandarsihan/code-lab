@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLesson } from '../hooks/useLesson.js'
 import { useProgress } from '../hooks/useProgress.js'
@@ -24,6 +25,7 @@ export default function LabPage() {
 }
 
 function Lab() {
+  const { t } = useTranslation()
   const { slug, lessonId } = useParams() // /course/:slug/lesson/:lessonId
   const navigate = useNavigate()
   const { course, catalog, lesson, error, nextLesson, prevLesson } = useLesson(slug, lessonId)
@@ -135,13 +137,13 @@ function Lab() {
   }
 
   if (error) return <div className="page-message" role="alert">{error}</div>
-  if (!lesson || !task || code == null || !progress) return <div className="page-message">Loading lesson…</div>
+  if (!lesson || !task || code == null || !progress) return <div className="page-message">{t('lab.loading')}</div>
 
   const passedCount = lesson.tasks.filter((t) => progress.tasks[t.id]?.status === 'passed').length
 
   return (
     <div className="lab">
-      <a className="skip-link" href="#workspace">Skip to the workspace</a>
+      <a className="skip-link" href="#workspace">{t('lab.skip')}</a>
       <LabTopBar
         course={course}
         lesson={lesson}
@@ -193,10 +195,10 @@ function Lab() {
       )}
       {confirmReset && (
         <ConfirmDialog
-          title="Start this lesson's code again?"
-          message="Your code will go back to how this lesson started. Your finished tasks stay finished."
-          confirmLabel="Reset my code"
-          cancelLabel="Keep my code"
+          title={t('lab.resetTitle')}
+          message={t('lab.resetMessage')}
+          confirmLabel={t('lab.resetConfirm')}
+          cancelLabel={t('lab.resetCancel')}
           onConfirm={doReset}
           onCancel={() => setConfirmReset(false)}
         />

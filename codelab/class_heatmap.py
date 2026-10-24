@@ -7,6 +7,7 @@ from codelab import heatmap
 from codelab.exceptions import InvalidAttempt
 from codelab.guards import require_teacher, text_arg
 from codelab.permissions import is_admin
+from codelab.translations_util import pick
 
 
 def _own_class(user: str, class_name) -> frappe._dict:
@@ -33,7 +34,7 @@ def _course_tasks(course: str) -> list[dict]:
 	lessons = frappe.get_all(
 		"Lab Lesson",
 		filters={"course": course, "is_published": 1},
-		fields=["name", "title", "runtime"],
+		fields=["name", "title", "runtime", "translations"],
 		order_by="sequence_in_course asc, sequence asc",
 	)
 	tasks = []
@@ -42,7 +43,7 @@ def _course_tasks(course: str) -> list[dict]:
 			"select task_id, sequence from `tabLab Task` where parenttype = 'Lab Lesson' and parent = %s order by sequence, idx",
 			(lesson.name,),
 		):
-			tasks.append({"lesson": lesson.name, "lesson_title": lesson.title, "runtime": lesson.runtime, "task_id": task_id, "number": sequence})
+			tasks.append({"lesson": lesson.name, "lesson_title": pick(lesson.translations, "title", lesson.title), "runtime": lesson.runtime, "task_id": task_id, "number": sequence})
 	return tasks
 
 

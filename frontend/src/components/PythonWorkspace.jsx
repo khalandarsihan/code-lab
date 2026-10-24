@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import CodeEditor from './CodeEditor.jsx'
 
 const usesInput = (code) => /\binput\s*\(/.test(code)
 
 export default function PythonWorkspace({ code, onCodeChange, runner, toolbar }) {
+  const { t } = useTranslation()
   const [stdin, setStdin] = useState('')
   const { status, running, lastRun, run } = runner
   const loading = status === 'loading'
@@ -12,35 +14,35 @@ export default function PythonWorkspace({ code, onCodeChange, runner, toolbar })
   return (
     <div className="workspace">
       {toolbar}
-      <div className="editor-pane" role="group" aria-label="Python editor">
-        <CodeEditor language="python" value={code} onChange={onCodeChange} label="Python code editor" />
+      <div className="editor-pane" role="group" aria-label={t('lab.pythonEditor')}>
+        <CodeEditor language="python" value={code} onChange={onCodeChange} label={t('lab.pythonCode')} />
       </div>
       <div className="run-row">
         <button className="btn btn-run" onClick={() => run(code, { stdin })} disabled={running || loading}>
-          {running ? 'Running…' : '▶ Run'}
+          {running ? t('lab.running') : t('lab.run')}
         </button>
-        {loading && <span className="status-note">⏳ Loading Python (first time only)…</span>}
-        <span className="tab-tip">Tip: press Esc, then Tab, to leave the editor.</span>
+        {loading && <span className="status-note">{t('lab.loadingPython')}</span>}
+        <span className="tab-tip">{t('lab.escTip')}</span>
       </div>
       {usesInput(code) && (
         <div className="stdin-box">
-          <label htmlFor="stdin">Program input</label>
+          <label htmlFor="stdin">{t('lab.programInput')}</label>
           <textarea
             id="stdin"
             rows={3}
             value={stdin}
             onChange={(e) => setStdin(e.target.value)}
-            placeholder={'One line for each input() in your program,\nfor example:\nAsha\n40'}
+            placeholder={t('lab.inputPlaceholder')}
           />
           <p className="stdin-help">
-            Your program asks for typing with <code>input()</code>. Type the answers here first, one per line, then press Run.
+            {t('lab.inputHelp')}
           </p>
         </div>
       )}
-      <div className="console" role="region" aria-label="Output" aria-live="polite">
-        <div className="console-title">Output</div>
+      <div className="console" role="region" aria-label={t('lab.output')} aria-live="polite">
+        <div className="console-title">{t('lab.output')}</div>
         {lastRun?.timedOut && (
-          <div className="console-error">Your program ran too long - check for a loop that never ends</div>
+          <div className="console-error">{t('lab.ranTooLong')}</div>
         )}
         {text && (
           <pre className="console-text">
@@ -51,12 +53,12 @@ export default function PythonWorkspace({ code, onCodeChange, runner, toolbar })
         )}
         {lastRun?.error && (
           <div className="console-error">
-            {lastRun.error.line ? `Line ${lastRun.error.line}: ` : ''}{lastRun.error.message}
+            {lastRun.error.line ? t('lab.errorLine', { line: lastRun.error.line, message: lastRun.error.message }) : lastRun.error.message}
           </div>
         )}
-        {!lastRun && <div className="console-empty">Press Run to see what your program prints.</div>}
+        {!lastRun && <div className="console-empty">{t('lab.pressRun')}</div>}
         {lastRun && !text && !lastRun.error && !lastRun.timedOut && (
-          <div className="console-empty">Your program finished without printing anything.</div>
+          <div className="console-empty">{t('lab.noOutput')}</div>
         )}
       </div>
     </div>

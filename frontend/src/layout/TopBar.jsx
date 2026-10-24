@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { BookOpen, ClipboardList, GraduationCap, Home } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
@@ -7,19 +8,20 @@ import UserMenu from './UserMenu.jsx'
 
 /** Logo and app name, Home, Courses (and Teacher for teachers), and the user menu. */
 export default function TopBar() {
+  const { t } = useTranslation()
   const { session } = useAuth()
   const teacher = !session.local && isTeacherRole(session.role)
   return (
     <header className="app-topbar">
       <div className="app-topbar-inner">
-        <Link to={session.local ? '/home' : roleHome(session.role)} className="app-brand" aria-label="Code Lab home">
+        <Link to={session.local ? '/home' : roleHome(session.role)} className="app-brand" aria-label={t('nav.brand')}>
           <Logo />
         </Link>
-        <nav aria-label="Main" className="app-nav">
-          <NavLink to="/home"><Home size={18} aria-hidden="true" /><span>Home</span></NavLink>
-          <NavLink to="/courses"><BookOpen size={18} aria-hidden="true" /><span>Courses</span></NavLink>
-          {teacher && <NavLink to="/teacher" end><GraduationCap size={18} aria-hidden="true" /><span>Teacher</span></NavLink>}
-          {teacher && <NavLink to="/teacher/tests"><ClipboardList size={18} aria-hidden="true" /><span>Tests</span></NavLink>}
+        <nav aria-label={t('nav.main')} className="app-nav">
+          <NavLink to="/home"><Home size={18} aria-hidden="true" /><span>{t('nav.home')}</span></NavLink>
+          <NavLink to="/courses"><BookOpen size={18} aria-hidden="true" /><span>{t('nav.courses')}</span></NavLink>
+          {teacher && <NavLink to="/teacher" end><GraduationCap size={18} aria-hidden="true" /><span>{t('nav.teacher')}</span></NavLink>}
+          {teacher && <NavLink to="/teacher/tests"><ClipboardList size={18} aria-hidden="true" /><span>{t('nav.tests')}</span></NavLink>}
         </nav>
         <UserMenu />
       </div>

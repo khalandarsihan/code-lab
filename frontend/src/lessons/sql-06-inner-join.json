@@ -5,6 +5,7 @@
   "runtime": "sql",
   "database": "school",
   "title": "INNER JOIN",
+  "ar": { "title": "INNER JOIN" },
   "grade": 10,
   "story": "A student's class name is stored in a different table. A `JOIN` connects two tables using a matching column: the foreign key. Look for the `FK` marks in the Database panel.",
   "starter": "-- Write your SQL below\n",

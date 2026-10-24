@@ -5,4 +5,3 @@
 .lab-lesson-nav { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 .lab-lesson-nav .btn { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 0; text-decoration: none; }
 .lab-lesson-nav .btn-primary { color: var(--brand-ink); }
-[dir='rtl'] .ds-icon-flip { transform: scaleX(-1); }

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import LanguageSwitcher from '../i18n/LanguageSwitcher.jsx'
 import { useRef, useState } from 'react'
 import { ArrowLeft, Eye, EyeOff, LogIn, Sparkles, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext.jsx'
@@ -11,7 +13,8 @@ import TextField from '../ui/TextField.jsx'
 import './login.css'
 
 export default function LoginPage() {
-  usePageTitle('Sign in')
+  const { t } = useTranslation()
+  usePageTitle(t('login.title'))
   const { login } = useAuth()
   const [usr, setUsr] = useState('')
   const [pwd, setPwd] = useState('')
@@ -25,7 +28,7 @@ export default function LoginPage() {
   async function onSubmit(e) {
     e.preventDefault()
     if (busy) return
-    const errors = validateLogin({ usr, pwd })
+    const errors = validateLogin({ usr, pwd }, t)
     setFieldErrors(errors)
     setFormError(null)
     if (errors.usr) return usrRef.current?.focus()
@@ -35,7 +38,7 @@ export default function LoginPage() {
     try {
       await login(usr.trim(), pwd) // on success the route guard moves us on
     } catch (err) {
-      setFormError(loginErrorMessage(err))
+      setFormError(loginErrorMessage(err, t))
       setBusy(false)
       pwdRef.current?.select()
     }
@@ -46,30 +49,31 @@ export default function LoginPage() {
       <aside className="login-brand" aria-hidden="true">
         <Logo inverse />
         <div className="login-brand-body">
-          <h2>Learn to code, one small task at a time.</h2>
-          <p>Write real Python, HTML, CSS and SQL right in your browser and see the result straight away.</p>
+          <h2>{t('login.brandHeading')}</h2>
+          <p>{t('login.brandText')}</p>
           <div className="login-demo">
             <div className="login-demo-bar"><span /><span /><span /></div>
             <pre>{`for i in range(1, 4):\n    print("Hello", i)`}</pre>
-            <div className="login-demo-pass"><CheckCircle2 size={18} /> All checks passed</div>
+            <div className="login-demo-pass"><CheckCircle2 size={18} /> {t('login.demoPass')}</div>
           </div>
         </div>
-        <p className="login-brand-foot"><Sparkles size={16} /> Practice a little every day to build your streak.</p>
+        <p className="login-brand-foot"><Sparkles size={16} /> {t('login.brandFoot')}</p>
       </aside>
 
       <main className="login-panel">
         <a className="login-back" href={links.siteHome}>
-          <ArrowLeft size={16} aria-hidden="true" className="ds-icon-flip" /> Back to the home page
+          <ArrowLeft size={16} aria-hidden="true" className="ds-icon-flip" /> {t('login.back')}
         </a>
         <div className="login-card">
           <Logo className="login-mobile-logo" />
-          <h1>Welcome back</h1>
-          <p className="login-lead">Sign in to pick up where you left off.</p>
+          <div className="login-lang"><LanguageSwitcher /></div>
+          <h1>{t('login.welcome')}</h1>
+          <p className="login-lead">{t('login.lead')}</p>
 
           <form onSubmit={onSubmit} noValidate className="login-form">
             {formError && <Alert tone="error">{formError}</Alert>}
             <TextField
-              label="Email or username"
+              label={t('login.user')}
               name="username"
               type="text"
               inputMode="email"
@@ -83,7 +87,7 @@ export default function LoginPage() {
               inputRef={usrRef}
             />
             <TextField
-              label="Password"
+              label={t('login.password')}
               name="password"
               type={show ? 'text' : 'password'}
               autoComplete="current-password"
@@ -96,7 +100,7 @@ export default function LoginPage() {
                   type="button"
                   className="ds-icon-button"
                   onClick={() => setShow((s) => !s)}
-                  aria-label={show ? 'Hide password' : 'Show password'}
+                  aria-label={show ? t('login.hide') : t('login.show')}
                   aria-pressed={show}
                 >
                   {show ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
@@ -104,13 +108,13 @@ export default function LoginPage() {
               }
             />
             <div className="login-forgot">
-              <a href={links.passwordReset}>Forgot your password?</a>
+              <a href={links.passwordReset}>{t('login.forgot')}</a>
             </div>
             <Button type="submit" variant="primary" size="lg" block loading={busy} iconEnd={<LogIn size={18} aria-hidden="true" />}>
-              {busy ? 'Signing in…' : 'Sign in'}
+              {busy ? t('login.submitting') : t('login.submit')}
             </Button>
           </form>
-          <p className="login-help">New here? Your teacher or school creates your account. There is nothing to sign up for.</p>
+          <p className="login-help">{t('login.help')}</p>
         </div>
       </main>
     </div>

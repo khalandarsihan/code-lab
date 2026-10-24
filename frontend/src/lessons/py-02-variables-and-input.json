@@ -4,6 +4,7 @@
   "course": "python-basics",
   "runtime": "python",
   "title": "Variables and input",
+  "ar": { "title": "المتغيّرات والإدخال" },
   "grade": 7,
   "story": "Your class teacher wants to add up marks quickly. A variable is a labelled box that remembers a value. Let's teach Python to remember names and marks!",
   "starter": "# Type your code below.\n",
