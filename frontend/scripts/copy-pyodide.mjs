@@ -1,0 +1,21 @@
+// Copies the Pyodide runtime from node_modules into public/pyodide so the app
+// serves it itself (nothing is loaded from a CDN at runtime).
+import { cpSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const src = join(root, 'node_modules', 'pyodide')
+const dest = join(root, 'public', 'pyodide')
+
+if (!existsSync(src)) {
+  console.log('[copy-pyodide] pyodide not installed yet, skipping')
+  process.exit(0)
+}
+rmSync(dest, { recursive: true, force: true })
+mkdirSync(dest, { recursive: true })
+for (const f of readdirSync(src)) {
+  if (/\.(map|md|html)$|\.d\.ts$|^package\.json$/.test(f)) continue
+  cpSync(join(src, f), join(dest, f))
+}
+console.log('[copy-pyodide] copied Pyodide to public/pyodide')

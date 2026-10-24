@@ -1,0 +1,13 @@
+{
+  "id": "sample",
+  "track": "Python",
+  "runtime": "python",
+  "title": "Sample lesson",
+  "grade": 6,
+  "story": "A placeholder lesson used while the app shell is built.",
+  "starter": "# Write your code below\n",
+  "tasks": [
+    { "id": "t1", "instruction": "Print `Hello` using `print`.", "hints": ["Use print(\"Hello\")"], "solution": "print(\"Hello\")\n", "tests": [] },
+    { "id": "t2", "instruction": "Print a second line.", "example": "print(\"Bye\")", "hints": ["Add another print line"], "solution": "print(\"Hello\")\nprint(\"Bye\")\n", "tests": [] }
+  ]
+}

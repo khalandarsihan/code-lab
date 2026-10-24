@@ -1,0 +1,7 @@
+node_modules
+dist
+frontend/public/pyodide
+test-results
+playwright-report
+*.log
+.DS_Store
