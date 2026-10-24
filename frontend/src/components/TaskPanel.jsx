@@ -4,16 +4,18 @@ import ConfirmDialog from './ConfirmDialog.jsx'
 
 export default function TaskPanel({
   lesson, taskIndex, task, taskProgress, outcome, checking,
-  onCheck, onPrev, onNext, onRevealHint, onUseSolution, onSolutionViewed,
+  onCheck, onPrev, onNext, onRevealHint, onUseSolution, onSolutionViewed, onRevealSolution, saveState,
   lessonComplete, nextLesson, onOpenLesson, onOpenLessons,
 }) {
   const [confirmSolution, setConfirmSolution] = useState(false)
-  const [showSolution, setShowSolution] = useState(false)
+  const [solution, setSolution] = useState(null) // text/object once revealed; the server only sends it on request
+  const [solutionError, setSolutionError] = useState(null)
   const headingRef = useRef(null)
   const isCode = lesson.runtime === 'python' || lesson.runtime === 'sql'
 
   useEffect(() => {
-    setShowSolution(false)
+    setSolution(null)
+    setSolutionError(null)
     headingRef.current?.focus({ preventScroll: true })
   }, [task.id])
 
@@ -22,9 +24,9 @@ export default function TaskPanel({
   const isLast = taskIndex === lesson.tasks.length - 1
   const results = outcome?.results
   const allPass = results?.length > 0 && results.every((r) => r.pass)
-  const solutionText = typeof task.solution === 'string'
-    ? task.solution
-    : Object.entries(task.solution).filter(([, v]) => v.trim()).map(([k, v]) => `/* ${k.toUpperCase()} */\n${v}`).join('\n')
+  const solutionText = solution == null ? '' : typeof solution === 'string'
+    ? solution
+    : Object.entries(solution).filter(([, v]) => v.trim()).map(([k, v]) => `/* ${k.toUpperCase()} */\n${v}`).join('\n')
 
   return (
     <section className="task-panel" aria-label="Task guide">
@@ -47,6 +49,7 @@ export default function TaskPanel({
         <button className="btn btn-primary btn-big" onClick={onCheck} disabled={checking}>
           {checking ? 'Checking…' : 'Check my work'}
         </button>
+        <SaveNote state={saveState} />
 
         <div aria-live="polite" className="results-region">
           {results && (
@@ -84,11 +87,12 @@ export default function TaskPanel({
             )}
             <button className="btn" onClick={() => setConfirmSolution(true)}>Show solution</button>
           </div>
-          {showSolution && (
+          {solutionError && <div className="note-error" role="alert">{solutionError}</div>}
+          {solution != null && (
             <div className="solution">
               <div className="example-label">Solution</div>
               <pre><code>{solutionText}</code></pre>
-              <button className="btn" onClick={() => onUseSolution(task.solution)}>
+              <button className="btn" onClick={() => onUseSolution(solution)}>
                 Put this in my {isCode ? 'editor' : 'editors'}
               </button>
             </div>
@@ -125,13 +129,34 @@ export default function TaskPanel({
           confirmLabel="Show solution"
           cancelLabel="Keep trying"
           onCancel={() => setConfirmSolution(false)}
-          onConfirm={() => {
+          onConfirm={async () => {
             setConfirmSolution(false)
-            setShowSolution(true)
-            onSolutionViewed()
+            setSolutionError(null)
+            try {
+              setSolution(await onRevealSolution())
+              onSolutionViewed()
+            } catch (e) {
+              setSolutionError(e.message || 'The solution could not be loaded.')
+            }
           }}
         />
       )}
     </section>
+  )
+}
+
+/** "Saved" / "Saving…" / "Not saved yet" note under the Check button (only used when a server stores attempts). */
+function SaveNote({ state }) {
+  if (!state || state.status === 'idle') return null
+  const text = {
+    saving: 'Saving…',
+    saved: '✓ Saved',
+    queued: `Not saved yet - we will keep trying${state.pending > 1 ? ` (${state.pending} waiting)` : ''}`,
+    error: state.message || 'This could not be saved.',
+  }[state.status]
+  return (
+    <div className={`save-note save-${state.status}`} role="status" aria-live="polite">
+      {text}
+    </div>
   )
 }

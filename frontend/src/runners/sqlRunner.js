@@ -156,7 +156,8 @@ export class SqlRunner {
   check(code, tests, context) {
     return this.enqueue(async () => {
       const { lesson, taskIndex } = context
-      const prior = lesson.tasks.slice(0, taskIndex).map((t) => t.solution)
+      // Local lessons carry `solution`; Frappe lessons carry `replay` (only for tasks that change data and are done).
+      const prior = lesson.tasks.slice(0, taskIndex).map((t) => t.solution ?? t.replay).filter(Boolean)
       const res = await this.call({ type: 'check', dbSql: databaseSql(lesson.database), prior, code, tests }, CHECK_LIMIT_MS)
       if (res.timedOut || res.failed) {
         const why = res.timedOut ? TOO_LONG : res.failed

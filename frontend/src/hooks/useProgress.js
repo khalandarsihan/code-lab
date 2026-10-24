@@ -39,6 +39,7 @@ export function useProgress(lesson, currentTaskId) {
   const progressRef = useRef(null)
   const buffer = useRef({ lesson: 0, task: 0 })
   const taskIdRef = useRef(currentTaskId)
+  const reported = useRef({}) // task id -> seconds already sent to the server with an attempt
   taskIdRef.current = currentTaskId
 
   const persist = useCallback(
@@ -60,6 +61,7 @@ export function useProgress(lesson, currentTaskId) {
       if (!alive) return
       const base = emptyProgress(lesson)
       const merged = saved ? { ...base, ...saved, tasks: { ...base.tasks, ...saved.tasks } } : base
+      reported.current = Object.fromEntries(Object.entries(merged.tasks).map(([id, t]) => [id, t.timeSpentSec]))
       progressRef.current = merged
       setProgress(merged)
     })
@@ -170,5 +172,15 @@ export function useProgress(lesson, currentTaskId) {
     [],
   )
 
-  return { progress, markPassed, revealHint, markSolutionViewed, getSeconds }
+  /** Seconds spent on a task since the previous call (what the next attempt reports to the server). */
+  const takeTaskSeconds = useCallback((taskId) => {
+    const t = progressRef.current?.tasks[taskId]
+    if (!t) return 0
+    const total = t.timeSpentSec + (taskId === taskIdRef.current ? buffer.current.task : 0)
+    const delta = Math.max(0, total - (reported.current[taskId] ?? 0))
+    reported.current[taskId] = total
+    return delta
+  }, [])
+
+  return { progress, markPassed, revealHint, markSolutionViewed, getSeconds, takeTaskSeconds }
 }

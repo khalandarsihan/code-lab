@@ -201,3 +201,11 @@ pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
   .db-panel { width: auto; border-left: 0; border-top: 2px solid var(--line); max-height: 320px; }
 }
 .workspace.sql .editor-pane { flex: 1 1 26%; min-height: 120px; }
+
+/* Frappe mode: logged-in user and the "Saved" note */
+.user-chip { display: flex; align-items: center; gap: 0.6rem; font-size: 0.95rem; }
+.user-name { font-weight: 600; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-chip a { color: inherit; text-decoration: underline; }
+.save-note { margin-top: 0.4rem; font-size: 0.9rem; color: var(--muted); }
+.save-saved { color: var(--run); }
+.save-queued, .save-error { color: #92400e; }

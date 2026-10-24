@@ -1,6 +1,6 @@
 import Timer from './Timer.jsx'
 
-export default function LabTopBar({ lesson, taskIndex, passedCount, getSeconds, onOpenLessons }) {
+export default function LabTopBar({ lesson, taskIndex, passedCount, getSeconds, onOpenLessons, session, onLogout }) {
   return (
     <header className="topbar">
       <div className="topbar-title">
@@ -29,6 +29,20 @@ export default function LabTopBar({ lesson, taskIndex, passedCount, getSeconds, 
         )}
         {lesson && <Timer getSeconds={getSeconds} />}
         <button className="btn btn-primary" onClick={onOpenLessons}>Lessons</button>
+        {session && (
+          <div className="user-chip">
+            <span className="user-name" title={session.user}>{session.fullName}</span>
+            <a
+              href="/login"
+              onClick={(e) => {
+                e.preventDefault()
+                onLogout()
+              }}
+            >
+              Log out
+            </a>
+          </div>
+        )}
       </div>
     </header>
   )

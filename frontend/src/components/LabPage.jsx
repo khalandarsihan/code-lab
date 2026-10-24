@@ -2,7 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLesson } from '../hooks/useLesson.js'
 import { useProgress } from '../hooks/useProgress.js'
 import { useRunner } from '../hooks/useRunner.js'
-import { getDraft, saveDraft, clearDraft } from '../adapters/progressAdapter.js'
+import { getDraft, saveDraft, clearDraft, recordCheck, revealSolution, flushPending } from '../adapters/progressAdapter.js'
+import { logout } from '../adapters/sessionAdapter.js'
+import { useSession } from '../hooks/useSession.js'
+import { useSaveState } from '../hooks/useSaveState.js'
 import LabTopBar from './LabTopBar.jsx'
 import TaskPanel from './TaskPanel.jsx'
 import Workspace from './Workspace.jsx'
@@ -20,6 +23,13 @@ const starterCode = (lesson) =>
   perTaskCode(lesson) ? {} : typeof lesson.starter === 'string' ? lesson.starter : { html: '', css: '', js: '', ...lesson.starter }
 
 export default function LabPage() {
+  const { ready, session, error: sessionError } = useSession()
+  if (sessionError) return <div className="page-message" role="alert">{sessionError}</div>
+  if (!ready) return <div className="page-message">Loading…</div>
+  return <Lab session={session} />
+}
+
+function Lab({ session }) {
   const [lessonId, setLessonId] = useState(readHash)
   const { catalog, lesson, error, firstLessonId, nextLessonId } = useLesson(lessonId)
   const [taskIndex, setTaskIndex] = useState(0)
@@ -32,7 +42,8 @@ export default function LabPage() {
   const positioned = useRef(null)
 
   const task = lesson?.tasks[taskIndex]
-  const { progress, markPassed, revealHint, markSolutionViewed, getSeconds } = useProgress(lesson, task?.id)
+  const { progress, markPassed, revealHint, markSolutionViewed, getSeconds, takeTaskSeconds } = useProgress(lesson, task?.id)
+  const saveState = useSaveState()
   const runner = useRunner(lesson?.runtime ?? 'python', lesson?.id, lesson)
   const perTask = perTaskCode(lesson)
   const activeCode = code == null || !task ? null : perTask ? code[task.id] ?? task.starter ?? lesson.starter : code
@@ -104,10 +115,26 @@ export default function LabPage() {
       const outcome = await runner.check(activeCode, task.tests, { lesson, taskIndex })
       setOutcomes((o) => ({ ...o, [task.id]: outcome }))
       if (outcome.results.length > 0 && outcome.results.every((r) => r.pass)) markPassed(task.id)
+      // Every Check is stored (on the server in Frappe mode; a no-op in local mode). Not awaited:
+      // the student sees the results at once and the "Saved" note follows.
+      recordCheck({
+        lessonId: lesson.id,
+        task,
+        code: activeCode,
+        results: outcome.results,
+        hintsUsed: progress?.tasks[task.id]?.hintsUsed ?? 0,
+        timeSpentSec: takeTaskSeconds(task.id),
+      }).then(
+        (saved) => {
+          // SQL: a task that changes data hands back the statement later tasks are checked against.
+          if (saved.result?.replay) task.replay = saved.result.replay
+        },
+        () => {}, // the queue shows the problem in the save note
+      )
     } finally {
       setChecking(false)
     }
-  }, [task, activeCode, lesson, taskIndex, runner, markPassed])
+  }, [task, activeCode, lesson, taskIndex, runner, markPassed, progress, takeTaskSeconds])
 
   const doReset = () => {
     setConfirmReset(false)
@@ -129,6 +156,8 @@ export default function LabPage() {
         passedCount={passedCount}
         getSeconds={getSeconds}
         onOpenLessons={() => setPickerOpen(true)}
+        session={session}
+        onLogout={logout}
       />
       <main className={`lab-main${fullscreen ? ' is-fullscreen' : ''}`}>
         <TaskPanel
@@ -143,7 +172,9 @@ export default function LabPage() {
           onPrev={() => setTaskIndex((i) => Math.max(0, i - 1))}
           onNext={() => setTaskIndex((i) => Math.min(lesson.tasks.length - 1, i + 1))}
           onRevealHint={(n) => revealHint(task.id, n)}
+          onRevealSolution={() => revealSolution(lesson.id, task)}
           onSolutionViewed={() => markSolutionViewed(task.id)}
+          saveState={saveState}
           onUseSolution={(solution) => setActiveCode(typeof solution === 'string' ? solution : { html: '', css: '', js: '', ...solution })}
           lessonComplete={progress.status === 'completed'}
           nextLesson={nextLessonId(lesson.id)}
