@@ -8,7 +8,7 @@ self.onmessage = async ({ data }) => {
   try {
     if (type === 'init') {
       // Pyodide is served from our own app (public/pyodide), never from a CDN.
-      const { loadPyodide } = await import(/* @vite-ignore */ data.baseUrl + 'pyodide.mjs')
+      const { loadPyodide } = await import(/* @vite-ignore */ data.baseUrl + 'pyodide.js')
       pyodide = await loadPyodide({ indexURL: data.baseUrl })
       setupEngine(pyodide)
       self.postMessage({ id, type: 'ready' })

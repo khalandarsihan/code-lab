@@ -18,6 +18,9 @@ for (const f of readdirSync(src)) {
   if (/\.(map|md|html)$|\.d\.ts$|^package\.json$/.test(f)) continue
   cpSync(join(src, f), join(dest, f))
 }
+// Some servers (for example the nginx in frappe_docker) serve .mjs as application/octet-stream,
+// which browsers refuse to run as a module. Ship the entry file under a .js name as well.
+cpSync(join(dest, 'pyodide.mjs'), join(dest, 'pyodide.js'))
 console.log('[copy-pyodide] copied Pyodide to public/pyodide')
 
 // sql.js: the SQLite WebAssembly file, served from our own app as well.
