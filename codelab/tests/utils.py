@@ -77,7 +77,7 @@ def make_lesson(lesson_id="t-hello", published=1, task_count=2, runtime="python"
 					"sequence": i,
 					"instruction": f"Do thing {i}",
 					"hints": json.dumps(hints if hints is not None else ["hint one", "hint two"]),
-					"solution": f"SOLUTION-task{i}",
+					"solution": json.dumps({"html": f"SOLUTION-task{i}", "css": "", "js": ""}) if runtime == "web" else f"SOLUTION-task{i}",
 					"tests": json.dumps(tests if tests is not None else PY_TESTS),
 				}
 				for i in range(1, task_count + 1)

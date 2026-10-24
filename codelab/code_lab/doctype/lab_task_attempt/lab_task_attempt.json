@@ -115,8 +115,10 @@
    "label": "Code"
   },
   {
+   "description": "Stored exactly as sent. Never rendered as HTML.",
    "fieldname": "code",
    "fieldtype": "Long Text",
+   "ignore_xss_filter": 1,
    "label": "Code",
    "read_only": 1
   }

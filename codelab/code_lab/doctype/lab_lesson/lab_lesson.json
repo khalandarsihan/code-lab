@@ -103,6 +103,7 @@
   {
    "fieldname": "story",
    "fieldtype": "Text",
+   "ignore_xss_filter": 1,
    "label": "Story"
   },
   {
