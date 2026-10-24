@@ -1,6 +1,7 @@
 {
   "id": "web-my-school",
   "track": "HTML/CSS",
+  "course": "html-css-basics",
   "runtime": "web",
   "title": "My School page",
   "grade": 6,

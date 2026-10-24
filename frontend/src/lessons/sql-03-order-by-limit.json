@@ -1,6 +1,7 @@
 {
   "id": "sql-order-limit",
   "track": "SQL",
+  "course": "sql-fundamentals",
   "runtime": "sql",
   "database": "school",
   "title": "ORDER BY and LIMIT",

@@ -1,6 +1,7 @@
 {
   "id": "sql-where",
   "track": "SQL",
+  "course": "sql-fundamentals",
   "runtime": "sql",
   "database": "cricket",
   "title": "WHERE and comparison operators",

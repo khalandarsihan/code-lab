@@ -42,6 +42,8 @@ def seed(reset_passwords: bool = False) -> dict:
 					"last_name": last_name,
 					"send_welcome_email": 0,
 					"enabled": 1,
+					# Website User: no access to the desk (/app). Frappe also works this out from the roles.
+					"user_type": "Website User",
 					"roles": [{"role": role}],
 				}
 			).insert(ignore_permissions=True)

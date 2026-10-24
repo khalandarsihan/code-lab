@@ -1,6 +1,7 @@
 {
   "id": "sql-aggregates",
   "track": "SQL",
+  "course": "sql-fundamentals",
   "runtime": "sql",
   "database": "cricket",
   "title": "Aggregates: COUNT, SUM, AVG, MIN, MAX",

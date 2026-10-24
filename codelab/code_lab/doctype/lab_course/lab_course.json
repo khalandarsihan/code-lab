@@ -1,0 +1,147 @@
+{
+ "actions": [],
+ "autoname": "field:slug",
+ "creation": "2026-10-25 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "slug",
+  "category",
+  "grade_band",
+  "sequence",
+  "is_published",
+  "column_look",
+  "icon",
+  "accent_color",
+  "estimated_hours",
+  "section_about",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1
+  },
+  {
+   "description": "Lowercase letters, numbers and dashes. Used in URLs (/course/<slug>).",
+   "fieldname": "slug",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Slug",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Category",
+   "options": "Python\nWeb\nDatabases\nLinux\nGit\nDocker\nOther",
+   "default": "Other",
+   "reqd": 1
+  },
+  {
+   "description": "For example Grades 6-8. Courses are grouped by this on the home page.",
+   "fieldname": "grade_band",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Grade Band"
+  },
+  {
+   "default": "0",
+   "description": "Courses are listed in this order.",
+   "fieldname": "sequence",
+   "fieldtype": "Int",
+   "label": "Sequence"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_published",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Is Published"
+  },
+  {
+   "fieldname": "column_look",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "code",
+   "fieldname": "icon",
+   "fieldtype": "Select",
+   "label": "Icon",
+   "options": "code\nterminal\nglobe\ndatabase\ngit-branch\nserver\nbox\ncpu\nbook-open\nrocket\npuzzle\nlayout\npalette\nbraces",
+   "reqd": 1
+  },
+  {
+   "default": "blue",
+   "fieldname": "accent_color",
+   "fieldtype": "Select",
+   "label": "Accent Colour",
+   "options": "blue\nindigo\npurple\npink\norange\namber\ngreen\nteal",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "estimated_hours",
+   "fieldtype": "Float",
+   "label": "Estimated Hours",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "section_about",
+   "fieldtype": "Section Break",
+   "label": "About"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-25 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Code Lab",
+ "name": "Lab Course",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 0,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 1,
+   "role": "Code Lab Teacher",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title"
+}

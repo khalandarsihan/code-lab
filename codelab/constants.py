@@ -10,3 +10,12 @@ DEFAULT_ATTEMPT_RATE_LIMIT = 30
 DEFAULT_ATTEMPT_RATE_WINDOW_SECONDS = 60
 
 RUNTIMES = ("python", "web", "sql")
+
+# Course look. The React app maps these names to its own icons and colours, so the lists are fixed:
+# a Lab Course can only pick from them (the DocType Select options must stay in step, a test checks it).
+COURSE_CATEGORIES = ("Python", "Web", "Databases", "Linux", "Git", "Docker", "Other")
+COURSE_ICONS = (
+	"code", "terminal", "globe", "database", "git-branch", "server",
+	"box", "cpu", "book-open", "rocket", "puzzle", "layout", "palette", "braces",
+)  # fmt: skip
+COURSE_COLORS = ("blue", "indigo", "purple", "pink", "orange", "amber", "green", "teal")

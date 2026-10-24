@@ -1,6 +1,7 @@
 {
   "id": "py-loops",
   "track": "Python",
+  "course": "python-basics",
   "runtime": "python",
   "title": "Loops: multiplication tables",
   "grade": 8,

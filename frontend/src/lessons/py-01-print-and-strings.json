@@ -1,6 +1,7 @@
 {
   "id": "py-print-strings",
   "track": "Python",
+  "course": "python-basics",
   "runtime": "python",
   "title": "Print and strings",
   "grade": 6,

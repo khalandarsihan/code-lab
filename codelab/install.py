@@ -4,10 +4,12 @@ TEACHER_ROLE = "Code Lab Teacher"
 STUDENT_ROLE = "Code Lab Student"
 
 # System Manager acts as the Code Lab admin, so there is no third role.
+# Neither role has desk access, so Frappe makes their users Website Users (no /app, ever), and
+# `home_page` sends them to the React app after any login. The value has no leading slash on
+# purpose: Frappe's login adds one, and "//codelab" would be read as another host.
 ROLES = {
-	TEACHER_ROLE: {"desk_access": 1},
-	# Students only ever use /codelab; they get no access to the desk (/app).
-	STUDENT_ROLE: {"desk_access": 0, "home_page": "/codelab"},
+	TEACHER_ROLE: {"desk_access": 0, "home_page": "codelab"},
+	STUDENT_ROLE: {"desk_access": 0, "home_page": "codelab"},
 }
 
 

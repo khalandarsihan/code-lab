@@ -1,6 +1,7 @@
 {
   "id": "sql-insert-update-delete",
   "track": "SQL",
+  "course": "sql-fundamentals",
   "runtime": "sql",
   "database": "cricket",
   "title": "INSERT, UPDATE and DELETE",

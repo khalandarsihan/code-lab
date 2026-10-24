@@ -1,6 +1,7 @@
 {
   "id": "sql-select-columns",
   "track": "SQL",
+  "course": "sql-fundamentals",
   "runtime": "sql",
   "database": "school",
   "title": "SELECT and columns",

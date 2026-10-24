@@ -1,6 +1,7 @@
 {
   "id": "sql-create-table",
   "track": "SQL",
+  "course": "sql-fundamentals",
   "runtime": "sql",
   "database": "school",
   "title": "Creating a table",

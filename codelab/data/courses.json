@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "python-basics",
+    "title": "Python Basics",
+    "description": "Print, variables, input and loops: write your first real programs and see them run straight away.",
+    "grade_band": "Grades 6-8",
+    "category": "Python",
+    "icon": "code",
+    "accent_color": "blue",
+    "estimated_hours": 3,
+    "sequence": 1,
+    "tracks": ["python"]
+  },
+  {
+    "slug": "html-css-basics",
+    "title": "HTML & CSS Basics",
+    "description": "Build and style your own web page: headings, colours, fonts, images, links and boxes.",
+    "grade_band": "Grades 6-8",
+    "category": "Web",
+    "icon": "layout",
+    "accent_color": "orange",
+    "estimated_hours": 3,
+    "sequence": 2,
+    "tracks": ["html-css"]
+  },
+  {
+    "slug": "sql-fundamentals",
+    "title": "SQL Fundamentals",
+    "description": "Ask questions of real school and cricket databases: SELECT, WHERE, joins, grouping and changing data.",
+    "grade_band": "Grades 9-12",
+    "category": "Databases",
+    "icon": "database",
+    "accent_color": "teal",
+    "estimated_hours": 6,
+    "sequence": 3,
+    "tracks": ["sql"]
+  }
+]

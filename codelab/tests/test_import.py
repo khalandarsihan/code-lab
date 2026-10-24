@@ -7,8 +7,9 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from codelab import api
+from codelab.courses import default_courses
 from codelab.importer import import_lessons, lesson_dir
-from codelab.tests.utils import as_user, make_student, prepare
+from codelab.tests.utils import as_user, make_course, make_student, prepare
 
 REPO_LESSONS = Path(frappe.get_app_path("codelab")).parent / "frontend" / "src" / "lessons"
 
@@ -43,7 +44,7 @@ def lesson_json(lesson_id="imp-one", **extra):
 	return data
 
 
-class TestImport(FrappeTestCase):
+class ImportTestCase(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
@@ -64,6 +65,9 @@ class TestImport(FrappeTestCase):
 
 	def run_import(self):
 		return import_lessons(str(self.dir))
+
+
+class TestImport(ImportTestCase):
 
 	def test_creates_tracks_lessons_and_tasks(self):
 		self.write("01", lesson_json())
@@ -191,3 +195,100 @@ class TestImport(FrappeTestCase):
 
 	def test_default_location_is_found(self):
 		self.assertTrue(any(lesson_dir().glob("*.json")))
+
+
+class TestImportCourses(ImportTestCase):
+	"""The "course" field of a lesson file, and the track as the fallback."""
+
+	def test_explicit_course_is_used_and_numbered_in_file_order(self):
+		self.write("01", lesson_json("imp-c1", course="python-basics"))
+		self.write("02", lesson_json("imp-c2", course="python-basics"))
+		self.write("03", lesson_json("imp-c3", course="sql-fundamentals", track="SQL"))
+		result = self.run_import()
+		self.assertEqual(result["courses"], ["python-basics", "sql-fundamentals"])
+		got = {x: frappe.db.get_value("Lab Lesson", x, ["course", "sequence_in_course"], as_dict=True) for x in ("imp-c1", "imp-c2", "imp-c3")}
+		self.assertEqual(got["imp-c1"], {"course": "python-basics", "sequence_in_course": 1})
+		self.assertEqual(got["imp-c2"], {"course": "python-basics", "sequence_in_course": 2})
+		self.assertEqual(got["imp-c3"], {"course": "sql-fundamentals", "sequence_in_course": 1})
+
+	def test_track_is_the_fallback(self):
+		self.write("01", lesson_json("imp-t1", track="Python"))
+		self.write("02", lesson_json("imp-t2", track="HTML/CSS"))
+		self.write("03", lesson_json("imp-t3", track="Import Test"))
+		self.run_import()
+		self.assertEqual(frappe.db.get_value("Lab Lesson", "imp-t1", "course"), "python-basics")
+		self.assertEqual(frappe.db.get_value("Lab Lesson", "imp-t2", "course"), "html-css-basics")
+		# a track nobody mapped becomes a course of the same name
+		self.assertEqual(frappe.db.get_value("Lab Lesson", "imp-t3", "course"), "import-test")
+		self.assertEqual(frappe.db.get_value("Lab Course", "import-test", "title"), "Import Test")
+
+	def test_a_course_made_in_the_desk_can_be_named(self):
+		make_course("imp-desk-course")
+		self.write("01", lesson_json("imp-d1", course="imp-desk-course"))
+		self.run_import()
+		self.assertEqual(frappe.db.get_value("Lab Lesson", "imp-d1", "course"), "imp-desk-course")
+
+	def test_an_unknown_course_stops_the_whole_import(self):
+		self.write("01", lesson_json("imp-ok"))
+		self.write("02", lesson_json("imp-no", course="no-such-course"))
+		self.assertRaises(frappe.ValidationError, self.run_import)
+		self.assertFalse(frappe.db.exists("Lab Lesson", "imp-ok"))
+
+	def test_a_course_that_is_not_a_slug_is_refused(self):
+		for bad in ("Python Basics", 3, "", ["python-basics"]):
+			self.write("01", lesson_json("imp-bad", course=bad))
+			self.assertRaises(frappe.ValidationError, self.run_import)
+
+	def test_running_twice_changes_nothing_with_courses(self):
+		self.write("01", lesson_json("imp-s1", course="python-basics"))
+		self.write("02", lesson_json("imp-s2"))
+		self.run_import()
+		modified = frappe.db.get_value("Lab Lesson", "imp-s1", "modified")
+		second = self.run_import()
+		self.assertEqual((second["created"], second["updated"]), ([], []))
+		self.assertEqual(frappe.db.get_value("Lab Lesson", "imp-s1", "modified"), modified)
+
+	def test_changing_the_course_in_the_file_moves_the_lesson(self):
+		self.write("01", lesson_json("imp-m1", course="python-basics"))
+		self.run_import()
+		self.write("01", lesson_json("imp-m1", course="html-css-basics"))
+		self.assertEqual(self.run_import()["updated"], ["imp-m1"])
+		self.assertEqual(frappe.db.get_value("Lab Lesson", "imp-m1", "course"), "html-css-basics")
+
+	def test_a_course_chosen_by_an_admin_survives_when_the_file_names_none(self):
+		make_course("imp-admin-choice")
+		self.write("01", lesson_json("imp-a1"))
+		self.run_import()
+		frappe.db.set_value("Lab Lesson", "imp-a1", {"course": "imp-admin-choice", "sequence_in_course": 5})
+		result = self.run_import()
+		self.assertIn("imp-a1", result["unchanged"])
+		self.assertEqual(
+			frappe.db.get_value("Lab Lesson", "imp-a1", ["course", "sequence_in_course"], as_dict=True),
+			{"course": "imp-admin-choice", "sequence_in_course": 5},
+		)
+
+	def test_the_import_never_overwrites_an_existing_course(self):
+		self.write("01", lesson_json("imp-o1", course="python-basics"))
+		self.run_import()
+		frappe.db.set_value("Lab Course", "python-basics", "title", "Our Python")
+		self.write("01", lesson_json("imp-o1", course="python-basics", title="New title"))
+		self.run_import()
+		self.assertEqual(frappe.db.get_value("Lab Course", "python-basics", "title"), "Our Python")
+
+	def test_attempts_survive_a_move_to_another_course(self):
+		self.write("01", lesson_json("imp-k1", course="python-basics"))
+		self.run_import()
+		student = make_student("imp.course.s1@codelab.test")
+		with as_user(student):
+			api.save_attempt("imp-k1", "a", "print('hi')", 1, 1)
+		self.write("01", lesson_json("imp-k1", course="html-css-basics"))
+		self.run_import()
+		self.assertEqual(frappe.db.count("Lab Task Attempt", {"lesson": "imp-k1", "student": student}), 1)
+		self.assertEqual(frappe.db.get_value("Lab Task Progress", {"student": student, "lesson": "imp-k1"}, "status"), "Completed")
+
+	def test_every_real_lesson_file_resolves_to_a_built_in_course(self):
+		import_lessons(str(REPO_LESSONS))
+		built_in = {c["slug"] for c in default_courses()}
+		for f in sorted(REPO_LESSONS.glob("*.json")):
+			source = json.loads(f.read_text())
+			self.assertIn(frappe.db.get_value("Lab Lesson", source["id"], "course"), built_in, f.name)

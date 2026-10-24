@@ -24,6 +24,12 @@ const SQL_CONDITIONS = SQL_KEYS.filter((k) => !['label', 'hint'].includes(k))
 const RUNTIMES = ['python', 'web', 'sql']
 const WEB_KEYS = ['label', 'hint', 'selector', 'exists', 'minCount', 'maxCount', 'textIncludes', 'textMinLength', 'attribute', 'style']
 
+// The built-in courses (shared with the Frappe app and the local demo mode).
+const courses = JSON.parse(readFileSync(join(root, '..', 'codelab', 'data', 'courses.json'), 'utf8'))
+const courseSlugs = new Set(courses.map((c) => c.slug))
+const trackSlug = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+const SLUG = /^[a-z0-9][a-z0-9-]{0,99}$/
+
 const lessons = readdirSync(lessonDir)
   .filter((f) => f.endsWith('.json'))
   .sort()
@@ -38,6 +44,11 @@ for (const { file, data: l } of lessons) {
   }
   if (ids.has(l.id)) problem(name, 'duplicate lesson id')
   ids.add(l.id)
+  // "course" is optional: without it the track decides (Python -> python-basics, ...), as in the importer.
+  if (l.course !== undefined && !(typeof l.course === 'string' && SLUG.test(l.course))) problem(name, `"course" must be a course slug, got ${JSON.stringify(l.course)}`)
+  const course = l.course ?? courses.find((c) => c.tracks?.includes(trackSlug(l.track ?? '')))?.slug
+  if (!course) problem(name, `no course: add "course" or use a track that maps to one (${courses.flatMap((c) => c.tracks ?? []).join(', ')})`)
+  else if (!courseSlugs.has(course)) problem(name, `course "${course}" is not in codelab/data/courses.json`)
   if (!RUNTIMES.includes(l.runtime)) problem(name, `unknown runtime "${l.runtime}"`)
   if (l.runtime === 'sql' && !existsSync(join(root, 'src', 'databases', `${l.database}.sql`))) problem(name, `database "${l.database}" has no file in src/databases`)
   if (!Array.isArray(l.tasks) || l.tasks.length === 0) {
@@ -69,6 +80,21 @@ for (const { file, data: l } of lessons) {
     }
   }
 }
+
+// ---- courses ---------------------------------------------------------------
+const ICONS = ['code', 'terminal', 'globe', 'database', 'git-branch', 'server', 'box', 'cpu', 'book-open', 'rocket', 'puzzle', 'layout', 'palette', 'braces']
+const COLORS = ['blue', 'indigo', 'purple', 'pink', 'orange', 'amber', 'green', 'teal']
+const CATEGORIES = ['Python', 'Web', 'Databases', 'Linux', 'Git', 'Docker', 'Other']
+const usedCourses = new Set(lessons.map(({ data: l }) => l.course ?? courses.find((c) => c.tracks?.includes(trackSlug(l.track ?? '')))?.slug))
+for (const c of courses) {
+  if (!SLUG.test(c.slug ?? '')) problem(`course ${c.slug}`, 'bad slug')
+  if (!c.title) problem(`course ${c.slug}`, 'missing title')
+  if (!ICONS.includes(c.icon)) problem(`course ${c.slug}`, `icon "${c.icon}" is not in the fixed set`)
+  if (!COLORS.includes(c.accent_color)) problem(`course ${c.slug}`, `accent_color "${c.accent_color}" is not in the palette`)
+  if (!CATEGORIES.includes(c.category)) problem(`course ${c.slug}`, `category "${c.category}" is not allowed`)
+  if (!usedCourses.has(c.slug)) problem(`course ${c.slug}`, 'has no lessons')
+}
+if (new Set(courses.map((c) => c.slug)).size !== courses.length) problem('courses.json', 'duplicate course slug')
 
 // ---- checkers --------------------------------------------------------------
 let pyodide = null

@@ -4,21 +4,17 @@ from pathlib import Path
 import frappe
 from frappe import _
 
-from codelab.permissions import has_codelab_access
-
 no_cache = 1
 
 ASSET_URL = "/assets/codelab/frontend/"
 
 
 def get_context(context):
-	if frappe.session.user == "Guest":
-		frappe.local.flags.redirect_location = _login_url()
-		raise frappe.Redirect
+	"""The page is the same for everyone: it is only the React app's shell (no data in it).
 
-	if not has_codelab_access():
-		frappe.throw(_("You do not have access to Code Lab. Ask your teacher or administrator."), frappe.PermissionError)
-
+	The app has its own login page and asks the API who the visitor is. Every API method refuses
+	guests (401) and users without a Code Lab role (403), so nothing is exposed by serving the shell.
+	"""
 	context.no_cache = 1
 	context.title = _("Code Lab")
 	context.lang = frappe.local.lang or "en"
@@ -29,11 +25,6 @@ def _prefix():
 	"""Path prefix when the site is served below a sub-path (empty on a normal site)."""
 	request = getattr(frappe.local, "request", None)
 	return (request.script_root if request else "") or ""
-
-
-def _login_url():
-	prefix = _prefix()
-	return f"{prefix}/login?redirect-to={prefix}/codelab"
 
 
 def _head_tags():

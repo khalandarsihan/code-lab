@@ -5,11 +5,13 @@ WITHOUT their `solution`; the only way to read one is `reveal_solution`, after a
 """
 
 import re
+from datetime import timedelta
 
 import frappe
 from frappe import _
-from frappe.utils import add_to_date, now_datetime
+from frappe.utils import add_to_date, getdate, now_datetime, nowdate
 
+from codelab import stats
 from codelab.constants import (
 	DEFAULT_ATTEMPT_RATE_LIMIT,
 	DEFAULT_ATTEMPT_RATE_WINDOW_SECONDS,
@@ -125,6 +127,29 @@ def get_session_info():
 	}
 
 
+def _role_of(user: str) -> str:
+	"""The one role the React app treats the user as: admin, else teacher, else student."""
+	if is_admin(user):
+		return "admin"
+	if is_teacher(user):
+		return "teacher"
+	return "student"
+
+
+@frappe.whitelist(allow_guest=True)
+def get_session():
+	"""Who is logged in, for the React app. `role` decides where they land: student, teacher or admin."""
+	user = _require_user()
+	roles = set(frappe.get_roles(user))
+	return {
+		"user": user,
+		"full_name": frappe.db.get_value("User", user, "full_name") or user,
+		"roles": sorted(roles & {STUDENT_ROLE, TEACHER_ROLE, ADMIN_ROLE}),
+		"role": _role_of(user),
+		"image": frappe.db.get_value("User", user, "user_image") or None,
+	}
+
+
 # ---------------------------------------------------------------------------
 # lessons
 # ---------------------------------------------------------------------------
@@ -169,7 +194,7 @@ def list_lessons(track=None):
 	lessons = frappe.get_all(
 		"Lab Lesson",
 		filters=filters,
-		fields=["name", "track", "title", "grade", "runtime", "sequence", "skills"],
+		fields=["name", "track", "course", "title", "grade", "runtime", "sequence", "skills"],
 	)
 	tracks = {t.name: t for t in frappe.get_all("Lab Track", fields=["name", "title", "sequence"])}
 	task_counts = dict(frappe.db.sql("select parent, count(*) from `tabLab Task` where parenttype = 'Lab Lesson' group by parent"))
@@ -179,6 +204,7 @@ def list_lessons(track=None):
 			"id": lesson.name,
 			"track": tracks[lesson.track].title,
 			"track_slug": lesson.track,
+			"course": lesson.course,
 			"title": lesson.title,
 			"grade": lesson.grade,
 			"runtime": lesson.runtime,
@@ -202,7 +228,7 @@ def get_lesson(lesson_id):
 	lesson = frappe.db.get_value(
 		"Lab Lesson",
 		lesson_id,
-		["name", "track", "title", "grade", "runtime", "database", "story", "starter", "skills"],
+		["name", "track", "course", "title", "grade", "runtime", "database", "story", "starter", "skills"],
 		as_dict=True,
 	)
 	runtime = lesson.runtime
@@ -246,6 +272,7 @@ def get_lesson(lesson_id):
 	out = {
 		"id": lesson.name,
 		"track": frappe.db.get_value("Lab Track", lesson.track, "title"),
+		"course": lesson.course,
 		"runtime": runtime,
 		"title": lesson.title,
 		"grade": lesson.grade,
@@ -435,15 +462,332 @@ def reveal_solution(lesson_id, task_id):
 
 
 # ---------------------------------------------------------------------------
-# classes
+# courses and the student home
 # ---------------------------------------------------------------------------
+COURSE_FIELDS = [
+	"name", "title", "description", "grade_band", "category", "icon", "accent_color", "estimated_hours", "sequence",
+]  # fmt: skip
+
+
+def _course_dict(course) -> dict:
+	return {
+		"slug": course.name,
+		"title": course.title,
+		"description": course.description or "",
+		"grade_band": course.grade_band or "",
+		"category": course.category,
+		"icon": course.icon,
+		"accent_color": course.accent_color,
+		"estimated_hours": course.estimated_hours or 0,
+		"sequence": course.sequence or 0,
+	}
+
+
+def _task_counts() -> dict:
+	return dict(
+		frappe.db.sql("select parent, count(*) from `tabLab Task` where parenttype = 'Lab Lesson' group by parent")
+	)
+
+
+def _published_catalog(course_slug=None):
+	"""(courses, {course: [lessons]}, {lesson: task count}) for published courses and published lessons."""
+	filters = {"is_published": 1}
+	if course_slug:
+		filters["name"] = course_slug
+	courses = frappe.get_all("Lab Course", filters=filters, fields=COURSE_FIELDS, order_by="sequence asc, title asc")
+	if not courses:
+		return [], {}, {}
+	lessons = frappe.get_all(
+		"Lab Lesson",
+		filters={"is_published": 1, "course": ["in", [c.name for c in courses]]},
+		fields=["name", "title", "course", "grade", "runtime", "sequence", "sequence_in_course"],
+	)
+	by_course = {}
+	for lesson in lessons:
+		by_course.setdefault(lesson.course, []).append(lesson)
+	return courses, by_course, _task_counts()
+
+
+def _student_progress(user: str):
+	"""({lesson: tasks completed}, {lesson: last attempt}, {lessons attempted}) for one student.
+
+	Only progress rows of tasks that still exist count as completed (an import can remove tasks).
+	"""
+	completed = {
+		lesson: int(n)
+		for lesson, n in frappe.db.sql(
+			"""
+			select p.lesson, count(*)
+			from `tabLab Task Progress` p
+			inner join `tabLab Task` t on t.parent = p.lesson and t.parenttype = 'Lab Lesson' and t.task_id = p.task_id
+			where p.student = %s and p.status = 'Completed'
+			group by p.lesson
+			""",
+			(user,),
+		)
+	}
+	attempted, last = set(), {}
+	for lesson, attempts, last_on in frappe.db.sql(
+		"select lesson, sum(attempts), max(last_attempt_on) from `tabLab Task Progress` where student = %s group by lesson",
+		(user,),
+	):
+		if attempts:
+			attempted.add(lesson)
+		if last_on:
+			last[lesson] = last_on
+	return completed, last, attempted
+
+
+def _course_rows(user: str, course_slug=None):
+	"""[(course, lesson rows with this student's status, course totals)] for published courses."""
+	courses, by_course, task_counts = _published_catalog(course_slug)
+	completed, last, attempted = _student_progress(user)
+	out = []
+	for course in courses:
+		rows = stats.lesson_rows(by_course.get(course.name, []), task_counts, completed, attempted, last)
+		out.append((course, rows, stats.course_totals(rows)))
+	return out
+
+
+def _lesson_dict(row: dict) -> dict:
+	out = {k: v for k, v in row.items() if k != "last_attempt_on"}
+	out["last_attempt_on"] = str(row["last_attempt_on"]) if row["last_attempt_on"] else None
+	return out
+
+
 @frappe.whitelist(allow_guest=True)
-def get_my_classes():
-	"""Classes the current teacher teaches (admins see all), with student counts. Read-only."""
+def get_courses():
+	"""Published courses that have lessons, with this student's completed task counts and percentages."""
+	user = _require_user()
+	return [
+		{**_course_dict(course), **totals, "next_lesson_id": stats.next_lesson_id(rows)}
+		for course, rows, totals in _course_rows(user)
+		if rows
+	]
+
+
+@frappe.whitelist(allow_guest=True)
+def get_course(slug):
+	"""One published course: its details, the lessons in order with this student's status, and where to continue."""
+	user = _require_user()
+	slug = _text(slug, "slug", 140)
+	found = _course_rows(user, slug)
+	if not found:
+		frappe.throw(_("Course {0} was not found.").format(slug), frappe.DoesNotExistError)
+	course, rows, totals = found[0]
+	return {
+		**_course_dict(course),
+		**totals,
+		"lessons": [_lesson_dict(r) for r in rows],
+		"next_lesson_id": stats.next_lesson_id(rows),
+		"started": totals["status"] != stats.NOT_STARTED,
+	}
+
+
+@frappe.whitelist(allow_guest=True)
+def get_home():
+	"""Everything the student home page shows, in one call. Only the current student's own data."""
+	user = _require_user()
+	course_rows = _course_rows(user)
+	lesson_index = {r["id"]: (course, rows, r) for course, rows, _totals in course_rows for r in rows}
+
+	attempts = frappe.get_all(
+		"Lab Task Attempt",
+		filters={"student": user},
+		fields=["lesson", "task_id", "passed", "tests_passed", "tests_total", "time_spent_seconds", "attempted_on"],
+		order_by="attempted_on desc, creation desc",
+		limit_page_length=30,
+	)
+	attempts = [a for a in attempts if a.lesson in lesson_index]
+	task_numbers = _task_numbers({a.lesson for a in attempts})
+
+	recent = []
+	for a in attempts[:10]:
+		course, _rows, lesson = lesson_index[a.lesson]
+		recent.append(
+			{
+				"lesson_id": a.lesson,
+				"lesson_title": lesson["title"],
+				"course_slug": course.name,
+				"course_title": course.title,
+				"task_id": a.task_id,
+				"task_number": task_numbers.get((a.lesson, a.task_id)),
+				"passed": bool(a.passed),
+				"score": stats.score_percent(a.tests_passed, a.tests_total),
+				"time_spent_seconds": a.time_spent_seconds or 0,
+				"attempted_on": str(a.attempted_on),
+			}
+		)
+
+	today = getdate(nowdate())
+	per_day = {
+		getdate(day): int(n)
+		for day, n in frappe.db.sql(
+			"""
+			select date(attempted_on), count(*) from `tabLab Task Attempt`
+			where student = %s and attempted_on >= %s
+			group by date(attempted_on)
+			""",
+			(user, today - timedelta(days=400)),
+		)
+	}
+
+	started = []
+	for course, rows, totals in course_rows:
+		if totals["status"] == stats.NOT_STARTED:
+			continue
+		touched = [r["last_attempt_on"] for r in rows if r["last_attempt_on"]]
+		started.append(
+			{
+				**_course_dict(course),
+				**totals,
+				"next_lesson_id": stats.next_lesson_id(rows),
+				"last_activity": str(max(touched)) if touched else None,
+			}
+		)
+	started.sort(key=lambda c: c["last_activity"] or "", reverse=True)
+
+	return {
+		"continue_learning": _continue_learning(attempts, lesson_index, task_numbers),
+		"course_progress": started,
+		"recent_results": recent,
+		"weekly_activity": stats.weekly_activity(per_day, today),
+		"total_completed_tasks": sum(totals["completed_tasks"] for _c, _r, totals in course_rows),
+		"streak_days": stats.current_streak(set(per_day), today),
+		# TODO(tests job): tests are scheduled in the next job. Until then there is nothing to list;
+		# the React app already shows an empty state for this.
+		"upcoming_tests": [],
+	}
+
+
+def _task_numbers(lessons: set) -> dict:
+	"""{(lesson, task_id): position of the task in its lesson, from 1}."""
+	if not lessons:
+		return {}
+	return {
+		(lesson, task_id): sequence
+		for lesson, task_id, sequence in frappe.db.sql(
+			"select parent, task_id, sequence from `tabLab Task` where parenttype = 'Lab Lesson' and parent in %s",
+			(list(lessons),),
+		)
+	}
+
+
+def _continue_learning(attempts, lesson_index, task_numbers):
+	"""The last lesson and task the student worked on; the next lesson when that lesson is finished."""
+	if not attempts:
+		return None
+	last = attempts[0]
+	course, rows, lesson = lesson_index[last.lesson]
+	if lesson["status"] != stats.COMPLETED:
+		return {
+			"reason": "continue",
+			"course_slug": course.name,
+			"course_title": course.title,
+			"accent_color": course.accent_color,
+			"icon": course.icon,
+			"lesson_id": lesson["id"],
+			"lesson_title": lesson["title"],
+			"task_id": last.task_id,
+			"task_number": task_numbers.get((last.lesson, last.task_id)),
+			"task_count": lesson["task_count"],
+			"completed_tasks": lesson["completed_tasks"],
+		}
+	next_id = stats.next_lesson_id(rows)
+	if not next_id:
+		return None  # the whole course is finished
+	nxt = next(r for r in rows if r["id"] == next_id)
+	return {
+		"reason": "next_lesson",
+		"course_slug": course.name,
+		"course_title": course.title,
+		"accent_color": course.accent_color,
+		"icon": course.icon,
+		"lesson_id": nxt["id"],
+		"lesson_title": nxt["title"],
+		"task_id": None,
+		"task_number": None,
+		"task_count": nxt["task_count"],
+		"completed_tasks": nxt["completed_tasks"],
+	}
+
+
+# ---------------------------------------------------------------------------
+# classes (teachers and admins)
+# ---------------------------------------------------------------------------
+def _require_teacher() -> str:
 	user = _require_user()
 	if not (is_teacher(user) or is_admin(user)):
 		frappe.throw(_("Only teachers can see classes."), frappe.PermissionError)
+	return user
 
+
+def _class_members(class_names: list[str]) -> dict:
+	"""{class: [student users]}, each student once."""
+	members = {name: [] for name in class_names}
+	if not class_names:
+		return members
+	for parent, student in frappe.db.sql(
+		"select parent, student from `tabLab Class Student` where parenttype = 'Lab Class' and parent in %s order by idx",
+		(list(class_names),),
+	):
+		if student not in members[parent]:
+			members[parent].append(student)
+	return members
+
+
+def _teaching_courses():
+	"""[(course, task count)] for published courses with tasks: what class completion is measured against."""
+	courses, by_course, task_counts = _published_catalog()
+	out = []
+	for course in courses:
+		tasks = sum(task_counts.get(lesson.name, 0) for lesson in by_course.get(course.name, []))
+		if tasks:
+			out.append((course, tasks))
+	return out
+
+
+def _completed_by_student_course(students: list[str]) -> dict:
+	"""{(student, course): completed tasks in published lessons}."""
+	if not students:
+		return {}
+	return {
+		(student, course): int(n)
+		for student, course, n in frappe.db.sql(
+			"""
+			select p.student, l.course, count(*)
+			from `tabLab Task Progress` p
+			inner join `tabLab Task` t on t.parent = p.lesson and t.parenttype = 'Lab Lesson' and t.task_id = p.task_id
+			inner join `tabLab Lesson` l on l.name = p.lesson and l.is_published = 1
+			where p.status = 'Completed' and p.student in %s
+			group by p.student, l.course
+			""",
+			(list(students),),
+		)
+	}
+
+
+def _last_active(students: list[str]) -> dict:
+	if not students:
+		return {}
+	return {
+		student: str(last)
+		for student, last in frappe.db.sql(
+			"select student, max(last_attempt_on) from `tabLab Task Progress` where student in %s group by student",
+			(list(students),),
+		)
+		if last
+	}
+
+
+@frappe.whitelist(allow_guest=True)
+def get_my_classes():
+	"""Classes the current teacher teaches (admins see all): student counts and class-wide completion.
+
+	`completion_percent` per course = tasks completed by the class / (students x tasks in the course).
+	Read-only; no student is named here (see get_class_overview).
+	"""
+	user = _require_teacher()
 	filters = {} if is_admin(user) else {"teacher": user}
 	classes = frappe.get_all(
 		"Lab Class",
@@ -451,22 +795,114 @@ def get_my_classes():
 		fields=["name", "title", "grade", "academic_year", "teacher"],
 		order_by="academic_year desc, grade asc, title asc",
 	)
-	counts = dict(
-		frappe.db.sql(
-			"select parent, count(*) from `tabLab Class Student` where parenttype = 'Lab Class' group by parent"
+	members = _class_members([c.name for c in classes])
+	everyone = sorted({s for students in members.values() for s in students})
+	completed = _completed_by_student_course(everyone)
+	teaching = _teaching_courses()
+
+	out = []
+	for c in classes:
+		students = members[c.name]
+		courses = []
+		for course, tasks in teaching:
+			done = sum(completed.get((s, course.name), 0) for s in students)
+			courses.append(
+				{
+					"slug": course.name,
+					"title": course.title,
+					"icon": course.icon,
+					"accent_color": course.accent_color,
+					"task_count": tasks,
+					"completed_tasks": done,
+					"completion_percent": stats.percent(done, len(students) * tasks),
+				}
+			)
+		done_all = sum(x["completed_tasks"] for x in courses)
+		total_all = len(students) * sum(x["task_count"] for x in courses)
+		out.append(
+			{
+				"name": c.name,
+				"title": c.title,
+				"grade": c.grade,
+				"academic_year": c.academic_year,
+				"teacher": c.teacher,
+				"student_count": len(students),
+				"completion_percent": stats.percent(done_all, total_all),
+				"courses": courses,
+			}
 		)
+	return out
+
+
+def _own_class(user: str, class_name: str) -> frappe._dict:
+	"""A class this teacher teaches (any class for an admin). Someone else's class looks like a missing one."""
+	class_name = _text(class_name, "class_name", 140)
+	cls = frappe.db.get_value(
+		"Lab Class", class_name, ["name", "title", "grade", "academic_year", "teacher"], as_dict=True
 	)
-	return [
-		{
-			"name": c.name,
-			"title": c.title,
-			"grade": c.grade,
-			"academic_year": c.academic_year,
-			"teacher": c.teacher,
-			"student_count": counts.get(c.name, 0),
-		}
-		for c in classes
-	]
+	if not cls or not (is_admin(user) or cls.teacher == user):
+		frappe.throw(_("Class {0} was not found.").format(class_name), frappe.DoesNotExistError)
+	return cls
+
+
+@frappe.whitelist(allow_guest=True)
+def get_class_overview(class_name):
+	"""The students of one class with completion per course and the date they were last active."""
+	user = _require_teacher()
+	cls = _own_class(user, class_name)
+	students = _class_members([cls.name])[cls.name]
+	teaching = _teaching_courses()
+	completed = _completed_by_student_course(students)
+	last_active = _last_active(students)
+	people = {
+		u.name: u
+		for u in frappe.get_all(
+			"User", filters={"name": ["in", students or [""]]}, fields=["name", "full_name", "user_image"]
+		)
+	}
+	total_tasks = sum(tasks for _c, tasks in teaching)
+
+	rows = []
+	for student in students:
+		person = people.get(student)
+		per_course = {}
+		for course, tasks in teaching:
+			done = completed.get((student, course.name), 0)
+			per_course[course.name] = {"completed_tasks": done, "percent": stats.percent(done, tasks)}
+		done_all = sum(x["completed_tasks"] for x in per_course.values())
+		rows.append(
+			{
+				"user": student,
+				"full_name": (person.full_name if person else None) or student,
+				"image": (person.user_image if person else None) or None,
+				"completed_tasks": done_all,
+				"task_count": total_tasks,
+				"completion_percent": stats.percent(done_all, total_tasks),
+				"courses": per_course,
+				"last_active": last_active.get(student),
+			}
+		)
+	rows.sort(key=lambda r: r["full_name"].lower())
+	return {
+		"class": {
+			"name": cls.name,
+			"title": cls.title,
+			"grade": cls.grade,
+			"academic_year": cls.academic_year,
+			"student_count": len(students),
+		},
+		"courses": [
+			{
+				"slug": c.name,
+				"title": c.title,
+				"icon": c.icon,
+				"accent_color": c.accent_color,
+				"task_count": tasks,
+			}
+			for c, tasks in teaching
+		],
+		"students": rows,
+	}
 
 
 # ---------------------------------------------------------------------------

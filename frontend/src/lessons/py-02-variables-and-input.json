@@ -1,6 +1,7 @@
 {
   "id": "py-variables-input",
   "track": "Python",
+  "course": "python-basics",
   "runtime": "python",
   "title": "Variables and input",
   "grade": 7,

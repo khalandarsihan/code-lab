@@ -1,6 +1,7 @@
 {
   "id": "sql-inner-join",
   "track": "SQL",
+  "course": "sql-fundamentals",
   "runtime": "sql",
   "database": "school",
   "title": "INNER JOIN",

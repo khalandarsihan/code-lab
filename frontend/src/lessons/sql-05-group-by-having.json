@@ -1,6 +1,7 @@
 {
   "id": "sql-group-having",
   "track": "SQL",
+  "course": "sql-fundamentals",
   "runtime": "sql",
   "database": "school",
   "title": "GROUP BY and HAVING",

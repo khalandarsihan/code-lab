@@ -44,6 +44,11 @@ class TestDemoSeed(FrappeTestCase):
 		self.assertEqual(sorted(r.student for r in cls.students), sorted(demo.STUDENT_EMAILS))
 		self.assertEqual(frappe.db.count("Lab Lesson", {"imported": 1, "is_published": 1}) >= 14, True)
 
+	def test_demo_users_are_website_users_without_desk_access(self):
+		run_seed()
+		for email in [demo.TEACHER_EMAIL, *demo.STUDENT_EMAILS]:
+			self.assertEqual(frappe.db.get_value("User", email, "user_type"), "Website User")
+
 	def test_passwords_are_random_printed_once_and_work(self):
 		result, out = run_seed()
 		printed = {}

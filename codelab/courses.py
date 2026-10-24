@@ -1,0 +1,62 @@
+"""Courses: the three built-in ones, and how lessons and tracks map onto them.
+
+`data/courses.json` is the single source for the built-in courses. The React app's local/demo mode
+reads the same file, and the Frappe side uses it to create courses (never to change ones that exist,
+so what an admin edits in the desk stays edited).
+"""
+
+import json
+from pathlib import Path
+
+import frappe
+
+from codelab.lessons import slugify
+
+COURSES_FILE = Path(__file__).parent / "data" / "courses.json"
+
+
+def default_courses() -> list[dict]:
+	return json.loads(COURSES_FILE.read_text(encoding="utf-8"))
+
+
+def default_course_for_track(track_slug: str) -> dict | None:
+	"""The built-in course that a track slug maps to ("python" -> Python Basics), if there is one."""
+	for course in default_courses():
+		if track_slug in course.get("tracks", []):
+			return course
+	return None
+
+
+def ensure_course(values: dict) -> str:
+	"""Create the course if it does not exist yet; an existing course is left exactly as it is."""
+	slug = values["slug"]
+	if frappe.db.exists("Lab Course", slug):
+		return slug
+	fields = {k: v for k, v in values.items() if k != "tracks"}
+	frappe.get_doc({"doctype": "Lab Course", "is_published": 1, **fields}).insert(ignore_permissions=True)
+	return slug
+
+
+def course_for_track(track_slug: str, track_title: str | None = None, sequence: int = 0) -> str:
+	"""The course slug for a track, creating the course if needed.
+
+	Python, SQL and HTML/CSS map to their built-in courses. Any other track becomes a course of
+	the same name (Category "Other"), so a track never leaves its lessons without a course.
+	"""
+	default = default_course_for_track(track_slug)
+	if default:
+		return ensure_course(default)
+	slug = slugify(track_slug)
+	return ensure_course(
+		{
+			"slug": slug,
+			"title": track_title or track_slug,
+			"description": "",
+			"grade_band": "",
+			"category": "Other",
+			"icon": "book-open",
+			"accent_color": "indigo",
+			"estimated_hours": 0,
+			"sequence": 100 + (sequence or 0),
+		}
+	)

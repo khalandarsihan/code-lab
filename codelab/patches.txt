@@ -2,3 +2,5 @@
 [pre_model_sync]
 
 [post_model_sync]
+codelab.patches.create_courses_from_tracks
+codelab.patches.make_codelab_users_website_users

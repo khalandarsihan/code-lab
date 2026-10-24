@@ -7,11 +7,13 @@
  "field_order": [
   "lesson_id",
   "track",
+  "course",
   "title",
   "grade",
   "runtime",
   "database",
   "sequence",
+  "sequence_in_course",
   "is_published",
   "imported",
   "section_story",
@@ -40,6 +42,15 @@
    "label": "Track",
    "options": "Lab Track",
    "reqd": 1
+  },
+  {
+   "description": "The course this lesson belongs to. Left empty, it is taken from the track when the lesson is saved.",
+   "fieldname": "course",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Course",
+   "options": "Lab Course"
   },
   {
    "fieldname": "title",
@@ -74,10 +85,17 @@
   },
   {
    "default": "0",
-   "description": "Lessons are listed in this order inside their track.",
+   "description": "Order inside the track (kept for the track-based import).",
    "fieldname": "sequence",
    "fieldtype": "Int",
    "label": "Sequence"
+  },
+  {
+   "default": "0",
+   "description": "Lessons are listed in this order inside their course.",
+   "fieldname": "sequence_in_course",
+   "fieldtype": "Int",
+   "label": "Sequence In Course"
   },
   {
    "default": "1",
@@ -191,7 +209,7 @@
    "write": 0
   }
  ],
- "search_fields": "title,track",
+ "search_fields": "title,track,course",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],

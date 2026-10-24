@@ -10,6 +10,10 @@ ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$")
 SLUG_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,99}$")
 
 
+def slugify(title: str) -> str:
+	return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") or "track"
+
+
 def normalize_skills(value) -> str:
 	"""Skills are tags. Stored as a lowercase, de-duplicated, comma-separated string."""
 	if not value:

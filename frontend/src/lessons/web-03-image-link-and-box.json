@@ -1,6 +1,7 @@
 {
   "id": "web-image-link-box",
   "track": "HTML/CSS",
+  "course": "html-css-basics",
   "runtime": "web",
   "title": "Image, link and a styled box",
   "grade": 8,

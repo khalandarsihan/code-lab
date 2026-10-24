@@ -55,6 +55,25 @@ def make_track(slug="python", title="Python", sequence=1):
 	return frappe.get_doc({"doctype": "Lab Track", "title": title, "slug": slug, "sequence": sequence}).insert(ignore_permissions=True).name
 
 
+def make_course(slug="test-course", title=None, published=1, sequence=50, **extra):
+	if frappe.db.exists("Lab Course", slug):
+		frappe.delete_doc("Lab Course", slug, force=1, ignore_permissions=True)
+	values = {
+		"doctype": "Lab Course",
+		"slug": slug,
+		"title": title or slug.replace("-", " ").title(),
+		"category": "Python",
+		"icon": "code",
+		"accent_color": "blue",
+		"grade_band": "Grades 6-8",
+		"estimated_hours": 2,
+		"sequence": sequence,
+		"is_published": published,
+	}
+	values.update(extra)
+	return frappe.get_doc(values).insert(ignore_permissions=True).name
+
+
 def make_lesson(lesson_id="t-hello", published=1, task_count=2, runtime="python", tests=None, hints=None, track="python", **extra):
 	"""A small Python lesson. Task solutions are the string `SOLUTION-<task_id>` so leaks are easy to spot."""
 	make_track(track)

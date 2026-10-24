@@ -17,6 +17,12 @@ website_route_rules = [
 	{"from_route": "/codelab/<path:app_path>", "to_route": "codelab"},
 ]
 
+# After any login (also on Frappe's own /login page) these roles land in the React app.
+role_home_page = {
+	"Code Lab Student": "codelab",
+	"Code Lab Teacher": "codelab",
+}
+
 # Row-level rules for attempts, progress and classes (see codelab/permissions.py).
 permission_query_conditions = {
 	"Lab Task Attempt": "codelab.permissions.student_data_query_conditions",

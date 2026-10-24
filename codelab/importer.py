@@ -8,13 +8,13 @@ Safe to run again and again:
 """
 
 import json
-import re
 from pathlib import Path
 
 import frappe
 from frappe import _
 
-from codelab.lessons import dumps, encode_code, normalize_skills
+from codelab.courses import course_for_track, default_courses, ensure_course
+from codelab.lessons import SLUG_PATTERN, dumps, encode_code, normalize_skills, slugify
 
 SAVEPOINT = "codelab_import_lessons"
 
@@ -51,20 +51,21 @@ def read_lessons(path: str | None = None) -> list[dict]:
 		if data["id"] in seen:
 			frappe.throw(_("{0}: lesson id {1} is used by another file.").format(file.name, data["id"]))
 		seen.add(data["id"])
+		course = data.get("course")
+		if course is not None and not (isinstance(course, str) and SLUG_PATTERN.match(course)):
+			frappe.throw(_("{0}: \"course\" must be a course slug such as python-basics.").format(file.name))
 		lessons.append(data)
 	return lessons
 
 
-def slugify(title: str) -> str:
-	return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") or "track"
-
-
-def lesson_values(data: dict, sequence: int, track: str) -> dict:
+def lesson_values(data: dict, sequence: int, track: str, course: str | None = None, sequence_in_course: int = 0) -> dict:
 	"""Lesson JSON -> field values of a Lab Lesson (content only; is_published is not part of it)."""
 	runtime = data["runtime"]
 	return {
 		"lesson_id": data["id"],
 		"track": track,
+		"course": course,
+		"sequence_in_course": sequence_in_course,
 		"title": data["title"],
 		"grade": data.get("grade") or 0,
 		"runtime": runtime,
@@ -92,7 +93,7 @@ def lesson_values(data: dict, sequence: int, track: str) -> dict:
 
 
 TASK_FIELDS = ("task_id", "sequence", "instruction", "example", "hints", "starter", "solution", "tests", "skills")
-LESSON_FIELDS = ("track", "title", "grade", "runtime", "database", "sequence", "story", "starter", "skills", "imported")
+LESSON_FIELDS = ("track", "course", "sequence_in_course", "title", "grade", "runtime", "database", "sequence", "story", "starter", "skills", "imported")
 
 
 def _differs(doc, values: dict) -> bool:
@@ -117,16 +118,25 @@ def _has_attempts(lesson_id: str) -> bool:
 def import_lessons(path: str | None = None) -> dict:
 	"""Create or update lessons from the JSON files. Returns what happened, by lesson id."""
 	lessons = read_lessons(path)
-	result = {"created": [], "updated": [], "unchanged": [], "removed": [], "kept_with_attempts": [], "tracks": []}
+	result = {
+		"created": [], "updated": [], "unchanged": [], "removed": [], "kept_with_attempts": [],
+		"tracks": [], "courses": [],
+	}  # fmt: skip
 
 	frappe.db.savepoint(SAVEPOINT)
 	try:
 		track_slugs = _import_tracks(lessons, result)
 		per_track = {}
+		per_course = {}
 		for data in lessons:
 			per_track[data["track"]] = per_track.get(data["track"], 0) + 1
-			values = lesson_values(data, per_track[data["track"]], track_slugs[data["track"]])
-			_import_lesson(values, result)
+			track = track_slugs[data["track"]]
+			course, explicit = _resolve_course(data, track, data["track"], list(track_slugs).index(data["track"]) + 1)
+			if course not in result["courses"]:
+				result["courses"].append(course)
+			per_course[course] = per_course.get(course, 0) + 1
+			values = lesson_values(data, per_track[data["track"]], track, course, per_course[course])
+			_import_lesson(values, result, explicit_course=explicit)
 		_remove_missing_lessons({d["id"] for d in lessons}, result)
 	except Exception:
 		frappe.db.rollback(save_point=SAVEPOINT)
@@ -152,7 +162,22 @@ def _import_tracks(lessons: list[dict], result: dict) -> dict[str, str]:
 	return slugs
 
 
-def _import_lesson(values: dict, result: dict) -> None:
+def _resolve_course(data: dict, track_slug: str, track_title: str, track_sequence: int) -> tuple[str, bool]:
+	"""(course slug, whether the lesson file named it). Without "course", the track decides."""
+	explicit = data.get("course")
+	if explicit:
+		if frappe.db.exists("Lab Course", explicit):
+			return explicit, True
+		built_in = next((c for c in default_courses() if c["slug"] == explicit), None)
+		if built_in:
+			return ensure_course(built_in), True
+		frappe.throw(
+			_("Lesson {0}: course \"{1}\" does not exist. Create it in Lab Course first.").format(data["id"], explicit)
+		)
+	return course_for_track(track_slug, track_title, track_sequence), False
+
+
+def _import_lesson(values: dict, result: dict, explicit_course: bool = True) -> None:
 	lesson_id = values["lesson_id"]
 	if not frappe.db.exists("Lab Lesson", lesson_id):
 		frappe.get_doc({"doctype": "Lab Lesson", "is_published": 1, **values}).insert(ignore_permissions=True)
@@ -160,6 +185,9 @@ def _import_lesson(values: dict, result: dict) -> None:
 		return
 
 	doc = frappe.get_doc("Lab Lesson", lesson_id)
+	if not explicit_course and doc.course:
+		# The file does not name a course, so a course an admin chose in the desk stays.
+		values["course"], values["sequence_in_course"] = doc.course, doc.sequence_in_course
 	if not _differs(doc, values):
 		result["unchanged"].append(lesson_id)
 		return
