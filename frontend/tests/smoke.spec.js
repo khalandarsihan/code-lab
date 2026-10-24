@@ -8,7 +8,10 @@ const dir = join(import.meta.dirname, '..', 'src', 'lessons')
 const lessons = readdirSync(dir).sort().map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')))
 const firstPerTrack = lessons.filter((l, i) => lessons.findIndex((x) => x.track === l.track) === i)
 
-for (const lesson of firstPerTrack) {
+// Plus the data-changing SQL lesson: it checks that Check replays earlier tasks.
+const toTest = [...firstPerTrack, lessons.find((l) => l.id === 'sql-insert-update-delete')].filter(Boolean)
+
+for (const lesson of toTest) {
   test(`${lesson.track}: "${lesson.title}" - every task passes with its solution`, async ({ page }) => {
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
@@ -25,12 +28,15 @@ for (const lesson of firstPerTrack) {
       await page.getByRole('alertdialog').getByRole('button', { name: 'Show solution' }).click()
       await page.getByRole('button', { name: /^Put this in my/ }).click()
 
-      const run = page.getByRole('button', { name: /Run/ })
+      const run = page.getByRole('button', { name: /^▶ Run|^Running/ })
       await expect(run).toBeEnabled({ timeout: 60_000 }) // Python may still be loading
       await run.click()
       if (lesson.runtime === 'python') {
-        await expect(page.getByRole('button', { name: /Run/ })).toBeEnabled()
+        await expect(page.getByRole('button', { name: /^▶ Run/ })).toBeEnabled()
         await expect(page.getByRole('region', { name: 'Output' })).not.toContainText('Press Run to see')
+      } else if (lesson.runtime === 'sql') {
+        await expect(page.getByRole('region', { name: 'Results' })).not.toContainText('Press Run to see')
+        await expect(page.locator('.sql-results .console-error')).toHaveCount(0)
       } else {
         await expect(page.locator('iframe[title^="Preview"]')).toBeVisible()
       }
@@ -45,6 +51,17 @@ for (const lesson of firstPerTrack) {
     expect(errors).toEqual([])
   })
 }
+
+test('SQL: the Database panel lists the tables and previews rows, and the lesson database resets', async ({ page }) => {
+  await page.goto('/#/lesson/sql-select-columns')
+  const panel = page.getByRole('complementary', { name: 'Database' })
+  await expect(panel.getByRole('button', { name: /students/ }).first()).toBeVisible({ timeout: 30_000 })
+  await panel.getByRole('button', { name: 'Preview the first 5 rows of students' }).click()
+  await expect(panel.getByRole('table')).toBeVisible()
+  await expect(panel.getByRole('columnheader', { name: 'student_id' })).toBeVisible()
+  await page.getByRole('button', { name: 'Reset database' }).click()
+  await expect(page.getByText('Database reset')).toBeVisible()
+})
 
 test('Next stays locked until the task passes, and the lesson picker lists both tracks', async ({ page }) => {
   await page.goto('/')

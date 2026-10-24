@@ -21,6 +21,8 @@ jobs:
       - run: npm ci
       - name: Verify lessons (every solution passes the real checker)
         run: npm run verify-lessons
+      - name: Unit tests (SQL result comparison and engine)
+        run: npm run test:unit
       - name: Build
         run: npm run build
       - name: Install browser for the smoke test
