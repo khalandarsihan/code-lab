@@ -1,0 +1,124 @@
+{
+  "id": "web-colours-fonts",
+  "track": "HTML/CSS",
+  "runtime": "web",
+  "title": "Colours and fonts",
+  "grade": 7,
+  "story": "Plain pages look boring. CSS is a language that adds colours and fonts. Make the school page bright and friendly!",
+  "starter": {
+    "html": "<h1>My School</h1>\n<p>We learn maths, science and English every day.</p>\n",
+    "css": "/* Write your CSS below */\n",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "colour",
+      "instruction": "Colour the heading blue. In CSS you pick a tag, then say what to change inside curly brackets.",
+      "example": "h1 {\n  color: blue;\n}",
+      "hints": [
+        "Write `h1 {` then a line with `color: blue;` then `}`.",
+        "Do not forget the semicolon `;` at the end of the line."
+      ],
+      "solution": {
+        "html": "<h1>My School</h1>\n<p>We learn maths, science and English every day.</p>\n",
+        "css": "h1 {\n  color: blue;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The heading is blue",
+          "selector": "h1",
+          "style": {
+            "property": "color",
+            "value": "blue"
+          },
+          "hint": "Use color: blue; inside h1 { }."
+        }
+      ]
+    },
+    {
+      "id": "background",
+      "instruction": "Give the whole page a light yellow background. Use the `body` tag and `background-color`.",
+      "example": "body {\n  background-color: lightyellow;\n}",
+      "hints": [
+        "Write a new block for `body`.",
+        "Use `background-color: lightyellow;`."
+      ],
+      "solution": {
+        "html": "<h1>My School</h1>\n<p>We learn maths, science and English every day.</p>\n",
+        "css": "h1 {\n  color: blue;\n}\nbody {\n  background-color: lightyellow;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The page background is light yellow",
+          "selector": "body",
+          "style": {
+            "property": "background-color",
+            "value": "lightyellow"
+          },
+          "hint": "Use background-color: lightyellow; inside body { }."
+        }
+      ]
+    },
+    {
+      "id": "size",
+      "instruction": "Make the paragraph text bigger: set its `font-size` to `20px`.",
+      "example": "p {\n  font-size: 20px;\n}",
+      "hints": [
+        "Write a block for `p`.",
+        "Use `font-size: 20px;`."
+      ],
+      "solution": {
+        "html": "<h1>My School</h1>\n<p>We learn maths, science and English every day.</p>\n",
+        "css": "h1 {\n  color: blue;\n}\nbody {\n  background-color: lightyellow;\n}\np {\n  font-size: 20px;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Paragraph text is 20px",
+          "selector": "p",
+          "style": {
+            "property": "font-size",
+            "value": "20px"
+          },
+          "hint": "Use font-size: 20px; inside p { }."
+        }
+      ]
+    },
+    {
+      "id": "font",
+      "instruction": "Change the paragraph font to Arial. Add `font-family: Arial, sans-serif;` to your `p` block.",
+      "example": "p {\n  font-family: Arial, sans-serif;\n}",
+      "hints": [
+        "Put the new line inside the same `p` block as `font-size`.",
+        "Write `font-family: Arial, sans-serif;`. The words are separated by a comma."
+      ],
+      "solution": {
+        "html": "<h1>My School</h1>\n<p>We learn maths, science and English every day.</p>\n",
+        "css": "h1 {\n  color: blue;\n}\nbody {\n  background-color: lightyellow;\n}\np {\n  font-size: 20px;\n  font-family: Arial, sans-serif;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Paragraph text is still 20px",
+          "selector": "p",
+          "style": {
+            "property": "font-size",
+            "value": "20px"
+          },
+          "hint": "Keep font-size: 20px; in the p block."
+        },
+        {
+          "label": "Paragraph font is Arial",
+          "selector": "p",
+          "style": {
+            "property": "font-family",
+            "value": "Arial, sans-serif"
+          },
+          "hint": "Write exactly: font-family: Arial, sans-serif;"
+        }
+      ]
+    }
+  ]
+}

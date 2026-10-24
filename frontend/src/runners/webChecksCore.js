@@ -63,6 +63,9 @@ function runWebTests(doc, tests) {
       })
       if (!ok) return false
     }
+    if (t.textMinLength !== undefined) {
+      if (!els.some(function (el) { return textOf(el).length >= t.textMinLength })) return false
+    }
     if (t.attribute) {
       var a = t.attribute
       var okA = els.some(function (el) {

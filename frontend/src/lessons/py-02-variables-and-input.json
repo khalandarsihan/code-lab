@@ -1,0 +1,117 @@
+{
+  "id": "py-variables-input",
+  "track": "Python",
+  "runtime": "python",
+  "title": "Variables and input",
+  "grade": 7,
+  "story": "Your class teacher wants to add up marks quickly. A variable is a labelled box that remembers a value. Let's teach Python to remember names and marks!",
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "variable",
+      "instruction": "Make a variable called `name` that holds a name, then print it.",
+      "example": "name = \"Asha\"\nprint(name)",
+      "hints": [
+        "Use one `=` to put a value into a variable.",
+        "Then write `print(name)` with no quote marks, so Python prints what is inside the box."
+      ],
+      "solution": "name = \"Asha\"\nprint(name)\n",
+      "tests": [
+        {
+          "label": "A variable called name holds text",
+          "assert": "isinstance(name, str)",
+          "hint": "Write name = \"your name\" on the first line."
+        },
+        {
+          "label": "You printed the variable",
+          "sourceIncludes": "print(name)",
+          "hint": "Use print(name) without quote marks."
+        }
+      ]
+    },
+    {
+      "id": "input",
+      "instruction": "Now let Python ask for the name. Use `input()` to ask `What is your name? ` and then greet the person, like `Hello, Ravi!`",
+      "example": "name = input(\"What is your name? \")",
+      "hints": [
+        "Replace the text in quotes with input(\"What is your name? \").",
+        "Print the greeting with `print(\"Hello, \" + name + \"!\")`.",
+        "Type the answer into the Program input box, then press Run."
+      ],
+      "solution": "name = input(\"What is your name? \")\nprint(\"Hello, \" + name + \"!\")\n",
+      "tests": [
+        {
+          "label": "You used input()",
+          "sourceIncludes": "input(",
+          "hint": "Ask the question with input(\"What is your name? \")."
+        },
+        {
+          "label": "It greets Ravi",
+          "stdin": "Ravi",
+          "stdoutIncludes": "Hello, Ravi",
+          "hint": "Print Hello, then a comma, then the name."
+        },
+        {
+          "label": "It greets Meena (so it is not just one name)",
+          "stdin": "Meena",
+          "stdoutIncludes": "Hello, Meena",
+          "hint": "Use the variable name, not a fixed name."
+        }
+      ]
+    },
+    {
+      "id": "total",
+      "instruction": "Ask for two marks, Maths and Science. `input()` gives text, so wrap it with `int()` to make a number. Then print the total.",
+      "example": "maths = int(input(\"Maths marks: \"))",
+      "hints": [
+        "Make two variables, `maths` and `science`, each with `int(input(...))`.",
+        "Add them: `total = maths + science`.",
+        "Print it with `print(\"Total marks:\", total)`."
+      ],
+      "solution": "name = input(\"What is your name? \")\nprint(\"Hello, \" + name + \"!\")\nmaths = int(input(\"Maths marks: \"))\nscience = int(input(\"Science marks: \"))\ntotal = maths + science\nprint(\"Total marks:\", total)\n",
+      "tests": [
+        {
+          "label": "You used int()",
+          "sourceIncludes": "int(",
+          "hint": "Wrap input() with int() to get a number."
+        },
+        {
+          "label": "40 and 35 give a total of 75",
+          "stdin": "Ravi\n40\n35",
+          "stdoutIncludes": "75",
+          "hint": "Add the two marks together and print the total."
+        },
+        {
+          "label": "10 and 20 give a total of 30",
+          "stdin": "Ravi\n10\n20",
+          "stdoutIncludes": "30",
+          "hint": "Your program should work for any two marks."
+        }
+      ]
+    },
+    {
+      "id": "average",
+      "instruction": "Print the average of the two marks too. The average is the total divided by 2. In Python, divide with `/`.",
+      "example": "print(\"Average:\", total / 2)",
+      "hints": [
+        "Add one more line at the end.",
+        "Use `print(\"Average:\", total / 2)`."
+      ],
+      "solution": "name = input(\"What is your name? \")\nprint(\"Hello, \" + name + \"!\")\nmaths = int(input(\"Maths marks: \"))\nscience = int(input(\"Science marks: \"))\ntotal = maths + science\nprint(\"Total marks:\", total)\nprint(\"Average:\", total / 2)\n",
+      "tests": [
+        {
+          "label": "40 and 35 give an average of 37.5",
+          "stdin": "Ravi\n40\n35",
+          "stdoutIncludes": "37.5",
+          "hint": "Divide the total by 2 using /."
+        },
+        {
+          "label": "10 and 20 give an average of 15",
+          "stdin": "Ravi\n10\n20",
+          "stdoutIncludes": "15",
+          "hint": "Use total / 2 so it works for any marks."
+        }
+      ]
+    }
+  ]
+}

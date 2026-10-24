@@ -1,0 +1,127 @@
+{
+  "id": "web-my-school",
+  "track": "HTML/CSS",
+  "runtime": "web",
+  "title": "My School page",
+  "grade": 6,
+  "story": "Every school can have a website. A web page is made of tags like `<h1>` and `<p>`. Let's build the My School page!",
+  "starter": {
+    "html": "<!-- Write your page here -->\n",
+    "css": "",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "heading",
+      "instruction": "Add a big heading with the `<h1>` tag. Write your school's name inside it.",
+      "example": "<h1>Green Valley School</h1>",
+      "hints": [
+        "A tag opens with `<h1>` and closes with `</h1>`.",
+        "The name goes between them."
+      ],
+      "solution": {
+        "html": "<h1>Green Valley School</h1>\n",
+        "css": "",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The page has an h1 heading",
+          "selector": "h1",
+          "exists": true,
+          "hint": "Add <h1>...</h1>."
+        },
+        {
+          "label": "The heading has your school's name",
+          "selector": "h1",
+          "textMinLength": 3,
+          "hint": "Write the name between <h1> and </h1>."
+        }
+      ]
+    },
+    {
+      "id": "paragraph",
+      "instruction": "Under the heading, add a paragraph with the `<p>` tag. Write a short welcome message.",
+      "example": "<p>Welcome to our school!</p>",
+      "hints": [
+        "Use `<p>` to open and `</p>` to close.",
+        "Write at least a few words, like a real welcome message."
+      ],
+      "solution": {
+        "html": "<h1>Green Valley School</h1>\n<p>Welcome to our school website. We love learning here!</p>\n",
+        "css": "",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The page has a paragraph",
+          "selector": "p",
+          "exists": true,
+          "hint": "Add <p>...</p>."
+        },
+        {
+          "label": "The paragraph has a welcome message",
+          "selector": "p",
+          "textMinLength": 10,
+          "hint": "Write a longer message inside the p tags."
+        }
+      ]
+    },
+    {
+      "id": "subheading",
+      "instruction": "Add a smaller heading with `<h2>` that says `Our Subjects`.",
+      "example": "<h2>Our Subjects</h2>",
+      "hints": [
+        "`<h2>` is a smaller heading than `<h1>`.",
+        "Type exactly: `<h2>Our Subjects</h2>`."
+      ],
+      "solution": {
+        "html": "<h1>Green Valley School</h1>\n<p>Welcome to our school website. We love learning here!</p>\n<h2>Our Subjects</h2>\n",
+        "css": "",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is an h2 that says Our Subjects",
+          "selector": "h2",
+          "textIncludes": "our subjects",
+          "hint": "Write <h2>Our Subjects</h2>."
+        }
+      ]
+    },
+    {
+      "id": "list",
+      "instruction": "Under the h2, make a list of 3 subjects. Use `<ul>` for the list and `<li>` for every item.",
+      "example": "<ul>\n  <li>Maths</li>\n</ul>",
+      "hints": [
+        "Put all the `<li>` items between `<ul>` and `</ul>`.",
+        "You need three `<li>` lines: for example Maths, Science, English."
+      ],
+      "solution": {
+        "html": "<h1>Green Valley School</h1>\n<p>Welcome to our school website. We love learning here!</p>\n<h2>Our Subjects</h2>\n<ul>\n  <li>Maths</li>\n  <li>Science</li>\n  <li>English</li>\n</ul>\n",
+        "css": "",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is a list (ul)",
+          "selector": "ul",
+          "exists": true,
+          "hint": "Add <ul> ... </ul>."
+        },
+        {
+          "label": "The list has at least 3 items",
+          "selector": "ul li",
+          "minCount": 3,
+          "hint": "Add three <li>...</li> lines inside the ul."
+        },
+        {
+          "label": "Each item has a subject name",
+          "selector": "li",
+          "textMinLength": 2,
+          "hint": "Write a subject name inside each li."
+        }
+      ]
+    }
+  ]
+}

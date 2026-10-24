@@ -1,0 +1,119 @@
+{
+  "id": "py-loops",
+  "track": "Python",
+  "runtime": "python",
+  "title": "Loops: multiplication tables",
+  "grade": 8,
+  "story": "Writing a multiplication table by hand takes ages. A loop tells Python to repeat work, so one short program can write a whole table!",
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "count",
+      "instruction": "Use a `for` loop to print the numbers 1 to 5, one on each line.\n\n`range(1, 6)` gives 1, 2, 3, 4, 5. It stops before 6!",
+      "example": "for i in range(1, 4):\n    print(i)",
+      "hints": [
+        "Start with `for i in range(1, 6):`",
+        "On the next line, press Tab (or four spaces) and write `print(i)`."
+      ],
+      "solution": "for i in range(1, 6):\n    print(i)\n",
+      "tests": [
+        {
+          "label": "You used a for loop",
+          "sourceIncludes": [
+            "for ",
+            "range("
+          ],
+          "hint": "Start with: for i in range(1, 6):"
+        },
+        {
+          "label": "It prints 1 2 3 4 5, one per line",
+          "stdoutEquals": "1\n2\n3\n4\n5",
+          "hint": "range(1, 6) stops before 6, so it gives 1 to 5."
+        }
+      ]
+    },
+    {
+      "id": "table5",
+      "instruction": "Print the table of 5, from 5 x 1 to 5 x 10. Each line should look like `5 x 3 = 15`.",
+      "example": "print(\"5 x\", i, \"=\", 5 * i)",
+      "hints": [
+        "Change the range so it goes from 1 to 10. Remember it stops before the last number.",
+        "Use `for i in range(1, 11):` and `print(\"5 x\", i, \"=\", 5 * i)`."
+      ],
+      "solution": "for i in range(1, 11):\n    print(\"5 x\", i, \"=\", 5 * i)\n",
+      "tests": [
+        {
+          "label": "There are 10 lines",
+          "minLines": 10,
+          "hint": "range(1, 11) gives the numbers 1 to 10."
+        },
+        {
+          "label": "The first line is 5 x 1 = 5",
+          "stdoutIncludes": "5 x 1 = 5",
+          "hint": "Print the number, x, i, = and the answer."
+        },
+        {
+          "label": "The last line is 5 x 10 = 50",
+          "stdoutIncludes": "5 x 10 = 50",
+          "hint": "Make sure the loop reaches 10."
+        }
+      ]
+    },
+    {
+      "id": "variable",
+      "instruction": "Make it work for any number. Put the number in a variable called `number` (use 7), and print the table of `number`.",
+      "example": "number = 7",
+      "hints": [
+        "Write `number = 7` above the loop.",
+        "In print, use `number` in place of 5: `print(number, \"x\", i, \"=\", number * i)`."
+      ],
+      "solution": "number = 7\nfor i in range(1, 11):\n    print(number, \"x\", i, \"=\", number * i)\n",
+      "tests": [
+        {
+          "label": "A variable called number is 7",
+          "assert": "number == 7",
+          "hint": "Write number = 7 before the loop."
+        },
+        {
+          "label": "It prints 7 x 1 = 7",
+          "stdoutIncludes": "7 x 1 = 7",
+          "hint": "Use the variable number instead of the fixed number 5."
+        },
+        {
+          "label": "It prints 7 x 10 = 70",
+          "stdoutIncludes": "7 x 10 = 70",
+          "hint": "The loop should still reach 10."
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "instruction": "Last step! Let the user choose the table. Ask with `input()` and turn the answer into a number with `int()`.",
+      "example": "number = int(input(\"Which table? \"))",
+      "hints": [
+        "Replace `number = 7` with a line that uses `int(input(...))`.",
+        "Use `number = int(input(\"Which table? \"))`. Type a number in the Program input box and press Run."
+      ],
+      "solution": "number = int(input(\"Which table? \"))\nfor i in range(1, 11):\n    print(number, \"x\", i, \"=\", number * i)\n",
+      "tests": [
+        {
+          "label": "You used input()",
+          "sourceIncludes": "input(",
+          "hint": "Ask with int(input(\"Which table? \"))."
+        },
+        {
+          "label": "Table of 4 shows 4 x 7 = 28",
+          "stdin": "4",
+          "stdoutIncludes": "4 x 7 = 28",
+          "hint": "Use the number the user typed."
+        },
+        {
+          "label": "Table of 12 shows 12 x 10 = 120",
+          "stdin": "12",
+          "stdoutIncludes": "12 x 10 = 120",
+          "hint": "Your table should work for any number."
+        }
+      ]
+    }
+  ]
+}

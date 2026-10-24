@@ -1,0 +1,162 @@
+{
+  "id": "web-image-link-box",
+  "track": "HTML/CSS",
+  "runtime": "web",
+  "title": "Image, link and a styled box",
+  "grade": 8,
+  "story": "A good school website has a picture and a link to learn more. Let's add them and put the picture in a nice box!",
+  "starter": {
+    "html": "<h1>My School</h1>\n<p>Come and see our school!</p>\n",
+    "css": "",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "image",
+      "instruction": "Add a picture with the `<img>` tag. The picture is in the file `images/school.svg`. Add an `alt` text that describes it.",
+      "example": "<img src=\"images/school.svg\" alt=\"Our school building\">",
+      "hints": [
+        "`src` says where the picture is. `alt` describes it for people who cannot see it.",
+        "Write: `<img src=\"images/school.svg\" alt=\"Our school building\">`. An img tag has no closing tag."
+      ],
+      "solution": {
+        "html": "<h1>My School</h1>\n<p>Come and see our school!</p>\n<img src=\"images/school.svg\" alt=\"Our school building\">\n",
+        "css": "",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The page has an image",
+          "selector": "img",
+          "exists": true,
+          "hint": "Add an <img> tag."
+        },
+        {
+          "label": "The image uses images/school.svg",
+          "selector": "img",
+          "attribute": {
+            "name": "src",
+            "includes": "school.svg"
+          },
+          "hint": "Set src=\"images/school.svg\"."
+        },
+        {
+          "label": "The image has an alt text",
+          "selector": "img",
+          "attribute": {
+            "name": "alt"
+          },
+          "hint": "Add alt=\"...\" that describes the picture."
+        }
+      ]
+    },
+    {
+      "id": "link",
+      "instruction": "Add a link with the `<a>` tag. Make it say `Learn more` and go to `https://www.wikipedia.org`.",
+      "example": "<a href=\"https://www.wikipedia.org\">Learn more</a>",
+      "hints": [
+        "`href` is the address the link goes to.",
+        "The words between `<a ...>` and `</a>` are what people click."
+      ],
+      "solution": {
+        "html": "<h1>My School</h1>\n<p>Come and see our school!</p>\n<img src=\"images/school.svg\" alt=\"Our school building\">\n<a href=\"https://www.wikipedia.org\">Learn more</a>\n",
+        "css": "",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The page has a link",
+          "selector": "a",
+          "exists": true,
+          "hint": "Add an <a> tag."
+        },
+        {
+          "label": "The link goes to https://www.wikipedia.org",
+          "selector": "a",
+          "attribute": {
+            "name": "href",
+            "includes": "https://www.wikipedia.org"
+          },
+          "hint": "Set href=\"https://www.wikipedia.org\"."
+        },
+        {
+          "label": "The link says Learn more",
+          "selector": "a",
+          "textIncludes": "learn more",
+          "hint": "Write Learn more between <a> and </a>."
+        }
+      ]
+    },
+    {
+      "id": "box",
+      "instruction": "Put the picture inside a box. Wrap your `<img>` in a `<div>` tag with `class=\"box\"`.",
+      "example": "<div class=\"box\">\n  <img ...>\n</div>",
+      "hints": [
+        "A `div` is an invisible box that holds other tags.",
+        "Open with `<div class=\"box\">` before the img and close with `</div>` after it."
+      ],
+      "solution": {
+        "html": "<h1>My School</h1>\n<p>Come and see our school!</p>\n<div class=\"box\">\n  <img src=\"images/school.svg\" alt=\"Our school building\">\n</div>\n<a href=\"https://www.wikipedia.org\">Learn more</a>\n",
+        "css": "",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is a box (class box)",
+          "selector": ".box",
+          "exists": true,
+          "hint": "Add <div class=\"box\">."
+        },
+        {
+          "label": "The image is inside the box",
+          "selector": ".box img",
+          "exists": true,
+          "hint": "Put the img tag between <div class=\"box\"> and </div>."
+        }
+      ]
+    },
+    {
+      "id": "style",
+      "instruction": "Style your box in CSS. Give `.box` a light blue background and `20px` of padding (space inside). Make the picture `200px` wide.",
+      "example": ".box {\n  background-color: lightblue;\n  padding: 20px;\n}",
+      "hints": [
+        "In CSS, a class is written with a dot: `.box { ... }`.",
+        "Use `background-color: lightblue;` and `padding: 20px;`. For the picture, write `img { width: 200px; }`."
+      ],
+      "solution": {
+        "html": "<h1>My School</h1>\n<p>Come and see our school!</p>\n<div class=\"box\">\n  <img src=\"images/school.svg\" alt=\"Our school building\">\n</div>\n<a href=\"https://www.wikipedia.org\">Learn more</a>\n",
+        "css": ".box {\n  background-color: lightblue;\n  padding: 20px;\n}\n\nimg {\n  width: 200px;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The box is light blue",
+          "selector": ".box",
+          "style": {
+            "property": "background-color",
+            "value": "lightblue"
+          },
+          "hint": "Use background-color: lightblue; in .box { }."
+        },
+        {
+          "label": "The box has 20px padding",
+          "selector": ".box",
+          "style": {
+            "property": "padding",
+            "value": "20px"
+          },
+          "hint": "Use padding: 20px; in .box { }."
+        },
+        {
+          "label": "The picture is 200px wide",
+          "selector": "img",
+          "style": {
+            "property": "width",
+            "value": "200px"
+          },
+          "hint": "Write img { width: 200px; }."
+        }
+      ]
+    }
+  ]
+}
