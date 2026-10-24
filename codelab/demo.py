@@ -99,3 +99,58 @@ def seed(reset_passwords: bool = False) -> dict:
 		f"{len(lessons['unchanged'])} unchanged."
 	)
 	return {"created": created, "class": cls.name, "lessons": {k: len(v) for k, v in lessons.items()}}
+
+
+def seed_activity() -> dict:
+	"""Attempts and progress for the five demo students, so the teacher pages (heatmap, results) have something to show.
+
+	Run: bench --site <site> execute codelab.demo.seed_activity
+
+	Deterministic. Skips a student/task that already has progress, so it is safe to run twice.
+	"""
+	from datetime import timedelta
+
+	from frappe.utils import add_to_date, now_datetime
+
+	# per student: {lesson: [(task index, attempts, passed, seconds), ...]}
+	plan = {
+		1: {"py-print-strings": [(0, 1, True, 40), (1, 1, True, 35), (2, 3, True, 180), (3, 1, True, 60)], "py-variables-input": [(0, 2, True, 90)]},
+		2: {"py-print-strings": [(0, 1, True, 50), (1, 2, True, 80), (2, 6, False, 420)]},
+		3: {"py-print-strings": [(0, 4, True, 200), (1, 1, True, 45)], "web-my-school": [(0, 1, True, 70)]},
+		4: {"py-print-strings": [(0, 7, False, 500)]},
+		5: {},
+	}
+	made = 0
+	for i, lessons in plan.items():
+		student = f"student{i}@{DOMAIN}"
+		if not frappe.db.exists("User", student):
+			continue
+		for lesson, tasks in lessons.items():
+			ids = frappe.get_all("Lab Task", filters={"parent": lesson, "parenttype": "Lab Lesson"}, pluck="task_id", order_by="sequence asc")
+			for index, attempts, passed, seconds in tasks:
+				if index >= len(ids) or frappe.db.exists("Lab Task Progress", {"student": student, "lesson": lesson, "task_id": ids[index]}):
+					continue
+				base = add_to_date(now_datetime(), days=-(6 - i), minutes=index * 7)
+				first_pass = None
+				for n in range(attempts):
+					ok = passed and n == attempts - 1
+					when = base + timedelta(minutes=n)
+					frappe.get_doc(
+						{
+							"doctype": "Lab Task Attempt", "student": student, "lesson": lesson, "task_id": ids[index],
+							"code": f"print('attempt {n + 1}')", "tests_passed": 2 if ok else 1, "tests_total": 2,
+							"time_spent_seconds": seconds // attempts, "attempted_on": when,
+						}
+					).insert(ignore_permissions=True)
+					if ok:
+						first_pass = when
+				frappe.get_doc(
+					{
+						"doctype": "Lab Task Progress", "student": student, "lesson": lesson, "task_id": ids[index], "attempts": attempts,
+						"status": "Completed" if passed else "In progress", "first_passed_on": first_pass, "best_tests_passed": 2 if passed else 1,
+						"time_spent_seconds": seconds, "hints_used": 1 if attempts > 2 else 0, "last_attempt_on": base + timedelta(minutes=attempts),
+					}
+				).insert(ignore_permissions=True)
+				made += 1
+	frappe.db.commit()
+	return {"progress_rows_created": made}

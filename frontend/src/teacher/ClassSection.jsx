@@ -1,4 +1,5 @@
-import { SearchX, Users } from 'lucide-react'
+import { Grid3x3, SearchX, Users } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useMemo } from 'react'
 import { getClassOverview } from '../adapters/courseAdapter.js'
 import { filterStudents, sortStudents } from '../courses/teacher.js'
@@ -29,6 +30,7 @@ export default function ClassSection({ cls, query, sort, onOpenStudent }) {
           </p>
         </div>
         <div className="class-completion">
+          <Link className="ds-btn ds-btn-secondary ds-btn-sm" to={`/teacher/class/${encodeURIComponent(cls.name)}/heatmap`}><Grid3x3 size={16} aria-hidden="true" /> Heatmap</Link>
           <ProgressRing value={cls.completionPercent} size={64} label={`${cls.title}: ${cls.completionPercent}% of all tasks completed`} />
           <span className="muted">overall completion</span>
         </div>

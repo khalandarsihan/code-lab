@@ -992,3 +992,4 @@ from codelab.assess.teacher import (  # noqa: E402,F401
 	unpublish_test,
 	update_test,
 )
+from codelab.class_heatmap import get_class_heatmap, get_heatmap_cell  # noqa: E402,F401

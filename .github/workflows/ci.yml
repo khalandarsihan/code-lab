@@ -146,7 +146,7 @@ jobs:
       - name: Pure-Python unit tests (progress arithmetic, student CSV reader)
         run: |
           cd codelab-src
-          python -m unittest codelab.tests.test_stats codelab.tests.test_student_csv codelab.tests.test_assess_rules
+          python -m unittest codelab.tests.test_stats codelab.tests.test_student_csv codelab.tests.test_assess_rules codelab.tests.test_heatmap_rules
 
       - name: Start the marker service (the integration tests talk to the real one)
         run: |
