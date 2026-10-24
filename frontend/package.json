@@ -6,7 +6,10 @@
   "scripts": {
     "postinstall": "node scripts/copy-pyodide.mjs",
     "dev": "vite",
+    "dev:frappe": "vite --mode frappe",
     "build": "vite build",
+    "build:frappe": "vite build --mode frappe && node scripts/copy-lessons.mjs",
+    "copy-lessons": "node scripts/copy-lessons.mjs",
     "preview": "vite preview",
     "verify-lessons": "node scripts/verify-lessons.mjs",
     "test:smoke": "playwright test",

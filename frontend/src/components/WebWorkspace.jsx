@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import CodeEditor from './CodeEditor.jsx'
 import { buildDocument } from '../runners/webDocument.js'
+import { appBase } from '../runners/appBase.js'
 
 const TABS = [
   { key: 'html', label: 'HTML', language: 'html' },
@@ -21,7 +22,7 @@ export default function WebWorkspace({ code, onCodeChange, runner, toolbar }) {
     return () => clearTimeout(id)
   }, [code, live]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const srcDoc = lastRun?.code ? buildDocument(lastRun.code, { base: new URL(import.meta.env.BASE_URL, location.href).href }) : ''
+  const srcDoc = lastRun?.code ? buildDocument(lastRun.code, { base: appBase }) : ''
   const active = TABS.find((t) => t.key === tab)
   const visibleTabs = TABS.filter((t) => t.key !== 'js' || code.js?.trim() || tab === 'js')
 

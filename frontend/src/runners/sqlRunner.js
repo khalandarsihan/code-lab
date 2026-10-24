@@ -1,6 +1,8 @@
 // Main-thread side of the SQL runner. Owns the worker, restarts it if a query
 // runs too long, keeps the schema for the Database panel, and exposes the
 // common runner interface (see runners/index.js).
+import { appBase } from './appBase.js'
+
 const RUN_LIMIT_MS = 5000
 const CHECK_LIMIT_MS = 10000
 export const TOO_LONG = 'Your query took too long - check for a join or loop that never finishes'
@@ -48,7 +50,7 @@ export class SqlRunner {
     this.setStatus('loading')
     const worker = new Worker(new URL('./sqlWorker.js', import.meta.url), { type: 'module' })
     this.worker = worker
-    const wasmUrl = new URL(`${import.meta.env.BASE_URL}sql-wasm.wasm`, location.href).href
+    const wasmUrl = new URL('sql-wasm.wasm', appBase).href
     this.ready = new Promise((resolve, reject) => {
       worker.onmessage = ({ data }) => {
         if (data.type === 'ready') {

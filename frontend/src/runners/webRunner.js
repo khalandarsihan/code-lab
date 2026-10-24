@@ -3,6 +3,8 @@
 // reach our app, and results come back by postMessage.
 import checksSource from './webChecksCore.js?raw'
 import { buildDocument } from './webDocument.js'
+import { appBase } from './appBase.js'
+
 
 const TIME_LIMIT_MS = 5000
 const subs = new Set()
@@ -19,7 +21,7 @@ export const webRunner = {
 
   check(code, tests) {
     const nonce = Math.random().toString(36).slice(2)
-    const base = new URL(import.meta.env.BASE_URL, location.href).href
+    const base = appBase
     const runScript =
       checksSource +
       `;window.addEventListener('load',function(){var m={codelab:${JSON.stringify(nonce)}};` +

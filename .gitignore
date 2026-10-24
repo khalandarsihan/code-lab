@@ -6,3 +6,9 @@ test-results
 playwright-report
 *.log
 .DS_Store
+__pycache__
+*.pyc
+*.egg-info
+codelab/public/frontend
+codelab/lesson_data
+.env.local

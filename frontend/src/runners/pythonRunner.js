@@ -1,5 +1,7 @@
 // Main-thread side of the Python runner. Owns the worker, restarts it if a
 // program runs too long, and exposes the common runner interface.
+import { appBase } from './appBase.js'
+
 const TIME_LIMIT_MS = 5000
 export const TOO_LONG = 'Your program ran too long - check for a loop that never ends'
 
@@ -32,7 +34,7 @@ export class PythonRunner {
     this.setStatus('loading')
     const worker = new Worker(new URL('./pythonWorker.js', import.meta.url), { type: 'module' })
     this.worker = worker
-    const baseUrl = new URL(`${import.meta.env.BASE_URL}pyodide/`, location.href).href
+    const baseUrl = new URL('pyodide/', appBase).href
     this.ready = new Promise((resolve, reject) => {
       worker.onmessage = ({ data }) => {
         if (data.type === 'ready') {

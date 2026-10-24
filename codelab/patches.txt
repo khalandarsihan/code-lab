@@ -1,0 +1,4 @@
+# Patches go here, one per line, as codelab.patches.<name>.
+[pre_model_sync]
+
+[post_model_sync]
