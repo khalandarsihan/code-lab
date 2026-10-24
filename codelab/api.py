@@ -4,7 +4,6 @@ Guests get HTTP 401, logged-in users without a Code Lab role get 403. Lesson tas
 WITHOUT their `solution`; the only way to read one is `reveal_solution`, after an attempt.
 """
 
-import re
 from datetime import timedelta
 
 import frappe
@@ -12,6 +11,7 @@ from frappe import _
 from frappe.utils import add_to_date, getdate, now_datetime, nowdate
 
 from codelab import stats
+from codelab.assess.student import student_tests
 from codelab.constants import (
 	DEFAULT_ATTEMPT_RATE_LIMIT,
 	DEFAULT_ATTEMPT_RATE_WINDOW_SECONDS,
@@ -19,42 +19,17 @@ from codelab.constants import (
 	MAX_TIME_SPENT_SECONDS,
 )
 from codelab.exceptions import InvalidAttempt
+from codelab.guards import int_arg as _int
+from codelab.guards import require_user as _require_user
+from codelab.guards import text_arg as _text
 from codelab.install import STUDENT_ROLE, TEACHER_ROLE
 from codelab.lessons import decode_code, loads, split_skills, sql_replay
-from codelab.permissions import ADMIN_ROLE, has_codelab_access, is_admin, is_teacher, student_ids_taught_by
+from codelab.permissions import ADMIN_ROLE, is_admin, is_teacher, student_ids_taught_by
 
 
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
-def _require_user() -> str:
-	user = frappe.session.user
-	if user == "Guest":
-		frappe.throw(_("Please log in to use Code Lab."), frappe.AuthenticationError)
-	if not has_codelab_access(user):
-		frappe.throw(_("You do not have access to Code Lab."), frappe.PermissionError)
-	return user
-
-
-def _int(value, name: str) -> int:
-	"""A whole number from JSON or a form field. Booleans, floats and text like "1e3" are refused."""
-	if isinstance(value, bool):
-		raise InvalidAttempt(_("{0} must be a whole number.").format(name))
-	if isinstance(value, int):
-		return value
-	if isinstance(value, str) and re.fullmatch(r"-?\d{1,12}", value.strip()):
-		return int(value.strip())
-	raise InvalidAttempt(_("{0} must be a whole number.").format(name))
-
-
-def _text(value, name: str, max_length: int) -> str:
-	if not isinstance(value, str) or not value.strip():
-		raise InvalidAttempt(_("{0} is required.").format(name))
-	if len(value) > max_length:
-		raise InvalidAttempt(_("{0} is too long.").format(name))
-	return value.strip()
-
-
 def _published_lesson(lesson_id: str) -> frappe._dict:
 	lesson = frappe.db.get_value("Lab Lesson", lesson_id, ["name", "runtime", "is_published"], as_dict=True)
 	if not lesson or not lesson.is_published:
@@ -654,9 +629,7 @@ def get_home():
 		"weekly_activity": stats.weekly_activity(per_day, today),
 		"total_completed_tasks": sum(totals["completed_tasks"] for _c, _r, totals in course_rows),
 		"streak_days": stats.current_streak(set(per_day), today),
-		# TODO(tests job): tests are scheduled in the next job. Until then there is nothing to list;
-		# the React app already shows an empty state for this.
-		"upcoming_tests": [],
+		"upcoming_tests": student_tests(user),
 	}
 
 
@@ -984,3 +957,35 @@ def import_lessons():
 	from codelab.importer import import_lessons as run_import
 
 	return run_import()
+
+
+# ---------------------------------------------------------------------------
+# tests (timed assessments): the code lives in codelab.assess; these names keep the API in one place
+# ---------------------------------------------------------------------------
+from codelab.assess.student import (  # noqa: E402,F401
+	get_test_intro,
+	get_test_result,
+	get_test_session,
+	get_upcoming_tests,
+	record_focus_lost,
+	save_answer,
+	start_test,
+	submit_test,
+)
+from codelab.assess.teacher import (  # noqa: E402,F401
+	close_test,
+	create_test,
+	delete_test,
+	duplicate_test,
+	export_results_csv,
+	get_attempt_detail,
+	get_test,
+	get_test_results,
+	list_tests,
+	override_score,
+	publish_test,
+	release_results,
+	set_attempt_comment,
+	unpublish_test,
+	update_test,
+)

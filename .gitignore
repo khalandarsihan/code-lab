@@ -16,3 +16,4 @@ frontend/dist-frappe-test
 # generated passwords for imported students must never be committed
 codelab-passwords-*.csv
 *.passwords.csv
+.ruff_cache

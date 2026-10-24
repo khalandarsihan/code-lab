@@ -112,3 +112,47 @@ def has_class_permission(doc, ptype=None, user=None, debug=False):
 	if is_teacher(user) and doc.get("teacher") == user:
 		return None
 	return False
+
+
+# ---------------------------------------------------------------------------
+# Tests and test attempts: teachers reach their own tests and the attempts at them; students reach
+# neither through the DocType layer (the API hands them only their own, filtered data); admins all.
+# ---------------------------------------------------------------------------
+def test_query_conditions(user=None):
+	user = _user(user)
+	if is_admin(user):
+		return ""
+	if is_teacher(user):
+		return f"`tabLab Test`.teacher = {frappe.db.escape(user)}"
+	return "1=0"
+
+
+def has_test_permission(doc, ptype=None, user=None, debug=False):
+	user = _user(user)
+	if is_admin(user):
+		return None
+	if is_teacher(user) and doc.get("teacher") == user and ptype in (None, "read", "select", "report", "export", "print"):
+		return None
+	return False
+
+
+def test_attempt_query_conditions(user=None):
+	user = _user(user)
+	if is_admin(user):
+		return ""
+	if is_teacher(user):
+		return f"`tabLab Test Attempt`.test in (select t.name from `tabLab Test` t where t.teacher = {frappe.db.escape(user)})"
+	return "1=0"
+
+
+def has_test_attempt_permission(doc, ptype=None, user=None, debug=False):
+	user = _user(user)
+	if is_admin(user):
+		return None
+	if (
+		is_teacher(user)
+		and ptype in (None, "read", "select", "report", "export", "print")
+		and frappe.db.get_value("Lab Test", doc.get("test"), "teacher") == user
+	):
+		return None
+	return False

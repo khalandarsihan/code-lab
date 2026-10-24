@@ -19,3 +19,12 @@ COURSE_ICONS = (
 	"box", "cpu", "book-open", "rocket", "puzzle", "layout", "palette", "braces",
 )  # fmt: skip
 COURSE_COLORS = ("blue", "indigo", "purple", "pink", "orange", "amber", "green", "teal")
+
+# Tests
+MAX_TEST_ITEMS = 60
+MAX_MCQ_OPTIONS = 8
+MAX_TEST_TITLE_CHARS = 140
+# Autosave: at most this many answer saves per user in any 10 seconds.
+DEFAULT_ANSWER_SAVE_LIMIT = 40
+# A student's home lists a closed test for this long (days) so "Missed" and results stay visible.
+CLOSED_TEST_VISIBLE_DAYS = 30

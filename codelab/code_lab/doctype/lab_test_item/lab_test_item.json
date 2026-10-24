@@ -1,0 +1,96 @@
+{
+ "actions": [],
+ "creation": "2026-10-24 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "sequence",
+  "item_type",
+  "marks",
+  "lesson",
+  "task_id",
+  "question",
+  "options",
+  "correct_option",
+  "explanation"
+ ],
+ "fields": [
+  {
+   "fieldname": "sequence",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Sequence"
+  },
+  {
+   "default": "Code task",
+   "fieldname": "item_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Item Type",
+   "options": "Code task\nMultiple choice",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "marks",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Marks",
+   "reqd": 1
+  },
+  {
+   "description": "Code tasks only.",
+   "fieldname": "lesson",
+   "fieldtype": "Link",
+   "label": "Lesson",
+   "options": "Lab Lesson"
+  },
+  {
+   "description": "Code tasks only: the task inside the lesson.",
+   "fieldname": "task_id",
+   "fieldtype": "Data",
+   "label": "Task Id"
+  },
+  {
+   "description": "Multiple choice only.",
+   "fieldname": "question",
+   "fieldtype": "Text",
+   "ignore_xss_filter": 1,
+   "label": "Question"
+  },
+  {
+   "description": "Multiple choice only: JSON list of option texts.",
+   "fieldname": "options",
+   "fieldtype": "Code",
+   "label": "Options",
+   "options": "JSON"
+  },
+  {
+   "description": "Multiple choice only: position of the right option, from 0. Never sent to students before release.",
+   "fieldname": "correct_option",
+   "fieldtype": "Int",
+   "label": "Correct Option",
+   "permlevel": 1
+  },
+  {
+   "description": "Shown to the student with the result.",
+   "fieldname": "explanation",
+   "fieldtype": "Text",
+   "ignore_xss_filter": 1,
+   "label": "Explanation"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-10-24 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Code Lab",
+ "name": "Lab Test Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

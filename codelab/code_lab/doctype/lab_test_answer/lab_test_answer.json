@@ -1,0 +1,99 @@
+{
+ "actions": [],
+ "creation": "2026-10-24 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "item",
+  "answer",
+  "saved_on",
+  "marking_status",
+  "auto_score",
+  "auto_details",
+  "final_score",
+  "overridden",
+  "teacher_comment",
+  "marked_by"
+ ],
+ "fields": [
+  {
+   "description": "Name of the row in the test's items table.",
+   "fieldname": "item",
+   "fieldtype": "Data",
+   "label": "Item",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "description": "Code, or the position of the chosen option for multiple choice. Never rendered as HTML.",
+   "fieldname": "answer",
+   "fieldtype": "Long Text",
+   "ignore_xss_filter": 1,
+   "label": "Answer"
+  },
+  {
+   "fieldname": "saved_on",
+   "fieldtype": "Datetime",
+   "label": "Saved On",
+   "read_only": 1
+  },
+  {
+   "default": "Not marked",
+   "fieldname": "marking_status",
+   "fieldtype": "Select",
+   "label": "Marking Status",
+   "options": "Not marked\nMarked\nFailed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "auto_score",
+   "fieldtype": "Float",
+   "label": "Auto Score",
+   "read_only": 1
+  },
+  {
+   "description": "JSON: tests passed/total and each test's label and pass/fail. No expected data.",
+   "fieldname": "auto_details",
+   "fieldtype": "Long Text",
+   "label": "Auto Details",
+   "read_only": 1
+  },
+  {
+   "description": "The teacher's override if there is one, else the automatic score.",
+   "fieldname": "final_score",
+   "fieldtype": "Float",
+   "label": "Final Score"
+  },
+  {
+   "fieldname": "overridden",
+   "fieldtype": "Check",
+   "label": "Overridden by Teacher",
+   "read_only": 1
+  },
+  {
+   "fieldname": "teacher_comment",
+   "fieldtype": "Text",
+   "label": "Teacher Comment"
+  },
+  {
+   "fieldname": "marked_by",
+   "fieldtype": "Link",
+   "label": "Marked By",
+   "options": "User",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-10-24 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Code Lab",
+ "name": "Lab Test Answer",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

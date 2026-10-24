@@ -28,10 +28,22 @@ permission_query_conditions = {
 	"Lab Task Attempt": "codelab.permissions.student_data_query_conditions",
 	"Lab Task Progress": "codelab.permissions.student_data_query_conditions",
 	"Lab Class": "codelab.permissions.class_query_conditions",
+	"Lab Test": "codelab.permissions.test_query_conditions",
+	"Lab Test Attempt": "codelab.permissions.test_attempt_query_conditions",
 }
 
 has_permission = {
 	"Lab Task Attempt": "codelab.permissions.has_student_data_permission",
 	"Lab Task Progress": "codelab.permissions.has_student_data_permission",
 	"Lab Class": "codelab.permissions.has_class_permission",
+	"Lab Test": "codelab.permissions.has_test_permission",
+	"Lab Test Attempt": "codelab.permissions.has_test_attempt_permission",
+}
+
+# Once a minute: close attempts whose deadline passed, refresh test statuses, release due results,
+# and (with a marker configured) retry marking that did not finish. Needs `bench schedule` / the scheduler on.
+scheduler_events = {
+	"cron": {
+		"* * * * *": ["codelab.assess.scheduler.tick"],
+	},
 }

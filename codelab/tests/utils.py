@@ -135,3 +135,66 @@ class as_user:
 
 	def __exit__(self, *exc):
 		frappe.set_user(self.previous)
+
+
+def make_test(
+	teacher,
+	classes,
+	items=None,
+	start=None,
+	end=None,
+	duration=30,
+	published=1,
+	allow_hints=0,
+	allow_check=0,
+	release="After test window closes",
+	**extra,
+):
+	"""A published test that is open now (it opened 10 minutes ago and closes in 60) unless told otherwise.
+
+	Default items: one multiple choice (correct option 1, 2 marks) and one code task (lesson `assess-lesson`, 3 marks).
+	"""
+	from datetime import timedelta
+
+	from frappe.utils import now_datetime
+
+	now = now_datetime()
+	if items is None:
+		make_lesson("assess-lesson")
+		items = default_items()
+	values = {
+		"doctype": "Lab Test",
+		"title": extra.pop("title", "Unit test"),
+		"teacher": teacher,
+		"start_datetime": start or now - timedelta(minutes=10),
+		"end_datetime": end or now + timedelta(minutes=60),
+		"duration_minutes": duration,
+		"allow_hints": allow_hints,
+		"allow_check_during_test": allow_check,
+		"results_release": release,
+		"pass_percentage": 40,
+		"is_published": published,
+		"classes": [{"lab_class": c} for c in classes],
+		"items": items,
+	}
+	values.update(extra)
+	return frappe.get_doc(values).insert(ignore_permissions=True)
+
+
+def default_items():
+	return [
+		{
+			"item_type": "Multiple choice",
+			"marks": 2,
+			"question": "What does print do?",
+			"options": json.dumps(["Nothing", "Shows text", "Deletes files"]),
+			"correct_option": 1,
+			"explanation": "print shows text on the screen.",
+		},
+		{"item_type": "Code task", "marks": 3, "lesson": "assess-lesson", "task_id": "task1"},
+	]
+
+
+def item_names(test):
+	"""{sequence: item row name} of a test document."""
+	return {i.sequence: i.name for i in test.items}
