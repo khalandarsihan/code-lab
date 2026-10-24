@@ -31,10 +31,11 @@ test.describe('login', () => {
     await expect(page).toHaveURL(/#\/teacher$/)
 
     await page.context().clearCookies()
+    await page.goto('about:blank') // a real page load
     await page.goto('/codelab#/lesson/py-loops')
     await expect(page).toHaveURL(/#\/login\?next=%2Flesson%2Fpy-loops$/)
     await signIn(page, STUDENT)
-    await expect(page).toHaveURL(/#\/lesson\/py-loops$/)
+    await expect(page).toHaveURL(/#\/course\/python-basics\/lesson\/py-loops$/) // the old address, redirected
     await expect(page.getByRole('heading', { name: 'Task 1', level: 2 })).toBeVisible()
   })
 

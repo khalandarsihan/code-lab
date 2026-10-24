@@ -27,7 +27,7 @@ jobs:
       - run: npm ci
       - name: Verify lessons (every solution passes the real checker)
         run: npm run verify-lessons
-      - name: Unit tests (SQL result comparison and engine, attempt queue)
+      - name: Unit tests (SQL checks, attempt queue, route guard and role redirects, login errors, course progress, design tokens)
         run: npm run test:unit
       - name: Build (local mode)
         run: npm run build
@@ -35,6 +35,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser smoke test (local mode)
         run: npm run test:smoke
+      - name: Browser tests of the whole app in Frappe mode (login, roles, courses, labs, teacher home; mock site)
+        run: npm run test:app
       - name: Build for Frappe
         run: npm run build:frappe
       - name: The Frappe build must not contain lesson solutions
@@ -102,9 +104,22 @@ jobs:
           bench --site "$SITE" install-app codelab
           bench --site "$SITE" set-config allow_tests true
 
-      - name: Python tests
+      - name: Pure-Python unit tests (progress arithmetic, student CSV reader)
+        run: |
+          cd codelab-src
+          python -m unittest codelab.tests.test_stats codelab.tests.test_student_csv
+
+      - name: Python tests (API, permissions, courses, patches, import, student import)
         working-directory: /home/runner/frappe-bench
         run: bench --site "$SITE" run-tests --app codelab
+
+      - name: The migration patches can be run again on a finished site (they change nothing)
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench --site "$SITE" codelab-import-lessons
+          bench --site "$SITE" execute codelab.patches.create_courses_from_tracks.execute
+          bench --site "$SITE" execute codelab.patches.create_courses_from_tracks.execute
+          bench --site "$SITE" execute codelab.patches.make_codelab_users_website_users.execute
 
       - name: The import command and the demo seed run, twice
         working-directory: /home/runner/frappe-bench
@@ -113,3 +128,13 @@ jobs:
           bench --site "$SITE" codelab-import-lessons
           bench --site "$SITE" execute codelab.demo.seed > /dev/null
           bench --site "$SITE" execute codelab.demo.seed
+
+      - name: The student import command (dry run, then for real)
+        working-directory: /home/runner/frappe-bench
+        run: |
+          printf 'email,first_name,last_name\nci.one@codelab.test,Ci,One\nci.two@codelab.test,Ci,Two\n' > /tmp/students.csv
+          bench --site "$SITE" codelab-import-students /tmp/students.csv --create-class "CI Class" --teacher teacher@codelab.test --grade 7 --dry-run
+          bench --site "$SITE" codelab-import-students /tmp/students.csv --create-class "CI Class" --teacher teacher@codelab.test --grade 7 --passwords-file /tmp/ci-passwords.csv
+          test "$(stat -c %a /tmp/ci-passwords.csv)" = "600"
+          bench --site "$SITE" codelab-import-students /tmp/students.csv --class "CI Class" --passwords-file /tmp/ci-passwords-2.csv
+          test ! -e /tmp/ci-passwords-2.csv

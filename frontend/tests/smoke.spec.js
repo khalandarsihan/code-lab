@@ -74,3 +74,46 @@ test('Next stays locked until the task passes, and the lesson picker lists the c
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
 })
+
+// ---- the front door in local/demo mode (no login, progress in the browser) -------------------------------------
+test('local mode: / opens the home page with the courses, and a task passed there shows up on the home page', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('/')
+  await expect(page).toHaveURL(/#\/home$/) // no login page in local mode
+  await expect(page.getByRole('heading', { name: 'Welcome back, Demo!' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Start your first course' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Sign out|Log out/ })).toHaveCount(0)
+
+  await page.getByRole('region', { name: 'Browse all courses' }).getByRole('link', { name: /^Python Basics/ }).click()
+  await expect(page.getByRole('heading', { name: 'Python Basics', level: 1 })).toBeVisible()
+  await expect(page.getByText('0 of 12 tasks done')).toBeVisible()
+  await page.getByRole('link', { name: 'Start the course' }).click()
+  await expect(page).toHaveURL(/#\/course\/python-basics\/lesson\/py-print-strings$/)
+
+  await page.getByRole('button', { name: 'Show solution' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Show solution' }).click()
+  await page.getByRole('button', { name: /^Put this in my/ }).click()
+  await page.getByRole('button', { name: 'Check my work' }).click()
+  await expect(page.locator('.results-pass')).toBeVisible({ timeout: 60_000 })
+
+  await page.getByRole('link', { name: 'Back to course' }).click()
+  await expect(page.getByText('1 of 12 tasks done')).toBeVisible()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Home' }).click()
+  await expect(page.locator('.continue-label')).toHaveText('Continue learning')
+  await expect(page.getByRole('region', { name: 'Recent results' })).toContainText('Print and strings')
+  await expect(page.locator('.stat-value').nth(1)).toHaveText('1')
+  expect(errors).toEqual([])
+})
+
+test('local mode: old lesson addresses keep working, the teacher area is not there, unknown pages say so', async ({ page }) => {
+  await page.goto('/#/lesson/sql-where')
+  await expect(page).toHaveURL(/#\/course\/sql-fundamentals\/lesson\/sql-where$/)
+  await expect(page.getByRole('heading', { name: 'Task 1', level: 2 })).toBeVisible()
+  await page.goto('/#/teacher')
+  await expect(page).toHaveURL(/#\/home$/)
+  await page.goto('/#/login')
+  await expect(page).toHaveURL(/#\/home$/)
+  await page.goto('/#/nothing-here')
+  await expect(page.getByRole('heading', { name: "We can't find that page" })).toBeVisible()
+})

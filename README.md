@@ -5,8 +5,9 @@ A student reads a **task guide** on the left, writes code in the **workspace** o
 **Run** to see the result and **Check** to see which requirements pass. Lessons are split into small
 tasks shown one at a time.
 
-Tracks: **Python** (run in the browser with Pyodide), **HTML/CSS** (live preview) and **SQL**
-(SQLite in the browser with sql.js, Grades 9-12, against sample school and cricket databases).
+Labs are organised in **courses** (Python Basics, HTML & CSS Basics, SQL Fundamentals, ...). **Python** runs in
+the browser with Pyodide, **HTML/CSS** has a live preview and **SQL** runs SQLite in the browser with sql.js
+(Grades 9-12, against sample school and cricket databases).
 
 This repository is two things in one:
 
@@ -17,12 +18,29 @@ This repository is two things in one:
 
 Nothing is loaded from a CDN at runtime (Pyodide and the SQLite WebAssembly file are copied into our own app).
 
-> This is **job 1 (foundation)**. The student home page, dashboard, test scheduling, teacher heatmap and
-> Arabic/RTL are not built yet.
+Students and teachers sign in on the app's **own login page** and never need the Frappe desk. Students get a
+home page (continue learning, courses, results, streak), teachers get their classes and a table of their
+students. Test scheduling, the full teacher heatmap and Arabic/RTL are not built yet.
+
+## Feature tour
+
+| | |
+| --- | --- |
+| **Sign in.** Its own page, with clear errors, show/hide password and a link to Frappe's password reset. No sign-up: admins create accounts. | ![Login](docs/screenshots/login.png) |
+| **Student home.** Continue learning, streak, my courses with progress rings, recent results, a weekly chart, upcoming tests (empty for now) and all courses by grade band with search and category filters. | ![Student home](docs/screenshots/student-home.png) |
+| **A course.** Description, level, time, progress, and the ordered lessons with their status and task counts. | ![Course page](docs/screenshots/course.png) |
+| **A lesson.** The lab itself (unchanged), with a Home > Course > Lesson breadcrumb, Previous/Next lesson and Back to course. | ![Lesson](docs/screenshots/lesson.png) |
+| **Teacher home.** Class cards and a student table with completion per course and last active; search, sort, and a read-only panel per student. | ![Teacher home](docs/screenshots/teacher-home.png) |
+
+The screenshots are made with demo data from the test site: `cd frontend && PW_CHROMIUM_PATH=… npm run screenshots`.
 
 ## Contents
 
+* [Feature tour](#feature-tour)
 * [Install on a Frappe server](#install-on-a-frappe-server)
+* [Accounts, roles and classes](#accounts-roles-and-classes)
+* [Routes and role redirects](#routes-and-role-redirects)
+* [Courses: adding a course and assigning lessons](#courses-adding-a-course-and-assigning-lessons)
 * [Architecture](#architecture)
 * [Data model](#data-model)
 * [Permissions](#permissions)
@@ -47,7 +65,7 @@ bench --site <site> install-app codelab                          # creates the D
 # Build the React app into codelab/public/frontend and copy the lesson JSON for the importer
 cd apps/codelab/frontend && npm ci && npm run build:frappe && cd ../../..
 bench build --app codelab                                        # links the app's public folder into sites/assets
-bench --site <site> migrate
+bench --site <site> migrate                                      # also runs the patches that group lessons into courses
 bench --site <site> codelab-import-lessons                       # load the lessons (safe to repeat)
 bench restart                                                    # production only
 ```
@@ -108,30 +126,85 @@ bench --site <site> codelab-import-students students.csv --class CLASS-00001 --s
   With `--send-reset-emails` no password is made; Frappe's standard reset email is sent instead (the site needs a
   default outgoing email account).
 
+## Routes and role redirects
+
+The app is a single page at `/codelab`; the route is the part after `#` (so `https://<site>/codelab#/home`).
+
+| Route | Who | What |
+| --- | --- | --- |
+| `/login` | guests | The login page. Signed-in people are sent on (see below). |
+| `/home` | everyone signed in | Student home. |
+| `/courses` | everyone signed in | The catalogue: search, category chips, grouped by grade band. |
+| `/course/:slug` | everyone signed in | One course with its ordered lessons. |
+| `/course/:slug/lesson/:lessonId` | everyone signed in | The lab (Python, HTML/CSS or SQL workspace). |
+| `/teacher` | teachers and admins | Classes and students. Students are sent to `/home`. |
+| `/lesson/:id` | | The old address; redirects to the course route (bookmarks keep working). |
+
+* **Guests** are sent to `/login?next=<where they were going>` and returned there after signing in
+  (only paths inside the app are accepted for `next`).
+* **After signing in**: students go to `/home`; teachers go to `/teacher`; admins (System Manager) go to `/teacher`,
+  which has a link to the Frappe desk. A signed-in user without a Code Lab role sees "No access yet".
+* **Frappe's own login page** (`/login`) also ends in `/codelab` for both Code Lab roles (Role `home_page` plus the
+  `role_home_page` hook), and neither role has desk access, so their users are Website Users.
+* **Session.** Frappe's session cookie keeps people signed in across reloads. If the session ends in the middle of
+  the work (a 401), the app shows the login page and brings the person back afterwards. **Sign out** (user menu) clears
+  the cached session, the CSRF token and the "last lesson" note; unsent attempts stay in this browser under the user's
+  name and are sent when that same person signs in again.
+* **Local/demo mode** (no backend) has no login and no teacher area: `/login` and `/teacher` go to `/home`.
+
+## Courses: adding a course and assigning lessons
+
+A **course** (*Lab Course*) groups lessons: `title`, `slug` (unique, used in the URL), `description`, `grade_band`
+("Grades 6-8"), `category` (Python, Web, Databases, Linux, Git, Docker, Other), `icon` and `accent_color` (fixed sets,
+below), `estimated_hours`, `sequence` (order in lists) and `is_published`. Students only see published courses that
+have at least one published lesson.
+
+* **Icons:** `code terminal globe database git-branch server box cpu book-open rocket puzzle layout palette braces`.
+  **Colours:** `blue indigo purple pink orange amber green teal`. The lists live in `codelab/constants.py`.
+* **In the desk:** *Lab Course → New*, fill it in. Then open each lesson (*Lab Lesson*), set **Course** and **Sequence In
+  Course** (lessons are listed by that number). A lesson saved without a course gets the course of its track.
+* **In the lesson files:** add `"course": "<slug>"` to the lesson JSON, then `npm run verify-lessons` and
+  `bench --site <site> codelab-import-lessons`. Lessons are numbered inside their course in file order. If a file has no
+  `"course"`, its **track** decides: Python, SQL and HTML/CSS map to Python Basics, SQL Fundamentals and HTML & CSS Basics;
+  any other track becomes a course of the same name. A course an admin picked in the desk is kept when the file names none.
+* **The built-in courses** are defined once in `codelab/data/courses.json` (the local demo reads the same file). The import
+  creates a built-in course if it is missing and **never changes a course that exists**, so edits in the desk stay.
+* **Migration.** `bench migrate` runs `codelab.patches.create_courses_from_tracks`: it creates the three courses from the
+  current tracks and assigns every lesson that has no course. It only sets `course` and `sequence_in_course`, so attempts
+  and progress are untouched, and it is safe to run again. A second patch makes existing Code Lab users Website Users.
+
 ## Architecture
 
 ```mermaid
 flowchart LR
-  subgraph Browser["Student's browser"]
-    UI["React app<br/>served at /codelab"]
+  subgraph Browser["Browser"]
+    ROUTER["React app at /codelab<br/>HashRouter + route guard<br/>(login, home, courses, teacher)"]
+    LAB["Lab workspaces<br/>(unchanged)"]
     PY["Pyodide<br/>(Web Worker)"]
     SQL["sql.js / SQLite<br/>(Web Worker)"]
     WEB["HTML/CSS preview<br/>(sandboxed iframe)"]
-    LS[("localStorage<br/>drafts + attempt queue")]
-    UI --- PY
-    UI --- SQL
-    UI --- WEB
-    UI --- LS
+    ADAPT["adapters<br/>session / course / lesson / progress"]
+    LS[("localStorage<br/>drafts, attempt queue,<br/>demo progress")]
+    ROUTER --> LAB
+    LAB --- PY
+    LAB --- SQL
+    LAB --- WEB
+    ROUTER --> ADAPT
+    LAB --> ADAPT
+    ADAPT --- LS
   end
   subgraph Frappe["Frappe site (codelab app)"]
-    WWW["www/codelab page<br/>login redirect, role check"]
+    WWW["www/codelab page<br/>(the shell only, no data)"]
     API["codelab.api<br/>whitelisted methods"]
+    STATS["stats.py<br/>progress arithmetic"]
     PERM["DocTypes + permission rules<br/>(query conditions, has_permission)"]
-    DB[("MariaDB")]
+    DB[("MariaDB<br/>Lab Course, Lesson, Class,<br/>Attempt, Progress")]
+    API --> STATS
     API --> PERM --> DB
   end
-  UI -->|"loads the built bundle"| WWW
-  UI -->|"fetch + session cookie + CSRF"| API
+  ADAPT -->|"build mode frappe: fetch + session cookie + CSRF"| API
+  ROUTER -->|"loads the built bundle"| WWW
+  ADAPT -.->|"build mode local: bundled JSON, no server"| LS
 ```
 
 * Code is **run and checked in the browser** (workers / sandboxed iframe), so practice works without
@@ -139,6 +212,9 @@ flowchart LR
 * After every **Check** the app sends the result (tests passed / total, hints used, time spent, the code) to
   `save_attempt`. The server validates it, stores an immutable *Lab Task Attempt* and updates the
   *Lab Task Progress* row for that student and task.
+* **Who sees what is decided on the server.** The route guard is a convenience: every API method refuses guests (401) and
+  users without a Code Lab role (403), a student only ever receives their own data and never a solution field, and teachers
+  only reach their own classes and the students in them.
 * Lessons live in the database. `get_lesson` returns tasks **without** their solution;
   `reveal_solution` hands one out only after the student has attempted that task.
 * The front end picks its backend **at build time** with `VITE_BACKEND` (`local` by default, `frappe` for
@@ -149,8 +225,9 @@ flowchart LR
 
 | DocType | Purpose | Fields |
 | --- | --- | --- |
-| **Lab Track** | A group of lessons (Python, SQL, HTML/CSS) | `title`, `slug` (unique, is the name), `sequence`, `description` |
-| **Lab Lesson** | One lesson (the name is `lesson_id`) | `lesson_id` (unique, equals the `id` in the lesson JSON), `track` (Link), `title`, `grade`, `story`, `starter` (text; JSON for web lessons), `skills` (comma-separated tags), `is_published`, `tasks` (table). Also `runtime` (python / web / sql) and `database` (SQL lessons) because the app needs them, `sequence` for ordering, and `imported` (set by the import; only imported lessons are ever removed by it) |
+| **Lab Course** | What students see: a course with an ordered list of lessons | `title`, `slug` (unique, is the name), `description`, `grade_band`, `category`, `icon`, `accent_color`, `estimated_hours`, `sequence`, `is_published` |
+| **Lab Track** | The older grouping of lessons (Python, SQL, HTML/CSS); still the fallback that decides a lesson's course | `title`, `slug` (unique, is the name), `sequence`, `description` |
+| **Lab Lesson** | One lesson (the name is `lesson_id`) | `lesson_id` (unique, equals the `id` in the lesson JSON), `track` (Link), `course` (Link to Lab Course) and `sequence_in_course`, `title`, `grade`, `story`, `starter` (text; JSON for web lessons), `skills` (comma-separated tags), `is_published`, `tasks` (table). Also `runtime` (python / web / sql) and `database` (SQL lessons) because the app needs them, `sequence` for ordering, and `imported` (set by the import; only imported lessons are ever removed by it) |
 | **Lab Task** (child of Lesson) | One task | `task_id`, `sequence`, `instruction`, `hints` (JSON list), `solution` (**permission level 1**), `tests` (JSON list), `skills`. Also `example` and an optional `starter` (SQL tasks) so lessons round-trip |
 | **Lab Class** | A class | `title`, `grade`, `academic_year`, `teacher` (Link User), `students` (child table **Lab Class Student**: `student` Link User) |
 | **Lab Task Attempt** | One press of Check. **Immutable** once created | `student`, `lesson`, `task_id`, `code` (Long Text), `tests_passed`, `tests_total`, `passed` (computed on the server), `hints_used`, `solution_viewed`, `time_spent_seconds` (since the previous attempt), `attempted_on`, `client_id` (random id from the browser so a retry is not stored twice) |
@@ -166,6 +243,7 @@ methods, which pick their fields explicitly.
 
 | | Student | Teacher | System Manager (admin) |
 | --- | --- | --- | --- |
+| Lab Course | API only (`get_courses`, `get_course`) | read | full |
 | Lab Track | API only (`get_tracks`) | read | full |
 | Lab Lesson | API only (`get_lesson`, no solutions) | read, including `solution` (permission level 1) | full |
 | `solution` of a task | only via `reveal_solution` after an attempt | read | read / write |
@@ -190,6 +268,17 @@ need the `X-Frappe-CSRF-Token` header (get it from `get_session_info`). Errors u
 and HTTP status: **401** not logged in, **403** no access, **404** not found (also for unpublished lessons),
 **400** invalid attempt, **429** rate limit. A GET to a POST-only method is refused with 403 by Frappe.
 
+### `get_session()` (GET)
+
+Who is signed in, for the React app. `role` is `admin` (System Manager), else `teacher`, else `student`.
+
+```json
+{ "message": { "user": "student1@codelab.test", "full_name": "Demo Student 1", "roles": ["Code Lab Student"],
+               "role": "student", "image": null } }
+```
+
+Signing in is Frappe's own `POST /api/method/login` with `{"usr": "...", "pwd": "..."}` (session cookie; 401 for wrong details).
+
 ### `get_session_info()` (GET)
 
 ```json
@@ -198,6 +287,8 @@ and HTTP status: **401** not logged in, **403** no access, **404** not found (al
 ```
 
 ### `get_tracks()` and `list_lessons(track=None)` (GET)
+
+(Lessons also carry `course`, their course slug; `get_lesson` returns it too.)
 
 `track` is a slug (or title). Only published lessons; ordered by track and lesson sequence.
 
@@ -220,6 +311,32 @@ GET /api/method/codelab.api.get_lesson?lesson_id=py-print-strings
                  "hints": ["Type `print(` then your name…", "…"],
                  "tests": [ { "label": "You used print()", "sourceIncludes": "print(", "hint": "…" } ] } ] } }
 ```
+
+### `get_courses()` (GET)
+
+Published courses that have published lessons, with the current student's progress (`percent` is whole numbers).
+
+```json
+{ "message": [ { "slug": "python-basics", "title": "Python Basics", "description": "…", "grade_band": "Grades 6-8",
+                 "category": "Python", "icon": "code", "accent_color": "blue", "estimated_hours": 3, "sequence": 1,
+                 "lesson_count": 3, "completed_lessons": 1, "task_count": 12, "completed_tasks": 5, "percent": 42,
+                 "status": "In progress", "next_lesson_id": "py-variables-input" } ] }
+```
+
+### `get_course(slug)` (GET)
+
+The course (same fields) plus `lessons` in course order (`id`, `title`, `grade`, `runtime`, `sequence`, `task_count`,
+`completed_tasks`, `percent`, `status` = Not started / In progress / Completed, `last_attempt_on`), `next_lesson_id`
+(the unfinished lesson used most recently, else the first unfinished one, else `null`) and `started`.
+404 for an unpublished or unknown course.
+
+### `get_home()` (GET)
+
+Everything the student home shows, for the current student only: `continue_learning` (`reason` "continue" with the last
+lesson and task, or "next_lesson" when that lesson is finished; `null` for a new student), `course_progress` (courses
+started), `recent_results` (last 10 attempts: lesson, task, `passed`, `score`, `time_spent_seconds`, `attempted_on`),
+`weekly_activity` (attempts on each of the last 7 days), `total_completed_tasks`, `streak_days` (days in a row with an
+attempt; a day not played yet today does not break it) and `upcoming_tests` (always `[]` until tests are built).
 
 ### `get_my_progress()` (GET)
 
@@ -268,14 +385,29 @@ For web lessons `solution` is an object `{ "html": …, "css": …, "js": … }`
 
 ```json
 { "message": [ { "name": "CLASS-00001", "title": "Demo Class 7A", "grade": 7, "academic_year": "2026-27",
-                 "teacher": "teacher@codelab.test", "student_count": 5 } ] }
+                 "teacher": "teacher@codelab.test", "student_count": 5, "completion_percent": 14,
+                 "courses": [ { "slug": "python-basics", "title": "Python Basics", "icon": "code", "accent_color": "blue",
+                                "task_count": 12, "completed_tasks": 9, "completion_percent": 15 } ] } ] }
 ```
 
-Teachers get their own classes, admins get all, students get 403.
+Class-wide completion for a course = tasks completed by the class / (students × tasks in the course). Teachers get their own
+classes, admins get all, students get 403. No student is named here.
+
+### `get_class_overview(class_name)` (GET, teachers and admins)
+
+`{ class, courses: [{slug, title, icon, accent_color, task_count}], students: [{user, full_name, image, completed_tasks,
+task_count, completion_percent, courses: {<slug>: {completed_tasks, percent}}, last_active}] }`, students sorted by name.
+Someone else's class answers 404, like a missing one.
+
+### `get_student_attempts(class_name, student)` and `get_attempt_code(attempt)` (GET, teachers and admins)
+
+The 20 most recent attempts of one student of the teacher's class (lesson, task, passed, tests, time; no code), and the code
+one attempt submitted (read-only; web lessons return `{html, css, js}` as JSON text). The student's own code, never a solution.
+Students outside the teacher's classes answer 404.
 
 ### `import_lessons()` (POST, admin only)
 
-Same as the bench command below; returns `{created, updated, unchanged, removed, kept_with_attempts, tracks}`.
+Same as the bench command below; returns `{created, updated, unchanged, removed, kept_with_attempts, tracks, courses}`.
 
 ## Importing lessons
 
@@ -317,24 +449,32 @@ cd frontend && npm install && npm run dev                 # http://localhost:517
 
 # Front end against a local bench (cookies and CSRF work because the dev server proxies /api and /login):
 cd frontend && CODELAB_BENCH_URL=http://localhost:8000 CODELAB_BENCH_SITE=mysite.localhost npm run dev:frappe
-# log in at http://localhost:5173/login first; the proxy forwards /api, /login, /assets, /files, /app
+# then open http://localhost:5173/#/login: the app's own login page works through the proxy (/api, /login, /assets, /files, /app)
 ```
+
+The browser tests of the Frappe-mode app run against `frontend/tests/mock-frappe`, a small stand-in for a Frappe site that
+speaks the same HTTP contract (cookie, CSRF, status codes, JSON shapes). It is **not** Frappe: the Python tests cover the real
+server code. `node tests/mock-frappe/server.mjs` starts it by hand (`MOCK_PASSWORD` sets the password of all mock users;
+without it a random one is printed).
 
 ## Tests and CI
 
 | What | Command | Needs |
 | --- | --- | --- |
-| Python tests (permissions, `save_attempt` validation, upsert + unique constraint, rate limit, import, demo seed, `/codelab` page) | `bench --site <site> set-config allow_tests true && bench --site <site> run-tests --app codelab` | a bench with the app installed |
-| Lesson verification | `cd frontend && npm run verify-lessons` | Node |
-| Unit tests (SQL comparison / engine, attempt queue) | `npm run test:unit` | Node |
-| Browser smoke test, local mode | `npm run test:smoke` | Chromium (`PW_CHROMIUM_PATH=…`) |
-| Browser end-to-end test, Frappe mode | `CODELAB_URL=… CODELAB_STUDENT=… CODELAB_STUDENT_PASSWORD=… npm run test:e2e:frappe` | a running bench with the demo seed; front end built with `npm run build:frappe` |
+| Python tests (permissions, `save_attempt`, courses API, home/teacher endpoints, the migration patches incl. idempotency and progress kept, importer + `course` field, student CSV import, demo seed, `/codelab` page) | `bench --site <site> set-config allow_tests true && bench --site <site> run-tests --app codelab` | a bench with the app installed |
+| Pure-Python unit tests (progress arithmetic, CSV reader) | `python -m unittest codelab.tests.test_stats codelab.tests.test_student_csv` | Python only |
+| Lesson verification (also checks `course`) | `cd frontend && npm run verify-lessons` | Node |
+| Unit tests (route guard, role redirects, login errors, course progress, catalogue, teacher table, design-token contrast, SQL checks, attempt queue) | `npm run test:unit` | Node |
+| Browser smoke test, local mode (every lesson type, the front door in demo mode) | `npm run test:smoke` | Chromium (`PW_CHROMIUM_PATH=…`) |
+| Browser tests of the whole app, Frappe mode, against the mock site (login, roles, student journey incl. passing a task and seeing the progress, teacher table) | `npm run test:app` | Chromium |
+| Browser end-to-end test against a real Frappe site | `CODELAB_URL=… CODELAB_STUDENT=… CODELAB_STUDENT_PASSWORD=… npm run test:e2e:frappe` | a running bench with the demo seed; `npm run build:frappe` |
 | Frappe build contains no solutions | `npm run check-no-solutions` (after `build:frappe`) | Node |
+| README screenshots | `npm run screenshots` | Chromium |
 
-GitHub Actions (`.github/workflows/ci.yml`) runs two jobs: **frontend** (verify-lessons, unit tests, local build,
-smoke test, Frappe build, no-solutions check) and **frappe-tests** (a real v15 bench with MariaDB and Redis services:
-ruff, then all Python tests, then the import command and the demo seed twice). The Frappe end-to-end browser test is
-not in CI.
+GitHub Actions (`.github/workflows/ci.yml`) runs two jobs: **frontend** (verify-lessons, unit tests, local build, smoke test,
+the Frappe-mode browser tests against the mock site, Frappe build, no-solutions check) and **frappe-tests** (a real v15 bench
+with MariaDB and Redis: ruff, the pure-Python tests, all Python tests, the migration patches again, the lesson import and demo
+seed twice, and the student import command in dry-run and for real). The test against a real Frappe site is not in CI.
 
 ## Running the front end on its own (local mode)
 
@@ -361,15 +501,24 @@ Other commands (all in `frontend/`):
 Smoke test: run `npx playwright install chromium` once, then `npm run test:smoke`. If Chromium is
 already installed, point to it with `PW_CHROMIUM_PATH=/path/to/chromium npm run test:smoke`.
 
-Deep link to a lesson: `http://localhost:5173/#/lesson/py-loops`.
+Deep link to a lesson: `http://localhost:5173/#/course/python-basics/lesson/py-loops` (the old `#/lesson/py-loops` still works).
+In local mode `/` is the home page: there is no login, progress is kept in this browser, and a small activity log
+(`codelab.activity.v1`) feeds recent results, the streak and the weekly chart.
 
 ## How it is built
 
 ```
 frontend/src
-  components/   LabPage, LabTopBar, TaskPanel, Workspace (PythonWorkspace, WebWorkspace, SqlWorkspace), LessonPicker, dialogs
-  hooks/        useLesson, useProgress, useRunner, useDialog
-  adapters/     lessonAdapter.js, progressAdapter.js, sessionAdapter.js   <- the only places that know where data lives
+  App.jsx, main.jsx   routes (HashRouter) and providers
+  auth/         AuthContext, RequireAuth (route guard), routing.js (who goes where), loginErrors.js
+  pages/        LoginPage, HomePage, CoursesPage, CoursePage, TeacherPage, LessonRedirect, NotFound
+  home/, teacher/   course cards and catalogue, charts, student table, student panel, code view
+  layout/       AppShell, TopBar, UserMenu, Breadcrumbs
+  ui/           design system: tokens.css + Button, Card, Badge, ProgressRing/Bar, Tabs, Modal, Skeleton, EmptyState, Toast, Avatar...
+  courses/      courseProgress.js (mirrors codelab/stats.py), catalogue.js, teacher.js, format.js
+  components/   the lab: LabPage, LabTopBar, TaskPanel, Workspace (PythonWorkspace, WebWorkspace, SqlWorkspace), LessonPicker, dialogs
+  hooks/        useLesson, useProgress, useRunner, useDialog, useAsync
+  adapters/     sessionAdapter, courseAdapter, lessonAdapter, progressAdapter   <- the only places that know where data lives
                 local/ (bundled JSON + localStorage)   frappe/ (fetch, CSRF, attempt queue)   chosen at build time by VITE_BACKEND
   runners/      pythonEngine.js (shared run + check logic), pythonWorker.js, pythonRunner.js,
                 webChecksCore.js (shared check logic), webDocument.js, webRunner.js,
@@ -377,9 +526,11 @@ frontend/src
                 sqlWorker.js, sqlRunner.js
   lessons/      one JSON file per lesson
   databases/    one .sql file per sample database (school.sql, cricket.sql)
-frontend/scripts/   copy-pyodide.mjs (also copies sql-wasm.wasm), copy-lessons.mjs, check-no-solutions.mjs, verify-lessons.mjs
-codelab/            the Frappe app (hooks, api, permissions, importer, demo, doctypes, tests, www page)
-frontend/tests/     smoke.spec.js (Playwright), unit/ (node --test)
+frontend/scripts/   copy-pyodide.mjs (also copies sql-wasm.wasm), copy-lessons.mjs, check-no-solutions.mjs, verify-lessons.mjs, screenshots.mjs
+codelab/            the Frappe app (hooks, api, stats, courses, permissions, importer, student_import, demo, patches, doctypes, tests, www page)
+codelab/data/courses.json   the built-in courses, shared with the local demo
+frontend/tests/     smoke.spec.js, app-e2e.spec.js (+ mock-frappe/), unit/ (node --test)
+docs/screenshots/   the images used in this README
 ```
 
 * **Python** runs in a Web Worker. If a run takes longer than 5 seconds the worker is terminated, the
@@ -400,14 +551,15 @@ frontend/tests/     smoke.spec.js (Playwright), unit/ (node --test)
 1. Create `frontend/src/lessons/<name>.json`. Files are listed in filename order and grouped by
    `track` in the picker, so prefix names like `py-04-...`.
 2. Run `npm run verify-lessons`. It tells you which task or test is wrong.
-3. Open `http://localhost:5173/#/lesson/<id>`.
+3. Open `http://localhost:5173/#/lesson/<id>` (it redirects to the course route).
 
 ### Lesson schema
 
 | Field | Meaning |
 | --- | --- |
 | `id` | Unique, used in URLs and progress |
-| `track` | Group name in the picker, e.g. `"Python"`, `"HTML/CSS"` |
+| `track` | Older grouping, e.g. `"Python"`, `"HTML/CSS"`. Decides the course when `course` is missing |
+| `course` | Optional. The slug of the course the lesson belongs to (`python-basics`, `sql-fundamentals`, `html-css-basics`, or one you made). Lessons are numbered in file order inside it |
 | `runtime` | `"python"`, `"web"` or `"sql"` - chooses the workspace and runner |
 | `database` | SQL lessons only: the id of a file in `src/databases/` (`"school"` is `school.sql`) |
 | `title`, `grade`, `story` | Shown to the student. `story` appears above Task 1 |
@@ -626,7 +778,7 @@ does not fit. The reference query and the expected data are never shown, except 
 ## Connecting to Frappe
 
 Done: see [Install on a Frappe server](#install-on-a-frappe-server). The front end reaches data only through
-the three adapters in `frontend/src/adapters/` (`lessonAdapter`, `progressAdapter`, `sessionAdapter`), each of
+the adapters in `frontend/src/adapters/` (`lessonAdapter`, `progressAdapter`, `sessionAdapter`, `courseAdapter`), each of
 which re-exports `adapters/local/*` or `adapters/frappe/*` depending on the build. Components did not change.
 Beyond `listLessons` / `getLesson` / `getProgress` / `saveProgress` / `listProgress` / drafts, the progress adapter has
 `recordCheck` (send a Check result), `revealSolution`, `flushPending` and `saveState` (the "Saved" note). In local mode
@@ -700,3 +852,16 @@ the last four do nothing useful (`revealSolution` returns the solution from the 
 * **Tested on Frappe v15 / Python 3.11 / MariaDB 10.11 only.** The CI workflow uses MariaDB 10.6.
 * **Dev proxy:** `npm run dev:frappe` proxies to a bench; the `/codelab` page itself is served by Frappe, so after login
   Frappe redirects to the bench URL, not the Vite URL.
+
+### Courses, login and teacher pages: known limits
+
+* **Class completion is measured against every published course**, because classes are not yet assigned to courses. A class
+  that only studies Python therefore shows a low overall percentage; the per-course bars are the useful numbers. Assigning
+  courses to classes belongs with test scheduling.
+* A course with no published lesson is hidden from students (its page still opens by address).
+* **Two-step verification** (Frappe 2FA) is not supported on the app's login page; the login says so instead of half signing in.
+  Turn it off for Code Lab users, or let them use Frappe's own login page.
+* The student-code view for teachers is read-only text with line numbers, not a syntax-highlighted editor.
+* Times in "recent results" and "last active" are the server's own local time (Frappe stores no time zone for them).
+* The "Back to the home page" link on the login page goes to the site root (`/`); point your site's home page where you
+  want it, or change `siteHomeUrl` in `frontend/src/adapters/frappe/api.js`.
