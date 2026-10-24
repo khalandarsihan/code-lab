@@ -23,3 +23,7 @@ jobs:
         run: npm run verify-lessons
       - name: Build
         run: npm run build
+      - name: Install browser for the smoke test
+        run: npx playwright install --with-deps chromium
+      - name: Browser smoke test
+        run: npm run test:smoke

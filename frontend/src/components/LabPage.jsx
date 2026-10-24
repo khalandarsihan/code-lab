@@ -112,6 +112,7 @@ export default function LabPage() {
 
   return (
     <div className="lab">
+      <a className="skip-link" href="#workspace">Skip to the workspace</a>
       <LabTopBar
         lesson={lesson}
         taskIndex={taskIndex}
@@ -139,7 +140,7 @@ export default function LabPage() {
           onOpenLesson={openLesson}
           onOpenLessons={() => setPickerOpen(true)}
         />
-        <div className={`workspace-panel${fullscreen ? ' fullscreen' : ''}`}>
+        <div id="workspace" tabIndex={-1} className={`workspace-panel${fullscreen ? ' fullscreen' : ''}`}>
           <Workspace
             runtime={lesson.runtime}
             code={code}

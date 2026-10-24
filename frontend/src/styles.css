@@ -155,3 +155,6 @@ pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
   .tab-tip { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.skip-link { position: absolute; left: -999px; top: 0; background: var(--brand); color: #fff; padding: 0.6rem 1rem; z-index: 200; border-radius: 0 0 10px 0; }
+.skip-link:focus { left: 0; }
+.workspace-panel:focus { outline: none; }

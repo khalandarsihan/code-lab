@@ -1,17 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
+import { useDialog } from '../hooks/useDialog.js'
 import { listProgress } from '../adapters/progressAdapter.js'
 
 export default function LessonPicker({ catalog, currentId, onPick, onClose }) {
   const [done, setDone] = useState({})
-  const closeRef = useRef(null)
+  const boxRef = useRef(null)
+  useDialog(boxRef, onClose)
 
   useEffect(() => {
     listProgress().then(setDone)
-    closeRef.current?.focus()
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [])
 
   const tracks = []
   for (const l of catalog) {
@@ -22,10 +20,10 @@ export default function LessonPicker({ catalog, currentId, onPick, onClose }) {
 
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dialog dialog-wide" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+      <div ref={boxRef} className="dialog dialog-wide" role="dialog" aria-modal="true" aria-labelledby="picker-title">
         <div className="dialog-head">
           <h2 id="picker-title">Choose a lesson</h2>
-          <button ref={closeRef} className="btn" onClick={onClose}>Close</button>
+          <button className="btn" onClick={onClose}>Close</button>
         </div>
         {tracks.map((t) => (
           <section key={t.name} className="picker-track">
@@ -36,6 +34,7 @@ export default function LessonPicker({ catalog, currentId, onPick, onClose }) {
                 return (
                   <li key={l.id}>
                     <button
+                      data-autofocus={l.id === currentId ? true : undefined}
                       className={`picker-item${l.id === currentId ? ' current' : ''}`}
                       onClick={() => onPick(l.id)}
                       aria-current={l.id === currentId ? 'true' : undefined}
