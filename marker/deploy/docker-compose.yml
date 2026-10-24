@@ -32,11 +32,8 @@ services:
     networks: [marker_internal]
     # Not published to the host. Frappe reaches it as http://marker:8710 over the internal network.
     expose: ["8710"]
-    deploy:
-      resources:
-        limits:
-          cpus: "2.0"
-          memory: 2g                  # hard ceiling for the whole container (the marker kills a single job at ~900 MB)
+    # Limits: the plain keys below (newer Compose rejects the same limit set twice, also under `deploy:`).
+    # memory is a hard ceiling for the whole container (the marker kills a single job at ~900 MB)
     mem_limit: 2g
     memswap_limit: 2g                 # no swap
     cpus: 2.0
@@ -53,4 +50,5 @@ services:
 
 networks:
   marker_internal:
+    name: codelab_marker_internal     # fixed name so `docker network connect codelab_marker_internal <container>` works
     internal: true                    # no gateway: containers on it cannot reach the internet
