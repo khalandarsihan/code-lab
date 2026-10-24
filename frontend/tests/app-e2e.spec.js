@@ -70,7 +70,7 @@ test.describe('login', () => {
     await expect(page).toHaveURL(/#\/home$/)
     await page.reload()
     await expect(page).toHaveURL(/#\/home$/)
-    await expect(page.getByRole('heading', { name: /Demo Student 1/ })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Welcome back, Demo!' })).toBeVisible()
     await page.goto('/codelab#/login')
     await expect(page).toHaveURL(/#\/home$/)
   })
@@ -159,7 +159,8 @@ test.describe('logging out', () => {
     await visitLogin(page)
     await signIn(page, STUDENT)
     await expect(page).toHaveURL(/#\/home$/)
-    await page.getByRole('button', { name: 'Sign out' }).click()
+    await page.getByRole('button', { name: /Account menu/ }).click()
+    await page.getByRole('menuitem', { name: 'Sign out' }).click()
     await expect(page).toHaveURL(/#\/login/)
     const res = await page.request.get('/api/method/codelab.api.get_session')
     expect(res.status()).toBe(401)
@@ -174,5 +175,144 @@ test.describe('logging out', () => {
     await request.post('/__mock/reset') // the server forgets everybody
     await page.goto('/codelab#/lesson/py-print-strings')
     await expect(page).toHaveURL(/#\/login\?next=/)
+  })
+})
+
+// ---- the student's way through the app ----------------------------------------------------------------------
+async function passFirstTask(page) {
+  await expect(page.getByRole('heading', { name: 'Task 1', level: 2 })).toBeVisible()
+  await page.getByRole('button', { name: 'Check my work' }).click() // the starter does not pass; this also unlocks "Show solution"
+  await expect(page.locator('.results-fail')).toBeVisible({ timeout: 90_000 })
+  await page.getByRole('button', { name: 'Show solution' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Show solution' }).click()
+  await page.getByRole('button', { name: /^Put this in my/ }).click()
+  await page.getByRole('button', { name: 'Check my work' }).click()
+  await expect(page.locator('.results-pass')).toBeVisible({ timeout: 90_000 })
+  await expect(page.locator('.save-note')).toHaveText('✓ Saved')
+}
+
+test.describe('student journey', () => {
+  test('home, course, lesson, pass a task, and the home page shows the progress', async ({ page }) => {
+    await visitLogin(page)
+    await signIn(page, STUDENT)
+    await expect(page).toHaveURL(/#\/home$/)
+
+    // a new student is invited to start
+    await expect(page.getByRole('heading', { name: 'Welcome back, Demo!' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Start your first course' })).toBeVisible()
+    await expect(page.getByText('The courses you start will show up here')).toBeVisible()
+    await expect(page.getByText('No results yet')).toBeVisible()
+    await expect(page.getByText('No tests scheduled')).toBeVisible()
+
+    // the catalogue is grouped by grade band
+    const browse = page.getByRole('region', { name: 'Browse all courses' })
+    await expect(browse.getByRole('region', { name: 'Grades 6-8' })).toBeVisible()
+    await expect(browse.getByRole('region', { name: 'Grades 9-12' })).toBeVisible()
+
+    // open the course
+    await browse.getByRole('link', { name: /^Python Basics/ }).click()
+    await expect(page).toHaveURL(/#\/course\/python-basics$/)
+    await expect(page.getByRole('heading', { name: 'Python Basics', level: 1 })).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Courses')
+    await expect(page.getByText('0 of 12 tasks done')).toBeVisible()
+    const lessons = page.getByRole('list').filter({ has: page.getByRole('link', { name: /Print and strings/ }) })
+    await expect(lessons.getByRole('listitem')).toHaveCount(3)
+
+    // open the first lesson from the course page
+    await page.getByRole('link', { name: 'Start the course' }).click()
+    await expect(page).toHaveURL(/#\/course\/python-basics\/lesson\/py-print-strings$/)
+    const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' })
+    await expect(crumbs).toContainText('Home')
+    await expect(crumbs).toContainText('Python Basics')
+    await expect(crumbs).toContainText('Print and strings')
+    await expect(page.getByRole('link', { name: /Previous lesson/ })).toHaveCount(0) // it is the first lesson
+    await expect(page.getByRole('link', { name: /Next lesson/ })).toHaveAttribute('href', /#\/course\/python-basics\/lesson\/py-variables-input$/)
+
+    await passFirstTask(page)
+
+    // back to the course, then home: the progress is there
+    await page.getByRole('link', { name: 'Back to course' }).click()
+    await expect(page).toHaveURL(/#\/course\/python-basics$/)
+    await expect(page.getByText('1 of 12 tasks done')).toBeVisible()
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Home' }).click()
+    await expect(page.locator('.continue-label')).toHaveText('Continue learning')
+    await expect(page.getByRole('heading', { name: 'Print and strings', level: 2 })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Continue learning' })).toHaveAttribute('href', /#\/course\/python-basics\/lesson\/py-print-strings$/)
+    const mine = page.getByRole('region', { name: 'My courses' })
+    await expect(mine.getByText('1 of 12 tasks')).toBeVisible()
+    await expect(mine.getByRole('img', { name: /Python Basics: 8% complete/ })).toBeVisible()
+    await expect(page.getByText('tasks completed')).toBeVisible()
+    await expect(page.locator('.stat-value').nth(1)).toHaveText('1')
+    await expect(page.getByRole('region', { name: 'Recent results' }).getByText(/Passed · 100%/)).toBeVisible()
+    await expect(page.getByText('2 checks in the last 7 days')).toBeVisible()
+  })
+
+  test('the old /lesson/:id address redirects to the course route', async ({ page }) => {
+    await visitLogin(page)
+    await signIn(page, STUDENT)
+    await expect(page).toHaveURL(/#\/home$/)
+    await page.goto('/codelab#/lesson/sql-where')
+    await expect(page).toHaveURL(/#\/course\/sql-fundamentals\/lesson\/sql-where$/)
+    await expect(page.getByRole('heading', { name: 'Task 1', level: 2 })).toBeVisible()
+  })
+
+  test('a lesson under the wrong course is moved to its own course', async ({ page }) => {
+    await visitLogin(page)
+    await signIn(page, STUDENT)
+    await expect(page).toHaveURL(/#\/home$/)
+    await page.goto('/codelab#/course/python-basics/lesson/sql-where')
+    await expect(page).toHaveURL(/#\/course\/sql-fundamentals\/lesson\/sql-where$/)
+  })
+
+  test('catalogue search and category chips, with an empty state', async ({ page }) => {
+    await visitLogin(page)
+    await signIn(page, STUDENT)
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Courses' }).click()
+    await expect(page).toHaveURL(/#\/courses$/)
+    const cards = page.getByRole('article')
+    await expect(cards).toHaveCount(3)
+    await page.getByRole('button', { name: /^Databases/ }).click()
+    await expect(cards).toHaveCount(1)
+    await expect(cards.first()).toContainText('SQL Fundamentals')
+    await page.getByRole('button', { name: 'All', exact: true }).click()
+    await page.getByRole('searchbox', { name: 'Search courses' }).fill('page')
+    await expect(cards).toHaveCount(1)
+    await expect(cards.first()).toContainText('HTML & CSS')
+    await page.getByRole('searchbox', { name: 'Search courses' }).fill('zzzz')
+    await expect(page.getByRole('heading', { name: 'No courses match' })).toBeVisible()
+    await page.getByRole('button', { name: 'Clear search and filters' }).click()
+    await expect(cards).toHaveCount(3)
+  })
+
+  test('an unknown course shows a friendly page, and a failed load can be retried', async ({ page }) => {
+    await visitLogin(page)
+    await signIn(page, STUDENT)
+    await expect(page).toHaveURL(/#\/home$/)
+    await page.goto('/codelab#/course/no-such-course')
+    await expect(page.getByRole('heading', { name: "We can't find that course" })).toBeVisible()
+
+    let fail = true
+    await page.route('**/codelab.api.get_home*', (route) => (fail ? route.fulfill({ status: 500, json: { exc_type: 'ServerError' } }) : route.continue()))
+    await page.goto('/codelab#/home')
+    await expect(page.getByText(/The server had a problem/)).toBeVisible()
+    fail = false
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await expect(page.getByRole('heading', { name: 'Start your first course' })).toBeVisible()
+  })
+
+  test('the user menu shows the profile and signs out', async ({ page }) => {
+    await visitLogin(page)
+    await signIn(page, STUDENT)
+    await expect(page).toHaveURL(/#\/home$/)
+    await page.getByRole('button', { name: /Account menu/ }).click()
+    await page.getByRole('menuitem', { name: 'Profile' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Your profile' })
+    await expect(dialog).toContainText('Demo Student 1')
+    await expect(dialog).toContainText(STUDENT)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await page.getByRole('button', { name: /Account menu/ }).click()
+    await page.getByRole('menuitem', { name: 'Sign out' }).click()
+    await expect(page).toHaveURL(/#\/login/)
   })
 })

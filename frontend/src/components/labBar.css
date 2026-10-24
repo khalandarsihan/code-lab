@@ -1,0 +1,8 @@
+/* The lab's own top bar keeps the lab's look; these are the few additions for the new links. */
+.lab-crumbs a { color: var(--muted); text-underline-offset: 2px; }
+.lab-crumbs a:hover { color: var(--brand); }
+.lab-crumbs [aria-current='page'] { color: var(--ink); font-weight: 600; }
+.lab-lesson-nav { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.lab-lesson-nav .btn { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 0; text-decoration: none; }
+.lab-lesson-nav .btn-primary { color: var(--brand-ink); }
+[dir='rtl'] .ds-icon-flip { transform: scaleX(-1); }

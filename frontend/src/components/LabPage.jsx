@@ -4,7 +4,6 @@ import { useProgress } from '../hooks/useProgress.js'
 import { useRunner } from '../hooks/useRunner.js'
 import { getDraft, saveDraft, clearDraft, recordCheck, revealSolution, flushPending } from '../adapters/progressAdapter.js'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useAuth } from '../auth/AuthContext.jsx'
 import { useSaveState } from '../hooks/useSaveState.js'
 import LabTopBar from './LabTopBar.jsx'
 import TaskPanel from './TaskPanel.jsx'
@@ -13,7 +12,6 @@ import LessonPicker from './LessonPicker.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
 
 const LAST_KEY = 'codelab.lastLesson'
-const safeGet = (k) => { try { return localStorage.getItem(k) } catch { return null } }
 
 // SQL keeps one editor text per task (a query is rewritten for each task); the
 // other tracks keep one program or page that grows across tasks.
@@ -22,14 +20,13 @@ const starterCode = (lesson) =>
   perTaskCode(lesson) ? {} : typeof lesson.starter === 'string' ? lesson.starter : { html: '', css: '', js: '', ...lesson.starter }
 
 export default function LabPage() {
-  const { session, logout } = useAuth()
-  return <Lab session={session.local ? null : session} onLogout={logout} />
+  return <Lab />
 }
 
-function Lab({ session, onLogout }) {
-  const { lessonId = null } = useParams() // /lesson/:lessonId
+function Lab() {
+  const { slug, lessonId } = useParams() // /course/:slug/lesson/:lessonId
   const navigate = useNavigate()
-  const { catalog, lesson, error, firstLessonId, nextLessonId } = useLesson(lessonId)
+  const { course, catalog, lesson, error, nextLesson, prevLesson } = useLesson(slug, lessonId)
   const [taskIndex, setTaskIndex] = useState(0)
   const [code, setCode] = useState(null)
   const [outcomes, setOutcomes] = useState({})
@@ -52,19 +49,18 @@ function Lab({ session, onLogout }) {
 
   const openLesson = useCallback(
     (id, options) => {
-      navigate(`/lesson/${encodeURIComponent(id)}`, options)
+      navigate(`/course/${slug}/lesson/${encodeURIComponent(id)}`, options)
       setPickerOpen(false)
     },
-    [navigate],
+    [navigate, slug],
   )
 
-  // Which lesson: the URL, else the last one used, else the first.
+  // A lesson opened under the wrong course in the address goes to the course it belongs to.
   useEffect(() => {
-    if (!lessonId && firstLessonId) {
-      const last = safeGet(LAST_KEY)
-      openLesson(catalog.some((l) => l.id === last) ? last : firstLessonId, { replace: true })
+    if (lesson?.course && lesson.course !== slug) {
+      navigate(`/course/${lesson.course}/lesson/${encodeURIComponent(lesson.id)}`, { replace: true })
     }
-  }, [lessonId, firstLessonId, catalog, openLesson])
+  }, [lesson, slug, navigate])
   useEffect(() => {
     if (lesson) try { localStorage.setItem(LAST_KEY, lesson.id) } catch { /* ignore */ }
   }, [lesson])
@@ -147,13 +143,14 @@ function Lab({ session, onLogout }) {
     <div className="lab">
       <a className="skip-link" href="#workspace">Skip to the workspace</a>
       <LabTopBar
+        course={course}
         lesson={lesson}
         taskIndex={taskIndex}
         passedCount={passedCount}
         getSeconds={getSeconds}
         onOpenLessons={() => setPickerOpen(true)}
-        session={session}
-        onLogout={onLogout}
+        prevLesson={prevLesson(lesson.id)}
+        nextLesson={nextLesson(lesson.id)}
       />
       <main className={`lab-main${fullscreen ? ' is-fullscreen' : ''}`}>
         <TaskPanel
@@ -173,7 +170,8 @@ function Lab({ session, onLogout }) {
           saveState={saveState}
           onUseSolution={(solution) => setActiveCode(typeof solution === 'string' ? solution : { html: '', css: '', js: '', ...solution })}
           lessonComplete={progress.status === 'completed'}
-          nextLesson={nextLessonId(lesson.id)}
+          nextLesson={nextLesson(lesson.id)?.id ?? null}
+          onBackToCourse={() => navigate(`/course/${slug}`)}
           onOpenLesson={openLesson}
           onOpenLessons={() => setPickerOpen(true)}
         />

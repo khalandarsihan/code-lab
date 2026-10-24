@@ -37,7 +37,7 @@ test.describe('as a student', () => {
     expect(res.ok()).toBeTruthy()
   })
 
-  test('name and logout link, no solutions on the wire, every Check is saved, solution after a Check', async ({ page, request }) => {
+  test('account menu, no solutions on the wire, every Check is saved, solution after a Check', async ({ page, request }) => {
     const lessonBodies = []
     page.on('response', async (r) => {
       if (r.url().includes('codelab.api.get_lesson') || r.url().includes('codelab.api.list_lessons')) lessonBodies.push(await r.text())
@@ -45,8 +45,7 @@ test.describe('as a student', () => {
 
     await page.goto(`/codelab#/lesson/${LESSON}`)
     await expect(page.getByRole('heading', { name: 'Task 1', level: 2 })).toBeVisible()
-    await expect(page.locator('.user-chip')).toContainText(/\S/)
-    await expect(page.getByRole('link', { name: 'Log out' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Account menu/ })).toBeVisible()
     expect(lessonBodies.join('')).not.toContain('"solution"')
 
     // Show solution before any Check: refused with a friendly message.
@@ -101,7 +100,8 @@ test.describe('as a student', () => {
 
   test('logging out returns to the login page', async ({ page }) => {
     await page.goto(`/codelab#/lesson/${LESSON}`)
-    await page.getByRole('link', { name: 'Log out' }).click()
+    await page.getByRole('button', { name: /Account menu/ }).click()
+    await page.getByRole('menuitem', { name: 'Sign out' }).click()
     await expect(page).toHaveURL(/#\/login/)
     const res = await page.request.get('/api/method/codelab.api.get_tracks')
     expect(res.status()).toBe(401)

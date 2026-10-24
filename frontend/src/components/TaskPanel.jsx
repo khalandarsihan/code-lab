@@ -5,7 +5,7 @@ import ConfirmDialog from './ConfirmDialog.jsx'
 export default function TaskPanel({
   lesson, taskIndex, task, taskProgress, outcome, checking,
   onCheck, onPrev, onNext, onRevealHint, onUseSolution, onSolutionViewed, onRevealSolution, saveState,
-  lessonComplete, nextLesson, onOpenLesson, onOpenLessons,
+  lessonComplete, nextLesson, onOpenLesson, onOpenLessons, onBackToCourse,
 }) {
   const [confirmSolution, setConfirmSolution] = useState(false)
   const [solution, setSolution] = useState(null) // text/object once revealed; the server only sends it on request
@@ -104,6 +104,7 @@ export default function TaskPanel({
             <h3>🏆 Lesson complete!</h3>
             <div className="help-actions">
               {nextLesson && <button className="btn btn-primary" onClick={() => onOpenLesson(nextLesson)}>Next lesson</button>}
+              {!nextLesson && onBackToCourse && <button className="btn btn-primary" onClick={onBackToCourse}>Back to course</button>}
               <button className="btn" onClick={onOpenLessons}>Choose a lesson</button>
             </div>
           </div>

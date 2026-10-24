@@ -8,14 +8,17 @@ import './ui/ui.css'
 import './layout/app.css'
 import App from './App.jsx'
 import { AuthProvider } from './auth/AuthContext.jsx'
+import { ToastProvider } from './ui/Toast.jsx'
 
 // HashRouter: the whole app lives at /codelab, and the part after # is the route (/codelab#/login).
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <HashRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </ToastProvider>
     </HashRouter>
   </StrictMode>,
 )

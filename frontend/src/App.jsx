@@ -1,25 +1,47 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { Route, Routes } from 'react-router-dom'
 import RequireAuth from './auth/RequireAuth.jsx'
-import LabPage from './components/LabPage.jsx'
+import AppShell from './layout/AppShell.jsx'
+import CoursePage from './pages/CoursePage.jsx'
+import CoursesPage from './pages/CoursesPage.jsx'
 import HomePage from './pages/HomePage.jsx'
+import LessonRedirect from './pages/LessonRedirect.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFound from './pages/NotFound.jsx'
-import TeacherPage from './pages/TeacherPage.jsx'
+import Spinner from './ui/Spinner.jsx'
+
+// The lab (editors, Pyodide, SQL) and the teacher pages are only loaded when someone opens them.
+const LabPage = lazy(() => import('./components/LabPage.jsx'))
+const TeacherPage = lazy(() => import('./pages/TeacherPage.jsx'))
+
+const loading = (
+  <div className="ds-app auth-fullpage"><p role="status" className="auth-wait"><Spinner size={22} /> Loading…</p></div>
+)
 
 // Everything sits inside the route guard (auth/RequireAuth.jsx): it sends guests to /login,
 // signed-in people to their own home, and keeps students out of the teacher area.
+//
+//   /login   /home   /courses   /course/:slug   /course/:slug/lesson/:lessonId   /teacher
+//   /lesson/:id  (the old address)  ->  redirects to the course route
 export default function App() {
   return (
-    <Routes>
-      <Route element={<RequireAuth />}>
-        <Route path="/" element={null} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/home" element={<HomePage />} />
-        <Route path="/teacher" element={<TeacherPage />} />
-        <Route path="/lesson" element={<LabPage />} />
-        <Route path="/lesson/:lessonId" element={<LabPage />} />
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+    <Suspense fallback={loading}>
+      <Routes>
+        <Route element={<RequireAuth />}>
+          <Route path="/" element={null} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/course/:slug/lesson/:lessonId" element={<LabPage />} />
+          <Route path="/lesson" element={<LessonRedirect />} />
+          <Route path="/lesson/:lessonId" element={<LessonRedirect />} />
+          <Route element={<AppShell />}>
+            <Route path="/home" element={<HomePage />} />
+            <Route path="/courses" element={<CoursesPage />} />
+            <Route path="/course/:slug" element={<CoursePage />} />
+            <Route path="/teacher" element={<TeacherPage />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Route>
+      </Routes>
+    </Suspense>
   )
 }

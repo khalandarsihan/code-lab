@@ -17,6 +17,8 @@
 import { createDraftStore, readAll, writeAll } from '../draftStore.js'
 
 const KEY = 'codelab.progress.v1'
+export const ACTIVITY_KEY = 'codelab.activity.v1'
+const MAX_ACTIVITY = 300
 const DRAFT_KEY = 'codelab.draft.v1'
 
 export async function getProgress(lessonId) {
@@ -40,9 +42,29 @@ export const clearDraft = drafts.clearDraft
 
 // ---- server-only features: in local mode there is nothing to send ----------------------------
 
-/** Called after every Check. Local mode keeps progress in localStorage only (see useProgress). */
-export async function recordCheck() {
+/**
+ * Called after every Check. Progress itself is kept by useProgress; here we only add one line to a small
+ * activity log (newest last) that the home page uses for "recent results", the streak and the weekly chart.
+ */
+export async function recordCheck({ lessonId, task, results, timeSpentSec }) {
+  const passed = results.filter((r) => r.pass).length
+  const log = readAll(ACTIVITY_KEY)
+  const list = Array.isArray(log.list) ? log.list : []
+  list.push({
+    lesson: lessonId,
+    task: task.id,
+    passed: results.length > 0 && passed === results.length,
+    score: results.length ? Math.round((100 * passed) / results.length) : 0,
+    seconds: Math.max(0, Math.round(timeSpentSec ?? 0)),
+    t: new Date().toISOString(),
+  })
+  writeAll(ACTIVITY_KEY, { list: list.slice(-MAX_ACTIVITY) })
   return { state: 'local' }
+}
+
+export const readActivity = () => {
+  const log = readAll(ACTIVITY_KEY)
+  return Array.isArray(log.list) ? log.list : []
 }
 
 /** The solution text for "Show solution". Local lessons carry it in the lesson JSON. */

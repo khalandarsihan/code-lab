@@ -24,7 +24,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     worker: { format: 'es' },
     build: { outDir: '../codelab/public/frontend', emptyOutDir: true },
-    server: { port: 5173, proxy: backend === 'frappe' ? proxied : undefined },
+    // fs.allow: the local demo reads codelab/data/courses.json, which sits next to the frontend folder.
+    server: { port: 5173, fs: { allow: ['..'] }, proxy: backend === 'frappe' ? proxied : undefined },
     preview: { port: 4173 },
   }
 })

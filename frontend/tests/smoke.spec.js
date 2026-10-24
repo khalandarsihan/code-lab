@@ -63,14 +63,14 @@ test('SQL: the Database panel lists the tables and previews rows, and the lesson
   await expect(page.getByText('Database reset')).toBeVisible()
 })
 
-test('Next stays locked until the task passes, and the lesson picker lists both tracks', async ({ page }) => {
-  await page.goto('/#/lesson')
+test('Next stays locked until the task passes, and the lesson picker lists the course', async ({ page }) => {
+  await page.goto('/#/course/python-basics/lesson/py-print-strings')
   await expect(page.getByRole('heading', { name: 'Task 1', level: 2 })).toBeVisible()
   await expect(page.getByRole('button', { name: /Next/ })).toBeDisabled()
   await page.getByRole('button', { name: 'Lessons' }).click()
   const dialog = page.getByRole('dialog', { name: 'Choose a lesson' })
-  await expect(dialog.getByRole('heading', { name: 'Python' })).toBeVisible()
-  await expect(dialog.getByRole('heading', { name: 'HTML/CSS' })).toBeVisible()
+  await expect(dialog.getByRole('heading', { name: 'Python Basics' })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: /Loops/ })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
 })
