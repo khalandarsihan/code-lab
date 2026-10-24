@@ -19,8 +19,9 @@ const stub = {
 }
 
 import { PythonRunner } from './pythonRunner.js'
+import { webRunner } from './webRunner.js'
 
-const runners = { python: new PythonRunner(), web: stub }
+const runners = { python: new PythonRunner(), web: webRunner }
 
 export function getRunner(runtime) {
   return runners[runtime] ?? stub
