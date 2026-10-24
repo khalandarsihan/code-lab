@@ -81,6 +81,8 @@ class TestAccessRules(CoursesTestCase):
 	TEACHER_CALLS = {
 		"get_my_classes": lambda: api.get_my_classes(),
 		"get_class_overview": lambda: api.get_class_overview("CLASS-NOPE"),
+		"get_student_attempts": lambda: api.get_student_attempts("CLASS-NOPE", "x@y.test"),
+		"get_attempt_code": lambda: api.get_attempt_code("NOPE"),
 	}
 
 	def test_guests_get_401(self):
@@ -525,3 +527,78 @@ class TestGetClassOverview(TeacherCase):
 		payload = self.overview(self.t1)
 		self.assertNoSolutions(payload)
 		self.assertNotIn("print(", json.dumps(payload))  # submitted code is not part of the overview
+
+
+class TestStudentAttempts(TeacherCase):
+	def attempts(self, user, student=None, class_name=None):
+		with as_user(user):
+			return api.get_student_attempts(class_name or self.class1, student or self.s1)
+
+	def test_lists_a_students_recent_attempts_newest_first(self):
+		attempt(self.s1, "cx-l1", "task1", passed=1)
+		attempt(self.s1, "cx-l1", "task1", passed=2)
+		rows = self.attempts(self.t1)
+		self.assertEqual(len(rows), 2)
+		self.assertEqual(
+			set(rows[0]),
+			{"attempt", "lesson_id", "lesson_title", "task_id", "task_number", "passed", "tests_passed", "tests_total", "time_spent_seconds", "attempted_on"},
+		)
+		self.assertEqual((rows[0]["passed"], rows[1]["passed"]), (True, False))
+		self.assertEqual((rows[0]["lesson_title"], rows[0]["task_number"]), ("Lesson cx-l1", 1))
+
+	def test_limited_to_twenty(self):
+		for _i in range(22):
+			attempt(self.s1, "cx-l1", "task1", passed=0)
+		self.assertEqual(len(self.attempts(self.t1)), 20)
+
+	def test_only_students_of_the_teachers_own_class(self):
+		attempt(self.s3, "cx-l1", "task1")
+		with self.assertRaises(frappe.DoesNotExistError):
+			self.attempts(self.t1, self.s3)  # s3 is in the other class
+		with self.assertRaises(frappe.DoesNotExistError):
+			self.attempts(self.t1, self.s1, self.class2)  # not their class
+		with self.assertRaises(frappe.DoesNotExistError):
+			self.attempts(self.t2, self.s1, self.class1)
+		self.assertEqual(len(self.attempts(self.t2, self.s3, self.class2)), 1)
+		self.assertEqual(len(self.attempts(self.admin, self.s3, self.class2)), 1)
+
+	def test_students_cannot_call_it(self):
+		with self.assertRaises(frappe.PermissionError):
+			self.attempts(self.s1)
+
+	def test_no_solutions(self):
+		attempt(self.s1, "cx-l1", "task1")
+		self.assertNoSolutions(self.attempts(self.t1))
+
+
+class TestAttemptCode(TeacherCase):
+	def code(self, user, attempt_name):
+		with as_user(user):
+			return api.get_attempt_code(attempt_name)
+
+	def test_a_teacher_reads_the_code_of_their_students(self):
+		name = attempt(self.s1, "cx-l1", "task1")["attempt"]
+		data = self.code(self.t1, name)
+		self.assertEqual(
+			set(data),
+			{"attempt", "student", "lesson_id", "lesson_title", "task_id", "runtime", "code", "passed", "attempted_on"},
+		)
+		self.assertEqual((data["code"], data["student"], data["runtime"], data["passed"]), ("print('hello')", self.s1, "python", True))
+
+	def test_other_teachers_and_students_cannot(self):
+		name = attempt(self.s1, "cx-l1", "task1")["attempt"]
+		with self.assertRaises(frappe.DoesNotExistError):
+			self.code(self.t2, name)
+		with self.assertRaises(frappe.PermissionError):
+			self.code(self.s1, name)
+		with self.assertRaises(frappe.PermissionError):
+			self.code(self.s2, name)
+		self.assertEqual(self.code(self.admin, name)["attempt"], name)
+
+	def test_unknown_attempt(self):
+		with self.assertRaises(frappe.DoesNotExistError):
+			self.code(self.t1, "no-such-attempt")
+
+	def test_it_is_the_students_code_not_the_solution(self):
+		name = attempt(self.s1, "cx-l1", "task1")["attempt"]
+		self.assertNoSolutions(self.code(self.t1, name))

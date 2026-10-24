@@ -21,7 +21,7 @@ from codelab.constants import (
 from codelab.exceptions import InvalidAttempt
 from codelab.install import STUDENT_ROLE, TEACHER_ROLE
 from codelab.lessons import decode_code, loads, split_skills, sql_replay
-from codelab.permissions import ADMIN_ROLE, has_codelab_access, is_admin, is_teacher
+from codelab.permissions import ADMIN_ROLE, has_codelab_access, is_admin, is_teacher, student_ids_taught_by
 
 
 # ---------------------------------------------------------------------------
@@ -902,6 +902,73 @@ def get_class_overview(class_name):
 			for c, tasks in teaching
 		],
 		"students": rows,
+	}
+
+
+@frappe.whitelist(allow_guest=True)
+def get_student_attempts(class_name, student):
+	"""The 20 most recent attempts of one student of the teacher's class (no code; see get_attempt_code)."""
+	user = _require_teacher()
+	cls = _own_class(user, class_name)
+	student = _text(student, "student", 140)
+	if student not in _class_members([cls.name])[cls.name]:
+		frappe.throw(_("{0} is not in this class.").format(student), frappe.DoesNotExistError)
+	attempts = frappe.get_all(
+		"Lab Task Attempt",
+		filters={"student": student},
+		fields=["name", "lesson", "task_id", "passed", "tests_passed", "tests_total", "time_spent_seconds", "attempted_on"],
+		order_by="attempted_on desc, creation desc",
+		limit_page_length=20,
+	)
+	lessons = {
+		x.name: x
+		for x in frappe.get_all(
+			"Lab Lesson", filters={"name": ["in", list({a.lesson for a in attempts}) or [""]]}, fields=["name", "title"]
+		)
+	}
+	numbers = _task_numbers({a.lesson for a in attempts})
+	return [
+		{
+			"attempt": a.name,
+			"lesson_id": a.lesson,
+			"lesson_title": lessons[a.lesson].title if a.lesson in lessons else a.lesson,
+			"task_id": a.task_id,
+			"task_number": numbers.get((a.lesson, a.task_id)),
+			"passed": bool(a.passed),
+			"tests_passed": a.tests_passed,
+			"tests_total": a.tests_total,
+			"time_spent_seconds": a.time_spent_seconds or 0,
+			"attempted_on": str(a.attempted_on),
+		}
+		for a in attempts
+	]
+
+
+@frappe.whitelist(allow_guest=True)
+def get_attempt_code(attempt):
+	"""What a student submitted in one attempt, for the teacher of that student's class (read-only).
+
+	This is the student's own code, never the task's solution. Web lessons store {"html", "css", "js"} as JSON text.
+	"""
+	user = _require_teacher()
+	attempt = _text(attempt, "attempt", 140)
+	row = frappe.db.get_value(
+		"Lab Task Attempt", attempt, ["name", "student", "lesson", "task_id", "code", "passed", "attempted_on"], as_dict=True
+	)
+	allowed = row and (is_admin(user) or row.student in student_ids_taught_by(user))
+	if not allowed:
+		frappe.throw(_("Attempt {0} was not found.").format(attempt), frappe.DoesNotExistError)
+	runtime, title = frappe.db.get_value("Lab Lesson", row.lesson, ["runtime", "title"]) or ("python", row.lesson)
+	return {
+		"attempt": row.name,
+		"student": row.student,
+		"lesson_id": row.lesson,
+		"lesson_title": title,
+		"task_id": row.task_id,
+		"runtime": runtime,
+		"code": row.code or "",
+		"passed": bool(row.passed),
+		"attempted_on": str(row.attempted_on),
 	}
 
 

@@ -316,3 +316,87 @@ test.describe('student journey', () => {
     await expect(page).toHaveURL(/#\/login/)
   })
 })
+
+// ---- teacher ---------------------------------------------------------------------------------------------------
+test.describe('teacher home', () => {
+  async function asTeacher(page, email = TEACHER) {
+    await visitLogin(page)
+    await signIn(page, email)
+    await expect(page).toHaveURL(/#\/teacher$/)
+  }
+
+  test('class card and a table of students with completion per course and last active', async ({ page }) => {
+    await asTeacher(page)
+    await expect(page.getByRole('heading', { name: 'Hello, Demo Teacher' })).toBeVisible()
+    const section = page.getByRole('region', { name: 'Demo Class 7A' })
+    await expect(section).toContainText('Grade 7')
+    await expect(section).toContainText('5 students')
+    await expect(section.getByRole('img', { name: /Demo Class 7A: \d+% of all tasks completed/ })).toBeVisible()
+    const table = section.getByRole('table', { name: 'Students of Demo Class 7A' })
+    await expect(table.getByRole('columnheader', { name: 'Python Basics' })).toBeVisible()
+    await expect(table.getByRole('columnheader', { name: 'Last active' })).toBeVisible()
+    await expect(table.getByRole('row')).toHaveCount(6) // header + 5 students
+    const kabir = table.getByRole('row', { name: /Kabir Shah/ })
+    await expect(kabir.getByRole('progressbar', { name: /Kabir Shah, Python Basics: 100%/ })).toBeVisible()
+    await expect(table.getByRole('row', { name: /Demo Student 1/ })).toContainText('Never')
+    await expect(page.getByRole('link', { name: /Frappe desk/ })).toHaveCount(0)
+  })
+
+  test('search and sort', async ({ page }) => {
+    await asTeacher(page)
+    const table = page.getByRole('table')
+    await page.getByRole('searchbox', { name: 'Search students' }).fill('ravi')
+    await expect(table.getByRole('row')).toHaveCount(2)
+    await page.getByRole('searchbox', { name: 'Search students' }).fill('zzz')
+    await expect(page.getByText('No students match your search')).toBeVisible()
+    await page.getByRole('searchbox', { name: 'Search students' }).fill('')
+    const names = async () => (await table.locator('tbody .student-link > span:last-child').allInnerTexts()).map((t) => t.trim())
+    expect((await names())[0]).toBe('Asha Verma')
+    await page.getByLabel('Sort by').selectOption('completion')
+    expect((await names())[0]).toBe('Kabir Shah') // the student who did most
+    await page.getByLabel('Sort by').selectOption('active')
+    expect((await names()).at(-1)).toBe('Demo Student 1') // never active: last
+  })
+
+  test('a student opens in a read-only panel with attempts, and the code of one attempt on request', async ({ page }) => {
+    await asTeacher(page)
+    await page.getByRole('button', { name: 'Ravi Kumar' }).click()
+    const panel = page.getByRole('dialog', { name: 'Ravi Kumar' })
+    await expect(panel).toContainText('student3@codelab.test')
+    await expect(panel.getByRole('tab', { name: 'Recent attempts' })).toHaveAttribute('aria-selected', 'true')
+    await expect(panel.getByRole('listitem').first()).toContainText('Task')
+    await panel.getByRole('button', { name: /View code/ }).first().click()
+    const code = page.getByRole('dialog', { name: /task/ })
+    await expect(code.getByText(/read-only copy/)).toBeVisible()
+    await expect(code.getByLabel('Python code, read only')).toContainText("print('hello')")
+    await expect(code.locator('textarea, [contenteditable="true"]')).toHaveCount(0)
+    await code.getByRole('button', { name: 'Close', exact: true }).last().click()
+    await panel.getByRole('tab', { name: 'By course' }).click()
+    await expect(panel.getByRole('progressbar', { name: /Python Basics/ })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+  })
+
+  test('a teacher with no classes sees an empty state', async ({ page }) => {
+    await page.route('**/codelab.api.get_my_classes*', (route) => route.fulfill({ json: { message: [] } }))
+    await asTeacher(page)
+    await expect(page.getByRole('heading', { name: 'You have no classes yet' })).toBeVisible()
+  })
+
+  test('teachers cannot see another teacher\'s class through the API', async ({ page }) => {
+    await asTeacher(page)
+    const res = await page.request.get('/api/method/codelab.api.get_class_overview?class_name=CLASS-00002')
+    expect(res.status()).toBe(404)
+    const mine = await page.request.get('/api/method/codelab.api.get_my_classes')
+    expect((await mine.json()).message.map((c) => c.name)).toEqual(['CLASS-00001'])
+  })
+
+  test('students get no teacher data from the API', async ({ page }) => {
+    await visitLogin(page)
+    await signIn(page, STUDENT)
+    await expect(page).toHaveURL(/#\/home$/)
+    for (const method of ['get_my_classes', 'get_class_overview?class_name=CLASS-00001']) {
+      expect((await page.request.get(`/api/method/codelab.api.${method}`)).status()).toBe(403)
+    }
+  })
+})

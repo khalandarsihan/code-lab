@@ -1,0 +1,41 @@
+.teacher-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ds-space-4); flex-wrap: wrap; }
+.teacher-desk { display: inline-flex; align-items: center; gap: var(--ds-space-2); }
+.teacher-tools { display: flex; flex-wrap: wrap; gap: var(--ds-space-4); align-items: center; justify-content: space-between; }
+.sort-box { display: inline-flex; align-items: center; gap: var(--ds-space-2); font-weight: var(--ds-weight-medium); }
+.sort-box select { font: inherit; min-block-size: 44px; padding-inline: var(--ds-space-3); border: 1.5px solid var(--ds-border-strong); border-radius: var(--ds-radius-md); background: var(--ds-surface); color: var(--ds-text); }
+.class-section { display: flex; flex-direction: column; gap: var(--ds-space-3); }
+.class-card { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-4); }
+.class-card h2 { margin: 0 0 4px; }
+.class-card p { margin: 0; }
+.class-completion { display: flex; align-items: center; gap: var(--ds-space-3); }
+.table-card { overflow: hidden; }
+.table-scroll { overflow-x: auto; }
+.student-table { inline-size: 100%; border-collapse: collapse; font-size: var(--ds-text-md); }
+.student-table th, .student-table td { padding: var(--ds-space-3) var(--ds-space-4); text-align: start; border-block-end: 1px solid var(--ds-border); white-space: nowrap; }
+.student-table thead th { font-size: var(--ds-text-sm); color: var(--ds-text-muted); background: var(--ds-surface-2); font-weight: var(--ds-weight-bold); }
+.student-table tbody tr:last-child > * { border-block-end: 0; }
+.student-table tbody tr:hover { background: var(--ds-surface-2); }
+.student-link { display: inline-flex; align-items: center; gap: var(--ds-space-3); font: inherit; font-weight: var(--ds-weight-bold); color: var(--ds-text); background: none; border: 0; padding: 4px; margin: -4px; border-radius: var(--ds-radius-sm); cursor: pointer; text-align: start; }
+.student-link:hover span { color: var(--ds-primary); text-decoration: underline; }
+.cell-bar { display: flex; align-items: center; gap: var(--ds-space-2); min-inline-size: 130px; font-size: var(--ds-text-sm); }
+.cell-bar .ds-bar { flex: 1; }
+.cell-bar span { inline-size: 3.2em; text-align: end; font-variant-numeric: tabular-nums; }
+
+.student-head { display: flex; align-items: center; gap: var(--ds-space-4); margin-block-end: var(--ds-space-4); }
+.student-head p { margin: 0; }
+.attempt-list { list-style: none; margin: var(--ds-space-3) 0 0; padding: 0; }
+.attempt-row { display: flex; align-items: center; gap: var(--ds-space-3); padding-block: var(--ds-space-3); border-block-end: 1px solid var(--ds-border); }
+.attempt-main { display: flex; flex-direction: column; flex: 1; min-inline-size: 0; font-size: var(--ds-text-sm); }
+.attempt-main strong { font-size: var(--ds-text-md); }
+.course-bars { list-style: none; margin: var(--ds-space-4) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--ds-space-4); }
+.course-bars li { display: flex; flex-direction: column; gap: 6px; font-weight: var(--ds-weight-medium); }
+.course-bars .muted { font-weight: normal; font-size: var(--ds-text-sm); }
+
+.code-view { display: flex; flex-direction: column; gap: var(--ds-space-3); }
+.code-block { margin: 0; border: 1px solid var(--ds-border-strong); border-radius: var(--ds-radius-md); overflow: hidden; }
+.code-block figcaption { padding: var(--ds-space-2) var(--ds-space-4); background: var(--ds-surface-2); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-bold); letter-spacing: 0.05em; }
+.code-block pre { margin: 0; padding: var(--ds-space-3) 0; background: #0f172a; color: #e2e8f0; overflow: auto; max-block-size: 50vh; font-family: var(--ds-font-mono); font-size: var(--ds-text-sm); counter-reset: line; }
+.code-line { display: block; padding-inline: var(--ds-space-4) var(--ds-space-4); white-space: pre; counter-increment: line; }
+.code-line::before { content: counter(line); display: inline-block; inline-size: 2.5em; margin-inline-end: var(--ds-space-3); text-align: end; color: #94a3b8; user-select: none; }
+
+@media (max-width: 640px) { .class-card { flex-direction: column; align-items: flex-start; } .attempt-row { flex-wrap: wrap; } }
