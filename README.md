@@ -1,6 +1,6 @@
 # Code Lab
 
-A browser-based, KodeKloud-style coding practice app for school students (starting with Grades 6-8).
+A browser-based, coding practice app for school students (starting with Grades 6-8).
 A student reads a **task guide** on the left, writes code in the **workspace** on the right, presses
 **Run** to see the result and **Check** to see which requirements pass. Lessons are split into small
 tasks shown one at a time.
