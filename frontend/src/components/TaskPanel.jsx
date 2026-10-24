@@ -66,7 +66,7 @@ export default function TaskPanel({
                   </li>
                 ))}
               </ul>
-              {outcome.runError && <div className="note-error">Your code had a problem: {outcome.runError}</div>}
+              {!allPass && outcome.runError && <div className="note-error">Your code had a problem: {outcome.runError}</div>}
             </div>
           )}
         </div>

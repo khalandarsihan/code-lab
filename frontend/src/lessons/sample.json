@@ -7,7 +7,37 @@
   "story": "A placeholder lesson used while the app shell is built.",
   "starter": "# Write your code below\n",
   "tasks": [
-    { "id": "t1", "instruction": "Print `Hello` using `print`.", "hints": ["Use print(\"Hello\")"], "solution": "print(\"Hello\")\n", "tests": [] },
-    { "id": "t2", "instruction": "Print a second line.", "example": "print(\"Bye\")", "hints": ["Add another print line"], "solution": "print(\"Hello\")\nprint(\"Bye\")\n", "tests": [] }
+    {
+      "id": "t1",
+      "instruction": "Print `Hello` using `print`.",
+      "hints": [
+        "Use print(\"Hello\")"
+      ],
+      "solution": "print(\"Hello\")\n",
+      "tests": [
+        {
+          "label": "Your program prints Hello",
+          "stdoutIncludes": "hello",
+          "sourceIncludes": "print",
+          "hint": "Type print(\"Hello\")"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "instruction": "Print a second line.",
+      "example": "print(\"Bye\")",
+      "hints": [
+        "Add another print line"
+      ],
+      "solution": "print(\"Hello\")\nprint(\"Bye\")\n",
+      "tests": [
+        {
+          "label": "Two lines are printed",
+          "minLines": 2,
+          "hint": "Add a second print line"
+        }
+      ]
+    }
   ]
 }
