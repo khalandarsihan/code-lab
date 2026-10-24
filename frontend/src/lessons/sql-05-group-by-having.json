@@ -1,0 +1,122 @@
+{
+  "id": "sql-group-having",
+  "track": "SQL",
+  "runtime": "sql",
+  "database": "school",
+  "title": "GROUP BY and HAVING",
+  "grade": 10,
+  "story": "How many students are in each class? What is the average mark in each subject? `GROUP BY` makes one row for every group, and `HAVING` keeps only some groups.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "perclass",
+      "instruction": "Show each `class_id` and the number of students in it. Name the count `students`.",
+      "example": "SELECT gender, COUNT(*) FROM students GROUP BY gender;",
+      "hints": [
+        "`GROUP BY class_id` goes after the table name.",
+        "Put `COUNT(*) AS students` in the SELECT list."
+      ],
+      "solution": "SELECT class_id, COUNT(*) AS students FROM students GROUP BY class_id;",
+      "tests": [
+        {
+          "label": "You used GROUP BY",
+          "sourceIncludes": "GROUP BY",
+          "hint": "Add GROUP BY class_id."
+        },
+        {
+          "label": "The columns are class_id and students",
+          "columnsEqual": [
+            "class_id",
+            "students"
+          ],
+          "hint": "Show class_id and COUNT(*) AS students."
+        },
+        {
+          "label": "One row per class with the right counts",
+          "resultEquals": {
+            "solutionQuery": "SELECT class_id, COUNT(*) AS students FROM students GROUP BY class_id"
+          },
+          "hint": "Group the students table by class_id."
+        }
+      ]
+    },
+    {
+      "id": "avgsubject",
+      "instruction": "Show each `subject_id` and the average `score` in the `marks` table. Call the average `average`.",
+      "hints": [
+        "Group by `subject_id`.",
+        "`AVG(score) AS average`"
+      ],
+      "solution": "SELECT subject_id, AVG(score) AS average FROM marks GROUP BY subject_id;",
+      "tests": [
+        {
+          "label": "You used GROUP BY",
+          "sourceIncludes": "GROUP BY",
+          "hint": "Group the rows by subject_id."
+        },
+        {
+          "label": "One average per subject",
+          "resultEquals": {
+            "solutionQuery": "SELECT subject_id, AVG(score) AS average FROM marks GROUP BY subject_id",
+            "ignoreColumnNames": true
+          },
+          "hint": "Use AVG(score) and GROUP BY subject_id."
+        }
+      ]
+    },
+    {
+      "id": "total",
+      "instruction": "Show each `student_id` and the total of their marks, called `total`. Use SUM and GROUP BY.",
+      "hints": [
+        "Group by `student_id`.",
+        "`SUM(score) AS total`"
+      ],
+      "solution": "SELECT student_id, SUM(score) AS total FROM marks GROUP BY student_id;",
+      "tests": [
+        {
+          "label": "You used SUM and GROUP BY",
+          "sourceIncludes": [
+            "SUM",
+            "GROUP BY"
+          ],
+          "hint": "You need SUM and GROUP BY."
+        },
+        {
+          "label": "One total per student",
+          "resultEquals": {
+            "solutionQuery": "SELECT student_id, SUM(score) AS total FROM marks GROUP BY student_id",
+            "ignoreColumnNames": true
+          },
+          "hint": "Group marks by student_id and SUM the score."
+        }
+      ]
+    },
+    {
+      "id": "having",
+      "instruction": "Show the towns that have more than 3 students, with the number of students (`students`). Use `HAVING`, which filters groups after `GROUP BY`.",
+      "hints": [
+        "WHERE cannot use COUNT. HAVING can.",
+        "`HAVING COUNT(*) > 3` comes after GROUP BY."
+      ],
+      "solution": "SELECT town, COUNT(*) AS students FROM students GROUP BY town HAVING COUNT(*) > 3;",
+      "tests": [
+        {
+          "label": "You used GROUP BY and HAVING",
+          "sourceIncludes": [
+            "GROUP BY",
+            "HAVING"
+          ],
+          "hint": "Use GROUP BY town and then HAVING."
+        },
+        {
+          "label": "Only the big towns are shown",
+          "resultEquals": {
+            "solutionQuery": "SELECT town, COUNT(*) AS students FROM students GROUP BY town HAVING COUNT(*) > 3",
+            "ignoreColumnNames": true
+          },
+          "hint": "After GROUP BY town, use HAVING COUNT(*) > 3."
+        }
+      ]
+    }
+  ]
+}

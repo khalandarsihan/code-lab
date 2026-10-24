@@ -1,0 +1,114 @@
+{
+  "id": "sql-select-columns",
+  "track": "SQL",
+  "runtime": "sql",
+  "database": "school",
+  "title": "SELECT and columns",
+  "grade": 9,
+  "story": "The school office keeps every student's details in a database. SQL is the language we use to ask the database questions. Look at the Database panel on the right to see the tables.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "all",
+      "instruction": "Show everything in the `students` table. The star `*` means \"all columns\".",
+      "example": "SELECT * FROM teachers;",
+      "hints": [
+        "Start with `SELECT`, then `*`, then `FROM` and the table name.",
+        "Finish with a semicolon `;`."
+      ],
+      "solution": "SELECT * FROM students;",
+      "tests": [
+        {
+          "label": "You used SELECT and FROM",
+          "sourceIncludes": [
+            "SELECT",
+            "FROM"
+          ],
+          "hint": "Every question starts with SELECT and says which table with FROM."
+        },
+        {
+          "label": "You see all columns of all 40 students",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM students"
+          },
+          "hint": "Use * to get every column, and the table name students."
+        }
+      ]
+    },
+    {
+      "id": "names",
+      "instruction": "Now show only the `name` column of every student. Write the column name instead of `*`.",
+      "hints": [
+        "Put the column name after SELECT.",
+        "`SELECT name FROM students;`"
+      ],
+      "solution": "SELECT name FROM students;",
+      "tests": [
+        {
+          "label": "The result has just one column: name",
+          "columnsEqual": [
+            "name"
+          ],
+          "hint": "Write name after SELECT instead of *."
+        },
+        {
+          "label": "All 40 names are shown",
+          "resultEquals": {
+            "solutionQuery": "SELECT name FROM students"
+          },
+          "hint": "Do not use WHERE or LIMIT. You want every student."
+        }
+      ]
+    },
+    {
+      "id": "two",
+      "instruction": "Show the `name` and the `town` of every student. Separate the column names with a comma.",
+      "hints": [
+        "Put a comma between the two column names.",
+        "There is no comma before FROM."
+      ],
+      "solution": "SELECT name, town FROM students;",
+      "tests": [
+        {
+          "label": "The columns are name and then town",
+          "columnsEqual": [
+            "name",
+            "town"
+          ],
+          "hint": "Write name, town (in that order) after SELECT."
+        },
+        {
+          "label": "Every student is shown",
+          "resultEquals": {
+            "solutionQuery": "SELECT name, town FROM students"
+          },
+          "hint": "You want every row, so no WHERE."
+        }
+      ]
+    },
+    {
+      "id": "distinct",
+      "instruction": "Which towns do our students come from? Show each town only once. Put `DISTINCT` after SELECT.",
+      "example": "SELECT DISTINCT gender FROM students;",
+      "hints": [
+        "`DISTINCT` goes right after `SELECT`.",
+        "Ask for just the `town` column."
+      ],
+      "solution": "SELECT DISTINCT town FROM students;",
+      "tests": [
+        {
+          "label": "You used DISTINCT",
+          "sourceIncludes": "DISTINCT",
+          "hint": "Put the word DISTINCT right after SELECT."
+        },
+        {
+          "label": "Each town appears once",
+          "resultEquals": {
+            "solutionQuery": "SELECT DISTINCT town FROM students"
+          },
+          "hint": "Ask only for the town column, with DISTINCT."
+        }
+      ]
+    }
+  ]
+}

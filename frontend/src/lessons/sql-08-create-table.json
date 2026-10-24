@@ -1,0 +1,212 @@
+{
+  "id": "sql-create-table",
+  "track": "SQL",
+  "runtime": "sql",
+  "database": "school",
+  "title": "Creating a table",
+  "grade": 11,
+  "story": "The school wants to track after-school clubs. A new table needs a name, columns with types, a primary key, and foreign keys to link to other tables.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "clubs",
+      "instruction": "Create a table called `clubs` with three columns: `club_id` (INTEGER, the primary key), `name` (TEXT) and `teacher_id` (INTEGER).",
+      "example": "CREATE TABLE rooms (room_id INTEGER PRIMARY KEY, label TEXT);",
+      "hints": [
+        "Write `CREATE TABLE clubs ( ... );` and put the columns inside the brackets, separated by commas.",
+        "A primary key column looks like `club_id INTEGER PRIMARY KEY`."
+      ],
+      "solution": "CREATE TABLE clubs (club_id INTEGER PRIMARY KEY, name TEXT, teacher_id INTEGER);",
+      "tests": [
+        {
+          "label": "You used CREATE TABLE and PRIMARY KEY",
+          "sourceIncludes": [
+            "CREATE TABLE",
+            "PRIMARY KEY"
+          ],
+          "hint": "Use CREATE TABLE and mark club_id as PRIMARY KEY."
+        },
+        {
+          "label": "The table has the columns club_id, name and teacher_id",
+          "afterQuery": {
+            "query": "SELECT group_concat(name) FROM (SELECT name FROM pragma_table_info('clubs') ORDER BY name)",
+            "expected": [
+              [
+                "club_id,name,teacher_id"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "The three columns should be club_id, name and teacher_id."
+        },
+        {
+          "label": "club_id is the primary key",
+          "afterQuery": {
+            "query": "SELECT name FROM pragma_table_info('clubs') WHERE pk = 1",
+            "expected": [
+              [
+                "club_id"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Add PRIMARY KEY after club_id INTEGER."
+        }
+      ]
+    },
+    {
+      "id": "addclubs",
+      "instruction": "Add three clubs: 1 `Science Club` (teacher 2), 2 `Chess Club` (teacher 3) and 3 `Eco Club` (teacher 7). You can put several rows in one `INSERT`, separated by commas.",
+      "hints": [
+        "`INSERT INTO clubs VALUES (...), (...), (...);`",
+        "Each row is in brackets: id, name, teacher id."
+      ],
+      "solution": "INSERT INTO clubs VALUES (1, 'Science Club', 2), (2, 'Chess Club', 3), (3, 'Eco Club', 7);",
+      "tests": [
+        {
+          "label": "You used INSERT INTO",
+          "sourceIncludes": "INSERT INTO",
+          "hint": "Use INSERT INTO clubs VALUES ..."
+        },
+        {
+          "label": "There are 3 clubs",
+          "afterQuery": {
+            "query": "SELECT COUNT(*) FROM clubs",
+            "expected": [
+              [
+                3
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Add exactly three rows."
+        },
+        {
+          "label": "The clubs have the right names and teachers",
+          "afterQuery": {
+            "query": "SELECT club_id, name, teacher_id FROM clubs ORDER BY club_id",
+            "expected": [
+              [
+                1,
+                "Science Club",
+                2
+              ],
+              [
+                2,
+                "Chess Club",
+                3
+              ],
+              [
+                3,
+                "Eco Club",
+                7
+              ]
+            ],
+            "ignoreRowOrder": false
+          },
+          "hint": "Check the ids, names and teacher ids."
+        }
+      ]
+    },
+    {
+      "id": "members",
+      "instruction": "Create a table `club_members` that says which student is in which club. Columns: `student_id` and `club_id` (both INTEGER). Together they are the primary key, and each is a foreign key: `student_id` points to `students`, `club_id` points to `clubs`.",
+      "hints": [
+        "A primary key with two columns: `PRIMARY KEY (student_id, club_id)`.",
+        "A foreign key: `FOREIGN KEY (student_id) REFERENCES students(student_id)`."
+      ],
+      "solution": "CREATE TABLE club_members (student_id INTEGER, club_id INTEGER, PRIMARY KEY (student_id, club_id), FOREIGN KEY (student_id) REFERENCES students(student_id), FOREIGN KEY (club_id) REFERENCES clubs(club_id));",
+      "tests": [
+        {
+          "label": "You used FOREIGN KEY and REFERENCES",
+          "sourceIncludes": [
+            "CREATE TABLE",
+            "FOREIGN KEY",
+            "REFERENCES"
+          ],
+          "hint": "Add two FOREIGN KEY ... REFERENCES ... lines."
+        },
+        {
+          "label": "It points to students and clubs",
+          "afterQuery": {
+            "query": "SELECT \"table\" FROM pragma_foreign_key_list('club_members') ORDER BY \"table\"",
+            "expected": [
+              [
+                "clubs"
+              ],
+              [
+                "students"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "One foreign key must reference students and the other clubs."
+        },
+        {
+          "label": "Both columns together are the primary key",
+          "afterQuery": {
+            "query": "SELECT COUNT(*) FROM pragma_table_info('club_members') WHERE pk > 0",
+            "expected": [
+              [
+                2
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Use PRIMARY KEY (student_id, club_id)."
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "instruction": "Put students 1 and 2 in club 1, and student 3 in club 2. Insert three rows into `club_members`. (If you use a student id that does not exist, SQLite says FOREIGN KEY constraint failed: the database is protecting you.)",
+      "hints": [
+        "`INSERT INTO club_members VALUES (1, 1), (2, 1), (3, 2);`",
+        "The first number is the student, the second is the club."
+      ],
+      "solution": "INSERT INTO club_members VALUES (1, 1), (2, 1), (3, 2);",
+      "tests": [
+        {
+          "label": "You used INSERT INTO",
+          "sourceIncludes": "INSERT INTO",
+          "hint": "Use INSERT INTO club_members VALUES ..."
+        },
+        {
+          "label": "There are 3 memberships",
+          "afterQuery": {
+            "query": "SELECT COUNT(*) FROM club_members",
+            "expected": [
+              [
+                3
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Insert exactly three rows."
+        },
+        {
+          "label": "The right students are in the right clubs",
+          "afterQuery": {
+            "query": "SELECT student_id, club_id FROM club_members",
+            "expected": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                2
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Students 1 and 2 go in club 1, student 3 in club 2."
+        }
+      ]
+    }
+  ]
+}

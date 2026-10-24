@@ -1,0 +1,194 @@
+{
+  "id": "sql-insert-update-delete",
+  "track": "SQL",
+  "runtime": "sql",
+  "database": "cricket",
+  "title": "INSERT, UPDATE and DELETE",
+  "grade": 11,
+  "story": "The league has a new player! These commands change the data. Careful: `UPDATE` and `DELETE` without `WHERE` change every row. If you make a mess, press Reset database.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "insert",
+      "instruction": "Add a new player: `player_id` 31, name `Anil Kumar`, `team_id` 1, role `Batter`, age 22. Use `INSERT INTO ... VALUES`.",
+      "example": "INSERT INTO teams (team_id, name, city) VALUES (7, 'Kollam Kings', 'Kollam');",
+      "hints": [
+        "Name the columns in brackets, then give the values in the same order.",
+        "Text needs single quotes, numbers do not."
+      ],
+      "solution": "INSERT INTO players (player_id, name, team_id, role, age) VALUES (31, 'Anil Kumar', 1, 'Batter', 22);",
+      "tests": [
+        {
+          "label": "You used INSERT INTO",
+          "sourceIncludes": "INSERT INTO",
+          "hint": "Start with INSERT INTO players."
+        },
+        {
+          "label": "Anil Kumar is in the players table",
+          "afterQuery": {
+            "query": "SELECT name, team_id, role, age FROM players WHERE player_id = 31",
+            "expected": [
+              [
+                "Anil Kumar",
+                1,
+                "Batter",
+                22
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Check the id, name, team, role and age."
+        },
+        {
+          "label": "Only one player was added",
+          "afterQuery": {
+            "query": "SELECT COUNT(*) FROM players",
+            "expected": [
+              [
+                31
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Add just one row."
+        }
+      ]
+    },
+    {
+      "id": "update",
+      "instruction": "Anil Kumar moves to team 2. Change his `team_id` with `UPDATE`. Only change his row!",
+      "hints": [
+        "`UPDATE players SET team_id = 2 WHERE ...`",
+        "Pick his row with `player_id = 31`."
+      ],
+      "solution": "UPDATE players SET team_id = 2 WHERE player_id = 31;",
+      "tests": [
+        {
+          "label": "You used UPDATE and WHERE",
+          "sourceIncludes": [
+            "UPDATE",
+            "WHERE"
+          ],
+          "hint": "Always add WHERE, or you change every row!"
+        },
+        {
+          "label": "Anil Kumar is now in team 2",
+          "afterQuery": {
+            "query": "SELECT team_id FROM players WHERE player_id = 31",
+            "expected": [
+              [
+                2
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Set team_id to 2 for player 31."
+        },
+        {
+          "label": "Nobody else was changed",
+          "afterQuery": {
+            "query": "SELECT SUM(team_id) FROM players",
+            "expected": [
+              [
+                107
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Only one row should change. Did you forget WHERE?"
+        }
+      ]
+    },
+    {
+      "id": "update2",
+      "instruction": "It is New Year, so everyone in team 1 gets one year older. Add 1 to `age` for all players with `team_id` 1.",
+      "hints": [
+        "You can use the old value: `SET age = age + 1`.",
+        "Use WHERE team_id = 1."
+      ],
+      "solution": "UPDATE players SET age = age + 1 WHERE team_id = 1;",
+      "tests": [
+        {
+          "label": "You used UPDATE, SET and WHERE",
+          "sourceIncludes": [
+            "UPDATE",
+            "SET",
+            "WHERE"
+          ],
+          "hint": "Use UPDATE players SET ... WHERE ..."
+        },
+        {
+          "label": "Team 1's ages went up by one",
+          "afterQuery": {
+            "query": "SELECT SUM(age) FROM players WHERE team_id = 1",
+            "expected": [
+              [
+                137
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Set age = age + 1 for team 1 only."
+        },
+        {
+          "label": "Other teams' ages did not change",
+          "afterQuery": {
+            "query": "SELECT SUM(age) FROM players WHERE team_id <> 1",
+            "expected": [
+              [
+                663
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Use WHERE team_id = 1."
+        }
+      ]
+    },
+    {
+      "id": "delete",
+      "instruction": "Anil Kumar leaves the league. Remove his row with `DELETE FROM`. Use WHERE!",
+      "hints": [
+        "`DELETE FROM players WHERE ...`",
+        "Pick his row with `player_id = 31`."
+      ],
+      "solution": "DELETE FROM players WHERE player_id = 31;",
+      "tests": [
+        {
+          "label": "You used DELETE FROM and WHERE",
+          "sourceIncludes": [
+            "DELETE FROM",
+            "WHERE"
+          ],
+          "hint": "DELETE without WHERE removes everything!"
+        },
+        {
+          "label": "Anil Kumar is gone",
+          "afterQuery": {
+            "query": "SELECT COUNT(*) FROM players WHERE player_id = 31",
+            "expected": [
+              [
+                0
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Delete the row with player_id = 31."
+        },
+        {
+          "label": "The other 30 players are still there",
+          "afterQuery": {
+            "query": "SELECT COUNT(*) FROM players",
+            "expected": [
+              [
+                30
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "You deleted too many rows. Check your WHERE."
+        }
+      ]
+    }
+  ]
+}

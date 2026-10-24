@@ -1,0 +1,113 @@
+{
+  "id": "sql-order-limit",
+  "track": "SQL",
+  "runtime": "sql",
+  "database": "school",
+  "title": "ORDER BY and LIMIT",
+  "grade": 9,
+  "story": "Which students are the youngest? Who comes first in the register? `ORDER BY` sorts the rows, and `LIMIT` keeps only the first few.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "order",
+      "instruction": "Show the `name` and `town` of every student, sorted by `name` from A to Z.",
+      "hints": [
+        "`ORDER BY name` goes at the end, after the table name.",
+        "A to Z is the normal order, so no extra word is needed."
+      ],
+      "solution": "SELECT name, town FROM students ORDER BY name;",
+      "tests": [
+        {
+          "label": "You used ORDER BY",
+          "sourceIncludes": "ORDER BY",
+          "hint": "Add ORDER BY name at the end."
+        },
+        {
+          "label": "Rows are sorted by name",
+          "resultEquals": {
+            "solutionQuery": "SELECT name, town FROM students ORDER BY name"
+          },
+          "hint": "Sort by name and keep all 40 students."
+        }
+      ]
+    },
+    {
+      "id": "desc",
+      "instruction": "Show the `name` and `birth_date` of every student, with the youngest student first. Younger means a later birth date, so sort from big to small with `DESC`.",
+      "hints": [
+        "`DESC` means descending (big to small).",
+        "`ORDER BY birth_date DESC`"
+      ],
+      "solution": "SELECT name, birth_date FROM students ORDER BY birth_date DESC;",
+      "tests": [
+        {
+          "label": "You used DESC",
+          "sourceIncludes": "DESC",
+          "hint": "Add DESC after the column you sort by."
+        },
+        {
+          "label": "The youngest student is first",
+          "resultEquals": {
+            "solutionQuery": "SELECT name, birth_date FROM students ORDER BY birth_date DESC"
+          },
+          "hint": "Sort by birth_date with DESC."
+        }
+      ]
+    },
+    {
+      "id": "limit",
+      "instruction": "Show the `name` and `birth_date` of the 5 oldest students (the earliest birth dates). Use `LIMIT 5`.",
+      "hints": [
+        "Oldest means the earliest date, so sort from small to big.",
+        "`LIMIT 5` goes at the very end."
+      ],
+      "solution": "SELECT name, birth_date FROM students ORDER BY birth_date LIMIT 5;",
+      "tests": [
+        {
+          "label": "You used LIMIT",
+          "sourceIncludes": "LIMIT",
+          "hint": "Add LIMIT 5 at the end."
+        },
+        {
+          "label": "The result has exactly 5 rows",
+          "rowCount": 5,
+          "hint": "LIMIT 5 keeps only five rows."
+        },
+        {
+          "label": "The 5 oldest students are shown",
+          "resultEquals": {
+            "solutionQuery": "SELECT name, birth_date FROM students ORDER BY birth_date LIMIT 5"
+          },
+          "hint": "Sort by birth_date from small to big, then LIMIT 5. Show name and birth_date."
+        }
+      ]
+    },
+    {
+      "id": "combo",
+      "instruction": "Show the `name` and `birth_date` of the 3 youngest girls (`gender` is `'F'`). Use WHERE, ORDER BY and LIMIT together, in that order.",
+      "hints": [
+        "The order of the parts is WHERE, then ORDER BY, then LIMIT.",
+        "Youngest first needs DESC."
+      ],
+      "solution": "SELECT name, birth_date FROM students WHERE gender = 'F' ORDER BY birth_date DESC LIMIT 3;",
+      "tests": [
+        {
+          "label": "You used WHERE, ORDER BY and LIMIT",
+          "sourceIncludes": [
+            "WHERE",
+            "ORDER BY",
+            "LIMIT"
+          ],
+          "hint": "Use all three, in the order WHERE, ORDER BY, LIMIT."
+        },
+        {
+          "label": "The 3 youngest girls are shown",
+          "resultEquals": {
+            "solutionQuery": "SELECT name, birth_date FROM students WHERE gender = 'F' ORDER BY birth_date DESC LIMIT 3"
+          },
+          "hint": "Filter girls first, then sort by birth_date DESC, then LIMIT 3."
+        }
+      ]
+    }
+  ]
+}

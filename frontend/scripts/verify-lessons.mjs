@@ -1,10 +1,13 @@
 // Verifies every lesson with the REAL checkers:
 //  - Python: Pyodide in Node, using the same engine the browser worker uses
 //  - HTML/CSS: jsdom, using the same check code the preview iframe runs
+//  - SQL: sql.js in Node, using the same engine the browser worker uses; each task's
+//    solution runs after the earlier solutions, exactly as Check replays them
 // Checks that each task's solution passes that task's tests, that the starter
 // code fails at least one test of the first task, and that the JSON is well formed.
 // Exits non-zero on any problem.
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { JSDOM } from 'jsdom'
@@ -16,6 +19,9 @@ const problem = (lesson, msg) => problems.push(`${lesson}: ${msg}`)
 
 const PY_KEYS = ['label', 'hint', 'stdin', 'stdoutEquals', 'stdoutIncludes', 'stdoutMatches', 'minLines', 'assert', 'sourceIncludes']
 const PY_CONDITIONS = PY_KEYS.filter((k) => !['label', 'hint', 'stdin'].includes(k))
+const SQL_KEYS = ['label', 'hint', 'resultEquals', 'columnsEqual', 'rowCount', 'sourceIncludes', 'sourceExcludes', 'afterQuery']
+const SQL_CONDITIONS = SQL_KEYS.filter((k) => !['label', 'hint'].includes(k))
+const RUNTIMES = ['python', 'web', 'sql']
 const WEB_KEYS = ['label', 'hint', 'selector', 'exists', 'minCount', 'maxCount', 'textIncludes', 'textMinLength', 'attribute', 'style']
 
 const lessons = readdirSync(lessonDir)
@@ -32,7 +38,8 @@ for (const { file, data: l } of lessons) {
   }
   if (ids.has(l.id)) problem(name, 'duplicate lesson id')
   ids.add(l.id)
-  if (!['python', 'web'].includes(l.runtime)) problem(name, `unknown runtime "${l.runtime}"`)
+  if (!RUNTIMES.includes(l.runtime)) problem(name, `unknown runtime "${l.runtime}"`)
+  if (l.runtime === 'sql' && !existsSync(join(root, 'src', 'databases', `${l.database}.sql`))) problem(name, `database "${l.database}" has no file in src/databases`)
   if (!Array.isArray(l.tasks) || l.tasks.length === 0) {
     problem(name, 'has no tasks')
     continue
@@ -48,10 +55,17 @@ for (const { file, data: l } of lessons) {
     for (const test of t.tests ?? []) {
       const where = `${name}/${t.id} test "${test.label}"`
       if (!test.label) problem(where, 'test has no label')
-      const allowed = l.runtime === 'python' ? PY_KEYS : WEB_KEYS
+      const allowed = l.runtime === 'python' ? PY_KEYS : l.runtime === 'sql' ? SQL_KEYS : WEB_KEYS
       for (const k of Object.keys(test)) if (!allowed.includes(k)) problem(where, `unknown test key "${k}"`)
       if (l.runtime === 'python' && !PY_CONDITIONS.some((k) => test[k] !== undefined)) problem(where, 'has no condition')
       if (l.runtime === 'web' && !test.selector) problem(where, 'needs a selector')
+      if (l.runtime === 'sql') {
+        if (!SQL_CONDITIONS.some((k) => test[k] !== undefined)) problem(where, 'has no condition')
+        if (test.resultEquals && typeof test.resultEquals.solutionQuery !== 'string') problem(where, 'resultEquals needs a solutionQuery')
+        const a = test.afterQuery
+        if (a && (typeof a.query !== 'string' || !/^\s*(SELECT|WITH|PRAGMA)\b/i.test(a.query))) problem(where, 'afterQuery.query must be a read-only SELECT')
+        if (a && !Array.isArray(a.expected)) problem(where, 'afterQuery.expected must be a list of rows')
+      }
     }
   }
 }
@@ -69,6 +83,19 @@ async function pythonCheck(code, tests) {
   return engine.checkProgram(pyodide, code, tests)
 }
 
+let SQL = null
+let sqlEngine = null
+async function sqlCheck(lesson, taskIndex, code, tests) {
+  if (!SQL) {
+    const initSqlJs = createRequire(import.meta.url)('sql.js/dist/sql-wasm.js')
+    SQL = await initSqlJs()
+    sqlEngine = await import(pathToFileURL(join(root, 'src/runners/sqlEngine.js')).href)
+  }
+  const dbSql = readFileSync(join(root, 'src', 'databases', `${lesson.database}.sql`), 'utf8')
+  const prior = lesson.tasks.slice(0, taskIndex).map((t) => t.solution)
+  return sqlEngine.checkSql(SQL, { dbSql, prior, code, tests })
+}
+
 const { buildDocument } = await import(pathToFileURL(join(root, 'src/runners/webDocument.js')).href)
 const runWebTests = new Function(`${readFileSync(join(root, 'src/runners/webChecksCore.js'), 'utf8')}\nreturn runWebTests`)()
 async function webCheck(code, tests) {
@@ -82,20 +109,22 @@ const asCode = (l, v) => (typeof v === 'string' ? v : { html: '', css: '', js: '
 
 let taskCount = 0
 for (const { data: l } of lessons) {
-  if (!['python', 'web'].includes(l.runtime) || !Array.isArray(l.tasks)) continue
-  const check = l.runtime === 'python' ? pythonCheck : webCheck
+  if (!RUNTIMES.includes(l.runtime) || !Array.isArray(l.tasks)) continue
+  const check =
+    l.runtime === 'python' ? pythonCheck : l.runtime === 'sql' ? (code, tests, i) => sqlCheck(l, i, code, tests) : webCheck
   if (l.runtime === 'python' && typeof l.starter !== 'string') problem(l.id, 'python starter must be a string')
+  if (l.runtime === 'sql' && typeof l.starter !== 'string') problem(l.id, 'sql starter must be a string')
   if (l.runtime === 'web' && typeof l.starter !== 'object') problem(l.id, 'web starter must be {html, css, js}')
 
   // Each task's solution is the whole program at that point; check it against that task's tests.
-  for (const t of l.tasks) {
+  for (const [taskIndex, t] of l.tasks.entries()) {
     taskCount++
-    if (l.runtime === 'python' && typeof t.solution !== 'string') {
-      problem(`${l.id}/${t.id}`, 'python solution must be a string')
+    if (l.runtime !== 'web' && typeof t.solution !== 'string') {
+      problem(`${l.id}/${t.id}`, `${l.runtime} solution must be a string`)
       continue
     }
     try {
-      const { results, runError } = await check(asCode(l, t.solution), t.tests)
+      const { results, runError } = await check(asCode(l, t.solution), t.tests, taskIndex)
       const failed = results.filter((r) => !r.pass)
       for (const r of failed) problem(`${l.id}/${t.id}`, `solution fails test "${r.label}"${runError ? ` (${runError})` : ''}`)
     } catch (e) {
@@ -105,7 +134,7 @@ for (const { data: l } of lessons) {
 
   // The starter must not already pass the first task.
   try {
-    const { results } = await check(asCode(l, l.starter), l.tasks[0].tests)
+    const { results } = await check(asCode(l, l.starter), l.tasks[0].tests, 0)
     if (results.every((r) => r.pass)) problem(l.id, 'starter code already passes every test of the first task')
   } catch (e) {
     problem(l.id, `checker crashed on starter: ${e.message}`)

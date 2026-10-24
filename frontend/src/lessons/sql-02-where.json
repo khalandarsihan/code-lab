@@ -1,0 +1,112 @@
+{
+  "id": "sql-where",
+  "track": "SQL",
+  "runtime": "sql",
+  "database": "cricket",
+  "title": "WHERE and comparison operators",
+  "grade": 9,
+  "story": "Our cricket league has six teams. Use `WHERE` to pick only the rows you want, like picking only the bowlers from a squad. Open the Database panel to see the cricket tables.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "role",
+      "instruction": "Show the `name` of every player whose `role` is `Bowler`. Text goes inside single quotes.",
+      "example": "SELECT name FROM players WHERE team_id = 1;",
+      "hints": [
+        "Add `WHERE role = 'Bowler'` after the table name.",
+        "Check the capital B and the quote marks."
+      ],
+      "solution": "SELECT name FROM players WHERE role = 'Bowler';",
+      "tests": [
+        {
+          "label": "You used WHERE",
+          "sourceIncludes": "WHERE",
+          "hint": "Add a WHERE line to pick some rows."
+        },
+        {
+          "label": "Only the bowlers are shown",
+          "resultEquals": {
+            "solutionQuery": "SELECT name FROM players WHERE role = 'Bowler'"
+          },
+          "hint": "Write WHERE role = 'Bowler' with single quotes."
+        }
+      ]
+    },
+    {
+      "id": "age",
+      "instruction": "Show the `name` and `age` of players who are 30 or older. Use `>=` (greater than or equal to).",
+      "hints": [
+        "Numbers do not need quotes.",
+        "`WHERE age >= 30`"
+      ],
+      "solution": "SELECT name, age FROM players WHERE age >= 30;",
+      "tests": [
+        {
+          "label": "The columns are name and age",
+          "columnsEqual": [
+            "name",
+            "age"
+          ],
+          "hint": "Ask for name, age."
+        },
+        {
+          "label": "Only players aged 30 or more are shown",
+          "resultEquals": {
+            "solutionQuery": "SELECT name, age FROM players WHERE age >= 30"
+          },
+          "hint": "Use >= 30. Is your number right?"
+        }
+      ]
+    },
+    {
+      "id": "andor",
+      "instruction": "Show the `name` and `role` of players in team 3 who are a `Bowler` or an `All-rounder`. Use `AND`, `OR` and brackets.",
+      "hints": [
+        "Brackets keep the OR together: `(role = 'Bowler' OR role = 'All-rounder')`.",
+        "Join the two parts with AND."
+      ],
+      "solution": "SELECT name, role FROM players WHERE team_id = 3 AND (role = 'Bowler' OR role = 'All-rounder');",
+      "tests": [
+        {
+          "label": "You used AND and OR",
+          "sourceIncludes": [
+            "AND",
+            "OR"
+          ],
+          "hint": "You need both AND and OR in this task."
+        },
+        {
+          "label": "Only team 3's bowlers and all-rounders are shown",
+          "resultEquals": {
+            "solutionQuery": "SELECT name, role FROM players WHERE team_id = 3 AND (role = 'Bowler' OR role = 'All-rounder')"
+          },
+          "hint": "Put the OR part in brackets, and combine it with team_id = 3 using AND."
+        }
+      ]
+    },
+    {
+      "id": "like",
+      "instruction": "Show the `name` of players whose name starts with the letter `A`. Use `LIKE` with `%`, which stands for \"anything\".",
+      "example": "SELECT name FROM teams WHERE city LIKE '%ur';",
+      "hints": [
+        "`LIKE 'A%'` means: starts with A.",
+        "The pattern goes inside single quotes."
+      ],
+      "solution": "SELECT name FROM players WHERE name LIKE 'A%';",
+      "tests": [
+        {
+          "label": "You used LIKE",
+          "sourceIncludes": "LIKE",
+          "hint": "Use WHERE name LIKE '...'."
+        },
+        {
+          "label": "Only names starting with A are shown",
+          "resultEquals": {
+            "solutionQuery": "SELECT name FROM players WHERE name LIKE 'A%'"
+          },
+          "hint": "The pattern A% means starts with A."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "id": "sql-inner-join",
+  "track": "SQL",
+  "runtime": "sql",
+  "database": "school",
+  "title": "INNER JOIN",
+  "grade": 10,
+  "story": "A student's class name is stored in a different table. A `JOIN` connects two tables using a matching column: the foreign key. Look for the `FK` marks in the Database panel.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "join1",
+      "instruction": "Show each student's `name` with the name of their class. Join `students` and `classes` where the two `class_id` columns match.",
+      "example": "SELECT subjects.name, teachers.name FROM subjects INNER JOIN teachers ON subjects.teacher_id = teachers.teacher_id;",
+      "hints": [
+        "Write `students.name` and `classes.name` so SQLite knows which table you mean.",
+        "`FROM students INNER JOIN classes ON students.class_id = classes.class_id`"
+      ],
+      "solution": "SELECT students.name, classes.name AS class FROM students INNER JOIN classes ON students.class_id = classes.class_id;",
+      "tests": [
+        {
+          "label": "You used JOIN and ON",
+          "sourceIncludes": [
+            "JOIN",
+            "ON"
+          ],
+          "hint": "Join the tables with INNER JOIN ... ON ..."
+        },
+        {
+          "label": "All 40 students are shown",
+          "rowCount": 40,
+          "hint": "Every student has a class, so you should get 40 rows."
+        },
+        {
+          "label": "Each student is shown with their class",
+          "resultEquals": {
+            "solutionQuery": "SELECT students.name, classes.name AS class FROM students INNER JOIN classes ON students.class_id = classes.class_id",
+            "ignoreColumnNames": true
+          },
+          "hint": "Match students.class_id with classes.class_id. Show students.name and classes.name."
+        }
+      ]
+    },
+    {
+      "id": "join2",
+      "instruction": "Show each subject with its teacher. Show `subjects.name` as `subject` and `teachers.name` as `teacher`.",
+      "hints": [
+        "The matching column is `teacher_id` in both tables.",
+        "Use `AS` to rename the columns."
+      ],
+      "solution": "SELECT subjects.name AS subject, teachers.name AS teacher FROM subjects INNER JOIN teachers ON subjects.teacher_id = teachers.teacher_id;",
+      "tests": [
+        {
+          "label": "The columns are subject and teacher",
+          "columnsEqual": [
+            "subject",
+            "teacher"
+          ],
+          "hint": "Rename with AS subject and AS teacher."
+        },
+        {
+          "label": "Each subject has its teacher",
+          "resultEquals": {
+            "solutionQuery": "SELECT subjects.name AS subject, teachers.name AS teacher FROM subjects INNER JOIN teachers ON subjects.teacher_id = teachers.teacher_id"
+          },
+          "hint": "Join subjects and teachers on teacher_id."
+        }
+      ]
+    },
+    {
+      "id": "join3",
+      "instruction": "Show the `name` of each student and their `score` in Mathematics. This needs three tables: `marks`, `students` and `subjects`. Join them one after the other.",
+      "hints": [
+        "Start from `marks`. Join `students` on `student_id`, then `subjects` on `subject_id`.",
+        "Finish with `WHERE subjects.name = 'Mathematics'`."
+      ],
+      "solution": "SELECT students.name, marks.score FROM marks INNER JOIN students ON marks.student_id = students.student_id INNER JOIN subjects ON marks.subject_id = subjects.subject_id WHERE subjects.name = 'Mathematics';",
+      "tests": [
+        {
+          "label": "You used JOIN and WHERE",
+          "sourceIncludes": [
+            "JOIN",
+            "WHERE"
+          ],
+          "hint": "Join the tables, then filter with WHERE."
+        },
+        {
+          "label": "Each student's Mathematics score is shown",
+          "resultEquals": {
+            "solutionQuery": "SELECT students.name, marks.score FROM marks INNER JOIN students ON marks.student_id = students.student_id INNER JOIN subjects ON marks.subject_id = subjects.subject_id WHERE subjects.name = 'Mathematics'",
+            "ignoreColumnNames": true
+          },
+          "hint": "Use two joins, then WHERE subjects.name = 'Mathematics'."
+        }
+      ]
+    },
+    {
+      "id": "join4",
+      "instruction": "Show each class name as `class` and the average mark of its students as `average`. Join `marks`, `students` and `classes`, then use GROUP BY.",
+      "hints": [
+        "Join `marks` to `students`, then `students` to `classes`.",
+        "Group by `classes.name`."
+      ],
+      "solution": "SELECT classes.name AS class, AVG(marks.score) AS average FROM marks INNER JOIN students ON marks.student_id = students.student_id INNER JOIN classes ON students.class_id = classes.class_id GROUP BY classes.name;",
+      "tests": [
+        {
+          "label": "You used JOIN and GROUP BY",
+          "sourceIncludes": [
+            "JOIN",
+            "GROUP BY"
+          ],
+          "hint": "Use both JOIN and GROUP BY."
+        },
+        {
+          "label": "One average per class",
+          "resultEquals": {
+            "solutionQuery": "SELECT classes.name AS class, AVG(marks.score) AS average FROM marks INNER JOIN students ON marks.student_id = students.student_id INNER JOIN classes ON students.class_id = classes.class_id GROUP BY classes.name",
+            "ignoreColumnNames": true
+          },
+          "hint": "Join three tables and GROUP BY classes.name."
+        }
+      ]
+    }
+  ]
+}

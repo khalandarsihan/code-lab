@@ -1,0 +1,112 @@
+{
+  "id": "sql-aggregates",
+  "track": "SQL",
+  "runtime": "sql",
+  "database": "cricket",
+  "title": "Aggregates: COUNT, SUM, AVG, MIN, MAX",
+  "grade": 10,
+  "story": "Cricket is full of numbers: total runs, average age, highest score. Aggregate functions squash many rows into one answer.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "count",
+      "instruction": "How many players are in the league? Use `COUNT(*)` on the `players` table.",
+      "example": "SELECT COUNT(*) FROM teams;",
+      "hints": [
+        "`COUNT(*)` counts rows.",
+        "`SELECT COUNT(*) FROM players;`"
+      ],
+      "solution": "SELECT COUNT(*) FROM players;",
+      "tests": [
+        {
+          "label": "You used COUNT",
+          "sourceIncludes": "COUNT",
+          "hint": "Use the COUNT function."
+        },
+        {
+          "label": "The answer is the number of players",
+          "resultEquals": {
+            "solutionQuery": "SELECT COUNT(*) FROM players",
+            "ignoreColumnNames": true
+          },
+          "hint": "Count all rows in players."
+        }
+      ]
+    },
+    {
+      "id": "sum",
+      "instruction": "How many runs were scored in total? Add up the `runs` column of the `scores` table with `SUM`.",
+      "hints": [
+        "`SUM(runs)` adds up a column.",
+        "The table is `scores`."
+      ],
+      "solution": "SELECT SUM(runs) FROM scores;",
+      "tests": [
+        {
+          "label": "You used SUM",
+          "sourceIncludes": "SUM",
+          "hint": "Use the SUM function."
+        },
+        {
+          "label": "The total runs is right",
+          "resultEquals": {
+            "solutionQuery": "SELECT SUM(runs) FROM scores",
+            "ignoreColumnNames": true
+          },
+          "hint": "Add up the runs column of scores."
+        }
+      ]
+    },
+    {
+      "id": "avg",
+      "instruction": "What is the average age of the players? Use `AVG(age)` and give the answer the name `average_age` with `AS`.",
+      "hints": [
+        "`AS` gives a column a new name.",
+        "`SELECT AVG(age) AS average_age FROM players;`"
+      ],
+      "solution": "SELECT AVG(age) AS average_age FROM players;",
+      "tests": [
+        {
+          "label": "The column is called average_age",
+          "columnsEqual": [
+            "average_age"
+          ],
+          "hint": "Add AS average_age after AVG(age)."
+        },
+        {
+          "label": "The average is right",
+          "resultEquals": {
+            "solutionQuery": "SELECT AVG(age) AS average_age FROM players"
+          },
+          "hint": "Average the age column of players."
+        }
+      ]
+    },
+    {
+      "id": "minmax",
+      "instruction": "What are the highest and the lowest runs scored by one player in one match? Show them as `highest` and `lowest`.",
+      "hints": [
+        "Use `MAX(runs)` and `MIN(runs)` in one SELECT, separated by a comma.",
+        "Give each a name with AS."
+      ],
+      "solution": "SELECT MAX(runs) AS highest, MIN(runs) AS lowest FROM scores;",
+      "tests": [
+        {
+          "label": "The columns are highest and lowest",
+          "columnsEqual": [
+            "highest",
+            "lowest"
+          ],
+          "hint": "Name them with AS highest and AS lowest."
+        },
+        {
+          "label": "The values are right",
+          "resultEquals": {
+            "solutionQuery": "SELECT MAX(runs) AS highest, MIN(runs) AS lowest FROM scores"
+          },
+          "hint": "Use MAX and MIN on the runs column of scores."
+        }
+      ]
+    }
+  ]
+}
