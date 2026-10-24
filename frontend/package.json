@@ -10,6 +10,7 @@
     "build": "vite build",
     "build:frappe": "vite build --mode frappe && node scripts/copy-lessons.mjs",
     "copy-lessons": "node scripts/copy-lessons.mjs",
+    "check-no-solutions": "node scripts/check-no-solutions.mjs",
     "preview": "vite preview",
     "verify-lessons": "node scripts/verify-lessons.mjs",
     "test:smoke": "playwright test",

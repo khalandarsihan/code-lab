@@ -4,7 +4,15 @@ from frappe.tests.utils import FrappeTestCase
 
 from codelab.install import STUDENT_ROLE
 from codelab.permissions import student_data_query_conditions
-from codelab.tests.utils import as_user, make_class, make_lesson, make_student, make_teacher, make_user, prepare
+from codelab.tests.utils import (
+	as_user,
+	make_class,
+	make_lesson,
+	make_student,
+	make_teacher,
+	make_user,
+	prepare,
+)
 
 
 def make_attempt(student, lesson, task_id="task1", passed=0):

@@ -173,19 +173,19 @@ def list_lessons(track=None):
 	)
 	tracks = {t.name: t for t in frappe.get_all("Lab Track", fields=["name", "title", "sequence"])}
 	task_counts = dict(frappe.db.sql("select parent, count(*) from `tabLab Task` where parenttype = 'Lab Lesson' group by parent"))
-	lessons.sort(key=lambda l: (tracks[l.track].sequence or 0, l.sequence or 0, l.name))
+	lessons.sort(key=lambda row: (tracks[row.track].sequence or 0, row.sequence or 0, row.name))
 	return [
 		{
-			"id": l.name,
-			"track": tracks[l.track].title,
-			"track_slug": l.track,
-			"title": l.title,
-			"grade": l.grade,
-			"runtime": l.runtime,
-			"taskCount": task_counts.get(l.name, 0),
-			"skills": split_skills(l.skills),
+			"id": lesson.name,
+			"track": tracks[lesson.track].title,
+			"track_slug": lesson.track,
+			"title": lesson.title,
+			"grade": lesson.grade,
+			"runtime": lesson.runtime,
+			"taskCount": task_counts.get(lesson.name, 0),
+			"skills": split_skills(lesson.skills),
 		}
-		for l in lessons
+		for lesson in lessons
 	]
 
 

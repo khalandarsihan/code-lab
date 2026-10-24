@@ -8,10 +8,294 @@ tasks shown one at a time.
 Tracks: **Python** (run in the browser with Pyodide), **HTML/CSS** (live preview) and **SQL**
 (SQLite in the browser with sql.js, Grades 9-12, against sample school and cricket databases).
 
-There is **no backend** in this version. Lessons are JSON files, progress is saved in `localStorage`,
-and nothing is loaded from a CDN at runtime (Pyodide and the SQLite WebAssembly file are copied into our own app).
+This repository is two things in one:
 
-## Run it
+* **A Frappe v15 app called `codelab`** (module "Code Lab") that adds accounts, roles, classes and
+  server-side storage of attempts and progress, and serves the React app at `/codelab`.
+* **The React app in `frontend/`**, which still runs on its own in *local/demo mode* (JSON lessons +
+  `localStorage`, no accounts, no backend) exactly as before. A build flag switches it to the Frappe backend.
+
+Nothing is loaded from a CDN at runtime (Pyodide and the SQLite WebAssembly file are copied into our own app).
+
+> This is **job 1 (foundation)**. The student home page, dashboard, test scheduling, teacher heatmap and
+> Arabic/RTL are not built yet.
+
+## Contents
+
+* [Install on a Frappe server](#install-on-a-frappe-server)
+* [Architecture](#architecture)
+* [Data model](#data-model)
+* [Permissions](#permissions)
+* [API reference](#api-reference)
+* [Importing lessons](#importing-lessons)
+* [Demo data](#demo-data)
+* [Developing](#developing)
+* [Tests and CI](#tests-and-ci)
+* [Running the front end on its own (local mode)](#running-the-front-end-on-its-own-local-mode)
+* [How it is built](#how-it-is-built) and the lesson / test schemas
+* [Known limits](#known-limits)
+
+## Install on a Frappe server
+
+Requires Frappe **v15**, Python 3.10+, MariaDB and Redis (a normal bench), plus Node 18+ to build the front end.
+
+```bash
+cd ~/frappe-bench
+bench get-app https://github.com/khalandarsihan/code-lab        # or your fork / local path
+bench --site <site> install-app codelab                          # creates the DocTypes and the two roles
+
+# Build the React app into codelab/public/frontend and copy the lesson JSON for the importer
+cd apps/codelab/frontend && npm ci && npm run build:frappe && cd ../../..
+bench build --app codelab                                        # links the app's public folder into sites/assets
+bench --site <site> migrate
+bench --site <site> codelab-import-lessons                       # load the lessons (safe to repeat)
+bench restart                                                    # production only
+```
+
+Then open `https://<site>/codelab`. A logged-out visitor is sent to `/login?redirect-to=/codelab`.
+
+* **Roles.** `Code Lab Student` and `Code Lab Teacher` are created on install (and re-checked after each
+  `migrate`). **System Manager** acts as the admin. Give a user a role in the normal User form.
+  Students get no access to the desk (`/app`); their landing page is `/codelab`.
+* **Classes.** As admin, open *Lab Class*, pick the teacher and add the students (each needs the Student role).
+* **Updating.** `git pull` in `apps/codelab` (or `bench update`), rebuild the front end (`npm run build:frappe`),
+  `bench --site <site> migrate`, `bench --site <site> codelab-import-lessons`.
+* **Behind a sub-path or proxy.** The bundle uses relative paths; the `/codelab` page turns them into
+  `<site prefix>/assets/codelab/frontend/...`. Nothing else needs configuring.
+* **Rate limit.** Default 30 attempts per user per minute. Override in `site_config.json`:
+  `{"codelab_attempt_rate_limit": {"limit": 30, "seconds": 60}}`.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser["Student's browser"]
+    UI["React app<br/>served at /codelab"]
+    PY["Pyodide<br/>(Web Worker)"]
+    SQL["sql.js / SQLite<br/>(Web Worker)"]
+    WEB["HTML/CSS preview<br/>(sandboxed iframe)"]
+    LS[("localStorage<br/>drafts + attempt queue")]
+    UI --- PY
+    UI --- SQL
+    UI --- WEB
+    UI --- LS
+  end
+  subgraph Frappe["Frappe site (codelab app)"]
+    WWW["www/codelab page<br/>login redirect, role check"]
+    API["codelab.api<br/>whitelisted methods"]
+    PERM["DocTypes + permission rules<br/>(query conditions, has_permission)"]
+    DB[("MariaDB")]
+    API --> PERM --> DB
+  end
+  UI -->|"loads the built bundle"| WWW
+  UI -->|"fetch + session cookie + CSRF"| API
+```
+
+* Code is **run and checked in the browser** (workers / sandboxed iframe), so practice works without
+  server round trips and without running student code on the server.
+* After every **Check** the app sends the result (tests passed / total, hints used, time spent, the code) to
+  `save_attempt`. The server validates it, stores an immutable *Lab Task Attempt* and updates the
+  *Lab Task Progress* row for that student and task.
+* Lessons live in the database. `get_lesson` returns tasks **without** their solution;
+  `reveal_solution` hands one out only after the student has attempted that task.
+* The front end picks its backend **at build time** with `VITE_BACKEND` (`local` by default, `frappe` for
+  `npm run build:frappe` / `dev:frappe`). Only the chosen adapters are bundled, so a Frappe build contains no
+  lesson JSON and therefore no solutions (CI checks this with `npm run check-no-solutions`).
+
+## Data model
+
+| DocType | Purpose | Fields |
+| --- | --- | --- |
+| **Lab Track** | A group of lessons (Python, SQL, HTML/CSS) | `title`, `slug` (unique, is the name), `sequence`, `description` |
+| **Lab Lesson** | One lesson (the name is `lesson_id`) | `lesson_id` (unique, equals the `id` in the lesson JSON), `track` (Link), `title`, `grade`, `story`, `starter` (text; JSON for web lessons), `skills` (comma-separated tags), `is_published`, `tasks` (table). Also `runtime` (python / web / sql) and `database` (SQL lessons) because the app needs them, `sequence` for ordering, and `imported` (set by the import; only imported lessons are ever removed by it) |
+| **Lab Task** (child of Lesson) | One task | `task_id`, `sequence`, `instruction`, `hints` (JSON list), `solution` (**permission level 1**), `tests` (JSON list), `skills`. Also `example` and an optional `starter` (SQL tasks) so lessons round-trip |
+| **Lab Class** | A class | `title`, `grade`, `academic_year`, `teacher` (Link User), `students` (child table **Lab Class Student**: `student` Link User) |
+| **Lab Task Attempt** | One press of Check. **Immutable** once created | `student`, `lesson`, `task_id`, `code` (Long Text), `tests_passed`, `tests_total`, `passed` (computed on the server), `hints_used`, `solution_viewed`, `time_spent_seconds` (since the previous attempt), `attempted_on`, `client_id` (random id from the browser so a retry is not stored twice) |
+| **Lab Task Progress** | One row per student, lesson and task. **Unique on `(student, lesson, task_id)`** (database constraint) | `status` (Not started / In progress / Completed), `attempts`, `best_tests_passed`, `first_passed_on`, `hints_used` (highest seen), `solution_viewed`, `time_spent_seconds` (sum), `last_attempt_on` |
+
+Only the Frappe `User` (name, email) and the student's code are stored about a student. There are no
+phone, address or date-of-birth fields (a test checks this).
+
+## Permissions
+
+"API only" means the role has no DocType permission at all; the data is reachable only through the whitelisted
+methods, which pick their fields explicitly.
+
+| | Student | Teacher | System Manager (admin) |
+| --- | --- | --- | --- |
+| Lab Track | API only (`get_tracks`) | read | full |
+| Lab Lesson | API only (`get_lesson`, no solutions) | read, including `solution` (permission level 1) | full |
+| `solution` of a task | only via `reveal_solution` after an attempt | read | read / write |
+| Lab Class | none | read **own classes** | full |
+| Lab Task Attempt | read **own** | read own + students in **own classes** | read, create, delete. **Nobody can edit** |
+| Lab Task Progress | read **own** | read own + students in **own classes** | full |
+| Create / edit attempts and progress | **only through `save_attempt` / `reveal_solution`** | no | yes (progress) |
+
+How it is enforced (`codelab/permissions.py`, wired in `hooks.py`):
+
+* `permission_query_conditions` limit every `get_list` / REST list of Attempts, Progress and Classes to the
+  rows the user may see, so the REST API and reports cannot list anything else.
+* `has_permission` denies single-document access outside that scope.
+* `Lab Task.solution` is a permission-level-1 field, so even if someone later grants students read access to
+  lessons, the solution stays hidden (tested).
+* Guests get **401**, logged-in users without a Code Lab role get **403** (tested over HTTP too).
+
+## API reference
+
+All methods are under `/api/method/codelab.api.<name>`. They need a logged-in session cookie; `POST` calls also
+need the `X-Frappe-CSRF-Token` header (get it from `get_session_info`). Errors use Frappe's normal JSON error body
+and HTTP status: **401** not logged in, **403** no access, **404** not found (also for unpublished lessons),
+**400** invalid attempt, **429** rate limit. A GET to a POST-only method is refused with 403 by Frappe.
+
+### `get_session_info()` (GET)
+
+```json
+{ "message": { "user": "student1@codelab.test", "full_name": "Demo Student 1",
+               "roles": ["Code Lab Student"], "csrf_token": "…" } }
+```
+
+### `get_tracks()` and `list_lessons(track=None)` (GET)
+
+`track` is a slug (or title). Only published lessons; ordered by track and lesson sequence.
+
+```json
+GET /api/method/codelab.api.list_lessons?track=sql
+{ "message": [ { "id": "sql-select-columns", "track": "SQL", "track_slug": "sql", "title": "SELECT and columns",
+                 "grade": 9, "runtime": "sql", "taskCount": 4, "skills": [] } ] }
+```
+
+### `get_lesson(lesson_id)` (GET)
+
+The lesson JSON shape. **Tasks have tests but no `solution`.** (SQL tasks that change data and that the user has
+already completed also carry `replay`, see Known limits.)
+
+```json
+GET /api/method/codelab.api.get_lesson?lesson_id=py-print-strings
+{ "message": { "id": "py-print-strings", "track": "Python", "runtime": "python", "title": "Print and strings",
+    "grade": 6, "story": "…", "starter": "# Type your code below.\n",
+    "tasks": [ { "id": "name", "instruction": "…", "example": "print(\"Asha\")",
+                 "hints": ["Type `print(` then your name…", "…"],
+                 "tests": [ { "label": "You used print()", "sourceIncludes": "print(", "hint": "…" } ] } ] } }
+```
+
+### `get_my_progress()` (GET)
+
+```json
+{ "message": { "py-loops": { "status": "In progress", "completed_tasks": 1, "total_tasks": 4,
+    "tasks": { "count": { "status": "Completed", "attempts": 2, "best_tests_passed": 2,
+        "first_passed_on": "2026-10-24 17:07:49", "hints_used": 0, "solution_viewed": false,
+        "time_spent_seconds": 42, "last_attempt_on": "2026-10-24 17:09:10" } } } } }
+```
+
+### `save_attempt(...)` (POST)
+
+```json
+POST /api/method/codelab.api.save_attempt
+{ "lesson_id": "py-loops", "task_id": "count", "code": "for i in range(1, 6):\n    print(i)\n",
+  "tests_passed": 2, "tests_total": 2, "hints_used": 0, "time_spent_seconds": 12,
+  "client_id": "1f0c…(optional)" }
+
+200 { "message": { "attempt": "tc5cd8uc0r", "passed": true, "tests_passed": 2, "tests_total": 2,
+      "progress": { "status": "Completed", "attempts": 1, "best_tests_passed": 2, "…": "…" } } }
+```
+
+What the server checks: the user is logged in and has a Code Lab role; the lesson exists and is published;
+the task exists in it; `tests_total` equals the task's real number of tests; `0 <= tests_passed <= tests_total`;
+`0 <= hints_used <=` the task's number of hints; `0 <= time_spent_seconds <= 4 h`; `code` is text of at most
+20,000 characters; the per-user rate limit. `passed` is **computed** (`tests_total > 0 and tests_passed == tests_total`);
+a `passed` sent by the client is ignored. The attempt and the progress update happen in one savepoint.
+Sending the same `client_id` again returns the stored attempt instead of adding another.
+
+```json
+400 { "exc_type": "InvalidAttempt", "exception": "codelab.exceptions.InvalidAttempt: tests_total does not match this task." }
+```
+
+### `reveal_solution(lesson_id, task_id)` (POST)
+
+Allowed only after at least one attempt on that task; otherwise **403**. Sets `solution_viewed` on the progress
+row and adds an "Info" comment (the log) to it.
+
+```json
+200 { "message": { "solution": "for i in range(1, 6):\n    print(i)\n", "solution_viewed": true } }
+```
+
+For web lessons `solution` is an object `{ "html": …, "css": …, "js": … }`.
+
+### `get_my_classes()` (GET, teachers and admins)
+
+```json
+{ "message": [ { "name": "CLASS-00001", "title": "Demo Class 7A", "grade": 7, "academic_year": "2026-27",
+                 "teacher": "teacher@codelab.test", "student_count": 5 } ] }
+```
+
+Teachers get their own classes, admins get all, students get 403.
+
+### `import_lessons()` (POST, admin only)
+
+Same as the bench command below; returns `{created, updated, unchanged, removed, kept_with_attempts, tracks}`.
+
+## Importing lessons
+
+Lessons are authored as JSON in `frontend/src/lessons/` (see the schemas below) and imported into the database:
+
+```bash
+bench --site <site> codelab-import-lessons          # or the admin-only API call import_lessons()
+bench --site <site> codelab-import-lessons --path /some/folder/of/lesson/json
+```
+
+* **Idempotent and keyed by lesson id.** New lessons are created (published); existing ones are updated in place;
+  unchanged ones are left alone. Attempts and progress are never touched.
+* **Removal.** A lesson that was created by an import, is no longer in the JSON **and has no attempts or progress**
+  is deleted. If it has any, it is kept and reported as `kept_with_attempts`. Lessons made by hand in the desk are never removed.
+* An admin's *Published* setting on an existing lesson is kept. A bad file stops the whole import (nothing is changed).
+* **Where it reads from.** `frontend/src/lessons` if present (a normal checkout), otherwise `codelab/lesson_data`,
+  which `npm run build:frappe` (or `npm run copy-lessons`) fills from the same files. It is deliberately not under
+  `public/`, because lessons contain the solutions.
+* After changing a lesson JSON: `npm run verify-lessons`, then redeploy and run the import again.
+
+## Demo data
+
+```bash
+bench --site <site> execute codelab.demo.seed
+```
+
+Creates `teacher@codelab.test`, `student1@codelab.test` … `student5@codelab.test` (the reserved `.test` domain, so
+no mail can be delivered), assigns the roles, creates "Demo Class 7A" with the five students, and imports the lessons.
+**Passwords are random, generated at seed time and printed once**; they are not stored in the repo or anywhere else.
+Running it again changes nothing (existing accounts keep their passwords). To get fresh passwords:
+`bench --site <site> execute codelab.demo.seed --kwargs "{'reset_passwords': True}"`.
+Do not run it on a production site unless you want those accounts there.
+
+## Developing
+
+```bash
+# Front end alone, local mode (no backend):
+cd frontend && npm install && npm run dev                 # http://localhost:5173
+
+# Front end against a local bench (cookies and CSRF work because the dev server proxies /api and /login):
+cd frontend && CODELAB_BENCH_URL=http://localhost:8000 CODELAB_BENCH_SITE=mysite.localhost npm run dev:frappe
+# log in at http://localhost:5173/login first; the proxy forwards /api, /login, /assets, /files, /app
+```
+
+## Tests and CI
+
+| What | Command | Needs |
+| --- | --- | --- |
+| Python tests (permissions, `save_attempt` validation, upsert + unique constraint, rate limit, import, demo seed, `/codelab` page) | `bench --site <site> set-config allow_tests true && bench --site <site> run-tests --app codelab` | a bench with the app installed |
+| Lesson verification | `cd frontend && npm run verify-lessons` | Node |
+| Unit tests (SQL comparison / engine, attempt queue) | `npm run test:unit` | Node |
+| Browser smoke test, local mode | `npm run test:smoke` | Chromium (`PW_CHROMIUM_PATH=…`) |
+| Browser end-to-end test, Frappe mode | `CODELAB_URL=… CODELAB_STUDENT=… CODELAB_STUDENT_PASSWORD=… npm run test:e2e:frappe` | a running bench with the demo seed; front end built with `npm run build:frappe` |
+| Frappe build contains no solutions | `npm run check-no-solutions` (after `build:frappe`) | Node |
+
+GitHub Actions (`.github/workflows/ci.yml`) runs two jobs: **frontend** (verify-lessons, unit tests, local build,
+smoke test, Frappe build, no-solutions check) and **frappe-tests** (a real v15 bench with MariaDB and Redis services:
+ruff, then all Python tests, then the import command and the demo seed twice). The Frappe end-to-end browser test is
+not in CI.
+
+## Running the front end on its own (local mode)
+
+The default. Lessons are JSON files, progress is saved in `localStorage`, and there are no accounts.
 
 ```bash
 cd frontend
@@ -23,15 +307,16 @@ Other commands (all in `frontend/`):
 
 | Command | What it does |
 | --- | --- |
-| `npm run build` | Production build into `dist/` (serve it from any static host) |
+| `npm run build` | Production build (local mode) into `../codelab/public/frontend`; the folder is relocatable, so serve it from any static host |
+| `npm run build:frappe` | Same, for the Frappe backend, and copies the lesson JSON to `codelab/lesson_data` |
+| `npm run dev:frappe` | Dev server in Frappe mode with a proxy to a local bench |
 | `npm run preview` | Serve the built app on http://localhost:4173 |
 | `npm run verify-lessons` | Runs every task's solution through the real checkers; exits non-zero on any problem |
-| `npm run test:unit` | Unit tests for the SQL result comparison and SQL engine (`node --test`) |
+| `npm run test:unit` | Unit tests for the SQL result comparison, SQL engine and attempt queue (`node --test`) |
 | `npm run test:smoke` | Playwright browser test (see below) |
 
 Smoke test: run `npx playwright install chromium` once, then `npm run test:smoke`. If Chromium is
 already installed, point to it with `PW_CHROMIUM_PATH=/path/to/chromium npm run test:smoke`.
-CI (`.github/workflows/ci.yml`) runs `verify-lessons`, the unit tests, the build and the smoke test.
 
 Deep link to a lesson: `http://localhost:5173/#/lesson/py-loops`.
 
@@ -41,14 +326,16 @@ Deep link to a lesson: `http://localhost:5173/#/lesson/py-loops`.
 frontend/src
   components/   LabPage, LabTopBar, TaskPanel, Workspace (PythonWorkspace, WebWorkspace, SqlWorkspace), LessonPicker, dialogs
   hooks/        useLesson, useProgress, useRunner, useDialog
-  adapters/     lessonAdapter.js, progressAdapter.js   <- the only places that know where data lives
+  adapters/     lessonAdapter.js, progressAdapter.js, sessionAdapter.js   <- the only places that know where data lives
+                local/ (bundled JSON + localStorage)   frappe/ (fetch, CSRF, attempt queue)   chosen at build time by VITE_BACKEND
   runners/      pythonEngine.js (shared run + check logic), pythonWorker.js, pythonRunner.js,
                 webChecksCore.js (shared check logic), webDocument.js, webRunner.js,
                 sqlEngine.js (shared run + check logic), sqlCompare.js (result comparison),
                 sqlWorker.js, sqlRunner.js
   lessons/      one JSON file per lesson
   databases/    one .sql file per sample database (school.sql, cricket.sql)
-frontend/scripts/   copy-pyodide.mjs (also copies sql-wasm.wasm), verify-lessons.mjs
+frontend/scripts/   copy-pyodide.mjs (also copies sql-wasm.wasm), copy-lessons.mjs, check-no-solutions.mjs, verify-lessons.mjs
+codelab/            the Frappe app (hooks, api, permissions, importer, demo, doctypes, tests, www page)
 frontend/tests/     smoke.spec.js (Playwright), unit/ (node --test)
 ```
 
@@ -295,39 +582,12 @@ does not fit. The reference query and the expected data are never shown, except 
 
 ## Connecting to Frappe
 
-The front end only reaches data through two adapters, so Frappe can be added by replacing the two
-files in `frontend/src/adapters/` without changing any component. Nothing on the Frappe side is built yet.
-
-Suggested DocTypes:
-
-| DocType | Fields |
-| --- | --- |
-| **Lab Lesson** | `track`, `title`, `grade`, `story`, `starter` (Code or JSON), plus `runtime`, a stable `lesson_id` (the `id` used in URLs) and, for SQL lessons, `database` (a Data field holding the database id; the `.sql` files stay in the app, or move to an attachment later) |
-| **Lab Task** | `lesson` (Link to Lab Lesson), `sequence` (Int), `instruction`, `example`, `hints` (JSON list), `solution` (Code or JSON), `tests` (JSON) |
-| **Lab Task Progress** | `user` (Link to User), `task` (Link to Lab Task), `status` (`todo` / `passed`), `time_spent` (seconds), `hints_used` (Int), `completed_on` (Date) |
-
-The SQL track did not change the shape of Lab Task or Lab Task Progress: a SQL task's `solution` is a
-string and its `tests` are JSON, like the other tracks. The only addition is the optional `database`
-field on Lab Lesson, listed above.
-
-Lesson-level progress (status, total time, hints, completed date) is the roll-up of that user's
-Lab Task Progress rows, so it needs no DocType of its own.
-
-REST calls each adapter function would make (Frappe's standard resource API):
-
-| Adapter function | Request |
-| --- | --- |
-| `listLessons()` | `GET /api/resource/Lab Lesson?fields=["name","lesson_id","track","title","grade","runtime"]&order_by=track,title&limit_page_length=0`, plus a count of Lab Task rows per lesson for `taskCount` |
-| `getLesson(id)` | `GET /api/resource/Lab Lesson/<name>` and `GET /api/resource/Lab Task?filters=[["lesson","=","<name>"]]&fields=["*"]&order_by=sequence asc&limit_page_length=0`; parse `hints`, `solution`, `tests` from JSON and map to the lesson JSON shape above |
-| `getProgress(lessonId)` | `GET /api/resource/Lab Task Progress?filters=[["user","=","<me>"],["task","in",[...task names]]]&fields=["*"]`, then build `{ status, timeSpentSec, hintsUsed, completedOn, tasks }` |
-| `saveProgress(lessonId, data)` | For each task that changed: `PUT /api/resource/Lab Task Progress/<name>`, or `POST /api/resource/Lab Task Progress` the first time |
-| `listProgress()` | `GET /api/resource/Lab Task Progress?filters=[["user","=","<me>"]]&fields=["*"]&limit_page_length=0`, grouped by lesson |
-
-Notes: use the logged-in Frappe session (cookie plus `X-Frappe-CSRF-Token`) so `user` is the current
-user, and add permission rules so students can only read and write their own progress rows.
-`getDraft` / `saveDraft` (a student's unsent code) can stay in `localStorage`. While checks run in
-the browser, `solution` and `tests` are sent to the browser, so a determined student could read them;
-move checking to the server later if that matters.
+Done: see [Install on a Frappe server](#install-on-a-frappe-server). The front end reaches data only through
+the three adapters in `frontend/src/adapters/` (`lessonAdapter`, `progressAdapter`, `sessionAdapter`), each of
+which re-exports `adapters/local/*` or `adapters/frappe/*` depending on the build. Components did not change.
+Beyond `listLessons` / `getLesson` / `getProgress` / `saveProgress` / `listProgress` / drafts, the progress adapter has
+`recordCheck` (send a Check result), `revealSolution`, `flushPending` and `saveState` (the "Saved" note). In local mode
+the last four do nothing useful (`revealSolution` returns the solution from the lesson JSON).
 
 ## Adding a new kind of lab
 
@@ -351,7 +611,7 @@ move checking to the server later if that matters.
 * Checks that use `input()` must give `stdin` in the test; tests without `stdin` get no input.
 * A runaway loop in **JavaScript** inside the HTML/CSS preview can freeze the tab (it runs in an
   iframe, not a worker). Python is protected by the 5 second limit.
-* Progress and the student's code live in this browser's `localStorage` only (no sync, no accounts).
+* **Local mode only:** progress and the student's code live in this browser's `localStorage` (no sync, no accounts). With the Frappe backend progress is on the server and only unsent drafts stay in the browser.
 * Time is counted only while the tab is visible; there is no hard cut-off.
 * Python runs in the browser sandbox: no files, no network, no `turtle` or GUI.
 * **SQL is SQLite**, not MySQL or PostgreSQL. Most basic SQL is the same, but some things differ
@@ -364,3 +624,36 @@ move checking to the server later if that matters.
 * SQL results show at most 200 rows (the page says so); checks compare the full result, up to 5000 rows.
 * Each SQL lesson loads its database as soon as it opens; the SQLite WebAssembly file is small
   (about 0.6 MB), so unlike Python it needs no warm-up on the school network.
+
+### Frappe backend: known limits and trade-offs
+
+* **Passing is decided in the browser.** The server validates ranges and the real number of tests, but it cannot
+  tell whether the code really passed: a determined student can send `tests_passed = tests_total`. Treat this data
+  as practice analytics, not as assessment. Server-side checking (needed for graded tests) is future work.
+* **Tests are visible to the browser** (checks run there). `assert` expressions and SQL `solutionQuery` texts are
+  inside the tests, so a determined student can read answers from the network tab. Solutions themselves are never sent
+  before `reveal_solution`.
+* **SQL `replay`.** A SQL task is checked after replaying the solutions of earlier tasks that change data
+  (INSERT / UPDATE / DELETE / CREATE ...). The server sends that statement for a task only once the student has
+  completed it. If a student completes such a task while offline, its `replay` arrives when the queued attempt is saved,
+  so checks of the next SQL task made before then may fail wrongly.
+* **Offline queue.** Unsent attempts are kept in `localStorage` per user and retried with backoff, when the browser
+  comes back online and when the page is opened again. They are stored with the time the server received them, not the
+  time of the Check. An attempt the server refuses for good (for example the lesson was unpublished) is dropped after
+  the student is told. If `localStorage` is blocked, the queue lives only as long as the page.
+* **Immutability** of attempts is enforced by the document controller (and by giving nobody write permission). Raw SQL,
+  `db_set` and the Administrator's console can still change rows, and admins can delete them.
+* **Time spent** is reported by the browser (visible-tab time since the previous attempt, max 4 hours per attempt).
+* **Rate limit** is per user and counted from stored attempts (default 30 per minute); concurrent requests can
+  overshoot it slightly.
+* **Classes are managed by admins only**; teachers can read their own classes and their students' data but not edit them.
+  A teacher's own practice attempts are visible to them.
+* **Personal data.** A student's name and email (the Frappe User) and their code are stored. Attempts and progress
+  link to the User, so a user with attempts cannot be deleted until those rows are removed; there is no retention
+  policy or export tool yet.
+* **Front end build is separate from `bench build`** (run `npm run build:frappe` in `frontend/`). The Frappe asset
+  build (`bench build`) was not run in the development environment used for this job (its JS dependencies could not
+  be downloaded there); only the Python side, the `/codelab` page and the built bundle were exercised.
+* **Tested on Frappe v15 / Python 3.11 / MariaDB 10.11 only.** The CI workflow uses MariaDB 10.6.
+* **Dev proxy:** `npm run dev:frappe` proxies to a bench; the `/codelab` page itself is served by Frappe, so after login
+  Frappe redirects to the bench URL, not the Vite URL.

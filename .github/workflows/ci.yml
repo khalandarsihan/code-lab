@@ -5,8 +5,14 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  verify-and-build:
+  # The React app: lesson verification, unit tests, local build + browser smoke test,
+  # and the Frappe build (which must not contain any lesson solution).
+  frontend:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -21,11 +27,89 @@ jobs:
       - run: npm ci
       - name: Verify lessons (every solution passes the real checker)
         run: npm run verify-lessons
-      - name: Unit tests (SQL result comparison and engine)
+      - name: Unit tests (SQL result comparison and engine, attempt queue)
         run: npm run test:unit
-      - name: Build
+      - name: Build (local mode)
         run: npm run build
       - name: Install browser for the smoke test
         run: npx playwright install --with-deps chromium
-      - name: Browser smoke test
+      - name: Browser smoke test (local mode)
         run: npm run test:smoke
+      - name: Build for Frappe
+        run: npm run build:frappe
+      - name: The Frappe build must not contain lesson solutions
+        run: npm run check-no-solutions
+
+  # The Frappe app: all Python tests, on a real v15 bench with MariaDB and Redis.
+  frappe-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SITE: test_site
+    services:
+      redis-cache:
+        image: redis:alpine
+        ports:
+          - 13000:6379
+      redis-queue:
+        image: redis:alpine
+        ports:
+          - 11000:6379
+      mariadb:
+        image: mariadb:10.6
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: codelab-src
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Lint (ruff)
+        run: |
+          pip install ruff
+          ruff check codelab-src/codelab
+
+      - name: Install the MariaDB client
+        run: sudo apt-get update && sudo apt-get install -y mariadb-client
+
+      - name: Install bench and Frappe v15
+        run: |
+          pip install frappe-bench
+          bench init --skip-redis-config-generation --skip-assets --python "$(which python)" --frappe-branch version-15 ~/frappe-bench
+          mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
+          mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
+
+      - name: Install the app and create a site
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench get-app codelab "$GITHUB_WORKSPACE/codelab-src"
+          bench setup requirements --dev
+          bench new-site --db-root-password root --admin-password admin "$SITE"
+          bench --site "$SITE" install-app codelab
+          bench --site "$SITE" set-config allow_tests true
+
+      - name: Python tests
+        working-directory: /home/runner/frappe-bench
+        run: bench --site "$SITE" run-tests --app codelab
+
+      - name: The import command and the demo seed run, twice
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench --site "$SITE" codelab-import-lessons
+          bench --site "$SITE" codelab-import-lessons
+          bench --site "$SITE" execute codelab.demo.seed > /dev/null
+          bench --site "$SITE" execute codelab.demo.seed

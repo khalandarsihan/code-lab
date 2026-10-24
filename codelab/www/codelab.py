@@ -37,19 +37,21 @@ def _login_url():
 
 
 def _head_tags():
-	"""The <script>/<link> tags of the built React app, with its relative paths pointed at our public folder.
-
-	The build uses relative paths (`./assets/x.js`) so the bundle itself does not care where it is
-	hosted. Only this page, which knows where Frappe serves /assets, turns them into URLs.
-	"""
 	index = Path(frappe.get_app_path("codelab", "public", "frontend")) / "index.html"
 	if not index.exists():
 		frappe.throw(
 			_("The Code Lab front end has not been built. Run `npm ci && npm run build:frappe` in the app's frontend folder."),
 			frappe.DoesNotExistError,
 		)
-	html = index.read_text(encoding="utf-8")
+	return head_tags(index.read_text(encoding="utf-8"), _prefix())
+
+
+def head_tags(html: str, prefix: str = "") -> str:
+	"""The <script>/<link> tags of the built React app, with its relative paths pointed at our public folder.
+
+	The build uses relative paths (`./assets/x.js`) so the bundle itself does not care where it is
+	hosted. Only this page, which knows where Frappe serves /assets, turns them into URLs.
+	"""
 	head = re.search(r"<head>(.*)</head>", html, re.S).group(1)
 	head = re.sub(r"<title>.*?</title>|<meta charset[^>]*>|<meta name=\"viewport\"[^>]*>", "", head, flags=re.S)
-	base = _prefix() + ASSET_URL
-	return re.sub(r'(src|href)="\./', rf'\1="{base}', head)
+	return re.sub(r'(src|href)="\./', rf'\1="{prefix}{ASSET_URL}', head).strip()

@@ -80,9 +80,10 @@ class TestImport(FrappeTestCase):
 		self.run_import()
 		modified = frappe.db.get_value("Lab Lesson", "imp-one", "modified")
 		second = self.run_import()
-		self.assertEqual((second["created"], second["updated"], second["unchanged"]), ([], [], ["imp-one"]))
+		self.assertEqual((second["created"], second["updated"]), ([], []))
+		self.assertIn("imp-one", second["unchanged"])
 		self.assertEqual(frappe.db.get_value("Lab Lesson", "imp-one", "modified"), modified)
-		self.assertEqual(frappe.db.count("Lab Lesson", {"imported": 1}), 1)
+		self.assertEqual(frappe.db.count("Lab Lesson", {"lesson_id": "imp-one"}), 1)
 
 	def test_update_keeps_attempts_and_progress(self):
 		self.write("01", lesson_json())
@@ -123,8 +124,10 @@ class TestImport(FrappeTestCase):
 		(self.dir / "02.json").unlink()
 		self.write("03", lesson_json("imp-other"))
 		result = self.run_import()
-		self.assertEqual(result["removed"], ["imp-drop"])
-		self.assertEqual(result["kept_with_attempts"], ["imp-keep"])
+		# (a site that already has real imported lessons reports those too: look only at ours)
+		ours = lambda ids: [i for i in ids if i.startswith("imp-")]  # noqa: E731
+		self.assertEqual(ours(result["removed"]), ["imp-drop"])
+		self.assertEqual(ours(result["kept_with_attempts"]), ["imp-keep"])
 		self.assertFalse(frappe.db.exists("Lab Lesson", "imp-drop"))
 		self.assertTrue(frappe.db.exists("Lab Lesson", "imp-keep"))
 		self.assertEqual(frappe.db.count("Lab Task Attempt", {"lesson": "imp-keep"}), 1)

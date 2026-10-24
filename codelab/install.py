@@ -1,5 +1,4 @@
 import frappe
-from frappe import _
 
 TEACHER_ROLE = "Code Lab Teacher"
 STUDENT_ROLE = "Code Lab Student"

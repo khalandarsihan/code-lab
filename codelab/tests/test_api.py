@@ -5,7 +5,15 @@ from frappe.tests.utils import FrappeTestCase
 
 from codelab import api
 from codelab.exceptions import InvalidAttempt
-from codelab.tests.utils import as_user, make_class, make_lesson, make_student, make_teacher, make_user, prepare
+from codelab.tests.utils import (
+	as_user,
+	make_class,
+	make_lesson,
+	make_student,
+	make_teacher,
+	make_user,
+	prepare,
+)
 
 
 def attempt(user, lesson="api-lesson", task="task1", passed=2, total=2, code="print('hello')", **kw):
@@ -92,7 +100,7 @@ class TestLessons(ApiTestCase):
 
 	def test_unpublished_lessons_are_hidden(self):
 		with as_user(self.s1):
-			ids = [l["id"] for l in api.list_lessons()]
+			ids = [x["id"] for x in api.list_lessons()]
 			self.assertIn("api-lesson", ids)
 			self.assertNotIn("api-hidden", ids)
 			self.assertRaises(frappe.DoesNotExistError, api.get_lesson, "api-hidden")
@@ -100,7 +108,7 @@ class TestLessons(ApiTestCase):
 
 	def test_list_lessons_filters_by_track(self):
 		with as_user(self.s1):
-			self.assertIn("api-lesson", [l["id"] for l in api.list_lessons(track="python")])
+			self.assertIn("api-lesson", [x["id"] for x in api.list_lessons(track="python")])
 			self.assertEqual(api.list_lessons(track="nothing"), [])
 			self.assertTrue(any(t["slug"] == "python" for t in api.get_tracks()))
 
