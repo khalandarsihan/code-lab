@@ -177,6 +177,25 @@ Every test has a `label`, a CSS `selector`, an optional `hint`, and any of:
 For reliable style checks, ask the student to style the tested selector directly (rather than relying
 on inheritance).
 
+### Test schema - SQL (`runtime: "sql"`)
+
+Every test has a `label` and an optional `hint` (written to point at the likely mistake, never the
+answer). A test passes when **all** the conditions it lists pass. The student's code is run on a fresh
+copy of the lesson's database, after the earlier tasks' `solution`s have been replayed on it.
+
+| Key | Passes when |
+| --- | --- |
+| `resultEquals` | The student's last `SELECT` equals the result of the reference query. `{ "solutionQuery": "SELECT ...", "ignoreRowOrder": true, "ignoreColumnNames": false, "ignoreColumnOrder": false }`. Row order is ignored unless the `solutionQuery` has `ORDER BY` (or you set `ignoreRowOrder` yourself) |
+| `columnsEqual` | The result has exactly these column names, in this order (case-insensitive): `["name", "town"]` |
+| `rowCount` | The result has this many rows: `40`, or `{ "min": 1, "max": 5 }` |
+| `sourceIncludes` | The code contains this keyword, or all keywords in a list (`"JOIN"`, `"GROUP BY"`). Case-insensitive; comments and the inside of quoted text are ignored |
+| `sourceExcludes` | The code contains none of these keywords (e.g. `"LIMIT"` when every row is needed) |
+| `afterQuery` | For `INSERT`/`UPDATE`/`DELETE`/`CREATE` tasks: `{ "query": "SELECT ...", "expected": [[2021]], "ignoreRowOrder": true }`. The read-only `query` is run after the student's statements and its rows must equal `expected` (column names are ignored) |
+
+Values are compared like this: `1` and `1.0` are equal, `NULL` only equals `NULL`, text is case-sensitive.
+When a result is wrong the student sees the row counts and the first row of *their own* result that
+does not fit. The reference query and the expected data are never shown, except through "Show solution".
+
 ## Connecting to Frappe
 
 The front end only reaches data through two adapters, so Frappe can be added by replacing the two

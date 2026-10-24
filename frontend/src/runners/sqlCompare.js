@@ -65,24 +65,24 @@ export function compareResults(expected, actual, opts = {}) {
   }
   const eKeys = expected.rows.map((r) => keyOf(r, false))
   const aKeys = actual.rows.map((r) => keyOf(r, true))
-  const counts = `Expected ${plural(eKeys.length, 'row')}, your result has ${aKeys.length}.`
+  const counts = eKeys.length === aKeys.length ? '' : `Expected ${plural(eKeys.length, 'row')}, your result has ${aKeys.length}.`
 
   if (ignoreRowOrder) {
     const left = new Map()
     for (const k of eKeys) left.set(k, (left.get(k) ?? 0) + 1)
     for (let i = 0; i < aKeys.length; i++) {
       const n = left.get(aKeys[i])
-      if (!n) return { equal: false, detail: `${counts} Row ${i + 1} of your result is not in the expected result: ${formatRow(actual.rows[i])}.` }
+      if (!n) return { equal: false, detail: `${counts} Row ${i + 1} of your result is not in the expected result: ${formatRow(actual.rows[i])}.`.trim() }
       left.set(aKeys[i], n - 1)
     }
-    if (aKeys.length < eKeys.length) return { equal: false, detail: `${counts} Some expected rows are missing.` }
+    if (aKeys.length < eKeys.length) return { equal: false, detail: `${counts} Some expected rows are missing.`.trim() }
     return { equal: true, detail: null }
   }
 
   const n = Math.min(eKeys.length, aKeys.length)
   for (let i = 0; i < n; i++) {
     if (eKeys[i] !== aKeys[i]) {
-      return { equal: false, detail: `${counts} Row ${i + 1} is different from the expected row: you have ${formatRow(actual.rows[i])}.` }
+      return { equal: false, detail: `${counts} Row ${i + 1} is different from the expected row: you have ${formatRow(actual.rows[i])}.`.trim() }
     }
   }
   if (eKeys.length !== aKeys.length) return { equal: false, detail: counts }
