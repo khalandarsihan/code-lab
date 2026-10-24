@@ -1,11 +1,13 @@
 import PythonWorkspace from './PythonWorkspace.jsx'
 import WebWorkspace from './WebWorkspace.jsx'
+import SqlWorkspace from './SqlWorkspace.jsx'
 
 // Pluggable: a new kind of lab (SQL, or an embedded terminal iframe for
 // Linux/Git/Docker) is one more component in this table.
 const workspaces = {
   python: PythonWorkspace,
   web: WebWorkspace,
+  sql: SqlWorkspace,
 }
 
 export default function Workspace({ runtime, fullscreen, onToggleFullscreen, onReset, ...props }) {

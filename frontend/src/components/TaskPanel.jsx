@@ -62,6 +62,7 @@ export default function TaskPanel({
                       <span className="sr-only">{r.pass ? 'Passed: ' : 'Not yet: '}</span>
                       {r.label}
                       {!r.pass && r.hint && <span className="result-hint">{r.hint}</span>}
+                      {!r.pass && r.detail && <span className="result-detail">{r.detail}</span>}
                     </span>
                   </li>
                 ))}

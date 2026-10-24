@@ -19,3 +19,10 @@ for (const f of readdirSync(src)) {
   cpSync(join(src, f), join(dest, f))
 }
 console.log('[copy-pyodide] copied Pyodide to public/pyodide')
+
+// sql.js: the SQLite WebAssembly file, served from our own app as well.
+const wasm = join(root, 'node_modules', 'sql.js', 'dist', 'sql-wasm.wasm')
+if (existsSync(wasm)) {
+  cpSync(wasm, join(root, 'public', 'sql-wasm.wasm'))
+  console.log('[copy-pyodide] copied sql-wasm.wasm to public/')
+}

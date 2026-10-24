@@ -6,14 +6,15 @@ import { python } from '@codemirror/lang-python'
 import { html } from '@codemirror/lang-html'
 import { css } from '@codemirror/lang-css'
 import { javascript } from '@codemirror/lang-javascript'
+import { sql, SQLite } from '@codemirror/lang-sql'
 
 const languages = { python, html, css, javascript }
 
 /** One CodeMirror editor. Press Esc then Tab (or Ctrl+M) to leave it with the keyboard. */
-export default function CodeEditor({ language, value, onChange, label, height = '100%' }) {
+export default function CodeEditor({ language, value, onChange, label, schema, height = '100%' }) {
   const extensions = useMemo(
     () => [
-      languages[language](),
+      language === 'sql' ? sql({ dialect: SQLite, schema, upperCaseKeywords: true }) : languages[language](),
       keymap.of([
         { key: 'Escape', run: (v) => { temporarilySetTabFocusMode(v); return false } },
         indentWithTab,
@@ -21,7 +22,7 @@ export default function CodeEditor({ language, value, onChange, label, height = 
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({ 'aria-label': label }),
     ],
-    [language, label],
+    [language, label, schema],
   )
   return (
     <CodeMirror

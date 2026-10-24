@@ -13,7 +13,11 @@ const LAST_KEY = 'codelab.lastLesson'
 const readHash = () => decodeURIComponent(location.hash.replace(/^#\/lesson\//, '')) || null
 const safeGet = (k) => { try { return localStorage.getItem(k) } catch { return null } }
 
-const starterCode = (lesson) => (typeof lesson.starter === 'string' ? lesson.starter : { html: '', css: '', js: '', ...lesson.starter })
+// SQL keeps one editor text per task (a query is rewritten for each task); the
+// other tracks keep one program or page that grows across tasks.
+const perTaskCode = (lesson) => lesson?.runtime === 'sql'
+const starterCode = (lesson) =>
+  perTaskCode(lesson) ? {} : typeof lesson.starter === 'string' ? lesson.starter : { html: '', css: '', js: '', ...lesson.starter }
 
 export default function LabPage() {
   const [lessonId, setLessonId] = useState(readHash)
@@ -29,7 +33,13 @@ export default function LabPage() {
 
   const task = lesson?.tasks[taskIndex]
   const { progress, markPassed, revealHint, markSolutionViewed, getSeconds } = useProgress(lesson, task?.id)
-  const runner = useRunner(lesson?.runtime ?? 'python', lesson?.id)
+  const runner = useRunner(lesson?.runtime ?? 'python', lesson?.id, lesson)
+  const perTask = perTaskCode(lesson)
+  const activeCode = code == null || !task ? null : perTask ? code[task.id] ?? task.starter ?? lesson.starter : code
+  const setActiveCode = useCallback(
+    (v) => (perTask && task ? setCode((c) => ({ ...c, [task.id]: v })) : setCode(v)),
+    [perTask, task],
+  )
 
   const openLesson = useCallback((id) => {
     location.hash = `#/lesson/${encodeURIComponent(id)}`
@@ -88,16 +98,16 @@ export default function LabPage() {
   }, [fullscreen])
 
   const onCheck = useCallback(async () => {
-    if (!task || code == null) return
+    if (!task || activeCode == null) return
     setChecking(true)
     try {
-      const outcome = await runner.check(code, task.tests)
+      const outcome = await runner.check(activeCode, task.tests, { lesson, taskIndex })
       setOutcomes((o) => ({ ...o, [task.id]: outcome }))
       if (outcome.results.length > 0 && outcome.results.every((r) => r.pass)) markPassed(task.id)
     } finally {
       setChecking(false)
     }
-  }, [task, code, runner, markPassed])
+  }, [task, activeCode, lesson, taskIndex, runner, markPassed])
 
   const doReset = () => {
     setConfirmReset(false)
@@ -134,7 +144,7 @@ export default function LabPage() {
           onNext={() => setTaskIndex((i) => Math.min(lesson.tasks.length - 1, i + 1))}
           onRevealHint={(n) => revealHint(task.id, n)}
           onSolutionViewed={() => markSolutionViewed(task.id)}
-          onUseSolution={(solution) => setCode(typeof solution === 'string' ? solution : { html: '', css: '', js: '', ...solution })}
+          onUseSolution={(solution) => setActiveCode(typeof solution === 'string' ? solution : { html: '', css: '', js: '', ...solution })}
           lessonComplete={progress.status === 'completed'}
           nextLesson={nextLessonId(lesson.id)}
           onOpenLesson={openLesson}
@@ -143,8 +153,9 @@ export default function LabPage() {
         <div id="workspace" tabIndex={-1} className={`workspace-panel${fullscreen ? ' fullscreen' : ''}`}>
           <Workspace
             runtime={lesson.runtime}
-            code={code}
-            onCodeChange={setCode}
+            code={activeCode}
+            onCodeChange={setActiveCode}
+            lesson={lesson}
             runner={runner}
             fullscreen={fullscreen}
             onToggleFullscreen={() => setFullscreen((f) => !f)}

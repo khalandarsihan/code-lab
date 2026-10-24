@@ -1,6 +1,7 @@
 node_modules
 dist
 frontend/public/pyodide
+frontend/public/sql-wasm.wasm
 test-results
 playwright-report
 *.log

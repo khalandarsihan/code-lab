@@ -1,0 +1,22 @@
+{
+  "id": "sql-sample",
+  "track": "SQL",
+  "runtime": "sql",
+  "database": "school",
+  "title": "Sample SQL lesson",
+  "grade": 9,
+  "story": "Temporary lesson used while the SQL workspace is built.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "all",
+      "instruction": "Show the `name` and `town` of every student.",
+      "hints": ["Use SELECT name, town FROM students;"],
+      "solution": "SELECT name, town FROM students;",
+      "tests": [
+        { "label": "Shows name and town", "columnsEqual": ["name", "town"], "hint": "Ask for just the two columns." },
+        { "label": "Shows all 40 students", "resultEquals": { "solutionQuery": "SELECT name, town FROM students" }, "hint": "Do you need a WHERE?" }
+      ]
+    }
+  ]
+}
