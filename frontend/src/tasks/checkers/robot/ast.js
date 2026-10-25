@@ -71,3 +71,40 @@ export const usesFunction = (program) => Object.keys(program.functions).length >
 export const loopCount = (program) => [...statements(program)].filter((s) => s.op === 'repeat' || s.op === 'repeat_until').length
 
 export const emptyProgram = () => ({ functions: {}, main: [] })
+
+// ---- a light type check: numbers and yes/no values must not be mixed up (the engine checks again while running) ----------
+const typeOfExpr = (e) => {
+  switch (e.k) {
+    case 'int': case 'add': return 'int'
+    case 'bool': case 'sense': case 'facing': case 'not': case 'cmp': return 'bool'
+    default: return 'any' // a variable could hold either
+  }
+}
+const kindWord = (t) => (t === 'int' ? 'a number' : 'a yes/no question')
+
+/** Returns [{ id, code, message }] for expressions used where the other kind of value is needed. */
+export function checkTypes(program) {
+  const errors = []
+  const need = (e, wanted, id, where) => {
+    const got = typeOfExpr(e)
+    if (got !== 'any' && got !== wanted) errors.push({ id, code: 'type_mismatch', message: `${where} needs ${kindWord(wanted)} but this is ${kindWord(got)}.` })
+    inside(e, id)
+  }
+  const inside = (e, id) => {
+    if (e.k === 'not') need(e.a, 'bool', id, '"not"')
+    else if (e.k === 'cmp') { need(e.a, 'int', id, 'A comparison'); need(e.b, 'int', id, 'A comparison') }
+    else if (e.k === 'add') { need(e.a, 'int', id, 'Adding'); need(e.b, 'int', id, 'Adding') }
+  }
+  const walk = (list) => {
+    for (const s of list) {
+      if (s.op === 'move_forward') need(s.n, 'int', s.id, 'move_forward')
+      else if (s.op === 'repeat') { need(s.count, 'int', s.id, 'repeat'); walk(s.body) }
+      else if (s.op === 'repeat_until') { need(s.cond, 'bool', s.id, 'The condition'); walk(s.body) }
+      else if (s.op === 'if') { for (const b of s.branches) { need(b.cond, 'bool', s.id, 'The condition'); walk(b.body) } if (s.orelse) walk(s.orelse) }
+      else if (s.op === 'set') inside(s.value, s.id)
+    }
+  }
+  walk(program.main)
+  for (const f of Object.values(program.functions)) walk(f.body)
+  return errors
+}

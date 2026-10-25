@@ -4,7 +4,7 @@
 // Only the "when run" block starts the program; blocks that are not connected to it are ignored (and reported as a warning).
 // Each "define" block makes a function. Returns { program, errors: [{id, code, message}], warnings: [...] }; a program with
 // errors must not be run. Hostile input (huge nesting, wrong shapes, unknown blocks) gives errors, never an exception.
-import { COMPARISONS, DIRECTIONS, MAX_INT, NAME, RESERVED, emptyProgram } from './ast.js'
+import { COMPARISONS, DIRECTIONS, MAX_INT, NAME, RESERVED, checkTypes, emptyProgram } from './ast.js'
 
 const MAX_DEPTH = 40
 const MAX_BLOCKS = 600
@@ -167,7 +167,7 @@ function statement(block, c, depth) {
       if (block.type === 'robot_if_else') {
         orelse = body(block, 'ELSE', c, depth)
         // "else" holding just one if/else-if block is an "else if" (the same program, and what the Python text shows).
-        while (orelse.length === 1 && orelse[0].op === 'if') {
+        while (orelse && orelse.length === 1 && orelse[0].op === 'if') {
           const inner = orelse[0]
           branches.push(...inner.branches)
           orelse = inner.orelse
@@ -236,6 +236,7 @@ export function compileBlocks(state) {
     collectCalls(program.main)
     for (const f of Object.values(program.functions)) collectCalls(f.body)
     for (const call of calls) if (!program.functions[call.name]) c.error(call.id, 'unknown_function', `There is no function called "${call.name}". Define it first.`)
+    if (c.errors.length === 0) for (const e of checkTypes(program)) c.error(e.id, e.code, e.message)
   } catch {
     c.error(null, 'bad_program', 'These blocks could not be read.')
   }
