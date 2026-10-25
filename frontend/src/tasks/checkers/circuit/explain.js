@@ -5,7 +5,7 @@ const round = (n, d = 1) => Math.round(n * 10 ** d) / 10 ** d
 const fmt = (n) => String(round(n, n < 10 ? 2 : 1))
 const ohms = (n) => (n >= 1000 ? `${fmt(n / 1000)} kΩ` : `${fmt(n)} Ω`)
 
-export function explain({ parts, result, solve }) {
+export function explain({ parts, result, solve, shorted }) {
   const out = []
   const add = (code, part, text, params = {}, tone = 'info') => out.push({ code, part, text, params, tone })
   if (!parts.some((p) => p.type === 'battery')) {
@@ -43,7 +43,12 @@ export function explain({ parts, result, solve }) {
       }
     }
     const v = Math.abs(r.volts)
-    // 3. no loop through it at all: replace it with a wire and still nothing flows
+    // 3. a wire joins its two ends
+    if (shorted(p) && anyCurrent) {
+      add('off_bypassed', p.id, `${name} is off because a wire joins its two ends, so the current goes through the wire instead.`)
+      return
+    }
+    // 3b. no loop through it at all: replace it with a wire and still nothing flows
     if (solve({ bridge: p.id }).parts[p.id].mA < 0.001) {
       add('off_no_path', p.id, `${name} is off because there is no complete loop from the battery, through it, and back to the battery.`)
       return

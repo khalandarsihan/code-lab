@@ -254,6 +254,6 @@ export function solveCircuit(circuit, inputs = {}, options = {}) {
     result.capped = true
   }
 
-  result.explain = options.explain === false ? [] : explain({ circuit, inputs, parts, byId, result, solve: (extra) => solveCircuit(circuit, inputs, { ...extra, explain: false }) })
+  result.explain = options.explain === false ? [] : explain({ parts, result, solve: (extra) => solveCircuit(circuit, inputs, { ...extra, explain: false }), shorted: (p) => net(p, TERMINALS[p.type][0]) === net(p, TERMINALS[p.type][1]) })
   return result
 }
