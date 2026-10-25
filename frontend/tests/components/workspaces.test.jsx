@@ -1,4 +1,4 @@
-import { render, screen, within, fireEvent } from '@testing-library/react'
+import { render, screen, waitFor, within, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import i18n from '../../src/i18n/index.js'
@@ -380,5 +380,68 @@ describe('right to left', () => {
     document.documentElement.dir = 'rtl'
     render(<Host type="match" spec={FIXTURES.match.spec} />)
     expect(screen.getByText(/اختر عنصراً من القائمة الأولى/)).toBeTruthy()
+  })
+})
+
+describe('robot_grid', () => {
+  const { spec, solution } = FIXTURES.robot_grid
+  const solved = { ...solution }
+
+  it('shows the visible world and the goals, but nothing about the hidden worlds', () => {
+    const { container } = render(<Host type="robot_grid" spec={spec} initial={{ mode: 'text', text: '' }} />)
+    expect(screen.getByRole('img', { name: /Robot world, 4 columns by 3 rows/ })).toBeTruthy()
+    expect(screen.getByText('End on the goal square')).toBeTruthy()
+    expect(screen.getByText(/also work in 2 other worlds/)).toBeTruthy()
+    expect(container.innerHTML).not.toContain('"S.",".G"')
+    expect(container.querySelector('a, img, iframe, script')).toBeNull()
+  })
+
+  it('runs the program for practice: Step moves one step and says it in words; Reset brings the robot back', async () => {
+    const user = userEvent.setup()
+    render(<Host type="robot_grid" spec={spec} initial={{ mode: 'text', text: 'move_forward(2)\nturn_right()\n' }} />)
+    await user.click(screen.getByRole('button', { name: 'Step' }))
+    expect(screen.getByText('Steps: 1 of 60')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Step' }))
+    expect(screen.getByText('Steps: 2 of 60')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Reset' }))
+    expect(screen.getByText('Steps: 0 of 60')).toBeTruthy()
+  })
+
+  it('says in plain words where the robot hit a wall', async () => {
+    const user = userEvent.setup()
+    render(<Host type="robot_grid" spec={spec} initial={{ mode: 'text', text: 'turn_right()\nmove_forward(2)\nturn_left()\nmove_forward(1)\n' }} />)
+    // jump to the end: Instant speed is the fastest slider position; the run finishes by itself
+    await user.click(screen.getByRole('button', { name: 'Run' }))
+    expect(await screen.findByText(/Your robot hit a wall at step/, {}, { timeout: 4000 })).toBeTruthy()
+  })
+
+  it('shows a friendly, line-numbered error for a typo and does not run it', async () => {
+    const user = userEvent.setup()
+    render(<Host type="robot_grid" spec={spec} initial={{ mode: 'text', text: 'move_forward(1)\nmoev_forward(2)\n' }} />)
+    await user.click(screen.getByRole('button', { name: 'Run' }))
+    expect(await screen.findByText("line 2: I don't know the word 'moev_forward'. Did you mean move_forward?")).toBeTruthy()
+    expect(screen.getByText('Steps: 0 of 60')).toBeTruthy()
+  })
+
+  it('Check marks the goals and every world, hidden ones only by how they failed', async () => {
+    const user = userEvent.setup()
+    const lucky = { mode: 'text', text: 'for _ in range(1):\n    move_forward(3)\nturn_right()\nmove_forward(2)\n' }
+    render(<Host type="robot_grid" spec={spec} initial={lucky} />)
+    await user.click(screen.getByRole('button', { name: 'CHECK' }))
+    expect(resultOf(screen).passed).toBe(false)
+    expect(await screen.findByText(/This world: worked/)).toBeTruthy()
+    expect(screen.getAllByText(/Hidden world \d: /).length).toBe(2)
+  })
+
+  it('a mixed-mode task can move a program from text to blocks and back', async () => {
+    const user = userEvent.setup()
+    render(<Host type="robot_grid" spec={spec} initial={solved} />)
+    await user.click(screen.getByRole('button', { name: 'Blocks' }))
+    await waitFor(() => expect(answerOf(screen).mode).toBe('blocks'))
+    await user.click(screen.getByRole('button', { name: 'CHECK' }))
+    expect(resultOf(screen).passed).toBe(true)
+    await user.click(screen.getByRole('button', { name: 'Python text' }))
+    expect(answerOf(screen).mode).toBe('text')
+    expect(answerOf(screen).text).toContain('while not on_goal():')
   })
 })

@@ -5,6 +5,7 @@ import { measure } from './checkers/typing.js'
 import { displayValue, evaluateSheet } from './checkers/formula.js'
 import { mergedCells } from './checkers/spreadsheet.js'
 import { hasAnswer } from './checkers/index.js'
+import RobotAnswerView from './robot/RobotAnswerView.jsx'
 
 /**
  * A READ-ONLY, readable picture of an answer (what the student chose), for teachers and for "Show solution".
@@ -107,6 +108,7 @@ const VIEWS = {
       <p className="muted">{t('tasks.view.passwordNeverStored')}</p>
     </>
   ),
+  robot_grid: ({ spec, answer }) => <RobotAnswerView spec={spec} answer={answer} />,
   fillblanks: ({ spec, answer }) => {
     const parts = []
     let last = 0

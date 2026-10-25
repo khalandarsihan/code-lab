@@ -5,14 +5,9 @@
 //   { "block": "call", "name": "turn_around" }          -> a "run turn_around" block
 //   { "block": "move_forward", "fields": { "N": 3 } }
 // The "when run" block is always in the workspace; it is not in the toolbox.
+import { BLOCK_NAMES, emptyBlocks } from '../tasks/checkers/robot/ast.js'
 
-export const BLOCK_NAMES = [
-  'move_forward', 'turn_left', 'turn_right', 'pick_up', 'put_down', 'wait',
-  'repeat', 'repeat_until', 'if', 'if_else',
-  'define', 'call',
-  'front_is_clear', 'wall_ahead', 'on_goal', 'on_item', 'has_item', 'facing',
-  'set', 'var', 'number', 'bool', 'compare', 'not', 'add',
-]
+export { BLOCK_NAMES }
 
 /** Which toolbox group each block is in (and the order of the groups). */
 export const CATEGORIES = [
@@ -78,9 +73,7 @@ export function toolboxBlockTypes(toolbox) {
 }
 
 /** The workspace a student starts from: just the "when run" block, which cannot be deleted. */
-export const emptyWorkspace = () => ({
-  blocks: { languageVersion: 0, blocks: [{ type: 'robot_start', id: 'start', x: 24, y: 24, deletable: false }] },
-})
+export const emptyWorkspace = emptyBlocks
 
 /** The set of block types a saved workspace uses (for "allowed blocks" checks). */
 export function usedBlockTypes(state) {

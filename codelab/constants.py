@@ -16,7 +16,7 @@ MAX_ACTIVITY_ANSWER_CHARS = 20_000
 
 # Course look. The React app maps these names to its own icons and colours, so the lists are fixed:
 # a Lab Course can only pick from them (the DocType Select options must stay in step, a test checks it).
-COURSE_CATEGORIES = ("Python", "Web", "Databases", "Linux", "Git", "Docker", "Computer Basics", "Cyber Safety", "Other")
+COURSE_CATEGORIES = ("Python", "Web", "Databases", "Linux", "Git", "Docker", "Computer Basics", "Cyber Safety", "Robotics", "Other")
 COURSE_ICONS = (
 	"code", "terminal", "globe", "database", "git-branch", "server",
 	"box", "cpu", "book-open", "rocket", "puzzle", "layout", "palette", "braces",

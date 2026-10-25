@@ -122,7 +122,7 @@ for (const c of courses) checkMeta(`course ${c.slug}`, c)
 // ---- courses ---------------------------------------------------------------
 const ICONS = ['code', 'terminal', 'globe', 'database', 'git-branch', 'server', 'box', 'cpu', 'book-open', 'rocket', 'puzzle', 'layout', 'palette', 'braces']
 const COLORS = ['blue', 'indigo', 'purple', 'pink', 'orange', 'amber', 'green', 'teal']
-const CATEGORIES = ['Python', 'Web', 'Databases', 'Linux', 'Git', 'Docker', 'Computer Basics', 'Cyber Safety', 'Other']
+const CATEGORIES = ['Python', 'Web', 'Databases', 'Linux', 'Git', 'Docker', 'Computer Basics', 'Cyber Safety', 'Robotics', 'Other']
 const usedCourses = new Set(lessons.map(({ data: l }) => l.course ?? courses.find((c) => c.tracks?.includes(trackSlug(l.track ?? '')))?.slug))
 for (const c of courses) {
   checkTranslation(`course ${c.slug}`, c, ['title', 'description'])
@@ -161,7 +161,7 @@ for (const { data: l } of lessons) {
     // The public spec (what a Frappe student's browser receives) must be a strict subset: nothing the spec calls secret.
     try {
       const pub = JSON.stringify(publicSpec(t.type, t.spec))
-      for (const secret of secretTexts(t.type, t.spec)) if (pub.includes(JSON.stringify(secret).slice(1, -1))) problem(where, `the public spec contains a secret text: "${String(secret).slice(0, 40)}"`)
+      for (const secret of secretTexts(t.type, t.spec)) if (pub.includes(JSON.stringify(secret).slice(1, -1)) || pub.includes(secret)) problem(where, `the public spec contains a secret text: "${String(secret).slice(0, 40)}"`)
     } catch (e) {
       problem(where, `publicSpec failed: ${e.message}`)
     }

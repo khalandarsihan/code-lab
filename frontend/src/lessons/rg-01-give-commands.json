@@ -1,0 +1,178 @@
+{
+  "id": "rg-01-give-commands",
+  "track": "Robot Grid World",
+  "course": "robot-grid-world",
+  "runtime": "activity",
+  "title": "Give commands",
+  "grade": 4,
+  "story": "Meet Zaki, the robot helper at our school. Zaki does exactly what you tell him, one command at a time. If you say *move forward 3*, he moves 3 squares: not 2, not 4. Today you give Zaki his very first commands.",
+  "skills": [
+    "sequence",
+    "commands",
+    "turning"
+  ],
+  "learning_objectives": [
+    "Give a robot commands in order so it reaches a goal",
+    "Turn left and right to follow a path",
+    "Pick up an item on the way"
+  ],
+  "tasks": [
+    {
+      "id": "straight",
+      "type": "robot_grid",
+      "instruction": "Zaki is at the start. Drag a **move forward** block under **when run** so Zaki walks to the flag. Change the number to the right number of steps, press **Run** to watch, then press **Check**.",
+      "hints": [
+        "Count the squares between Zaki and the flag.",
+        "The number on the block is how many squares Zaki moves."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S...G"
+          ]
+        },
+        "allowedBlocks": [
+          "move_forward"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "avoidWalls": true
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "move_forward(4)\n"
+      }
+    },
+    {
+      "id": "corner",
+      "type": "robot_grid",
+      "instruction": "The path turns a corner! Zaki starts by facing east (right). Use **move forward** and **turn right** to get to the flag. Zaki turns on the spot, then walks.",
+      "hints": [
+        "Walk along the top first.",
+        "Turn right so Zaki faces down, then walk again."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S...",
+            "###.",
+            "###.",
+            "###G"
+          ]
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "turn_left",
+          "turn_right"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "avoidWalls": true
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "move_forward(3)\nturn_right()\nmove_forward(3)\n"
+      }
+    },
+    {
+      "id": "what-is-a-program",
+      "type": "mcq",
+      "instruction": "Zaki follows commands in order, one at a time, exactly as written.",
+      "hints": [
+        "Think about a list of steps in a recipe."
+      ],
+      "spec": {
+        "question": "What do we call a list of commands that a robot follows?",
+        "options": [
+          "A program",
+          "A picture",
+          "A wall",
+          "A battery"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A list of commands in order is called a program. The computer or robot does each command, one after the other."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "left-turn",
+      "type": "robot_grid",
+      "instruction": "This time the path goes **up**. Use **turn left** when Zaki needs to face up.",
+      "hints": [
+        "Zaki faces east. Which way is left?",
+        "Walk along the bottom, turn left, then walk up."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "###G",
+            "###.",
+            "###.",
+            "S..."
+          ]
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "turn_left",
+          "turn_right"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "avoidWalls": true
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "move_forward(3)\nturn_left()\nmove_forward(3)\n"
+      }
+    },
+    {
+      "id": "pick-up",
+      "type": "robot_grid",
+      "instruction": "Zaki must pick up the orange diamond on the way to the flag. Use **pick up** when Zaki is standing on it.",
+      "hints": [
+        "Move to the diamond first, then use pick up.",
+        "Then walk the rest of the way."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S.i.G"
+          ]
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "pick_up"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "collectAll": true,
+          "avoidWalls": true
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "move_forward(2)\npick_up()\nmove_forward(2)\n"
+      },
+      "skills": [
+        "sequence"
+      ]
+    }
+  ],
+  "ar": {
+    "title": "أعطِ الأوامر",
+    "story": "قابل زكي، روبوت المدرسة المساعد. زكي يفعل بالضبط ما تطلبه منه، أمراً بعد أمر. إذا قلت «تحرّك للأمام 3» فسيتحرك 3 مربعات: لا 2 ولا 4. اليوم ستعطي زكي أولى أوامره."
+  }
+}

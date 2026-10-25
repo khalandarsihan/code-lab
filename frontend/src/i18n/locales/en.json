@@ -994,7 +994,8 @@
       "fileexplorer": "Files and folders",
       "spreadsheet": "Spreadsheet",
       "fillblanks": "Fill in the blanks",
-      "passwordmeter": "Password practice"
+      "passwordmeter": "Password practice",
+      "robot_grid": "Robot program"
     },
     "password": {
       "privacy": "This is only practice. Do NOT type a password you really use. What you type stays on this page: it is not saved and not sent anywhere.",
@@ -1089,7 +1090,197 @@
       "wasReset": "The blocks were reset.",
       "showPython": "Show as Python",
       "pythonLabel": "The same program written as Python text (read only)",
-      "keyboardHelp": "Keyboard: press Tab to go into the block area, use the arrow keys to move between blocks, and Enter to pick or place one. The buttons above work with the keyboard too."
+      "keyboardHelp": "Keyboard: press Tab to go into the block area. On a block in the toolbox, press Enter to add it, use the arrow keys to choose where it goes, then press Enter again. Press W to jump to your program, use the arrow keys to move between blocks, the right arrow to go inside a block, and Enter to change a number. The buttons above work with the keyboard too."
+    }
+  },
+  "robot": {
+    "dir": {
+      "north": "north (up)",
+      "east": "east (right)",
+      "south": "south (down)",
+      "west": "west (left)"
+    },
+    "frame": {
+      "start": "The robot is at column {{col}}, row {{row}}, facing {{dir}}.",
+      "move": "Step {{step}}: moved to column {{col}}, row {{row}}, facing {{dir}}.",
+      "turn": "Step {{step}}: turned. Now facing {{dir}}.",
+      "pick": "Step {{step}}: picked something up.",
+      "pickNone": "Step {{step}}: tried to pick up, but there is nothing here.",
+      "pickFull": "Step {{step}}: tried to pick up, but the robot's hands are full.",
+      "drop": "Step {{step}}: put something down.",
+      "dropNone": "Step {{step}}: tried to put down, but the robot holds nothing.",
+      "wait": "Step {{step}}: waited.",
+      "crash": {
+        "wall": "Step {{step}}: hit a wall at column {{col}}, row {{row}}.",
+        "edge": "Step {{step}}: tried to leave the grid.",
+        "door": "Step {{step}}: ran into a locked door."
+      }
+    },
+    "result": {
+      "goal": "Your robot reached the goal in {{steps}} steps.",
+      "finishedAway": "The program finished, but the robot is at column {{col}}, row {{row}} and the goal is at column {{gcol}}, row {{grow}}.",
+      "finished": "The program finished after {{steps}} steps. The robot picked up {{picked}} of {{total}} items.",
+      "crashed": {
+        "wall": "Your robot hit a wall at step {{step}}. It tried to go to column {{col}}, row {{row}}.",
+        "edge": "Your robot tried to leave the grid at step {{step}}.",
+        "door": "Your robot ran into a locked door at step {{step}}. Pick up a key first."
+      },
+      "outOfSteps": "The robot ran out of steps (the limit is {{limit}}). Can you do it with fewer?",
+      "loopRepeats": "A \"repeat until\" loop is doing the same thing again and again. Check that something inside it changes the answer to its question.",
+      "loopIterations": "A loop went round more than {{limit}} times and never ended.",
+      "error": {
+        "type": "A number and a yes/no answer got mixed up.",
+        "unknown_variable": "A variable was used before it was given a value.",
+        "too_deep": "Functions are calling each other too many times.",
+        "bad_count": "A repeat or move count is too big.",
+        "too_long": "The program does too much work. Make it shorter.",
+        "too_big": "A number got too big.",
+        "unknown_function": "A function was called that does not exist.",
+        "bad_program": "This program cannot be run.",
+        "internal": "This program could not be run."
+      }
+    },
+    "world": {
+      "summary": "Robot world, {{width}} columns by {{height}} rows. The robot is at column {{col}}, row {{row}}, facing {{dir}}. {{goal}}",
+      "goalAt": "The goal is at column {{col}}, row {{row}}.",
+      "noGoal": "There is no goal square.",
+      "robotFacing": "robot facing {{dir}}",
+      "asText": "Show the grid as text",
+      "row": "Row {{row}}",
+      "cell": {
+        "empty": "empty",
+        "wall": "wall",
+        "door": "locked door",
+        "doorOpen": "open door",
+        "goal": "goal",
+        "drop": "drop zone",
+        "item": "item",
+        "key": "key"
+      }
+    },
+    "controls": {
+      "label": "Run the robot",
+      "run": "Run",
+      "restart": "Run again",
+      "step": "Step",
+      "pause": "Pause",
+      "reset": "Reset",
+      "speed": "Speed",
+      "wasReset": "The robot is back at the start.",
+      "speedName": {
+        "1": "slow",
+        "2": "calm",
+        "3": "normal",
+        "4": "quick",
+        "5": "fast"
+      }
+    },
+    "counters": {
+      "label": "Counters",
+      "steps": "Steps: {{used}} of {{limit}}",
+      "blocks": "Blocks: {{used}}",
+      "blocksMax": "Blocks: {{used}} (at most {{max}})",
+      "blocksUnknown": "Blocks: fix the mistake first",
+      "items": "Holding: {{held}}"
+    },
+    "switch": {
+      "label": "Choose how to write the program",
+      "blocks": "Blocks",
+      "text": "Python text",
+      "cannotBlocks": "These lines cannot be shown as blocks yet. Fix any mistakes, and remember blocks cannot do everything text can.",
+      "cannotText": "The blocks cannot be turned into text yet. Fix the mistake first."
+    },
+    "loadingBlocks": "Loading the blocks…",
+    "textEditor": "Program text (Python-like)",
+    "brokenWorld": "This task's world is broken. Tell your teacher.",
+    "rule": {
+      "reachGoal": "End on the goal square",
+      "collectAll": "Pick up every item",
+      "deliverAll": "Put every item on a drop zone",
+      "avoidWalls": "Do not bump into walls",
+      "maxSteps": "Use at most {{count}} steps",
+      "maxBlocks": "Use at most {{count}} blocks",
+      "mustUseLoop": "Use a loop",
+      "mustUseConditional": "Use an if",
+      "mustUseFunction": "Define a function and use it"
+    },
+    "goals": {
+      "title": "Your goals",
+      "todo": "not checked yet",
+      "hidden": "Your program must also work in {{count}} other worlds that you cannot see. Make it work in general, not just here.",
+      "allowedText": "In text you may only use the commands the blocks offer for this task."
+    },
+    "feedback": {
+      "notAllowed": "This task does not allow: {{names}}.",
+      "yourWorld": "This world",
+      "hiddenWorld": "Hidden world {{number}}",
+      "worldPassed": "worked",
+      "worldFailed": "did not work",
+      "end": {
+        "crashed": "the robot hit a wall",
+        "out_of_steps": "the robot ran out of steps",
+        "infinite_loop": "a loop never ended",
+        "error": "the program stopped with a problem",
+        "finished": "the robot did not do everything"
+      }
+    },
+    "blockName": {
+      "move_forward": "move forward",
+      "turn_left": "turn left",
+      "turn_right": "turn right",
+      "pick_up": "pick up",
+      "put_down": "put down",
+      "wait": "wait",
+      "repeat": "repeat",
+      "repeat_until": "repeat until",
+      "if": "if",
+      "if_else": "if / else",
+      "define": "define a function",
+      "call": "run a function",
+      "front_is_clear": "front is clear",
+      "wall_ahead": "wall ahead",
+      "on_goal": "on the goal",
+      "on_item": "on an item",
+      "has_item": "has an item",
+      "facing": "facing",
+      "set": "set a variable",
+      "var": "variable",
+      "number": "number",
+      "bool": "true / false",
+      "compare": "compare",
+      "not": "not",
+      "add": "add / subtract"
+    },
+    "error": {
+      "unknown_word": "line {{line}}: I don't know the word '{{word}}'.",
+      "unknown_word_suggest": "line {{line}}: I don't know the word '{{word}}'. Did you mean {{suggestion}}?",
+      "unexpected_indent": "line {{line}}: This line is indented but the line above does not end with a colon \":\".",
+      "expected_indent": "line {{line}}: After a line that ends with \":\" the next line must be indented (pushed to the right).",
+      "indent": "line {{line}}: The indentation does not line up with the lines above.",
+      "not_available": "line {{line}}: \"{{word}}\" is not part of this robot language.",
+      "missing_value": "A block has an empty slot. Fill every slot in the blocks.",
+      "no_start": "The program needs the \"when run\" block.",
+      "unknown_block": "This task does not know one of the blocks.",
+      "unknown_function": "A function is run that was never defined. Define it first.",
+      "type_mismatch": "A number and a yes/no question are mixed up in the program."
+    },
+    "view": {
+      "program": "The student's program",
+      "blocksTitle": "Blocks (read only)",
+      "textTitle": "Text",
+      "replayTitle": "Replay of the run",
+      "replayWorld": "On the world shown to the student",
+      "replayError": "This program has a mistake, so it cannot be replayed: {{message}}",
+      "metrics": "Used {{blocks}} blocks and {{steps}} steps."
+    },
+    "stat": {
+      "title": "How your class is doing",
+      "yours": "Your best: {{steps}} steps",
+      "best": "Class best: {{steps}} steps",
+      "rank": "You are number {{rank}} of {{count}} in your class",
+      "percentile": "That is better than {{percent}}% of your class.",
+      "none": "Nobody in your class has solved this yet. Be the first!",
+      "noClass": "Join a class to see how you compare. Names are never shown."
     }
   }
 }

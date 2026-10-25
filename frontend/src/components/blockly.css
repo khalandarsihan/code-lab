@@ -4,8 +4,11 @@
 .bl-toolbar .btn-small { margin-inline-start: 0; min-height: 40px; }
 .bl-host { position: relative; flex: 1; min-height: 20rem; border: 2px solid var(--ds-border, #dde2f2); border-radius: 12px; overflow: hidden; background: var(--ds-bg, #f5f7ff); }
 .blockly-editor.is-compact .bl-host { min-height: 12rem; }
+.bl-host > .injectionDiv { position: absolute; inset: 0; height: auto; width: auto; }
 .bl-host:focus-within { outline: 3px solid var(--ds-focus, #1a56db); outline-offset: 1px; }
 .bl-help { margin: 0; font-size: 0.8rem; color: var(--ds-text-muted, #4a5170); }
 .bl-python { margin: 0; padding: 0.7rem 0.9rem; background: #14172b; color: #f5f7ff; border-radius: 10px; font-family: var(--ds-font-mono, monospace); font-size: 0.9rem; line-height: 1.6; overflow: auto; max-height: 14rem; white-space: pre; }
 .bl-python:focus-visible { outline: 3px solid var(--ds-focus, #1a56db); outline-offset: 2px; }
 .blocklyHighlightedConnectionPath, .blocklySelected > .blocklyPath { stroke-width: 3px; }
+/* the block the robot is running now: a thick amber outline (not just a lighter colour) */
+.blocklyHighlighted > .blocklyPath { stroke: #f59e0b !important; stroke-width: 5px !important; }

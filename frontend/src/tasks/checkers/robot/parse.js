@@ -106,7 +106,7 @@ class LineParser {
   }
   done() {
     const extra = this.peek()
-    if (extra && extra.t === 'name' && NOT_AVAILABLE.includes(extra.v)) this.fail('not_available', `"${extra.v}" is not part of this robot language.`)
+    if (extra && extra.t === 'name' && NOT_AVAILABLE.includes(extra.v)) this.fail('not_available', `"${extra.v}" is not part of this robot language.`, { word: extra.v })
     if (!this.atEnd()) this.fail('extra', `I did not expect ${describe(this.peek())} here. Each line holds one command.`)
   }
 
@@ -153,8 +153,8 @@ class LineParser {
         this.expect(')', undefined, 'a closing bracket ")"')
         return { k: 'sense', name }
       }
+      if (NOT_AVAILABLE.includes(name)) this.fail('not_available', `"${name}" is not part of this robot language.`, { word: name })
       if (this.is('(')) this.fail('not_a_question', `${name}() is not a question I can ask here. The questions are ${SENSES.map((s) => `${s}()`).join(', ')} and facing("north").`)
-      if (NOT_AVAILABLE.includes(name)) this.fail('not_available', `"${name}" is not part of this robot language.`)
       if (!NAME.test(name) || RESERVED.has(name) || KEYWORDS.includes(name)) this.fail('bad_name', `"${name}" cannot be used as a variable name.`)
       return { k: 'var', name }
     }
@@ -289,7 +289,7 @@ export function parseText(source) {
         }
         // A command, a call, or setting a variable.
         if (head.t !== 'name') p.fail('expected', `A line must start with a command, not ${describe(head)}.`)
-        if (NOT_AVAILABLE.includes(word)) p.fail('not_available', `"${word}" is not part of this robot language.`)
+        if (NOT_AVAILABLE.includes(word)) p.fail('not_available', `"${word}" is not part of this robot language.`, { word })
         const second = p.peek(1)
         if (second && second.t === 'op' && second.v === '=') {
           p.next(); p.next()
@@ -303,7 +303,7 @@ export function parseText(source) {
         if (second && second.t === 'op' && (second.v === '+=' || second.v === '-=')) p.fail('augmented', `Write it in full: ${word} = ${word} ${second.v[0]} 1`)
         if (SENSES.includes(word) || word === 'facing') p.fail('question_alone', `${word}() asks a question. Use it after "if" or "while", not on its own.`)
         if (KEYWORDS.includes(word)) p.fail('expected', `I did not expect "${word}" here.`)
-        if (!second || second.t !== '(') p.fail('unknown_word', `I don't know the word "${word}".${hint(word, program, lines)}`, { word })
+        if (!second || second.t !== '(') p.fail('unknown_word', `I don't know the word "${word}".${hint(word, program, lines)}`, { word, suggestion: suggest(word, [...COMMANDS, ...SENSES, ...lines.filter((l) => l.tokens[0]?.v === 'def' && l.tokens[1]?.t === 'name').map((l) => l.tokens[1].v)]) })
         p.next(); p.next()
         const args = []
         if (!p.is(')')) {

@@ -102,4 +102,24 @@ export const FIXTURES = {
     wrong: [{ rules: { length: false, lower: true, upper: true, digit: true, symbol: true, notCommon: true }, passed: false }, { rules: { length: true, lower: true, upper: true, digit: true, symbol: true, notCommon: true }, passed: false }, { rules: { length: true } }],
     secrets: [],
   },
+  robot_grid: {
+    spec: {
+      prompt: 'Help the robot follow the path to the goal.',
+      world: { rows: ['S...', '###.', '...G'], stepLimit: 60 },
+      hiddenWorlds: [{ rows: ['S..', '##.', '..G'], stepLimit: 60 }, { rows: ['S.', '.G'], stepLimit: 60 }],
+      allowedBlocks: ['move_forward', 'turn_left', 'turn_right', 'repeat_until', 'if_else', 'front_is_clear', 'on_goal'],
+      mode: 'both',
+      starter: { text: 'move_forward(1)\n' },
+      rules: { reachGoal: true, avoidWalls: true, mustUseLoop: true, maxBlocks: 6 },
+    },
+    solution: { mode: 'text', text: 'while not on_goal():\n    if front_is_clear():\n        move_forward(1)\n    else:\n        turn_right()\n' },
+    wrong: [
+      { mode: 'text', text: 'move_forward(3)\nturn_right()\nmove_forward(2)\n' }, // solves only the world the student can see
+      { mode: 'text', text: 'move_forward(9)\n' },
+      { mode: 'text', text: 'moev_forward(1)\n' },
+      { mode: 'text', text: 'while not on_goal():\n    pass\n' },
+      { mode: 'blocks', blocks: { blocks: { blocks: [] } } },
+    ],
+    secrets: ['"hiddenWorlds"', '"rows":["S..","##.","..G"]', '"rows":["S.",".G"]'],
+  },
 }

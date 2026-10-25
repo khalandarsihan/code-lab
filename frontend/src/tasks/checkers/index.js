@@ -11,13 +11,14 @@ import * as hotspot from './hotspot.js'
 import * as match from './match.js'
 import * as mcq from './mcq.js'
 import * as passwordmeter from './passwordmeter.js'
+import * as robot_grid from './robot_grid.js'
 import * as scenario from './scenario.js'
 import * as sort from './sort.js'
 import * as spreadsheet from './spreadsheet.js'
 import * as typing from './typing.js'
 import { result } from './util.js'
 
-export const CHECKERS = { mcq, match, sort, hotspot, scenario, typing, fileexplorer, spreadsheet, fillblanks, passwordmeter }
+export const CHECKERS = { mcq, match, sort, hotspot, scenario, typing, fileexplorer, spreadsheet, fillblanks, passwordmeter, robot_grid }
 export const TASK_TYPES = Object.keys(CHECKERS)
 export const isTaskType = (type) => Object.hasOwn(CHECKERS, type)
 
@@ -42,9 +43,12 @@ export function secretTexts(type, spec) {
   if (type === 'scenario') return Object.values(spec.nodes).flatMap((n) => (n.choices ?? []).map((c) => c.feedback))
   if (type === 'fillblanks') return Object.values(spec.blanks).flatMap((b) => (b.options ? [] : b.answers))
   if (type === 'fileexplorer' || type === 'spreadsheet') return spec.goals.map((g) => g.label)
+  if (type === 'robot_grid') return (spec.hiddenWorlds ?? []).map((w) => JSON.stringify(w))
   return []
 }
 export const emptyAnswer = (type, spec) => CHECKERS[type].emptyAnswer(spec)
+/** The canonical answer in the shape the page holds (most types: as it is; a robot task in blocks mode: as blocks). */
+export const solutionForPage = (type, spec, solution) => CHECKERS[type]?.solutionForPage?.(spec, solution) ?? solution
 export const hasAnswer = (type, spec, answer) => {
   try {
     return Boolean(CHECKERS[type]?.hasAnswer(spec, answer))

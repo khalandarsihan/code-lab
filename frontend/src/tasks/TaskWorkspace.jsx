@@ -6,6 +6,7 @@ import MatchWorkspace from './workspaces/MatchWorkspace.jsx'
 import PasswordMeterWorkspace from './workspaces/PasswordMeterWorkspace.jsx'
 import McqWorkspace from './workspaces/McqWorkspace.jsx'
 import ScenarioWorkspace from './workspaces/ScenarioWorkspace.jsx'
+import RobotGridWorkspace from './workspaces/RobotGridWorkspace.jsx'
 import SortWorkspace from './workspaces/SortWorkspace.jsx'
 import SpreadsheetWorkspace from './workspaces/SpreadsheetWorkspace.jsx'
 import TypingWorkspace from './workspaces/TypingWorkspace.jsx'
@@ -23,6 +24,7 @@ export const WORKSPACES = {
   spreadsheet: SpreadsheetWorkspace,
   fillblanks: FillBlanksWorkspace,
   passwordmeter: PasswordMeterWorkspace,
+  robot_grid: RobotGridWorkspace,
 }
 
 /**

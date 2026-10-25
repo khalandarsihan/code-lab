@@ -52,6 +52,23 @@ describe('non-code tasks are marked with the same checkers as the browser', () =
     }
   })
 
+  test('robot_grid: the reply never carries the hidden worlds or the solution, and adversarial programs end quickly', async () => {
+    const f = FIXTURES.robot_grid
+    const r = await marker.post(job('robot_grid', f.spec, { mode: 'text', text: 'for _ in range(1):\n    move_forward(3)\nturn_right()\nmove_forward(2)\n' }))
+    assert.equal(r.status, 200)
+    assert.equal(r.body.task.passed, false) // solves only the world the student can see
+    const text = JSON.stringify(r.body)
+    for (const secret of f.secrets) assert.equal(text.includes(secret), false, `reply leaks ${secret}`)
+    assert.equal(text.includes('hiddenWorlds'), false)
+    const t0 = Date.now()
+    for (const code of ['while not on_goal():\n    pass', 'def f():\n    f()\nf()', 'for _ in range(1000):\n    for _ in range(1000):\n        for _ in range(1000):\n            x = 1', 'x = 0\nwhile x < 900000:\n    x = x + 1']) {
+      const bad = await marker.post(job('robot_grid', f.spec, { mode: 'text', text: code }))
+      assert.equal(bad.status, 200)
+      assert.equal(bad.body.task.passed, false)
+    }
+    assert.ok(Date.now() - t0 < 15_000, 'adversarial programs are stopped by the engine limits, not by the sandbox timeout')
+  })
+
   test('a malformed task request is refused with 400', async () => {
     const f = FIXTURES.mcq
     const bad = [

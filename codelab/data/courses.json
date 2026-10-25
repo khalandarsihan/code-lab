@@ -116,5 +116,23 @@
       "Keep devices safe: attachments, updates, app sources, USB drives and public Wi-Fi",
       "Explain what a digital footprint is and post with care"
     ]
+  },
+  {
+    "slug": "robot-grid-world",
+    "title": "Robot Grid World",
+    "description": "Meet Zaki, the school robot helper. Give commands, fix a broken program, repeat with loops, make decisions, write your own functions and finish with mini-challenges. Start with colourful blocks and end with a few lines of Python-like text.",
+    "grade_band": "Grades 4-7",
+    "category": "Robotics",
+    "icon": "puzzle",
+    "accent_color": "pink",
+    "estimated_hours": 5,
+    "sequence": 6,
+    "tracks": [
+      "robot-grid-world"
+    ],
+    "ar": {
+      "title": "عالم الروبوت على الشبكة",
+      "description": "تعرّف على زكي، روبوت المدرسة المساعد. أعطِه الأوامر، وأصلح برنامجاً معطوباً، وكرّر باستخدام الحلقات، واتخذ القرارات، واكتب دوالّك الخاصة، وأنهِ بتحديات صغيرة. ابدأ بالكتل الملونة وانتهِ ببضعة أسطر من نص يشبه Python."
+    }
   }
 ]

@@ -1,6 +1,7 @@
 // Drives a task's workspace through the real page, the way a student would, from the lesson's canonical answer.
 // Used by tests/activities.spec.js and by the screenshot scripts.
 import { expect } from '@playwright/test'
+import { buildFlatProgram } from './blockly.js'
 
 /** Fill in an activity (the task must be showing). `spec` and `solution` come from the lesson JSON. */
 export async function solveTask(page, type, spec, solution) {
@@ -46,6 +47,10 @@ export async function solveTask(page, type, spec, solution) {
       }
       break
     }
+    case 'robot_grid':
+      // blocks, dragged out of the toolbox with the mouse (flat programs only)
+      await buildFlatProgram(page, solution.text)
+      break
     case 'typing':
       await workspace.getByLabel(/^Type here$/).pressSequentially(solution.typed)
       break

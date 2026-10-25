@@ -12,7 +12,7 @@ import Workspace from './Workspace.jsx'
 import LessonPicker from './LessonPicker.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
 import { checkTaskAnswer } from '../adapters/taskAdapter.js'
-import { emptyAnswer } from '../tasks/checkers/index.js'
+import { emptyAnswer, solutionForPage } from '../tasks/checkers/index.js'
 import TaskWorkspace, { TaskToolbar } from '../tasks/TaskWorkspace.jsx'
 
 const LAST_KEY = 'codelab.lastLesson'
@@ -218,7 +218,7 @@ function Lab() {
           onRevealSolution={() => revealSolution(lesson.id, task)}
           onSolutionViewed={() => markSolutionViewed(task.id)}
           saveState={saveState}
-          onUseSolution={(solution) => (activity ? setAnswer(solution) : setActiveCode(typeof solution === 'string' ? solution : { html: '', css: '', js: '', ...solution }))}
+          onUseSolution={(solution) => (activity ? setAnswer(solutionForPage(task.type, task.spec, solution)) : setActiveCode(typeof solution === 'string' ? solution : { html: '', css: '', js: '', ...solution }))}
           lessonComplete={progress.status === 'completed'}
           nextLesson={nextLesson(lesson.id)?.id ?? null}
           onBackToCourse={() => navigate(`/course/${slug}`)}

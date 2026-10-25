@@ -21,6 +21,45 @@ export const DIRECTIONS = ['north', 'east', 'south', 'west']
 export const COMPARISONS = ['==', '!=', '<', '<=', '>', '>=']
 export const MAX_INT = 1_000_000
 
+/** Every block a task may allow (short names; the Blockly types are `robot_<name>`). */
+export const BLOCK_NAMES = [
+  'move_forward', 'turn_left', 'turn_right', 'pick_up', 'put_down', 'wait',
+  'repeat', 'repeat_until', 'if', 'if_else',
+  'define', 'call',
+  'front_is_clear', 'wall_ahead', 'on_goal', 'on_item', 'has_item', 'facing',
+  'set', 'var', 'number', 'bool', 'compare', 'not', 'add',
+]
+
+/** The short names of the blocks a program needs (a number block is always allowed, so it is not listed). */
+export function blocksUsed(program) {
+  const used = new Set()
+  const expr = (e) => {
+    switch (e.k) {
+      case 'var': used.add('var'); break
+      case 'bool': used.add('bool'); break
+      case 'sense': used.add(e.name); break
+      case 'facing': used.add('facing'); break
+      case 'not': used.add('not'); expr(e.a); break
+      case 'cmp': used.add('compare'); expr(e.a); expr(e.b); break
+      case 'add': used.add('add'); expr(e.a); expr(e.b); break
+      default: break
+    }
+  }
+  for (const s of statements(program)) {
+    if (s.op === 'repeat') { used.add('repeat'); expr(s.count) }
+    else if (s.op === 'repeat_until') { used.add('repeat_until'); expr(s.cond) }
+    else if (s.op === 'if') { used.add(s.orelse !== null || s.branches.length > 1 ? 'if_else' : 'if'); for (const b of s.branches) expr(b.cond) }
+    else if (s.op === 'set') { used.add('set'); expr(s.value) }
+    else if (s.op === 'move_forward') { used.add('move_forward'); expr(s.n) }
+    else used.add(s.op)
+  }
+  if (Object.keys(program.functions).length) used.add('define')
+  return used
+}
+
+/** What a workspace holds before the student adds anything: the "when run" block, which cannot be deleted. */
+export const emptyBlocks = () => ({ blocks: { languageVersion: 0, blocks: [{ type: 'robot_start', id: 'start', x: 24, y: 24, deletable: false }] } })
+
 /** Python words and our own words that a function or variable may not be called. */
 export const RESERVED = new Set([
   ...COMMANDS, ...SENSES, 'facing', 'range', 'def', 'if', 'elif', 'else', 'for', 'while', 'in', 'not', 'and', 'or', 'True', 'False',
