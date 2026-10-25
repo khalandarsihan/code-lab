@@ -540,7 +540,8 @@
   "runtime": {
     "python": "Python",
     "web": "HTML & CSS",
-    "sql": "SQL"
+    "sql": "SQL",
+    "activity": "Activities"
   },
   "status": {
     "completed": "Completed",
@@ -783,5 +784,206 @@
     "codeReadOnly": "{{label}} code, read only",
     "studentCount_one": "{{count}} student",
     "studentCount_other": "{{count}} students"
+  },
+  "tasks": {
+    "workspace": "Activity",
+    "reset": "Start again",
+    "resetDone": "Your answer was cleared.",
+    "unknownType": "This kind of activity ({{type}}) is not available in this version.",
+    "common": {
+      "correct": "right",
+      "notYet": "not yet"
+    },
+    "result": {
+      "passed": "Well done! That is right.",
+      "notYet": "Not quite yet. Read the feedback and try again.",
+      "score": "Score: {{percent}}%",
+      "label": "Your answer",
+      "checkFailed": "Could not check this activity right now. Please try again.",
+      "needsMarker": "Checking this kind of activity needs the marking service, which is not set up on this site. Ask your teacher.",
+      "unfinished": "Keep going. You have not reached the end yet."
+    },
+    "mcq": {
+      "chooseOne": "Choose one answer.",
+      "chooseMany": "Choose all the answers that are right.",
+      "chosen": "Chose {{option}}.",
+      "ticked": "Ticked {{option}}.",
+      "unticked": "Unticked {{option}}.",
+      "explanation": "Why:"
+    },
+    "match": {
+      "howTo": "Choose an item in the first list, then choose its match in the second list. You can also drag an item from the second list onto one in the first list.",
+      "leftList": "First list: items to match",
+      "rightList": "Second list: choices",
+      "empty": "(not matched yet)",
+      "chosenLeft": "Chose {{left}}. Now choose its match in the second list.",
+      "cancelled": "Choice cancelled.",
+      "chooseLeftFirst": "Choose an item in the first list first.",
+      "paired": "Matched {{left}} with {{right}}.",
+      "unpaired": "Removed the match for {{left}}.",
+      "remove": "Remove the match {{left}} with {{right}}",
+      "usedItem": "{{right}} (already matched with {{left}})"
+    },
+    "sort": {
+      "howToOrder": "Put the items in the right order. Use the up and down buttons, or drag an item.",
+      "moveUp": "Move {{item}} up",
+      "moveDown": "Move {{item}} down",
+      "moved": "{{item}} is now number {{position}} of {{total}}.",
+      "howToBuckets": "Choose an item, then press the button of the box it belongs in. You can also drag items.",
+      "pile": "Items to sort",
+      "pileEmpty": "All items are placed.",
+      "putChosen": "Put the chosen item here",
+      "putHere": "Put the chosen item in {{bucket}}",
+      "chosenItem": "Chose {{item}}. Now choose a box.",
+      "cancelled": "Choice cancelled.",
+      "placed": "Put {{item}} in {{bucket}}.",
+      "backToPile": "Put {{item}} back with the items to sort.",
+      "takeBack": "Take {{item}} out of its box"
+    },
+    "hotspot": {
+      "howTo": "This is a pretend message made up for practice. Press each part that is a warning sign. Press it again to take the mark off.",
+      "pretend": "Pretend example - not real",
+      "kind": {
+        "email": "Pretend email",
+        "sms": "Pretend text message",
+        "chat": "Pretend chat message",
+        "web": "Pretend web page"
+      },
+      "part": {
+        "from": "From",
+        "sender": "From",
+        "subject": "Subject",
+        "address": "Address"
+      },
+      "marked": "Marked: {{text}}.",
+      "unmarked": "Mark removed: {{text}}.",
+      "whyTitle": "Why?",
+      "looksFine": "This part is fine. {{reason}}",
+      "noReason": "It is not a warning sign.",
+      "missed_one": "There is still {{count}} warning sign you have not found.",
+      "missed_other": "There are still {{count}} warning signs you have not found."
+    },
+    "scenario": {
+      "youChose": "You chose:",
+      "safeChoice": "A safe choice",
+      "unsafeChoice": "A risky choice",
+      "endSafe": "This is a safe ending. Well done!",
+      "endUnsafe": "This ending was not safe. You can start again and try a different choice.",
+      "restart": "Start the story again",
+      "restarted": "The story starts again.",
+      "whatNext": "What do you do?"
+    },
+    "typing": {
+      "howTo": "Type the text below exactly. You need at least {{accuracy}}% correct.",
+      "speedGoal": "Aim for {{wpm}} words a minute or more.",
+      "passage": "Text to type",
+      "yourTyping": "Type here",
+      "mistakes_one": "{{count}} mistake so far",
+      "mistakes_other": "{{count}} mistakes so far",
+      "progress": "{{done}} of {{total}} characters",
+      "noPaste": "Pasting is switched off here. Please type the text yourself.",
+      "finishedTyping": "You reached the end of the text. Press Check.",
+      "restart": "Start again",
+      "restarted": "Typing cleared. You can start again.",
+      "result": "Accuracy {{accuracy}}%, speed {{wpm}} words a minute.",
+      "notFinished": "You have not typed the whole text yet."
+    },
+    "files": {
+      "toolbar": "File actions",
+      "folders": "Files and folders",
+      "root": "My Files",
+      "emptyRoot": "There is nothing here.",
+      "newFolder": "New folder",
+      "rename": "Rename",
+      "cutButton": "Cut",
+      "paste": "Paste",
+      "delete": "Delete",
+      "restore": "Restore",
+      "restoreItem": "Restore {{name}}",
+      "bin": "Recycle bin",
+      "binEmpty": "The recycle bin is empty.",
+      "ok": "OK",
+      "cancel": "Cancel",
+      "keys": "Keyboard: arrow keys move, Right and Left open and close folders, F2 renames, Delete deletes, Ctrl+X cuts, Ctrl+V pastes. You can also drag.",
+      "newFolderIn": "Name of the new folder in {{folder}}",
+      "renameLabel": "New name for {{name}}",
+      "folderWord": "folder",
+      "fileWord": "file",
+      "cutWord": "cut",
+      "created": "Created the folder {{name}} in {{folder}}.",
+      "renamed": "Renamed {{from}} to {{to}}.",
+      "moved": "Moved {{name}} into {{folder}}.",
+      "deleted": "Moved {{name}} to the recycle bin.",
+      "restored": "Restored {{name}}.",
+      "cut": "Cut {{name}}. Choose a folder and press Paste.",
+      "nothingCut": "Nothing is cut yet. Choose an item and press Cut first.",
+      "goals": "What you need to do",
+      "error": {
+        "name-empty": "Type a name first.",
+        "name-invalid": "That name cannot be used. Do not use / \\ : * ? \" < > | and keep it short.",
+        "name-exists": "Something with that name is already there.",
+        "not-found": "That place or item could not be found.",
+        "into-itself": "A folder cannot go inside itself.",
+        "same-place": "It is already in that folder.",
+        "too-many": "There are too many items.",
+        "too-deep": "The folders are nested too deeply.",
+        "bad-action": "That did not work."
+      }
+    },
+    "sheet": {
+      "title": "Spreadsheet",
+      "keys": "Keyboard: arrow keys move, type or press Enter to edit, Enter saves, Escape cancels, Delete clears. Hold Shift with the arrows to select a range. Formulas start with =, for example =SUM(B2:B5).",
+      "formulaBar": "Contents of cell {{cell}}",
+      "empty": "empty",
+      "locked": "locked",
+      "formula": "formula",
+      "lockedCell": "Cell {{cell}} is locked and cannot be changed.",
+      "entered": "Cell {{cell}} now shows {{value}}.",
+      "chartTitle": "Bar chart",
+      "chartRange": "Range to chart",
+      "useSelection": "Use the selection ({{range}})",
+      "showChart": "Show chart",
+      "chartShown": "Chart of {{range}} shown.",
+      "chartOf": "Bar chart of {{range}}",
+      "badRange": "Type a range inside the sheet, such as B2:B5 (rows 1 to {{rows}}, columns A to {{cols}}).",
+      "noNumbers": "There are no numbers in that range.",
+      "goals": "What you need to do"
+    },
+    "blanks": {
+      "blankN": "Blank {{number}}",
+      "choose": "Choose..."
+    },
+    "view": {
+      "none": "No answer.",
+      "chosen": "chosen",
+      "nothing": "nothing",
+      "unplaced": "Not placed",
+      "chose": "chose:",
+      "theEnd": "the end",
+      "typingStats": "Accuracy {{accuracy}}%, speed {{wpm}} words a minute, {{seconds}} seconds.",
+      "created": "Created the folder {{name}} in {{folder}}",
+      "renamedFrom": "Renamed",
+      "movedItem": "Moved",
+      "deletedItem": "Deleted",
+      "restoredItem": "Restored",
+      "chartOf": "Bar chart of {{range}}"
+    },
+    "test": {
+      "checkingNote": "Checking is not allowed in this test.",
+      "check": "Check my answer",
+      "typeBadge": "Activity"
+    },
+    "putInWorkspace": "Show it in the activity",
+    "type": {
+      "mcq": "Quiz question",
+      "match": "Matching",
+      "sort": "Sorting",
+      "hotspot": "Spot the warning signs",
+      "scenario": "Story",
+      "typing": "Typing",
+      "fileexplorer": "Files and folders",
+      "spreadsheet": "Spreadsheet",
+      "fillblanks": "Fill in the blanks"
+    }
   }
 }

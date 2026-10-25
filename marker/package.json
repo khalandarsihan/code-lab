@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node src/server.mjs",
-    "test": "node --test --test-timeout=240000 \"test/*.test.mjs\"",
+    "test": "node --test --test-concurrency=1 --test-timeout=240000 \"test/*.test.mjs\"",
     "verify-lessons": "node scripts/verify-lessons.mjs"
   },
   "dependencies": {

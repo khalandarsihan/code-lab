@@ -6,6 +6,7 @@ from frappe import _
 from codelab import heatmap
 from codelab.exceptions import InvalidAttempt
 from codelab.guards import require_teacher, text_arg
+from codelab.lessons import task_view_fields
 from codelab.permissions import is_admin
 from codelab.translations_util import pick
 
@@ -175,4 +176,5 @@ def get_heatmap_cell(class_name, student, lesson, task_id):
 		"first_passed_on": str(progress.first_passed_on) if progress and progress.first_passed_on else None,
 		"latest_code": frappe.db.get_value("Lab Task Attempt", latest.name, "code") if latest else None,
 		"latest_attempt_on": str(latest.attempted_on) if latest else None,
+		**task_view_fields(lesson, task_id),  # an activity: its type and public spec, to show the answer in words
 	}

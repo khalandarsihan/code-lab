@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { secretTexts } from '../src/tasks/checkers/index.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const lessonDir = join(root, 'src', 'lessons')
@@ -25,6 +26,11 @@ const prints = []
 for (const f of readdirSync(lessonDir).filter((f) => f.endsWith('.json'))) {
   const lesson = JSON.parse(readFileSync(join(lessonDir, f), 'utf8'))
   for (const task of lesson.tasks) {
+    if (task.type && task.type !== 'code') {
+      // An activity: its reasons, explanations, feedback, goals and typed answers must not be in the browser build either.
+      for (const text of secretTexts(task.type, task.spec)) if (typeof text === 'string' && text.length >= 10) prints.push({ where: `${lesson.id}/${task.id}`, line: text })
+      continue
+    }
     const parts = typeof task.solution === 'string' ? [task.solution] : Object.values(task.solution)
     for (const part of parts) {
       const line = part.split('\n').map((l) => l.trim()).sort((a, b) => b.length - a.length)[0]

@@ -4,6 +4,7 @@ Guests get HTTP 401, logged-in users without a Code Lab role get 403. Lesson tas
 WITHOUT their `solution`; the only way to read one is `reveal_solution`, after an attempt.
 """
 
+import json
 from datetime import timedelta
 
 import frappe
@@ -15,6 +16,7 @@ from codelab.assess.student import student_tests
 from codelab.constants import (
 	DEFAULT_ATTEMPT_RATE_LIMIT,
 	DEFAULT_ATTEMPT_RATE_WINDOW_SECONDS,
+	MAX_ACTIVITY_ANSWER_CHARS,
 	MAX_CODE_CHARS,
 	MAX_TIME_SPENT_SECONDS,
 )
@@ -23,8 +25,9 @@ from codelab.guards import int_arg as _int
 from codelab.guards import require_user as _require_user
 from codelab.guards import text_arg as _text
 from codelab.install import STUDENT_ROLE, TEACHER_ROLE
-from codelab.lessons import decode_code, loads, split_skills, sql_replay
+from codelab.lessons import decode_code, decode_solution, loads, split_skills, sql_replay, task_view_fields
 from codelab.permissions import ADMIN_ROLE, is_admin, is_teacher, student_ids_taught_by
+from codelab.taskspec import is_activity, public_spec
 from codelab.translations_util import has_translation, pick, request_language
 
 
@@ -212,6 +215,7 @@ def list_lessons(track=None):
 @frappe.whitelist(allow_guest=True)
 def get_lesson(lesson_id):
 	"""One published lesson in the lesson JSON shape, with tests but WITHOUT task solutions.
+	Activities (non-code tasks) come with their type and public spec only; see check_task.
 
 	SQL lessons replay earlier tasks' solutions before checking a task, so for SQL tasks that
 	change data and that this user has already completed, `replay` carries that statement.
@@ -229,7 +233,7 @@ def get_lesson(lesson_id):
 	rows = frappe.get_all(
 		"Lab Task",
 		filters={"parent": lesson_id, "parenttype": "Lab Lesson", "parentfield": "tasks"},
-		fields=["name", "task_id", "sequence", "instruction", "example", "hints", "starter", "tests", "skills", "translations"],
+		fields=["name", "task_id", "sequence", "instruction", "example", "hints", "starter", "tests", "skills", "translations", "task_type", "spec"],
 		order_by="sequence asc, idx asc",
 	)
 
@@ -251,6 +255,12 @@ def get_lesson(lesson_id):
 			"hints": pick(row.translations, "hints", loads(row.hints, [])),
 			"tests": loads(row.tests, []),
 		}
+		if is_activity(row.task_type):
+			# An activity: its type and the PUBLIC spec. Correct answers, reasons, safe tags and goals are never sent;
+			# the answer is checked on the server (check_task).
+			task["type"] = row.task_type
+			task["spec"] = public_spec(row.task_type, loads(row.spec, {}))
+			task["tests"] = []
 		if request_language():
 			# English-only text is flagged so the app can say so.
 			task["translated"] = has_translation(row.translations, "instruction")
@@ -343,9 +353,12 @@ def save_attempt(lesson_id, task_id, code, tests_passed, tests_total, hints_used
 		client_id = _text(client_id, "client_id", 64)
 
 	_published_lesson(lesson_id)
-	task = _task_row(lesson_id, task_id, ["name", "tests", "hints"])
-	actual_total = len(loads(task.tests, []))
+	task = _task_row(lesson_id, task_id, ["name", "tests", "hints", "task_type"])
+	activity = is_activity(task.task_type)
+	actual_total = 1 if activity else len(loads(task.tests, []))  # an activity counts as one check
 	actual_hints = len(loads(task.hints, []))
+	if activity:
+		_activity_answer(code)  # the answer is stored as JSON text in the code field
 
 	if tests_total != actual_total:
 		raise InvalidAttempt(_("tests_total does not match this task."))
@@ -437,6 +450,43 @@ def _attempt_result(attempt_name: str, user: str, lesson_id: str, task_id: str) 
 	return result
 
 
+def _activity_answer(answer) -> dict:
+	"""An activity answer arrives as JSON text (or an object) holding an object. Anything else is refused."""
+	if isinstance(answer, str):
+		if len(answer) > MAX_ACTIVITY_ANSWER_CHARS:
+			raise InvalidAttempt(_("The answer is too long (the limit is {0} characters).").format(MAX_ACTIVITY_ANSWER_CHARS))
+		try:
+			answer = json.loads(answer)
+		except ValueError:
+			raise InvalidAttempt(_("The answer is not in the expected format.")) from None
+	if not isinstance(answer, dict) or len(json.dumps(answer)) > MAX_ACTIVITY_ANSWER_CHARS:
+		raise InvalidAttempt(_("The answer is not in the expected format."))
+	return answer
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def check_task(lesson_id, task_id, answer):
+	"""Check an answer to an activity (quiz, match, sort, hotspot, story, typing, file explorer, spreadsheet, blanks).
+
+	The browser never has the correct answers, so the check happens here: the marker runs the same checker code the
+	local demo runs in the browser. The reply is { passed, score, details }; `details` is feedback for THIS answer
+	(for example the reasons for the warning signs the student marked), never the whole answer key.
+	Nothing is stored: pressing Check also calls save_attempt, as for code.
+	"""
+	from codelab.assess import marking, service
+
+	user = _require_user()
+	lesson_id = _text(lesson_id, "lesson_id", 140)
+	task_id = _text(task_id, "task_id", 140)
+	_published_lesson(lesson_id)
+	task = _task_row(lesson_id, task_id, ["task_type", "spec"])
+	if not is_activity(task.task_type):
+		raise InvalidAttempt(_("This task is checked in your browser."))
+	value = _activity_answer(answer)
+	service.check_save_rate(user)
+	return marking.check_activity(task.task_type, loads(task.spec, {}), value)
+
+
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def reveal_solution(lesson_id, task_id):
 	"""The solution of a task, but only once the user has attempted that task at least once."""
@@ -445,7 +495,7 @@ def reveal_solution(lesson_id, task_id):
 	task_id = _text(task_id, "task_id", 140)
 
 	lesson = _published_lesson(lesson_id)
-	task = _task_row(lesson_id, task_id, ["name", "solution"])
+	task = _task_row(lesson_id, task_id, ["name", "solution", "task_type"])
 
 	if not frappe.db.exists("Lab Task Attempt", {"student": user, "lesson": lesson_id, "task_id": task_id}):
 		frappe.throw(_("Try the task and press Check at least once before looking at the solution."), frappe.PermissionError)
@@ -455,7 +505,7 @@ def reveal_solution(lesson_id, task_id):
 		progress.solution_viewed = 1
 		progress.save(ignore_permissions=True)
 	progress.add_comment("Info", _("Solution viewed by {0}").format(user))
-	return {"solution": decode_code(lesson.runtime, task.solution), "solution_viewed": True}
+	return {"solution": decode_solution(lesson.runtime, task.task_type, task.solution), "solution_viewed": True}
 
 
 # ---------------------------------------------------------------------------
@@ -966,6 +1016,7 @@ def get_attempt_code(attempt):
 		"code": row.code or "",
 		"passed": bool(row.passed),
 		"attempted_on": str(row.attempted_on),
+		**task_view_fields(row.lesson, row.task_id),
 	}
 
 

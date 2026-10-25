@@ -11,12 +11,17 @@ import TaskPanel from './TaskPanel.jsx'
 import Workspace from './Workspace.jsx'
 import LessonPicker from './LessonPicker.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
+import { checkTaskAnswer } from '../adapters/taskAdapter.js'
+import { emptyAnswer } from '../tasks/checkers/index.js'
+import TaskWorkspace, { TaskToolbar } from '../tasks/TaskWorkspace.jsx'
 
 const LAST_KEY = 'codelab.lastLesson'
 
 // SQL keeps one editor text per task (a query is rewritten for each task); the
 // other tracks keep one program or page that grows across tasks.
 const perTaskCode = (lesson) => lesson?.runtime === 'sql'
+// A task with a `type` other than "code" is an activity (quiz, match, sort, ...) with its own workspace and checker.
+const isActivity = (task) => Boolean(task?.type) && task.type !== 'code'
 const starterCode = (lesson) =>
   perTaskCode(lesson) ? {} : typeof lesson.starter === 'string' ? lesson.starter : { html: '', css: '', js: '', ...lesson.starter }
 
@@ -32,6 +37,8 @@ function Lab() {
   const [taskIndex, setTaskIndex] = useState(0)
   const [code, setCode] = useState(null)
   const [outcomes, setOutcomes] = useState({})
+  const [answers, setAnswers] = useState({}) // activities: task id -> the answer so far
+  const [feedback, setFeedback] = useState({}) // activities: task id -> details of the last check
   const [checking, setChecking] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -73,6 +80,8 @@ function Lab() {
     let alive = true
     setCode(null)
     setOutcomes({})
+    setAnswers({})
+    setFeedback({})
     setTaskIndex(0)
     setFullscreen(false)
     positioned.current = null
@@ -102,7 +111,41 @@ function Lab() {
     return () => window.removeEventListener('keydown', onKey)
   }, [fullscreen])
 
+  const activity = isActivity(task)
+  const answer = activity ? answers[task.id] ?? emptyAnswer(task.type, task.spec) : null
+  const setAnswer = useCallback((value) => task && setAnswers((a) => ({ ...a, [task.id]: value })), [task])
+
+  // Activities: the answer is checked by the shared checker (in the browser in local mode, on the server otherwise).
+  // `override` lets a workspace check an answer it has only just produced (the story checks every choice).
+  const checkActivity = useCallback(
+    async (override) => {
+      const given = override ?? answer
+      setChecking(true)
+      try {
+        const res = await checkTaskAnswer({ lesson, task, answer: given })
+        setFeedback((f) => ({ ...f, [task.id]: res.details }))
+        if (res.details?.complete === false) return // a story that is not finished: nothing to report yet
+        setOutcomes((o) => ({ ...o, [task.id]: { results: [], taskResult: res } }))
+        if (res.passed) markPassed(task.id)
+        recordCheck({
+          lessonId: lesson.id,
+          task,
+          code: given,
+          results: [{ pass: res.passed }],
+          hintsUsed: progress?.tasks[task.id]?.hintsUsed ?? 0,
+          timeSpentSec: takeTaskSeconds(task.id),
+        }).catch(() => {})
+      } catch (e) {
+        setOutcomes((o) => ({ ...o, [task.id]: { results: [], taskError: e?.message || t('tasks.result.checkFailed') } }))
+      } finally {
+        setChecking(false)
+      }
+    },
+    [answer, lesson, task, markPassed, progress, takeTaskSeconds, t],
+  )
+
   const onCheck = useCallback(async () => {
+    if (activity) return checkActivity()
     if (!task || activeCode == null) return
     setChecking(true)
     try {
@@ -128,7 +171,7 @@ function Lab() {
     } finally {
       setChecking(false)
     }
-  }, [task, activeCode, lesson, taskIndex, runner, markPassed, progress, takeTaskSeconds])
+  }, [activity, checkActivity, task, activeCode, lesson, taskIndex, runner, markPassed, progress, takeTaskSeconds])
 
   const doReset = () => {
     setConfirmReset(false)
@@ -170,7 +213,7 @@ function Lab() {
           onRevealSolution={() => revealSolution(lesson.id, task)}
           onSolutionViewed={() => markSolutionViewed(task.id)}
           saveState={saveState}
-          onUseSolution={(solution) => setActiveCode(typeof solution === 'string' ? solution : { html: '', css: '', js: '', ...solution })}
+          onUseSolution={(solution) => (activity ? setAnswer(solution) : setActiveCode(typeof solution === 'string' ? solution : { html: '', css: '', js: '', ...solution }))}
           lessonComplete={progress.status === 'completed'}
           nextLesson={nextLesson(lesson.id)?.id ?? null}
           onBackToCourse={() => navigate(`/course/${slug}`)}
@@ -178,16 +221,40 @@ function Lab() {
           onOpenLessons={() => setPickerOpen(true)}
         />
         <div id="workspace" tabIndex={-1} className={`workspace-panel${fullscreen ? ' fullscreen' : ''}`}>
-          <Workspace
-            runtime={lesson.runtime}
-            code={activeCode}
-            onCodeChange={setActiveCode}
-            lesson={lesson}
-            runner={runner}
-            fullscreen={fullscreen}
-            onToggleFullscreen={() => setFullscreen((f) => !f)}
-            onReset={() => setConfirmReset(true)}
-          />
+          {activity ? (
+            <TaskWorkspace
+              key={task.id}
+              type={task.type}
+              spec={task.spec}
+              answer={answer}
+              onChange={setAnswer}
+              feedback={feedback[task.id]}
+              onCheck={checkActivity}
+              checking={checking}
+              toolbar={
+                <TaskToolbar
+                  fullscreen={fullscreen}
+                  onToggleFullscreen={() => setFullscreen((f) => !f)}
+                  onReset={() => {
+                    setAnswer(emptyAnswer(task.type, task.spec))
+                    setFeedback((f) => ({ ...f, [task.id]: undefined }))
+                    setOutcomes((o) => ({ ...o, [task.id]: undefined }))
+                  }}
+                />
+              }
+            />
+          ) : (
+            <Workspace
+              runtime={lesson.runtime}
+              code={activeCode}
+              onCodeChange={setActiveCode}
+              lesson={lesson}
+              runner={runner}
+              fullscreen={fullscreen}
+              onToggleFullscreen={() => setFullscreen((f) => !f)}
+              onReset={() => setConfirmReset(true)}
+            />
+          )}
         </div>
       </main>
       {pickerOpen && (

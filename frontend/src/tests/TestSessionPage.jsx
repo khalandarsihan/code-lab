@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, Flag, Send } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
-import { decodeAnswer, encodeAnswer, isMcq, summarise } from '../assessment/answers.js'
+import { decodeAnswer, encodeAnswer, isMcq, isTask, summarise } from '../assessment/answers.js'
 import { createAnswerQueue } from '../assessment/answerQueue.js'
 import { formatClock } from '../assessment/countdown.js'
 import { createDeadlineWatcher } from '../assessment/deadline.js'
@@ -22,6 +22,7 @@ import Countdown from './Countdown.jsx'
 import McqQuestion from './McqQuestion.jsx'
 import Navigator from './Navigator.jsx'
 import SubmitDialog from './SubmitDialog.jsx'
+import TaskQuestion from './TaskQuestion.jsx'
 import './tests.css'
 
 const flagKey = (attempt) => `codelab.testFlags.${attempt}`
@@ -235,6 +236,14 @@ export default function TestSessionPage() {
           </div>
           {isMcq(current) ? (
             <McqQuestion item={current} value={values[current.id] ?? ''} onChange={(v) => onChange(current, v)} />
+          ) : isTask(current) ? (
+            <TaskQuestion
+              item={current}
+              value={values[current.id]}
+              onChange={(v) => onChange(current, v)}
+              allowCheck={session.allowCheck}
+              allowHints={session.allowHints}
+            />
           ) : (
             <CodeQuestion
               item={current}

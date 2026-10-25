@@ -12,9 +12,10 @@ from frappe import _
 from frappe.utils import get_datetime
 
 from codelab.assess import clock, rules
-from codelab.constants import DEFAULT_ANSWER_SAVE_LIMIT, MAX_CODE_CHARS
+from codelab.constants import DEFAULT_ANSWER_SAVE_LIMIT, MAX_ACTIVITY_ANSWER_CHARS, MAX_CODE_CHARS
 from codelab.exceptions import AlreadyAttempted, DeadlinePassed, InvalidAttempt, TestClosed, TestNotOpen
 from codelab.lessons import loads
+from codelab.taskspec import is_activity
 
 
 # ---------------------------------------------------------------------------
@@ -250,6 +251,7 @@ def save_answer(student: str, attempt_name, item_name, answer) -> dict:
 	text = clean_answer(item, answer)
 	if item.item_type == rules.ITEM_CODE:
 		check_web_answer(item, text)
+		check_activity_answer(item, text)
 
 	row = frappe.db.get_value(
 		"Lab Test Answer",
@@ -284,6 +286,29 @@ def check_web_answer(item: frappe._dict, text: str) -> None:
 	except ValueError:
 		value = None
 	if not isinstance(value, dict) or not all(isinstance(v, str) for v in value.values()):
+		raise InvalidAttempt(_("The answer is not in the expected format."))
+
+
+def task_type_of(item) -> str | None:
+	"""The type of the lesson task a code item points at ("code", or an activity type)."""
+	if not item.lesson or not item.task_id:
+		return None
+	return frappe.db.get_value(
+		"Lab Task", {"parent": item.lesson, "parenttype": "Lab Lesson", "parentfield": "tasks", "task_id": item.task_id}, "task_type"
+	)
+
+
+def check_activity_answer(item: frappe._dict, text: str) -> None:
+	"""An activity answer is JSON text holding an object (see the README, "Task types"); refuse anything else."""
+	if not text or not is_activity(task_type_of(item)):
+		return
+	if len(text) > MAX_ACTIVITY_ANSWER_CHARS:
+		raise InvalidAttempt(_("The answer is too long (the limit is {0} characters).").format(MAX_ACTIVITY_ANSWER_CHARS))
+	try:
+		value = json.loads(text)
+	except ValueError:
+		value = None
+	if not isinstance(value, dict):
 		raise InvalidAttempt(_("The answer is not in the expected format."))
 
 

@@ -40,6 +40,7 @@ sequenceDiagram
 { "runtime": "python", "code": "print(1)", "tests": [ { "label": "Prints one", "stdoutEquals": "1" } ] }
 { "runtime": "sql", "database": "school", "prior": ["INSERT ..."], "code": "SELECT ...", "tests": [ ... ] }
 { "runtime": "web", "code": { "html": "<h1>Hi</h1>", "css": "", "js": "" }, "tests": [ ... ] }
+{ "runtime": "task", "taskType": "mcq", "spec": { ...with the correct answers... }, "answer": { "selected": [1] } }
 ```
 
 Reply `200`: `{ "ok": true, "results": [ { "label": "...", "pass": true } ], "run_error": null, "duration_ms": 4100 }`.
@@ -48,7 +49,10 @@ If the student's code was **stopped** (ran too long, used too much memory, print
 answer is a normal failed answer: every test `pass: false`, `run_error` says why and `contained` is `timeout`, `memory`,
 `output` or `crash`.
 Other replies: `400` bad request, `401` wrong or missing secret, `413` too large, `503` busy (queue full; Frappe retries),
-`502` the checker itself failed. `GET /healthz` answers `{ "ok": true }` without a secret and says nothing else.
+`502` the checker itself failed. A `"task"` job (a non-code activity: quiz, match, sort, hotspot, story, typing, file explorer,
+spreadsheet, blanks) runs no student code: the answer is plain JSON checked by the browser's own `frontend/src/tasks/checkers/`
+(copied into the image as `/app/tasks`, `MARKER_TASKS_DIR`). Its reply adds `"task": { "passed", "score", "details" }`, where `details`
+holds only feedback that is safe to show after answering. `GET /healthz` answers `{ "ok": true }` without a secret and says nothing else.
 
 ## Settings (environment variables)
 

@@ -45,7 +45,7 @@ for (const lesson of toTest) {
       await expect(page.locator('.results-pass')).toBeVisible({ timeout: 30_000 })
       await expect(page.locator('.results li.fail')).toHaveCount(0)
 
-      if (i < lesson.tasks.length - 1) await page.getByRole('button', { name: 'Next →' }).click()
+      if (i < lesson.tasks.length - 1) await page.getByRole('button', { name: /^Next/ }).click()
     }
     await expect(page.getByText('Lesson complete!')).toBeVisible()
     expect(errors).toEqual([])

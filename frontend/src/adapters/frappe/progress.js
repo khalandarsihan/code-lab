@@ -107,12 +107,13 @@ export async function recordCheck({ lessonId, task, code, results, hintsUsed, ti
   start()
   const { user } = await getSession()
   currentUser = user
+  const activity = Boolean(task.type) && task.type !== 'code' // an activity counts as one check
   const payload = {
     lesson_id: lessonId,
     task_id: task.id,
     code: typeof code === 'string' ? code : JSON.stringify(code),
     tests_passed: results.filter((r) => r.pass).length,
-    tests_total: task.tests.length,
+    tests_total: activity ? 1 : task.tests.length,
     hints_used: Math.min(hintsUsed ?? 0, task.hints?.length ?? 0),
     time_spent_seconds: Math.min(Math.max(0, Math.round(timeSpentSec ?? 0)), MAX_TASK_SECONDS),
     client_id: newId(),

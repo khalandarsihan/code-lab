@@ -1,0 +1,79 @@
+"""public_spec: nothing secret leaves the server, and the Python version agrees with the JavaScript checkers.
+
+Plain unittest (no Frappe needed): python -m unittest codelab.tests.test_taskspec
+"""
+
+import json
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+
+from codelab.taskspec import TASK_TYPES, is_activity, normalize_passage, public_spec
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "frontend" / "scripts" / "dump-public-specs.mjs"
+
+
+def js_specs():
+	node = shutil.which("node")
+	if not node or not SCRIPT.exists():
+		return None
+	out = subprocess.run([node, str(SCRIPT)], capture_output=True, text=True, check=True, cwd=ROOT / "frontend")
+	return json.loads(out.stdout)
+
+
+class TestPublicSpec(unittest.TestCase):
+	def test_is_activity(self):
+		self.assertFalse(is_activity(None))
+		self.assertFalse(is_activity(""))
+		self.assertFalse(is_activity("code"))
+		for t in TASK_TYPES:
+			self.assertTrue(is_activity(t))
+
+	def test_unknown_type_and_bad_spec(self):
+		with self.assertRaises(ValueError):
+			public_spec("nope", {})
+		with self.assertRaises(ValueError):
+			public_spec("mcq", [])
+
+	def test_mcq_hides_the_answer_and_the_explanation(self):
+		spec = {"question": "q", "options": ["a", "b", "c"], "correct": [1], "explanation": "because b"}
+		pub = public_spec("mcq", spec)
+		self.assertEqual(pub, {"question": "q", "options": ["a", "b", "c"], "multiple": False, "shuffle": True})
+		self.assertNotIn("because", json.dumps(pub))
+
+	def test_scenario_has_no_safe_tags_feedback_or_kind_of_ending(self):
+		spec = {
+			"start": "n1",
+			"nodes": {
+				"n1": {"text": "t", "choices": [{"label": "x", "next": "n2", "feedback": "secret one", "safe": True}, {"label": "y", "next": "n3", "feedback": "secret two", "safe": False}]},
+				"n2": {"text": "ok", "end": "safe"},
+				"n3": {"text": "no", "end": "unsafe"},
+			},
+		}
+		text = json.dumps(public_spec("scenario", spec))
+		for secret in ("secret", "safe", "unsafe", "feedback"):
+			self.assertNotIn(secret, text)
+		self.assertIn('"end": true', text)
+
+	def test_hotspot_has_no_reasons_or_flags(self):
+		spec = {"kind": "email", "segments": [{"id": "a", "text": "x", "suspicious": True, "reason": "why a"}, {"id": "b", "text": "y", "suspicious": False}, {"id": "c", "text": "z", "part": "body", "suspicious": False}]}
+		text = json.dumps(public_spec("hotspot", spec))
+		self.assertNotIn("why a", text)
+		self.assertNotIn("suspicious", text)
+
+	def test_passage_is_normalised_like_the_checker(self):
+		self.assertEqual(normalize_passage("a\r\nb\rc"), "a\nb\nc")
+
+	def test_python_and_javascript_agree_on_every_lesson_and_example(self):
+		specs = js_specs()
+		if specs is None:
+			self.skipTest("node is not available")
+		self.assertGreaterEqual({s["type"] for s in specs}, set(TASK_TYPES))
+		for entry in specs:
+			self.assertEqual(public_spec(entry["type"], entry["spec"]), entry["public"], entry["where"])
+
+
+if __name__ == "__main__":
+	unittest.main()

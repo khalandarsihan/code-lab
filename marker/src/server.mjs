@@ -19,16 +19,18 @@ const MESSAGES = {
 /** Turn a sandbox outcome into the response body. Student-caused failures are a normal, failed answer. */
 export function toResponse(job, outcome) {
   if (outcome.kind === 'ok') {
-    const { results, runError } = outcome.result
-    return { status: 200, body: { ok: true, results, run_error: runError ?? null, duration_ms: outcome.durationMs } }
+    const { results, runError, task } = outcome.result
+    return { status: 200, body: { ok: true, results, run_error: runError ?? null, ...(task ? { task } : {}), duration_ms: outcome.durationMs } }
   }
   if (MESSAGES[outcome.kind]) {
     // Contained: the answer fails every test, and the service carries on.
+    const task = job.runtime === 'task' ? { passed: false, score: 0, details: { contained: outcome.kind } } : undefined
     return {
       status: 200,
       body: {
         ok: true,
-        results: job.tests.map((t) => ({ label: String(t.label), pass: false })),
+        ...(task ? { task } : {}),
+        results: (job.tests ?? [{ label: 'Task' }]).map((t) => ({ label: String(t.label), pass: false })),
         run_error: MESSAGES[outcome.kind],
         contained: outcome.kind,
         duration_ms: outcome.durationMs,

@@ -25,6 +25,7 @@ export function nodeArgs(cfg) {
     `--allow-fs-read=${MARKER_ROOT}`,
     `--allow-fs-read=${cfg.checkersDir}`,
     `--allow-fs-read=${cfg.databasesDir}`,
+    `--allow-fs-read=${cfg.tasksDir}`,
     // No --allow-fs-write, --allow-child-process, --allow-worker, --allow-addons or --allow-wasi: all denied.
     `--max-old-space-size=${cfg.heapMb}`,
     '--disable-proto=delete',
@@ -129,6 +130,7 @@ function childConfig(cfg) {
   return {
     checkersDir: cfg.checkersDir,
     databasesDir: cfg.databasesDir,
+    tasksDir: cfg.tasksDir,
     maxOutputChars: cfg.maxOutputChars,
   }
 }

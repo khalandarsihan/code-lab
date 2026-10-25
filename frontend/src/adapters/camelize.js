@@ -7,7 +7,7 @@ export function camelize(value) {
   if (Array.isArray(value)) return value.map(camelize)
   if (value && typeof value === 'object') {
     return Object.fromEntries(
-      Object.entries(value).map(([k, v]) => [camel(k), k === 'status' && typeof v === 'string' ? STATUS[v] ?? v : camelize(v)]),
+      Object.entries(value).map(([k, v]) => [camel(k), k === 'status' && typeof v === 'string' ? STATUS[v] ?? v : k === 'spec' ? v : camelize(v)]),
     )
   }
   return value

@@ -130,8 +130,15 @@ function CodeResult({ item }) {
       <ItemHead item={item} />
       <p className="muted">{item.lessonTitle}</p>
       <div className="instruction"><Markup text={item.instruction} /></div>
-      {item.answer ? <CodeView runtime={item.runtime} code={item.answer} /> : <p className="muted">{t('tests.result.noAnswer')}</p>}
-      {fb?.tests?.length > 0 && (
+      {item.answer ? <CodeView runtime={item.runtime} code={item.answer} taskType={item.taskType} spec={item.spec} /> : <p className="muted">{t('tests.result.noAnswer')}</p>}
+      {item.taskType && fb?.tests?.length > 0 && (
+        <p className={fb.tests[0].pass ? 'pass' : 'fail'}>
+          <span aria-hidden="true">{fb.tests[0].pass ? '✓' : '✗'}</span>{' '}
+          <span className="sr-only">{fb.tests[0].pass ? t('tests.session.passed') : t('tests.session.notYet')}</span>
+          {fb.tests[0].pass ? t('tasks.result.passed') : t('tasks.result.notYet')}
+        </p>
+      )}
+      {!item.taskType && fb?.tests?.length > 0 && (
         <ul className="result-checks" aria-label={t('tests.result.checks')}>
           {fb.tests.map((c, i) => (
             <li key={i} className={c.pass ? 'pass' : 'fail'}>

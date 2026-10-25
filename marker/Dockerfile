@@ -16,10 +16,12 @@ COPY marker/src ./src
 # The SAME checker files the browser uses (one source of truth) and the lesson databases.
 COPY frontend/src/runners/pythonEngine.js frontend/src/runners/sqlEngine.js frontend/src/runners/sqlCompare.js \
      frontend/src/runners/webDocument.js frontend/src/runners/webChecksCore.js /app/checkers/
+COPY frontend/src/tasks/checkers /app/tasks
 COPY frontend/src/databases /app/databases
 ENV NODE_ENV=production \
     MARKER_CHECKERS_DIR=/app/checkers \
     MARKER_DATABASES_DIR=/app/databases \
+    MARKER_TASKS_DIR=/app/tasks \
     MARKER_HOST=0.0.0.0 \
     MARKER_PORT=8710
 # Files are root-owned and read-only for the marker user: the service cannot change its own code.

@@ -9,7 +9,10 @@ MAX_TIME_SPENT_SECONDS = 4 * 60 * 60
 DEFAULT_ATTEMPT_RATE_LIMIT = 30
 DEFAULT_ATTEMPT_RATE_WINDOW_SECONDS = 60
 
-RUNTIMES = ("python", "web", "sql")
+# "activity" lessons hold non-code tasks only (quiz, match, sort, ...); see codelab/taskspec.py
+RUNTIMES = ("python", "web", "sql", "activity")
+# An activity answer is stored as JSON text; this is the longest one accepted (a spreadsheet or file explorer answer is a few KB).
+MAX_ACTIVITY_ANSWER_CHARS = 20_000
 
 # Course look. The React app maps these names to its own icons and colours, so the lists are fixed:
 # a Lab Course can only pick from them (the DocType Select options must stay in step, a test checks it).

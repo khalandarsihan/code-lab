@@ -271,6 +271,7 @@ function ItemsStep({ form, set, errors, locked }) {
                 </div>
                 {errors[`marks${n}`] && <span className="field-error" role="alert">{t('teacherTests.error.marks')}</span>}
                 {item.itemType === ITEM_MCQ && <McqEditor item={item} n={n} errors={errors} locked={locked} onChange={(patch) => update(item.key, patch)} />}
+                {item.itemType === ITEM_CODE && item.taskType && <p><Badge tone="primary">{t(`tasks.type.${item.taskType}`, { defaultValue: item.taskType })}</Badge></p>}
                 {item.itemType === ITEM_CODE && item.instruction && <p className="muted"><Markup text={item.instruction} /></p>}
                 {errors[`task${n}`] && <span className="field-error" role="alert">{t('teacherTests.error.task')}</span>}
               </li>
@@ -291,7 +292,7 @@ function ItemsStep({ form, set, errors, locked }) {
             <Button variant="primary" disabled={locked} iconStart={<Plus size={16} aria-hidden="true" />} onClick={() => set({ items: [...form.items, emptyMcq()] })}>{t('teacherTests.builder.addMcq')}</Button>
           </div>
         )}
-        {tab === 'tasks' && <CourseBrowser added={added} disabled={locked} onAdd={(lesson, task) => set({ items: [...form.items, codeItem(lesson.id, task.taskId, { lessonTitle: lesson.title, instruction: task.instruction, solution: task.solution, runtime: lesson.runtime })] })} />}
+        {tab === 'tasks' && <CourseBrowser added={added} disabled={locked} onAdd={(lesson, task) => set({ items: [...form.items, codeItem(lesson.id, task.taskId, { lessonTitle: lesson.title, instruction: task.instruction, solution: task.solution, runtime: lesson.runtime, taskType: task.taskType !== 'code' ? task.taskType : undefined, spec: task.spec })] })} />}
       </section>
     </div>
   )
@@ -350,7 +351,7 @@ function CourseBrowser({ added, onAdd, disabled }) {
               return (
                 <div key={key} className="browser-task">
                   <div className="browser-task-head">
-                    <strong>{t('teacherTests.builder.taskN', { number: formatNumber(task.sequence) })}</strong>
+                    <strong>{t('teacherTests.builder.taskN', { number: formatNumber(task.sequence) })}</strong>{task.taskType !== 'code' && <Badge tone="primary">{t(`tasks.type.${task.taskType}`, { defaultValue: task.taskType })}</Badge>}
                     <Button size="sm" variant="primary" disabled={disabled || added.has(key)} iconStart={<Plus size={14} aria-hidden="true" />} onClick={() => onAdd(lesson, task)}>
                       {added.has(key) ? t('teacherTests.builder.added') : t('teacherTests.builder.add')}
                     </Button>
@@ -358,7 +359,7 @@ function CourseBrowser({ added, onAdd, disabled }) {
                   <Markup text={task.instruction} />
                   <details className="browser-solution">
                     <summary>{t('teacherTests.builder.showSolution')}</summary>
-                    <CodeView runtime={lesson.runtime} code={typeof task.solution === 'string' ? task.solution : JSON.stringify(task.solution)} />
+                    <CodeView runtime={lesson.runtime} code={typeof task.solution === 'string' ? task.solution : JSON.stringify(task.solution)} taskType={task.taskType !== 'code' ? task.taskType : undefined} spec={task.spec} />
                   </details>
                 </div>
               )

@@ -7,12 +7,14 @@
  "field_order": [
   "task_id",
   "sequence",
+  "task_type",
   "instruction",
   "example",
   "hints",
   "starter",
   "solution",
   "tests",
+  "spec",
   "skills",
   "translations"
  ],
@@ -30,6 +32,15 @@
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Sequence"
+  },
+  {
+   "default": "code",
+   "description": "code = a program the student writes. Any other type is an activity (quiz, match, sort, ...) described by its spec.",
+   "fieldname": "task_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Task Type",
+   "options": "code\nmcq\nmatch\nsort\nhotspot\nscenario\ntyping\nfileexplorer\nspreadsheet\nfillblanks"
   },
   {
    "fieldname": "instruction",
@@ -58,19 +69,27 @@
    "label": "Starter"
   },
   {
-   "description": "Never sent to students except through reveal_solution.",
+   "description": "Never sent to students except through reveal_solution. For an activity: the canonical answer as JSON.",
    "fieldname": "solution",
    "fieldtype": "Code",
    "label": "Solution",
    "permlevel": 1
   },
   {
-   "description": "JSON list of test objects (see the README test schema).",
+   "description": "Code tasks: JSON list of test objects (see the README test schema). Activities: leave empty.",
    "fieldname": "tests",
    "fieldtype": "Code",
    "label": "Tests",
    "options": "JSON",
-   "reqd": 1
+   "reqd": 0
+  },
+  {
+   "description": "Activities only: the JSON spec, WITH the correct answers. Students receive only the public part (codelab.taskspec.public_spec).",
+   "fieldname": "spec",
+   "fieldtype": "Code",
+   "label": "Spec",
+   "options": "JSON",
+   "permlevel": 1
   },
   {
    "description": "Comma-separated skill tags.",

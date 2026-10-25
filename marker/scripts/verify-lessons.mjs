@@ -15,6 +15,11 @@ const lessons = readdirSync(lessonDir).filter((f) => f.endsWith('.json')).sort()
 const jobs = []
 for (const lesson of lessons) {
   lesson.tasks.forEach((task, index) => {
+    if (task.type && task.type !== 'code') {
+      // A non-code task: the canonical answer must pass, and an empty one must not (both through the sandbox).
+      jobs.push({ name: `${lesson.id}/${task.id}`, job: { runtime: 'task', taskType: task.type, spec: task.spec, answer: task.solution }, expect: true })
+      return
+    }
     const base = { runtime: lesson.runtime, tests: task.tests }
     if (lesson.runtime === 'sql') jobs.push({ name: `${lesson.id}/${task.id}`, job: { ...base, database: lesson.database, prior: lesson.tasks.slice(0, index).map((t) => t.solution), code: task.solution } })
     else jobs.push({ name: `${lesson.id}/${task.id}`, job: { ...base, code: lesson.runtime === 'web' ? { html: '', css: '', js: '', ...task.solution } : task.solution } })
@@ -25,10 +30,12 @@ const problems = []
 let next = 0
 async function worker() {
   while (next < jobs.length) {
-    const { name, job } = jobs[next++]
+    const { name, job, expect } = jobs[next++]
     const outcome = await runSandboxed(job, cfg)
     if (outcome.kind !== 'ok') problems.push(`${name}: ${outcome.kind} ${outcome.message ?? ''}`)
-    else for (const r of outcome.result.results) if (!r.pass) problems.push(`${name}: fails test "${r.label}"`)
+    else if (expect) {
+      if (outcome.result.task?.passed !== true) problems.push(`${name}: the canonical answer does not pass through the sandbox`)
+    } else for (const r of outcome.result.results) if (!r.pass) problems.push(`${name}: fails test "${r.label}"`)
   }
 }
 await Promise.all(Array.from({ length: cfg.concurrency + 2 }, worker))

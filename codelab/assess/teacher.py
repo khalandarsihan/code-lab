@@ -16,7 +16,7 @@ from codelab.assess import clock, rules, service
 from codelab.constants import MAX_TEST_TITLE_CHARS
 from codelab.exceptions import InvalidAttempt
 from codelab.guards import require_teacher, text_arg
-from codelab.lessons import decode_code, loads
+from codelab.lessons import decode_solution, loads, task_view_fields
 from codelab.permissions import is_admin
 from codelab.translations_util import pick
 
@@ -162,7 +162,7 @@ def _task_for_teacher(lesson: str, task_id: str) -> dict:
 	task = frappe.db.get_value(
 		"Lab Task",
 		{"parent": lesson, "parenttype": "Lab Lesson", "task_id": task_id},
-		["instruction", "solution", "example", "tests"],
+		["instruction", "solution", "example", "tests", "task_type"],
 		as_dict=True,
 	)
 	meta = frappe.db.get_value("Lab Lesson", lesson, ["title", "runtime"], as_dict=True)
@@ -173,8 +173,9 @@ def _task_for_teacher(lesson: str, task_id: str) -> dict:
 		"runtime": meta.runtime,
 		"instruction": task.instruction,
 		"example": task.example or "",
-		"solution": decode_code(meta.runtime, task.solution),
+		"solution": decode_solution(meta.runtime, task.task_type, task.solution),
 		"test_count": len(loads(task.tests, [])),
+		**task_view_fields(lesson, task_id),
 	}
 
 
@@ -669,7 +670,7 @@ def browse_course_tasks(course=None):
 			tasks = frappe.get_all(
 				"Lab Task",
 				filters={"parent": lesson.name, "parenttype": "Lab Lesson"},
-				fields=["task_id", "sequence", "instruction", "solution", "example", "tests"],
+				fields=["task_id", "sequence", "instruction", "solution", "example", "tests", "task_type"],
 				order_by="sequence asc, idx asc",
 			)
 			entries.append(
@@ -683,7 +684,9 @@ def browse_course_tasks(course=None):
 							"sequence": t.sequence,
 							"instruction": t.instruction,
 							"example": t.example or "",
-							"solution": decode_code(lesson.runtime, t.solution),
+							"task_type": t.task_type or "code",
+							**task_view_fields(lesson.name, t.task_id),
+							"solution": decode_solution(lesson.runtime, t.task_type, t.solution),
 							"test_count": len(loads(t.tests, [])),
 						}
 						for t in tasks

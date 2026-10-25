@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Markup from './Markup.jsx'
+import AnswerView from '../tasks/AnswerView.jsx'
+import RichText from '../tasks/RichText.jsx'
 import Badge from '../ui/Badge.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
 
@@ -16,6 +18,8 @@ export default function TaskPanel({
   const [solutionError, setSolutionError] = useState(null)
   const headingRef = useRef(null)
   const isCode = lesson.runtime === 'python' || lesson.runtime === 'sql'
+  const activity = Boolean(task.type) && task.type !== 'code'
+  const Text = activity ? RichText : Markup // activity text goes through the safe subset renderer
 
   useEffect(() => {
     setSolution(null)
@@ -28,20 +32,20 @@ export default function TaskPanel({
   const isLast = taskIndex === lesson.tasks.length - 1
   const results = outcome?.results
   const allPass = results?.length > 0 && results.every((r) => r.pass)
-  const solutionText = solution == null ? '' : typeof solution === 'string'
+  const solutionText = solution == null || activity ? '' : typeof solution === 'string'
     ? solution
     : Object.entries(solution).filter(([, v]) => v.trim()).map(([k, v]) => `/* ${k.toUpperCase()} */\n${v}`).join('\n')
 
   return (
     <section className="task-panel" aria-label={t('lab.taskGuide')}>
       <div className="task-scroll">
-        {taskIndex === 0 && lesson.story && <div className="story"><Markup text={lesson.story} /></div>}
+        {taskIndex === 0 && lesson.story && <div className="story"><Text text={lesson.story} /></div>}
 
         <h2 ref={headingRef} tabIndex={-1} className="task-heading">
           {t('lab.task', { number: taskIndex + 1 })}
           {passed && <span className="badge-pass"> {t('lab.done')}</span>}
         </h2>
-        <div className="instruction" {...(task.translated === false ? { lang: 'en', dir: 'ltr' } : {})}><Markup text={task.instruction} /></div>
+        <div className="instruction" {...(task.translated === false ? { lang: 'en', dir: 'ltr' } : {})}><Text text={task.instruction} /></div>
         {task.translated === false && <p className="english-only"><Badge tone="neutral">{t('lab.englishOnly')}</Badge></p>}
 
         {task.example && (
@@ -57,7 +61,17 @@ export default function TaskPanel({
         <SaveNote state={saveState} />
 
         <div aria-live="polite" className="results-region">
-          {results && (
+          {outcome?.taskError && <div className="note-error" role="alert">{outcome.taskError}</div>}
+          {outcome?.taskResult && (
+            <div className={`results ${outcome.taskResult.passed ? 'results-pass' : 'results-fail'}`}>
+              <div className="results-title">
+                <span aria-hidden="true">{outcome.taskResult.passed ? '✓ ' : '✗ '}</span>
+                {outcome.taskResult.passed ? t('tasks.result.passed') : t('tasks.result.notYet')}
+              </div>
+              {!outcome.taskResult.passed && outcome.taskResult.score > 0 && <p>{t('tasks.result.score', { percent: Math.round(outcome.taskResult.score * 100) })}</p>}
+            </div>
+          )}
+          {results?.length > 0 && (
             <div className={`results ${allPass ? 'results-pass' : 'results-fail'}`}>
               <div className="results-title">
                 {allPass ? t('lab.allPassed') : t('lab.checksPassed', { passed: results.filter((r) => r.pass).length, total: results.length })}
@@ -82,7 +96,7 @@ export default function TaskPanel({
 
         <div className="help">
           {task.hints?.slice(0, hintsShown).map((h, i) => (
-            <div key={i} className="hint"><strong>{t('lab.hint', { number: i + 1 })}</strong> <Markup text={h} /></div>
+            <div key={i} className="hint"><strong>{t('lab.hint', { number: i + 1 })}</strong> <Text text={h} /></div>
           ))}
           <div className="help-actions">
             {task.hints && hintsShown < task.hints.length && (
@@ -96,9 +110,9 @@ export default function TaskPanel({
           {solution != null && (
             <div className="solution">
               <div className="example-label">{t('lab.solution')}</div>
-              <pre><code>{solutionText}</code></pre>
+              {activity ? <AnswerView type={task.type} spec={task.spec} answer={solution} /> : <pre><code>{solutionText}</code></pre>}
               <button className="btn" onClick={() => onUseSolution(solution)}>
-                {isCode ? t('lab.putInEditor') : t('lab.putInEditors')}
+                {activity ? t('tasks.putInWorkspace') : isCode ? t('lab.putInEditor') : t('lab.putInEditors')}
               </button>
             </div>
           )}

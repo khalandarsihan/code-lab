@@ -222,7 +222,7 @@ function CellDrawer({ classId, student, task, onClose }) {
                 ))}
               </ol>
               <h3>{t('heatmap.latestCode')}</h3>
-              <CodeView runtime={data.runtime} code={data.latestCode ?? ''} />
+              <CodeView runtime={data.runtime} code={data.latestCode ?? ''} taskType={data.taskType} spec={data.spec} />
             </>
           )}
         </>

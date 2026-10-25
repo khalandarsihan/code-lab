@@ -88,7 +88,7 @@ function CodeModal({ attempt, onClose }) {
       <p className="muted">{t('teacherHome.submittedAgo', { when: timeAgo(attempt.attemptedOn, new Date(), t) })}</p>
       {status === 'loading' && <div role="status" aria-label={t('teacherHome.loadingCode')}><Skeleton height={120} /></div>}
       {status === 'error' && <ErrorState message={errorText(error)} onRetry={reload} />}
-      {status === 'ready' && <CodeView runtime={data.runtime} code={data.code} />}
+      {status === 'ready' && <CodeView runtime={data.runtime} code={data.code} taskType={data.taskType} spec={data.spec} />}
     </Modal>
   )
 }

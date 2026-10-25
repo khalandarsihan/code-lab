@@ -16,7 +16,8 @@ from codelab.assess import clock, rules, service
 from codelab.constants import CLOSED_TEST_VISIBLE_DAYS
 from codelab.exceptions import ResultNotReleased
 from codelab.guards import require_user, text_arg
-from codelab.lessons import decode_code, loads, split_skills, sql_replay
+from codelab.lessons import decode_code, loads, split_skills, sql_replay, task_view_fields
+from codelab.taskspec import is_activity, public_spec
 from codelab.translations_util import has_translation, pick, request_language
 
 
@@ -178,12 +179,14 @@ def _code_item(item, allow_hints: bool, allow_check: bool) -> dict:
 	tasks = frappe.get_all(
 		"Lab Task",
 		filters={"parent": item.lesson, "parenttype": "Lab Lesson", "parentfield": "tasks"},
-		fields=["task_id", "sequence", "instruction", "example", "hints", "starter", "tests", "skills", "solution", "translations"],
+		fields=["task_id", "sequence", "instruction", "example", "hints", "starter", "tests", "skills", "solution", "translations", "task_type", "spec"],
 		order_by="sequence asc, idx asc",
 	)
 	index = next((i for i, t in enumerate(tasks) if t.task_id == item.task_id), None)
 	task = tasks[index]
 	runtime = lesson.runtime
+	if is_activity(task.task_type):
+		return _activity_item(item, lesson, task, allow_hints)
 	out_task = {"id": task.task_id, "instruction": pick(task.translations, "instruction", task.instruction)}
 	if request_language():
 		out_task["translated"] = has_translation(task.translations, "instruction")
@@ -213,6 +216,26 @@ def _code_item(item, allow_hints: bool, allow_check: bool) -> dict:
 		# Earlier tasks that change data must be replayed before this one runs (as in a normal lesson).
 		payload["replay"] = [r for r in (sql_replay(t.solution) for t in tasks[:index]) if r]
 	return payload
+
+
+def _activity_item(item, lesson, task, allow_hints: bool) -> dict:
+	"""A non-code task in a test: the instruction and the PUBLIC spec. Correct answers, reasons and goals stay on the server;
+	"Check my work" (when the test allows it) goes through codelab.api.check_task."""
+	out_task = {"id": task.task_id, "instruction": pick(task.translations, "instruction", task.instruction), "tests": []}
+	if request_language():
+		out_task["translated"] = has_translation(task.translations, "instruction")
+	out_task["hints"] = pick(task.translations, "hints", loads(task.hints, [])) if allow_hints else []
+	return {
+		"id": item.name,
+		"sequence": item.sequence,
+		"type": "task",
+		"marks": item.marks,
+		"lesson_id": lesson.name,
+		"lesson_title": pick(lesson.translations, "title", lesson.title),
+		"task_type": task.task_type,
+		"spec": public_spec(task.task_type, loads(task.spec, {})),
+		"task": out_task,
+	}
 
 
 def _mcq_item(item) -> dict:
@@ -325,6 +348,8 @@ def _safe_details(raw, runtime_hidden=True) -> dict | None:
 	for key in ("tests_passed", "tests_total", "note", "error", "correct"):
 		if key in details:
 			out[key] = details[key]
+	if isinstance(details.get("task"), dict):  # an activity's own feedback (stored by the marker; safe after release)
+		out["task"] = details["task"]
 	out["tests"] = [
 		{"label": str(t.get("label", ""))[:200], "pass": bool(t.get("pass"))}
 		for t in details.get("tests", [])
@@ -376,6 +401,7 @@ def get_test_result(attempt):
 				runtime=runtime,
 				instruction=instruction or "",
 				feedback=_safe_details(a.auto_details if a else None),
+				**task_view_fields(item.lesson, item.task_id),  # an activity: its type and public spec, to show the answer in words
 			)
 		items.append(entry)
 

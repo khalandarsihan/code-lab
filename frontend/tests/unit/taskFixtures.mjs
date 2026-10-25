@@ -1,0 +1,99 @@
+// One valid example of every task type: the spec, the canonical answer, a few wrong answers, and strings that must
+// never appear in the public spec. Used by the checker tests; the same examples are shown in the README.
+export const FIXTURES = {
+  mcq: {
+    spec: { question: 'What does the CPU do?', options: ['Stores photos', 'Does the thinking and calculating', 'Shows the picture', 'Plays sound'], correct: [1], explanation: 'The CPU is the brain: it follows instructions and calculates.' },
+    solution: { selected: [1] },
+    wrong: [{ selected: [0] }, { selected: [0, 1] }, { selected: [] }, { selected: [9] }],
+    secrets: ['"correct"', 'brain'],
+  },
+  match: {
+    spec: { prompt: 'Match each device to its job.', pairs: [{ left: 'Keyboard', right: 'Type letters' }, { left: 'Printer', right: 'Print on paper' }, { left: 'Speaker', right: 'Play sound' }], distractors: ['Store power'] },
+    solution: { matches: { 0: 'Type letters', 1: 'Print on paper', 2: 'Play sound' } },
+    wrong: [{ matches: { 0: 'Print on paper', 1: 'Type letters', 2: 'Play sound' } }, { matches: { 0: 'Type letters' } }],
+    secrets: ['pairs'],
+  },
+  sort: {
+    spec: { prompt: 'Sort into Input, Output and Storage.', buckets: { Input: ['Mouse', 'Microphone'], Output: ['Monitor', 'Speaker'], Storage: ['Pen drive'] } },
+    solution: { placement: { Mouse: 'Input', Microphone: 'Input', Monitor: 'Output', Speaker: 'Output', 'Pen drive': 'Storage' } },
+    wrong: [{ placement: { Mouse: 'Output', Microphone: 'Input', Monitor: 'Output', Speaker: 'Output', 'Pen drive': 'Storage' } }, { placement: {} }],
+    secrets: [],
+  },
+  sortOrder: {
+    type: 'sort',
+    spec: { prompt: 'Put the steps in order.', items: ['Plan the slides', 'Write the text', 'Add pictures', 'Practise'], order: [0, 1, 2, 3] },
+    solution: { order: ['Plan the slides', 'Write the text', 'Add pictures', 'Practise'] },
+    wrong: [{ order: ['Write the text', 'Plan the slides', 'Add pictures', 'Practise'] }, { order: [] }],
+    secrets: [],
+  },
+  hotspot: {
+    spec: {
+      prompt: 'Tap the parts that look suspicious.',
+      kind: 'email',
+      segments: [
+        { id: 'from', part: 'from', text: 'Kricket Prize Team <win@kricket-prize.example>', suspicious: true, reason: 'The sender name is odd and the address is not one you know.' },
+        { id: 'subject', part: 'subject', text: 'YOU WON! Reply in 1 hour!', suspicious: true, reason: 'Shouting and a tight deadline are pressure tricks.' },
+        { id: 'greeting', part: 'body', text: 'Dear student,', suspicious: false, reason: 'A greeting alone is not a warning sign.' },
+        { id: 'ask', part: 'body', text: 'Send us your password to get your prize.', suspicious: true, reason: 'Nobody honest asks for your password.' },
+        { id: 'sign', part: 'footer', text: 'From your school office', suspicious: false },
+      ],
+    },
+    solution: { selected: ['from', 'subject', 'ask'] },
+    wrong: [{ selected: ['from', 'subject'] }, { selected: ['from', 'subject', 'ask', 'sign'] }, { selected: ['greeting'] }],
+    secrets: ['"suspicious"', 'pressure tricks', 'Nobody honest'],
+  },
+  scenario: {
+    spec: {
+      title: 'A stranger messages you',
+      start: 'n1',
+      nodes: {
+        n1: { text: 'Someone you do not know asks where you live.', choices: [{ label: 'Tell them your street', next: 'n2', feedback: 'Never share where you live with strangers.', safe: false }, { label: 'Do not answer and tell a trusted adult', next: 'n3', feedback: 'Good choice: stop talking and tell an adult.', safe: true }] },
+        n2: { text: 'They now know where you live. You feel worried.', end: 'unsafe' },
+        n3: { text: 'Your parent helps you block them. You are safe.', end: 'safe' },
+      },
+    },
+    solution: { path: [1] },
+    wrong: [{ path: [0] }, { path: [] }],
+    secrets: ['feedback', 'Good choice', '"safe"', 'unsafe', 'good', 'bad'],
+  },
+  typing: {
+    spec: { passage: 'Sara plays cricket every day.', minAccuracy: 90, minWpm: 5 },
+    solution: { typed: 'Sara plays cricket every day.', elapsedMs: 20000 },
+    wrong: [{ typed: 'Sara plays', elapsedMs: 5000 }, { typed: 'Xxxx xxxxx xxxxxxx xxxxx xxx.', elapsedMs: 20000 }],
+    secrets: [],
+  },
+  fileexplorer: {
+    spec: {
+      prompt: 'Make a folder called Maths inside Homework, then rename it.',
+      initial: [{ name: 'Homework', type: 'folder', children: [] }, { name: 'photo.png', type: 'file' }],
+      goals: [{ label: 'The folder Homework/Maths exists', type: 'exists', path: 'Homework/Maths', kind: 'folder' }, { label: 'photo.png is in Homework', type: 'moved', from: 'photo.png', to: 'Homework' }],
+    },
+    solution: { actions: [{ op: 'create', in: 'Homework', name: 'Maths' }, { op: 'move', path: 'photo.png', to: 'Homework' }] },
+    wrong: [{ actions: [{ op: 'create', in: 'Homework', name: 'Maths' }] }, { actions: [{ op: 'move', path: 'nothing', to: 'Homework' }] }],
+    secrets: ['goals', 'The folder Homework/Maths exists'],
+  },
+  spreadsheet: {
+    spec: {
+      prompt: 'Total the marks in column B.',
+      rows: 6,
+      cols: 3,
+      cells: { A1: 'Name', B1: 'Marks', A2: 'Asha', B2: '20', A3: 'Ravi', B3: '15', A4: 'Meena', B4: '25', A5: 'Joel', B5: '0', A6: 'Total' },
+      locked: ['B2'],
+      chart: true,
+      goals: [
+        { label: 'B6 shows the total, 60', type: 'value', cell: 'B6', equals: 60 },
+        { label: 'B6 uses SUM', type: 'formula', cell: 'B6', functions: ['SUM'], references: ['B2:B5'] },
+        { label: 'The chart shows B2:B5', type: 'chart', range: 'B2:B5' },
+      ],
+    },
+    solution: { cells: { B5: '0', B6: '=SUM(B2:B5)' }, chart: { range: 'B2:B5' } },
+    wrong: [{ cells: { B6: '=SUM(B2:B3)' }, chart: { range: 'B2:B5' } }, { cells: { B6: '=SUM(B2:B5)' }, chart: null }],
+    secrets: ['goals', 'uses SUM', '"equals"'],
+  },
+  fillblanks: {
+    spec: { prompt: 'Complete the sentence.', text: 'The {blank:cpu} is the brain of the computer. Files are kept on the {blank:disk}.', blanks: { cpu: { answers: ['CPU', 'processor'], options: ['CPU', 'Mouse', 'Screen'] }, disk: { answers: ['hard disk', 'disk'] } } },
+    solution: { blanks: { cpu: 'CPU', disk: 'hard disk' } },
+    wrong: [{ blanks: { cpu: 'Mouse', disk: 'hard disk' } }, { blanks: { cpu: 'CPU' } }],
+    secrets: ['processor', '"answers"', 'hard disk'],
+  },
+}

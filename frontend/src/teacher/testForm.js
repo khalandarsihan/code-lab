@@ -43,7 +43,7 @@ export function fromTest(test) {
     items: test.items.map((i) =>
       i.itemType === ITEM_MCQ
         ? { key: newKey(), itemType: ITEM_MCQ, marks: i.marks, question: i.question, options: [...i.options], correctOption: i.correctOption, explanation: i.explanation ?? '' }
-        : codeItem(i.lesson, i.taskId, { marks: i.marks, explanation: i.explanation ?? '', lessonTitle: i.lessonTitle, instruction: i.instruction, solution: i.solution, runtime: i.runtime }),
+        : codeItem(i.lesson, i.taskId, { marks: i.marks, explanation: i.explanation ?? '', lessonTitle: i.lessonTitle, instruction: i.instruction, solution: i.solution, runtime: i.runtime, taskType: i.taskType, spec: i.spec }),
     ),
   }
 }

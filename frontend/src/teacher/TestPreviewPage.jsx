@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { previewTest } from '../adapters/teacherTestAdapter.js'
-import { decodeAnswer, isMcq } from '../assessment/answers.js'
+import { decodeAnswer, isMcq, isTask } from '../assessment/answers.js'
 import { errorText, useAsync } from '../hooks/useAsync.js'
 import { usePageTitle } from '../hooks/usePageTitle.js'
 import { formatNumber } from '../i18n/format.js'
@@ -11,6 +11,7 @@ import ErrorState from '../ui/ErrorState.jsx'
 import Spinner from '../ui/Spinner.jsx'
 import CodeQuestion from '../tests/CodeQuestion.jsx'
 import McqQuestion from '../tests/McqQuestion.jsx'
+import TaskQuestion from '../tests/TaskQuestion.jsx'
 import Navigator from '../tests/Navigator.jsx'
 import '../tests/tests.css'
 import './tests-teacher.css'
@@ -53,7 +54,9 @@ function Preview({ session, testId }) {
           </div>
           {isMcq(current)
             ? <McqQuestion item={current} value={values[current.id] ?? ''} onChange={(v) => setValues((x) => ({ ...x, [current.id]: v }))} />
-            : <CodeQuestion item={current} value={values[current.id]} onChange={(v) => setValues((x) => ({ ...x, [current.id]: v }))} allowCheck={session.allowCheck} allowHints={session.allowHints} />}
+            : isTask(current)
+              ? <TaskQuestion item={current} value={values[current.id]} onChange={(v) => setValues((x) => ({ ...x, [current.id]: v }))} allowCheck={session.allowCheck} allowHints={session.allowHints} />
+              : <CodeQuestion item={current} value={values[current.id]} onChange={(v) => setValues((x) => ({ ...x, [current.id]: v }))} allowCheck={session.allowCheck} allowHints={session.allowHints} />}
           <nav className="test-pager" aria-label={t('tests.session.pager')}>
             <Button onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0}>{t('common.previous')}</Button>
             <Button onClick={() => setIndex((i) => Math.min(items.length - 1, i + 1))} disabled={index === items.length - 1}>{t('common.next')}</Button>

@@ -6,6 +6,8 @@ import re
 import frappe
 from frappe import _
 
+from codelab.taskspec import CODE, TASK_TYPES, is_activity, public_spec
+
 ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$")
 SLUG_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,99}$")
 
@@ -63,6 +65,33 @@ def decode_code(runtime: str, text):
 	return text or ""
 
 
+def decode_solution(runtime: str, task_type: str | None, text):
+	"""A task's stored solution as the lesson JSON has it: the canonical answer (an object) for an activity, else the code."""
+	if is_activity(task_type):
+		return loads(text, None)
+	return decode_code(runtime, text)
+
+
+def encode_solution(runtime: str, task_type: str | None, value) -> str:
+	if is_activity(task_type):
+		return "" if value is None else dumps(value)
+	return encode_code(runtime, value)
+
+
+def task_view_fields(lesson: str, task_id: str) -> dict:
+	"""For screens that show a student's answer: the task type and the PUBLIC spec (enough to put the answer into words).
+	Empty for a code task."""
+	row = frappe.db.get_value(
+		"Lab Task", {"parent": lesson, "parenttype": "Lab Lesson", "task_id": task_id}, ["task_type", "spec"], as_dict=True
+	)
+	if not row or not is_activity(row.task_type):
+		return {}
+	try:
+		return {"task_type": row.task_type, "spec": public_spec(row.task_type, loads(row.spec, {}))}
+	except (KeyError, TypeError, ValueError, AttributeError):
+		return {"task_type": row.task_type, "spec": None}
+
+
 def validate_lesson(doc) -> None:
 	"""Called by Lab Lesson.validate. Raises with a readable message on bad content."""
 	doc.lesson_id = (doc.lesson_id or "").strip()
@@ -74,6 +103,8 @@ def validate_lesson(doc) -> None:
 
 	if uses_json_code(doc.runtime):
 		_expect_json_object(doc.starter, _("Starter"), allow_blank=True)
+	if doc.runtime not in ("python", "web", "sql", "activity"):
+		frappe.throw(_("Unknown runtime."))
 
 	if doc.is_published and not doc.tasks:
 		frappe.throw(_("A published lesson needs at least one task."))
@@ -94,12 +125,37 @@ def validate_lesson(doc) -> None:
 		if not isinstance(hints, list) or not all(isinstance(h, str) for h in hints):
 			frappe.throw(_("{0}: hints must be a JSON list of text.").format(label))
 
+		task.task_type = (task.task_type or CODE).strip()
+		if task.task_type != CODE and task.task_type not in TASK_TYPES:
+			frappe.throw(_("{0}: unknown task type {1}.").format(label, task.task_type))
+		if is_activity(task.task_type):
+			_validate_activity(task, label)
+			continue
+		if doc.runtime == "activity":
+			frappe.throw(_("{0}: an activity lesson can only hold activities, not code tasks.").format(label))
+
 		tests = _parse(task.tests, _("{0}: tests").format(label), default=None)
 		if not isinstance(tests, list) or not tests or not all(isinstance(t, dict) and t.get("label") for t in tests):
 			frappe.throw(_("{0}: tests must be a JSON list with at least one test, each with a label.").format(label))
 
 		if uses_json_code(doc.runtime):
 			_expect_json_object(task.solution, _("{0}: solution").format(label), allow_blank=True)
+
+
+def _validate_activity(task, label: str) -> None:
+	"""An activity needs a spec the public view can be made from, and a canonical answer. (The full schema check, with
+	unreachable nodes, impossible goals and so on, is `npm run verify-lessons`.)"""
+	spec = _parse(task.spec, _("{0}: spec").format(label), default=None)
+	if not isinstance(spec, dict):
+		frappe.throw(_("{0}: an activity needs a spec (a JSON object).").format(label))
+	try:
+		public_spec(task.task_type, spec)
+	except (KeyError, TypeError, ValueError, AttributeError):
+		frappe.throw(_("{0}: the spec does not fit the task type {1}.").format(label, task.task_type))
+	answer = _parse(task.solution, _("{0}: solution").format(label), default=None)
+	if not isinstance(answer, dict):
+		frappe.throw(_("{0}: an activity needs a solution (the correct answer as a JSON object).").format(label))
+	task.tests = "[]"
 
 
 def _parse(text, what, default):

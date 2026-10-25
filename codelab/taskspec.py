@@ -1,0 +1,124 @@
+"""What a student's browser may know about an activity (a non-code task).
+
+An activity's `spec` holds the correct answers, the reasons, the "safe" tags and the goals. The student's page only
+ever gets `public_spec(...)`: the same task with all of that left out. Checking happens on the server (the marker runs
+the same checker code as the browser, see /marker), and what comes back is feedback for that one answer.
+
+This is plain Python (no Frappe) and mirrors `publicSpec` in frontend/src/tasks/checkers/*.js; a test runs both on every
+lesson and example and compares them.
+"""
+
+import copy
+import re
+import unicodedata
+
+CODE = "code"
+TASK_TYPES = ("mcq", "match", "sort", "hotspot", "scenario", "typing", "fileexplorer", "spreadsheet", "fillblanks")
+BLANK = re.compile(r"\{blank:([A-Za-z0-9-]+)\}")
+
+
+def is_activity(task_type) -> bool:
+	"""True for any task type except plain code."""
+	return bool(task_type) and task_type != CODE
+
+
+def normalize_passage(text) -> str:
+	return unicodedata.normalize("NFC", str(text or "")).replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _mcq(spec):
+	return {
+		"question": spec["question"],
+		"options": list(spec["options"]),
+		"multiple": len(spec["correct"]) > 1,
+		"shuffle": spec.get("shuffle") is not False,
+	}
+
+
+def _match(spec):
+	rights = [p["right"] for p in spec["pairs"]] + list(spec.get("distractors") or [])
+	return {"prompt": spec.get("prompt") or "", "left": [p["left"] for p in spec["pairs"]], "rights": sorted(rights)}
+
+
+def _sort(spec):
+	if isinstance(spec.get("buckets"), dict):
+		items = [item for members in spec["buckets"].values() for item in members]
+		return {"prompt": spec.get("prompt") or "", "mode": "buckets", "buckets": list(spec["buckets"]), "items": sorted(items)}
+	return {"prompt": spec.get("prompt") or "", "mode": "order", "items": sorted(spec["items"])}
+
+
+def _hotspot(spec):
+	segments = []
+	for s in spec["segments"]:
+		entry = {"id": s["id"], "text": s["text"]}
+		if s.get("part"):
+			entry["part"] = s["part"]
+		segments.append(entry)
+	return {"prompt": spec.get("prompt") or "", "kind": spec["kind"], "segments": segments}
+
+
+def _scenario(spec):
+	nodes = {}
+	for node_id, node in spec["nodes"].items():
+		if node.get("end"):
+			nodes[node_id] = {"text": node["text"], "end": True}
+		else:
+			nodes[node_id] = {"text": node["text"], "choices": [{"label": c["label"], "next": c["next"]} for c in node["choices"]]}
+	return {"title": spec.get("title") or "", "start": spec["start"], "nodes": nodes}
+
+
+def _typing(spec):
+	return {
+		"passage": normalize_passage(spec["passage"]),
+		"minAccuracy": spec.get("minAccuracy", 90),
+		"minWpm": spec.get("minWpm", 0),
+		"language": spec.get("language", "en"),
+	}
+
+
+def _fileexplorer(spec):
+	return {"prompt": spec.get("prompt") or "", "initial": copy.deepcopy(spec["initial"])}
+
+
+def _spreadsheet(spec):
+	return {
+		"prompt": spec.get("prompt") or "",
+		"rows": spec["rows"],
+		"cols": spec["cols"],
+		"cells": dict(spec["cells"]),
+		"locked": list(spec.get("locked") or []),
+		"chart": spec.get("chart") is True,
+	}
+
+
+def _fillblanks(spec):
+	blanks = {}
+	for blank_id in BLANK.findall(spec["text"]):
+		definition = spec["blanks"][blank_id]
+		entry = {"options": list(definition["options"])} if definition.get("options") else {}
+		if definition.get("caseSensitive") is True:
+			entry["caseSensitive"] = True
+		blanks[blank_id] = entry
+	return {"prompt": spec.get("prompt") or "", "code": spec.get("code") is True, "text": spec["text"], "blanks": blanks}
+
+
+_PUBLIC = {
+	"mcq": _mcq,
+	"match": _match,
+	"sort": _sort,
+	"hotspot": _hotspot,
+	"scenario": _scenario,
+	"typing": _typing,
+	"fileexplorer": _fileexplorer,
+	"spreadsheet": _spreadsheet,
+	"fillblanks": _fillblanks,
+}
+
+
+def public_spec(task_type: str, spec: dict) -> dict:
+	"""The spec without correct answers, reasons, safe tags or goals. Raises KeyError/ValueError for a broken spec."""
+	if task_type not in _PUBLIC:
+		raise ValueError(f"unknown task type {task_type!r}")
+	if not isinstance(spec, dict):
+		raise ValueError("spec must be an object")
+	return _PUBLIC[task_type](spec)

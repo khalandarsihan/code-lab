@@ -25,10 +25,12 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - name: Verify lessons (every solution passes the real checker)
+      - name: Verify lessons (every solution and every activity answer passes the real checker; specs are checked against their schema)
         run: npm run verify-lessons
       - name: Unit tests (SQL checks, attempt queue, route guard and role redirects, login errors, course progress, design tokens)
         run: npm run test:unit
+      - name: Component tests (every task workspace: keyboard use, announcements, nothing remote, nothing secret)
+        run: npm run test:components
       - name: English and Arabic strings match (and docs/translation-review.md is current)
         run: npm run check-translations
       - name: Build (local mode)
@@ -79,6 +81,9 @@ jobs:
           curl -fsS -H 'content-type: application/json' -H 'x-marker-secret: ci-secret-ci-secret-ci-secret-1234' \
             -d '{"runtime":"python","code":"print(\"ok\")","tests":[{"label":"ok","stdoutIncludes":"ok"}]}' \
             http://127.0.0.1:8710/mark | grep -q '"pass":true'
+          curl -fsS -H 'content-type: application/json' -H 'x-marker-secret: ci-secret-ci-secret-ci-secret-1234' \
+            -d '{"runtime":"task","taskType":"mcq","spec":{"question":"q","options":["a","b"],"correct":[1],"explanation":"e"},"answer":{"selected":[1]}}' \
+            http://127.0.0.1:8710/mark | grep -q '"passed":true'
           docker exec marker id -u | grep -qx 10001
           ! docker exec marker sh -c 'touch /app/x' 2>/dev/null
           docker rm -f marker
@@ -145,10 +150,10 @@ jobs:
           bench --site "$SITE" install-app codelab
           bench --site "$SITE" set-config allow_tests true
 
-      - name: Pure-Python unit tests (progress arithmetic, student CSV reader)
+      - name: Pure-Python unit tests (progress arithmetic, student CSV reader, public task specs agree with the JavaScript ones)
         run: |
           cd codelab-src
-          python -m unittest codelab.tests.test_stats codelab.tests.test_student_csv codelab.tests.test_assess_rules codelab.tests.test_heatmap_rules
+          python -m unittest codelab.tests.test_stats codelab.tests.test_student_csv codelab.tests.test_assess_rules codelab.tests.test_heatmap_rules codelab.tests.test_taskspec
 
       - name: Start the marker service (the integration tests talk to the real one)
         run: |

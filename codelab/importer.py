@@ -14,7 +14,8 @@ import frappe
 from frappe import _
 
 from codelab.courses import course_for_track, default_courses, ensure_course
-from codelab.lessons import SLUG_PATTERN, dumps, encode_code, normalize_skills, slugify
+from codelab.lessons import SLUG_PATTERN, dumps, encode_code, encode_solution, normalize_skills, slugify
+from codelab.taskspec import CODE, is_activity
 from codelab.translations_util import dump_for_import
 
 SAVEPOINT = "codelab_import_lessons"
@@ -81,12 +82,14 @@ def lesson_values(data: dict, sequence: int, track: str, course: str | None = No
 			{
 				"task_id": t["id"],
 				"sequence": i,
+				"task_type": t.get("type") or CODE,
 				"instruction": t["instruction"],
 				"example": t.get("example") or "",
 				"hints": dumps(t.get("hints") or []),
 				"starter": encode_code(runtime, t.get("starter")) if t.get("starter") else "",
-				"solution": encode_code(runtime, t.get("solution")),
+				"solution": encode_solution(runtime, t.get("type"), t.get("solution")),
 				"tests": dumps(t.get("tests") or []),
+				"spec": dumps(t["spec"]) if is_activity(t.get("type")) else "",
 				"skills": normalize_skills(t.get("skills")),
 				"translations": dump_for_import(t, ("instruction", "hints")),
 			}
@@ -95,7 +98,7 @@ def lesson_values(data: dict, sequence: int, track: str, course: str | None = No
 	}
 
 
-TASK_FIELDS = ("task_id", "sequence", "instruction", "example", "hints", "starter", "solution", "tests", "skills", "translations")
+TASK_FIELDS = ("task_id", "sequence", "task_type", "instruction", "example", "hints", "starter", "solution", "tests", "spec", "skills", "translations")
 LESSON_FIELDS = ("track", "course", "sequence_in_course", "title", "grade", "runtime", "database", "sequence", "story", "starter", "skills", "imported", "translations")
 
 

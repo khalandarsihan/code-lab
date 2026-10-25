@@ -33,5 +33,7 @@ export function loadConfig(env = process.env) {
     // Where the checkers live. By default: the browser's own files, so there is one source of truth.
     checkersDir: resolve(env.MARKER_CHECKERS_DIR || join(MARKER_ROOT, '..', 'frontend', 'src', 'runners')),
     databasesDir: resolve(env.MARKER_DATABASES_DIR || join(MARKER_ROOT, '..', 'frontend', 'src', 'databases')),
+    // The non-code task checkers (quiz, match, sort, hotspot, ...): again the browser's own files.
+    tasksDir: resolve(env.MARKER_TASKS_DIR || join(MARKER_ROOT, '..', 'frontend', 'src', 'tasks', 'checkers')),
   }
 }

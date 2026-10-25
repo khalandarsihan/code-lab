@@ -10,7 +10,11 @@ export class BadRequest extends Error {
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const DB_NAME = /^[a-z0-9][a-z0-9_-]{0,39}$/
-const RUNTIMES = ['python', 'web', 'sql']
+const RUNTIMES = ['python', 'web', 'sql', 'task']
+// Keep in step with TASK_TYPES in frontend/src/tasks/checkers/index.js (a test compares them).
+export const TASK_TYPES = ['mcq', 'match', 'sort', 'hotspot', 'scenario', 'typing', 'fileexplorer', 'spreadsheet', 'fillblanks']
+const MAX_SPEC_BYTES = 100_000
+const MAX_ANSWER_BYTES = 60_000
 const MAX_TESTS = 60
 const MAX_TESTS_BYTES = 200_000
 const MAX_PRIOR = 40
@@ -24,6 +28,15 @@ export function validateRequest(body, cfg) {
   if (!isObject(body)) throw new BadRequest('The request must be a JSON object.')
   const { runtime, code, tests, database, prior } = body
   if (!RUNTIMES.includes(runtime)) throw new BadRequest('Unknown runtime.')
+
+  if (runtime === 'task') {
+    // A non-code task: a type, its full spec (with the correct answers) and the student's answer as plain data.
+    const { taskType, spec, answer } = body
+    if (!TASK_TYPES.includes(taskType)) throw new BadRequest('Unknown task type.')
+    if (!isObject(spec) || JSON.stringify(spec).length > MAX_SPEC_BYTES) throw new BadRequest('spec must be an object of reasonable size.')
+    if (answer === undefined || JSON.stringify(answer).length > MAX_ANSWER_BYTES) throw new BadRequest('answer must be data of reasonable size.')
+    return { runtime, taskType, spec, answer }
+  }
 
   if (!Array.isArray(tests) || tests.length < 1 || tests.length > MAX_TESTS || !tests.every(isObject)) {
     throw new BadRequest(`tests must be a list of 1 to ${MAX_TESTS} objects.`)

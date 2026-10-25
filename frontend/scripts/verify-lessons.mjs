@@ -11,6 +11,8 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { JSDOM } from 'jsdom'
+import { TASK_TYPES, publicSpec, secretTexts, validateTask } from '../src/tasks/checkers/index.js'
+import { looksLikePhoneNumber, looksLikeRealLink } from '../src/tasks/checkers/util.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const lessonDir = join(root, 'src', 'lessons')
@@ -21,7 +23,9 @@ const PY_KEYS = ['label', 'hint', 'stdin', 'stdoutEquals', 'stdoutIncludes', 'st
 const PY_CONDITIONS = PY_KEYS.filter((k) => !['label', 'hint', 'stdin'].includes(k))
 const SQL_KEYS = ['label', 'hint', 'resultEquals', 'columnsEqual', 'rowCount', 'sourceIncludes', 'sourceExcludes', 'afterQuery']
 const SQL_CONDITIONS = SQL_KEYS.filter((k) => !['label', 'hint'].includes(k))
-const RUNTIMES = ['python', 'web', 'sql']
+const RUNTIMES = ['python', 'web', 'sql', 'activity'] // "activity": a lesson made of non-code tasks (quiz, match, sort, ...)
+const TASK_FIELDS = ['id', 'type', 'instruction', 'hints', 'example', 'spec', 'solution', 'skills', 'ar']
+const BRANDS = /\b(google|facebook|instagram|whatsapp|tiktok|youtube|paypal|amazon|microsoft|netflix|snapchat|twitter|telegram|gmail|outlook|chrome|firefox|safari|android|iphone|roblox|minecraft|fortnite|pubg|discord|linkedin|ebay|mastercard|samsung|huawei)\b/i
 const WEB_KEYS = ['label', 'hint', 'selector', 'exists', 'minCount', 'maxCount', 'textIncludes', 'textMinLength', 'attribute', 'style']
 
 // The built-in courses (shared with the Frappe app and the local demo mode).
@@ -50,8 +54,9 @@ const ids = new Set()
 for (const { file, data: l } of lessons) {
   const name = l.id ?? file
   for (const k of ['id', 'track', 'runtime', 'title', 'grade', 'story', 'starter', 'tasks']) {
-    if (l[k] === undefined) problem(name, `missing "${k}"`)
+    if (l[k] === undefined && !(k === 'starter' && l.runtime === 'activity')) problem(name, `missing "${k}"`)
   }
+  if (l.teacher_review_recommended !== undefined && typeof l.teacher_review_recommended !== 'boolean') problem(name, '"teacher_review_recommended" must be true or false')
   if (ids.has(l.id)) problem(name, 'duplicate lesson id')
   ids.add(l.id)
   // "course" is optional: without it the track decides (Python -> python-basics, ...), as in the importer.
@@ -69,11 +74,19 @@ for (const { file, data: l } of lessons) {
   const taskIds = new Set()
   for (const t of l.tasks) {
     checkTranslation(`${name}/${t.id ?? '?'}`, t, ['instruction', 'hints'])
+    if (taskIds.has(t.id)) problem(name, `duplicate task id "${t.id}"`)
+    taskIds.add(t.id)
+    if (t.type !== undefined && t.type !== 'code') {
+      // An activity: its spec and canonical answer are checked further down, after the structure of every lesson.
+      for (const k of ['id', 'instruction', 'hints', 'spec', 'solution']) if (t[k] === undefined) problem(`${name}/${t.id ?? '?'}`, `missing "${k}"`)
+      for (const k of Object.keys(t)) if (!TASK_FIELDS.includes(k)) problem(`${name}/${t.id}`, `unknown task field "${k}"`)
+      if (t.tests !== undefined && t.tests.length) problem(`${name}/${t.id}`, 'activities have no "tests" (the spec is the check)')
+      if (!TASK_TYPES.includes(t.type)) problem(`${name}/${t.id}`, `unknown task type "${t.type}" (known: ${TASK_TYPES.join(', ')})`)
+      continue
+    }
     for (const k of ['id', 'instruction', 'hints', 'solution', 'tests']) {
       if (t[k] === undefined) problem(`${name}/${t.id ?? '?'}`, `missing "${k}"`)
     }
-    if (taskIds.has(t.id)) problem(name, `duplicate task id "${t.id}"`)
-    taskIds.add(t.id)
     if (!t.tests?.length) problem(`${name}/${t.id}`, 'has no tests')
     for (const test of t.tests ?? []) {
       const where = `${name}/${t.id} test "${test.label}"`
@@ -108,6 +121,53 @@ for (const c of courses) {
   if (!usedCourses.has(c.slug)) problem(`course ${c.slug}`, 'has no lessons')
 }
 if (new Set(courses.map((c) => c.slug)).size !== courses.length) problem('courses.json', 'duplicate course slug')
+
+// ---- activities: spec schema, canonical answer, content policy --------------------------------------------
+function* strings(value) {
+  if (typeof value === 'string') yield value
+  else if (Array.isArray(value)) for (const v of value) yield* strings(v)
+  else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) { yield k; yield* strings(v) }
+}
+let activityCount = 0
+for (const { data: l } of lessons) {
+  if (!Array.isArray(l.tasks)) continue
+  for (const t of l.tasks) {
+    if (t.type === undefined || t.type === 'code' || !TASK_TYPES.includes(t.type)) continue
+    activityCount++
+    const where = `${l.id}/${t.id}`
+    for (const p of validateTask(t.type, t.spec, t.solution)) problem(where, p)
+    // Nothing real: no web addresses, phone numbers or brand names in what students read (new courses use invented names).
+    if (l.runtime === 'activity') {
+      for (const text of strings({ i: t.instruction, h: t.hints, ar: t.ar, spec: t.spec })) {
+        if (looksLikeRealLink(text)) problem(where, `real-looking web address in "${text.slice(0, 50)}"`)
+        if (looksLikePhoneNumber(text)) problem(where, `phone-number-like digits in "${text.slice(0, 50)}"`)
+        const brand = BRANDS.exec(text)
+        if (brand) problem(where, `brand name "${brand[0]}" (use invented names)`)
+      }
+    }
+    // The public spec (what a Frappe student's browser receives) must be a strict subset: nothing the spec calls secret.
+    try {
+      const pub = JSON.stringify(publicSpec(t.type, t.spec))
+      for (const secret of secretTexts(t.type, t.spec)) if (pub.includes(JSON.stringify(secret).slice(1, -1))) problem(where, `the public spec contains a secret text: "${String(secret).slice(0, 40)}"`)
+    } catch (e) {
+      problem(where, `publicSpec failed: ${e.message}`)
+    }
+  }
+}
+// Every task type must be exercised: by a lesson, or by the examples the unit tests use (tests/unit/taskFixtures.mjs).
+const { FIXTURES } = await import(pathToFileURL(join(root, 'tests/unit/taskFixtures.mjs')).href)
+const covered = new Set(lessons.flatMap(({ data: l }) => (l.tasks ?? []).map((t) => t.type)).filter(Boolean))
+for (const [key, f] of Object.entries(FIXTURES)) {
+  const type = f.type ?? key
+  covered.add(type)
+  for (const p of validateTask(type, f.spec, f.solution)) problem(`fixture ${key}`, p)
+}
+for (const type of TASK_TYPES) if (!covered.has(type)) problem('task types', `no lesson or fixture exercises "${type}"`)
+console.log(`task types covered: ${TASK_TYPES.join(', ')}`)
+
+for (const { data: l } of lessons) {
+  if (l.runtime === 'activity' && Array.isArray(l.tasks)) for (const t of l.tasks) if (t.tests?.length) problem(l.id, 'an activity lesson has code tests')
+}
 
 // ---- checkers --------------------------------------------------------------
 let pyodide = null
@@ -148,7 +208,7 @@ const asCode = (l, v) => (typeof v === 'string' ? v : { html: '', css: '', js: '
 
 let taskCount = 0
 for (const { data: l } of lessons) {
-  if (!RUNTIMES.includes(l.runtime) || !Array.isArray(l.tasks)) continue
+  if (!RUNTIMES.includes(l.runtime) || !Array.isArray(l.tasks) || l.runtime === 'activity') continue
   const check =
     l.runtime === 'python' ? pythonCheck : l.runtime === 'sql' ? (code, tests, i) => sqlCheck(l, i, code, tests) : webCheck
   if (l.runtime === 'python' && typeof l.starter !== 'string') problem(l.id, 'python starter must be a string')
@@ -157,6 +217,7 @@ for (const { data: l } of lessons) {
 
   // Each task's solution is the whole program at that point; check it against that task's tests.
   for (const [taskIndex, t] of l.tasks.entries()) {
+    if (t.type && t.type !== 'code') continue // an activity inside a code lesson: checked above
     taskCount++
     if (l.runtime !== 'web' && typeof t.solution !== 'string') {
       problem(`${l.id}/${t.id}`, `${l.runtime} solution must be a string`)
@@ -171,7 +232,8 @@ for (const { data: l } of lessons) {
     }
   }
 
-  // The starter must not already pass the first task.
+  // The starter must not already pass the first task (unless the first task is an activity).
+  if (l.tasks[0].type && l.tasks[0].type !== 'code') { console.log(`checked ${l.id} (${l.tasks.length} tasks)`); continue }
   try {
     const { results } = await check(asCode(l, l.starter), l.tasks[0].tests, 0)
     if (results.every((r) => r.pass)) problem(l.id, 'starter code already passes every test of the first task')
@@ -186,4 +248,4 @@ if (problems.length) {
   for (const p of problems) console.error(`  ✗ ${p}`)
   process.exit(1)
 }
-console.log(`\nAll good: ${lessons.length} lessons, ${taskCount} tasks verified.`)
+console.log(`\nAll good: ${lessons.length} lessons, ${taskCount + activityCount} tasks verified (${activityCount} activities).`)

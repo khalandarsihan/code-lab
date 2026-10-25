@@ -108,6 +108,88 @@ def make_lesson(lesson_id="t-hello", published=1, task_count=2, runtime="python"
 	return doc.name
 
 
+ACTIVITY_TASKS = [
+	{
+		"task_id": "quiz",
+		"task_type": "mcq",
+		"spec": {
+			"question": "Which one stores files?",
+			"options": ["Mouse", "Hard disk", "Speaker"],
+			"correct": [1],
+			"explanation": "SECRET-EXPLANATION: the hard disk keeps files.",
+		},
+		"solution": {"selected": [1]},
+	},
+	{
+		"task_id": "spot",
+		"task_type": "hotspot",
+		"spec": {
+			"kind": "email",
+			"segments": [
+				{"id": "from", "part": "from", "text": "Prize Team <win@prize-club.example>", "suspicious": True, "reason": "SECRET-REASON-FROM"},
+				{"id": "hello", "part": "body", "text": "Dear student,", "suspicious": False, "reason": "SECRET-REASON-FINE"},
+				{"id": "ask", "part": "body", "text": "Send your password now.", "suspicious": True, "reason": "SECRET-REASON-ASK"},
+			],
+		},
+		"solution": {"selected": ["from", "ask"]},
+	},
+	{
+		"task_id": "story",
+		"task_type": "scenario",
+		"spec": {
+			"start": "n1",
+			"nodes": {
+				"n1": {
+					"text": "A stranger asks where you live.",
+					"choices": [
+						{"label": "Tell them", "next": "n2", "feedback": "SECRET-FEEDBACK-BAD", "safe": False},
+						{"label": "Tell an adult", "next": "n3", "feedback": "SECRET-FEEDBACK-GOOD", "safe": True},
+					],
+				},
+				"n2": {"text": "Oh no.", "end": "unsafe"},
+				"n3": {"text": "Safe.", "end": "safe"},
+			},
+		},
+		"solution": {"path": [1]},
+	},
+]
+
+
+def make_activity_lesson(lesson_id="t-activity", published=1, track="python", course=None, tasks=None):
+	"""A lesson made only of activities. Their specs hold strings starting SECRET- so leaks are easy to spot."""
+	make_track(track)
+	if frappe.db.exists("Lab Lesson", lesson_id):
+		frappe.delete_doc("Lab Lesson", lesson_id, force=1, ignore_permissions=True)
+	rows = []
+	for i, t in enumerate(tasks or ACTIVITY_TASKS, start=1):
+		rows.append(
+			{
+				"task_id": t["task_id"],
+				"sequence": i,
+				"task_type": t["task_type"],
+				"instruction": f"Activity {i}",
+				"hints": json.dumps(["a hint"]),
+				"spec": json.dumps(t["spec"]),
+				"solution": json.dumps(t["solution"]),
+				"tests": "[]",
+			}
+		)
+	values = {
+		"doctype": "Lab Lesson",
+		"lesson_id": lesson_id,
+		"track": track,
+		"title": f"Lesson {lesson_id}",
+		"grade": 5,
+		"runtime": "activity",
+		"story": "A story",
+		"is_published": published,
+		"tasks": rows,
+	}
+	if course:
+		values["course"] = course
+	return frappe.get_doc(values).insert(ignore_permissions=True).name
+
+
 def make_class(title, teacher, students=(), name_suffix=""):
 	doc = frappe.get_doc(
 		{

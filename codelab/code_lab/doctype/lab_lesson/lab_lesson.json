@@ -73,8 +73,9 @@
    "fieldtype": "Select",
    "in_standard_filter": 1,
    "label": "Runtime",
-   "options": "python\nweb\nsql",
-   "reqd": 1
+   "options": "python\nweb\nsql\nactivity",
+   "reqd": 1,
+   "description": "activity = a lesson made of non-code tasks (quiz, match, sort, ...). A python, web or sql lesson may also hold activities."
   },
   {
    "depends_on": "eval:doc.runtime==\"sql\"",

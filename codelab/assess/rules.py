@@ -121,6 +121,17 @@ def code_score(tests_passed: int, tests_total: int, marks: float) -> float:
 	return round(clamp_score(marks * tests_passed / tests_total, marks), 2)
 
 
+def activity_score(fraction, marks: float) -> float:
+	"""Marks for an activity: the checker's score (0 to 1) times the marks, rounded to 2 decimals."""
+	try:
+		fraction = float(fraction)
+	except (TypeError, ValueError):
+		return 0.0
+	if fraction != fraction:  # NaN
+		return 0.0
+	return round(clamp_score(marks * max(0.0, min(1.0, fraction)), marks), 2)
+
+
 def mcq_score(chosen, correct: int, marks: float) -> float:
 	try:
 		return float(marks) if int(chosen) == int(correct) else 0.0

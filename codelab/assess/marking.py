@@ -20,6 +20,7 @@ from frappe.utils import add_to_date
 
 from codelab.assess import clock, rules, service
 from codelab.lessons import loads, sql_replay
+from codelab.taskspec import is_activity
 
 MAX_TRIES = 5
 BACKOFF_MINUTES = (1, 2, 5, 10, 20)
@@ -81,12 +82,19 @@ def build_job(item, answer_text: str) -> dict | None:
 	tasks = frappe.get_all(
 		"Lab Task",
 		filters={"parent": item.lesson, "parenttype": "Lab Lesson", "parentfield": "tasks"},
-		fields=["task_id", "tests", "solution"],
+		fields=["task_id", "tests", "solution", "task_type", "spec"],
 		order_by="sequence asc, idx asc",
 	)
 	index = next((i for i, t in enumerate(tasks) if t.task_id == item.task_id), None)
 	if not lesson or index is None:
 		return None
+	if is_activity(tasks[index].task_type):
+		# No code is run: the marker checks plain data against the spec with the same checker the browser uses.
+		try:
+			answer = json.loads(answer_text)
+		except ValueError:
+			answer = {}
+		return {"runtime": "task", "taskType": tasks[index].task_type, "spec": loads(tasks[index].spec, {}), "answer": answer}
 	job = {"runtime": lesson.runtime, "tests": loads(tasks[index].tests, [])}
 	if lesson.runtime == "web":
 		try:
@@ -146,6 +154,48 @@ def details_from(body: dict) -> dict:
 	return details
 
 
+MAX_TASK_DETAIL_CHARS = 8000
+
+
+def task_details_from(body: dict) -> dict:
+	"""What we keep from the marker's reply for an activity: passed or not, and the checker's own feedback
+	(it only holds feedback that is safe to show after answering; a size cap guards the database)."""
+	task = body.get("task") if isinstance(body.get("task"), dict) else {}
+	passed = task.get("passed") is True
+	feedback = task.get("details") if isinstance(task.get("details"), dict) else {}
+	if len(json.dumps(feedback, ensure_ascii=False)) > MAX_TASK_DETAIL_CHARS:
+		feedback = {}
+	return {
+		"tests_passed": 1 if passed else 0,
+		"tests_total": 1,
+		"tests": [{"label": "Task", "pass": passed}],
+		"task": feedback,
+	}
+
+
+def check_activity(task_type: str, spec: dict, answer) -> dict:
+	"""Check one answer to an activity on the marker, for a student pressing Check. Returns { passed, score, details }.
+
+	Raises CheckerUnavailable when there is no marker or it cannot be reached."""
+	from codelab.exceptions import CheckerUnavailable
+
+	if not configured():
+		raise CheckerUnavailable(
+			_("Checking this kind of activity needs the marking service, which is not set up on this site. Ask your teacher.")
+		)
+	try:
+		body = call_marker({"runtime": "task", "taskType": task_type, "spec": spec, "answer": answer})
+	except (MarkerUnavailable, MarkerRejected):
+		raise CheckerUnavailable(_("Could not check this activity right now. Please try again.")) from None
+	task = body.get("task") if isinstance(body.get("task"), dict) else {}
+	score = task.get("score")
+	return {
+		"passed": task.get("passed") is True,
+		"score": score if isinstance(score, (int, float)) and not isinstance(score, bool) else 0,
+		"details": task.get("details") if isinstance(task.get("details"), dict) else {},
+	}
+
+
 def mark_attempt(attempt_name: str) -> dict:
 	"""Mark every code answer of an attempt that is not marked yet. Safe to run again at any time."""
 	attempt = service.attempt_row(attempt_name)
@@ -188,8 +238,12 @@ def mark_attempt(attempt_name: str) -> dict:
 			rejected = rejected or isinstance(e, MarkerRejected)  # retrying a refusal is pointless
 			_commit()
 			continue
-		details = details_from(body)
-		score = rules.code_score(details["tests_passed"], details["tests_total"], item.marks)
+		if job["runtime"] == "task":
+			details = task_details_from(body)
+			score = rules.activity_score((body.get("task") or {}).get("score"), item.marks)
+		else:
+			details = details_from(body)
+			score = rules.code_score(details["tests_passed"], details["tests_total"], item.marks)
 		service.set_auto_result(answer.name, score, details)
 		marked += 1
 		_commit()  # partial results survive a crash later in the loop

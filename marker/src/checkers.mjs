@@ -52,9 +52,22 @@ export async function runWeb(job, cfg, running = () => {}) {
   }
 }
 
+/**
+ * A non-code task (quiz, match, sort, hotspot, scenario, typing, file explorer, spreadsheet, fill the blanks):
+ * the same `checkTask` the browser runs. No student code is executed; the answer is plain JSON data.
+ * `results` keeps the shape the other runtimes use ({label, pass}); `task` carries the score and the safe feedback.
+ */
+export async function runTask(job, cfg, running = () => {}) {
+  const { checkTask } = await load(cfg.tasksDir, 'index.js')
+  running()
+  const task = checkTask(job.taskType, job.spec, job.answer)
+  return { results: [{ label: 'Task', pass: task.passed }], runError: null, task }
+}
+
 /** `running()` is called once everything is loaded and the student's code is about to be touched. */
 export async function runJob(job, cfg, options = {}, running = () => {}) {
   if (job.runtime === 'python') return runPython(job, cfg, options, running)
+  if (job.runtime === 'task') return runTask(job, cfg, running)
   if (job.runtime === 'sql') return runSql(job, cfg, running)
   return runWeb(job, cfg, running)
 }

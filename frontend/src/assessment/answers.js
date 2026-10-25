@@ -4,7 +4,11 @@
 //   web              JSON text of {html, css, js}
 // Plain functions, no React.
 
+import { emptyAnswer, hasAnswer } from '../tasks/checkers/index.js'
+
 export const isMcq = (item) => item.type === 'mcq'
+/** An activity in a test: quiz, match, sort, hotspot, story, typing, file explorer, spreadsheet, fill the blanks. */
+export const isTask = (item) => item.type === 'task'
 
 /** What the editor starts with for a code item. */
 export function starterFor(item) {
@@ -16,6 +20,15 @@ export function starterFor(item) {
 /** The value for the page from the text the server holds ('' = nothing saved yet). */
 export function decodeAnswer(item, saved) {
   if (isMcq(item)) return saved ?? ''
+  if (isTask(item)) {
+    try {
+      const value = JSON.parse(saved)
+      if (value && typeof value === 'object' && !Array.isArray(value)) return value
+    } catch {
+      /* nothing saved yet, or not readable: start empty */
+    }
+    return emptyAnswer(item.taskType, item.spec)
+  }
   if (saved == null || saved === '') return starterFor(item)
   if (item.runtime === 'web') {
     try {
@@ -31,6 +44,7 @@ export function decodeAnswer(item, saved) {
 /** The text to store for the value the page holds. */
 export function encodeAnswer(item, value) {
   if (isMcq(item)) return value ?? ''
+  if (isTask(item)) return hasAnswer(item.taskType, item.spec, value) ? JSON.stringify(value) : ''
   return item.runtime === 'web' ? JSON.stringify(value) : value ?? ''
 }
 
@@ -39,6 +53,7 @@ const sameCode = (a, b) => (typeof a === 'string' ? a === b : JSON.stringify(a) 
 /** Has the student really answered? A code item untouched since the starter does not count. */
 export function isAnswered(item, value) {
   if (isMcq(item)) return value !== '' && value != null
+  if (isTask(item)) return hasAnswer(item.taskType, item.spec, value)
   if (value == null) return false
   if (typeof value === 'string') return value.trim() !== '' && !sameCode(value, starterFor(item))
   return Object.values(value).some((v) => String(v).trim() !== '') && !sameCode(value, starterFor(item))

@@ -126,7 +126,7 @@ function AnswerBlock({ a, onSaved }) {
         <>
           <p className="muted">{a.lessonTitle}</p>
           <Markup text={a.instruction} />
-          {a.answer ? <CodeView runtime={a.runtime} code={a.answer} /> : <p className="muted">{t('teacherTests.results.noAnswer')}</p>}
+          {a.answer ? <CodeView runtime={a.runtime} code={a.answer} taskType={a.taskType} spec={a.spec} /> : <p className="muted">{t('teacherTests.results.noAnswer')}</p>}
           {details && (
             <div>
               <p><strong>{t('teacherTests.results.autoMarking')}</strong> {t('teacherTests.results.testsPassed', { passed: formatNumber(details.testsPassed ?? 0), total: formatNumber(details.testsTotal ?? 0) })}</p>
@@ -139,7 +139,7 @@ function AnswerBlock({ a, onSaved }) {
           )}
           <details className="browser-solution">
             <summary>{t('teacherTests.builder.showSolution')}</summary>
-            <CodeView runtime={a.runtime} code={typeof a.solution === 'string' ? a.solution : JSON.stringify(a.solution)} />
+            <CodeView runtime={a.runtime} code={typeof a.solution === 'string' ? a.solution : JSON.stringify(a.solution)} taskType={a.taskType} spec={a.spec} />
           </details>
         </>
       )}

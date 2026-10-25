@@ -58,6 +58,7 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [Permissions](#permissions)
 * [API reference](#api-reference)
 * [Importing lessons](#importing-lessons)
+* [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (nine task types, how they are checked, examples)
 * [Demo data](#demo-data)
 * [Developing](#developing)
 * [Tests and CI](#tests-and-ci)
@@ -1004,6 +1005,502 @@ Examples:
 Values are compared like this: `1` and `1.0` are equal, `NULL` only equals `NULL`, text is case-sensitive.
 When a result is wrong the student sees the row counts and the first row of *their own* result that
 does not fit. The reference query and the expected data are never shown, except through "Show solution".
+
+## Activities: tasks that are not code
+
+A task can be something other than a program: a quiz question, matching, sorting, spotting the warning signs in a
+pretend message, a short story with choices, a typing drill, a pretend file explorer, a small spreadsheet, or a paragraph
+with blanks. These are **activities**. Every task has a `type`; the default is `"code"`, so every existing lesson works
+exactly as before. A lesson of activities only has `"runtime": "activity"` (it needs no `starter`); a Python, HTML/CSS or
+SQL lesson may also hold activities.
+
+```json
+{
+  "id": "cb-01-parts-of-a-computer", "track": "Computer Basics", "course": "computer-basics",
+  "runtime": "activity", "title": "Parts of a computer", "grade": 4, "story": "...",
+  "tasks": [
+    { "id": "devices", "type": "match", "instruction": "...", "hints": ["..."],
+      "spec": { "pairs": [] }, "solution": { "matches": {} } }
+  ]
+}
+```
+
+| Task field | Meaning |
+| --- | --- |
+| `type` | `mcq`, `match`, `sort`, `hotspot`, `scenario`, `typing`, `fileexplorer`, `spreadsheet` or `fillblanks` (omitted or `"code"` = a program) |
+| `spec` | The activity itself, **including the correct answers**. See the examples below |
+| `solution` | The canonical answer (the same JSON shape a student's answer has). It is what "Show solution" shows and what `verify-lessons` feeds to the checker |
+| `instruction`, `hints`, `ar` | As for code tasks. Text goes through a safe Markdown subset (paragraphs, `- ` lists, `**bold**`, `*italic*`, `` `code` ``); there are no links, no images and no HTML |
+
+An activity has no `tests`. Its `spec` is the check.
+
+### How it is checked, and what a student is sent
+
+Each type has **one pure function** `check(spec, answer) -> { passed, score, details }` in `frontend/src/tasks/checkers/`.
+The browser, `npm run verify-lessons` and the marker service all use those same files (the marker's Docker image copies the folder),
+so a test marked on the server uses exactly the logic the student saw.
+
+* **Local demo:** the lesson file is bundled, so the page checks the answer itself.
+* **Frappe:** the student's browser gets only the **public spec** (`codelab/taskspec.py`): no `correct`, no `explanation`, no hotspot
+  `reason`s or `suspicious` flags, no scenario `safe` tags or feedback, no accepted blank answers, no file-explorer or spreadsheet goals,
+  and the items of a match/sort are sorted by text so their order says nothing. Pressing **Check** calls
+  `codelab.api.check_task`, which has the **marker** run the checker and returns feedback for *that answer only* (for example the
+  reasons for the warning signs the student marked, but not for the ones they missed). **So the marker must be running for activities
+  to be checked in Frappe mode**; without it the student sees "Checking this kind of activity needs the marking service" and nothing is guessed.
+  The same marker marks activities in timed tests. No code is executed for them.
+* `details` only ever holds feedback that is safe to show after answering. `npm run verify-lessons` fails if a public spec contains a secret
+  text, and a test compares the Python public spec with the JavaScript one on every lesson.
+* The answer is stored as JSON text in the same `code` field that holds code (`Lab Task Attempt.code`, `Lab Test Answer.answer`);
+  existing code answers are untouched. Teachers see it put into words (in an attempt, the heatmap click-through, a student's
+  panel, and the student's own result after release).
+
+### The nine types
+
+Positions in `correct`/`order` count from 0. Text that appears in an answer (match, sort, blanks) must be unique within its task.
+
+| Type | Spec | Student answer | Passes when |
+| --- | --- | --- | --- |
+| `mcq` | `question`, `options[]` (2-8), `correct[]` (one or more positions), `explanation` (required, shown after Check), `shuffle` (default true) | `{ "selected": [1] }` | exactly the correct options are chosen |
+| `match` | `prompt?`, `pairs[{left, right}]`, `distractors[]` (extra right-hand items) | `{ "matches": { "0": "right text" } }` (key = position of the left item) | every left item has its right item |
+| `sort` | **order:** `items[]` and `order[]` (the right sequence, as positions in `items`). **buckets:** `buckets: { "Name": [items] }` | `{ "order": [text, ...] }` or `{ "placement": { "item": "Bucket" } }` | every item is in its place |
+| `hotspot` | `kind` (`email`, `sms`, `chat`, `web`), `prompt?`, `segments[{id, text, part?, suspicious, reason}]` | `{ "selected": [ids] }` | exactly the suspicious segments are marked. `reason` is required when `suspicious` is true |
+| `scenario` | `title?`, `start`, `nodes{id: {text, choices[{label, next, feedback, safe}]} or {text, end: "safe"/"unsafe"}}`, `passRule {type: "safeEnding", maxUnsafe?}` | `{ "path": [choice index, ...] }` | the story ends at a safe ending (with at most `maxUnsafe` unsafe choices) |
+| `typing` | `passage`, `minAccuracy` (default 90), `minWpm` (default 0), `language` (`en`/`ar`) | `{ "typed": "...", "elapsedMs": 41000 }` | the passage is finished with enough accuracy and speed |
+| `fileexplorer` | `initial[{name, type: "folder"/"file", children?}]`, `goals[{label, type, ...}]` | `{ "actions": [{op, ...}] }` | every goal holds after the actions are replayed |
+| `spreadsheet` | `rows`, `cols` (up to 10), `cells{"A1": "5"}`, `locked[]`, `chart`, `goals[{label, type, ...}]` | `{ "cells": {"B6": "=SUM(B2:B5)"}, "chart": {"range": "B2:B5"} }` | every goal holds |
+| `fillblanks` | `text` with `{blank:id}`, `blanks{id: {answers[], options?[], caseSensitive?}}`, `code?` | `{ "blanks": { "id": "text" } }` | every blank has an accepted answer |
+
+* **`mcq`** shuffles its options for each visit; the answer holds positions in `options`, so the order shown does not matter.
+* **`match`/`sort` input** works with the keyboard (choose an item, then its place) and by dragging; sort items can also be moved with buttons.
+* **`hotspot`** renders plain text only: segments are buttons, **nothing is a link**, nothing is loaded and `verify-lessons` rejects text that looks
+  like a real web address or phone number. Use made-up names and `.example` addresses (`prize-club.example`). `part` is one of
+  `from, sender, subject, address, heading, body, message, link, button, footer` and decides the row a segment is shown in.
+* **`scenario`** node ids are visible to students: use `n1`, `n2`, ... (the verifier rejects ids like `good` or `unsafe`).
+  Every node must be reachable from `start` and a safe ending must be reachable from every node.
+* **`typing`** blocks paste and drop, starts the clock at the first character that arrives (holding Shift or another modifier does nothing) and
+  lays an Arabic passage out right to left. The time is measured by the page, so like practice results it is trusted rather than proven.
+* **`fileexplorer`** is a pretend file system in memory (no real files). Actions: `create` (a folder, `in` a folder path), `rename`, `move`, `delete`
+  (to the recycle bin) and `restore`; paths are written from the top (`Homework/Maths`), case does not matter. Goals: `exists` (with `kind`),
+  `notExists`, `renamed` (`from` a starting path, `to` a new name), `moved` (`from`, `to` a folder), `inBin`, `restored`. Goals follow an item by identity,
+  so renaming then moving still counts.
+* **`spreadsheet`** has a formula engine written as a small safe parser (numbers, `+ - * /`, parentheses, cell references, ranges, and
+  `SUM AVERAGE MIN MAX COUNT`). **There is no `eval` and no `Function` constructor anywhere** (a test searches the code for them). Errors show as `#DIV/0!`,
+  `#VALUE!`, `#REF!`, `#CIRC!` or `#ERR!`. Goals: `value` (`cell`, `equals`, `tolerance?`), `formula` (`cell`, `functions?`, `references?`: the cell must hold a formula using these), `chart` (`range`).
+* **`fillblanks`** gives a dropdown when a blank has `options`, otherwise a text box. Answers are compared after trimming and collapsing spaces,
+  ignoring case unless `caseSensitive` is true.
+
+#### Examples
+
+Each example below is checked by a unit test (`tests/unit/readmeExamples.test.mjs`): its `solution` passes and an empty answer fails.
+
+**Quiz question (`mcq`)**
+
+<!-- task-example:mcq -->
+```json
+{
+  "spec": {
+    "question": "What does the CPU do?",
+    "options": [
+      "Stores photos",
+      "Does the thinking and calculating",
+      "Shows the picture",
+      "Plays sound"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The CPU is the brain: it follows instructions and calculates."
+  },
+  "solution": {
+    "selected": [
+      1
+    ]
+  }
+}
+```
+
+**Matching (`match`)**
+
+<!-- task-example:match -->
+```json
+{
+  "spec": {
+    "prompt": "Match each device to its job.",
+    "pairs": [
+      {
+        "left": "Keyboard",
+        "right": "Type letters"
+      },
+      {
+        "left": "Printer",
+        "right": "Print on paper"
+      },
+      {
+        "left": "Speaker",
+        "right": "Play sound"
+      }
+    ],
+    "distractors": [
+      "Store power"
+    ]
+  },
+  "solution": {
+    "matches": {
+      "0": "Type letters",
+      "1": "Print on paper",
+      "2": "Play sound"
+    }
+  }
+}
+```
+
+**Sorting into buckets (`sort`)**
+
+<!-- task-example:sort -->
+```json
+{
+  "spec": {
+    "prompt": "Sort into Input, Output and Storage.",
+    "buckets": {
+      "Input": [
+        "Mouse",
+        "Microphone"
+      ],
+      "Output": [
+        "Monitor",
+        "Speaker"
+      ],
+      "Storage": [
+        "Pen drive"
+      ]
+    }
+  },
+  "solution": {
+    "placement": {
+      "Mouse": "Input",
+      "Microphone": "Input",
+      "Monitor": "Output",
+      "Speaker": "Output",
+      "Pen drive": "Storage"
+    }
+  }
+}
+```
+
+**Sorting into order (`sort`)**
+
+<!-- task-example:sort-order -->
+```json
+{
+  "type": "sort",
+  "spec": {
+    "prompt": "Put the steps in order.",
+    "items": [
+      "Plan the slides",
+      "Write the text",
+      "Add pictures",
+      "Practise"
+    ],
+    "order": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "solution": {
+    "order": [
+      "Plan the slides",
+      "Write the text",
+      "Add pictures",
+      "Practise"
+    ]
+  }
+}
+```
+
+**Spot the warning signs (`hotspot`)**
+
+<!-- task-example:hotspot -->
+```json
+{
+  "spec": {
+    "prompt": "Tap the parts that look suspicious.",
+    "kind": "email",
+    "segments": [
+      {
+        "id": "from",
+        "part": "from",
+        "text": "Kricket Prize Team <win@kricket-prize.example>",
+        "suspicious": true,
+        "reason": "The sender name is odd and the address is not one you know."
+      },
+      {
+        "id": "subject",
+        "part": "subject",
+        "text": "YOU WON! Reply in 1 hour!",
+        "suspicious": true,
+        "reason": "Shouting and a tight deadline are pressure tricks."
+      },
+      {
+        "id": "greeting",
+        "part": "body",
+        "text": "Dear student,",
+        "suspicious": false,
+        "reason": "A greeting alone is not a warning sign."
+      },
+      {
+        "id": "ask",
+        "part": "body",
+        "text": "Send us your password to get your prize.",
+        "suspicious": true,
+        "reason": "Nobody honest asks for your password."
+      },
+      {
+        "id": "sign",
+        "part": "footer",
+        "text": "From your school office",
+        "suspicious": false
+      }
+    ]
+  },
+  "solution": {
+    "selected": [
+      "from",
+      "subject",
+      "ask"
+    ]
+  }
+}
+```
+
+**Story (`scenario`)**
+
+<!-- task-example:scenario -->
+```json
+{
+  "spec": {
+    "title": "A stranger messages you",
+    "start": "n1",
+    "passRule": {
+      "type": "safeEnding",
+      "maxUnsafe": 0
+    },
+    "nodes": {
+      "n1": {
+        "text": "Someone you do not know asks where you live.",
+        "choices": [
+          {
+            "label": "Tell them your street",
+            "next": "n2",
+            "feedback": "Never share where you live with strangers.",
+            "safe": false
+          },
+          {
+            "label": "Do not answer and tell a trusted adult",
+            "next": "n3",
+            "feedback": "Good choice: stop talking and tell an adult.",
+            "safe": true
+          }
+        ]
+      },
+      "n2": {
+        "text": "They now know where you live. You feel worried.",
+        "end": "unsafe"
+      },
+      "n3": {
+        "text": "Your parent helps you block them. You are safe.",
+        "end": "safe"
+      }
+    }
+  },
+  "solution": {
+    "path": [
+      1
+    ]
+  }
+}
+```
+
+**Typing drill (`typing`)**
+
+<!-- task-example:typing -->
+```json
+{
+  "spec": {
+    "passage": "Sara plays cricket every day.",
+    "minAccuracy": 90,
+    "minWpm": 5,
+    "language": "en"
+  },
+  "solution": {
+    "typed": "Sara plays cricket every day.",
+    "elapsedMs": 20000
+  }
+}
+```
+
+**File explorer (`fileexplorer`)**
+
+<!-- task-example:fileexplorer -->
+```json
+{
+  "spec": {
+    "prompt": "Make a folder called Maths inside Homework, then move photo.png into Homework.",
+    "initial": [
+      {
+        "name": "Homework",
+        "type": "folder",
+        "children": []
+      },
+      {
+        "name": "photo.png",
+        "type": "file"
+      }
+    ],
+    "goals": [
+      {
+        "label": "The folder Homework/Maths exists",
+        "type": "exists",
+        "path": "Homework/Maths",
+        "kind": "folder"
+      },
+      {
+        "label": "photo.png is in Homework",
+        "type": "moved",
+        "from": "photo.png",
+        "to": "Homework"
+      }
+    ]
+  },
+  "solution": {
+    "actions": [
+      {
+        "op": "create",
+        "in": "Homework",
+        "name": "Maths"
+      },
+      {
+        "op": "move",
+        "path": "photo.png",
+        "to": "Homework"
+      }
+    ]
+  }
+}
+```
+
+**Spreadsheet (`spreadsheet`)**
+
+<!-- task-example:spreadsheet -->
+```json
+{
+  "spec": {
+    "prompt": "Total the marks in column B.",
+    "rows": 6,
+    "cols": 3,
+    "cells": {
+      "A1": "Name",
+      "B1": "Marks",
+      "A2": "Asha",
+      "B2": "20",
+      "A3": "Ravi",
+      "B3": "15",
+      "A4": "Meena",
+      "B4": "25",
+      "A5": "Joel",
+      "B5": "0",
+      "A6": "Total"
+    },
+    "locked": [
+      "B2"
+    ],
+    "chart": true,
+    "goals": [
+      {
+        "label": "B6 shows the total, 60",
+        "type": "value",
+        "cell": "B6",
+        "equals": 60
+      },
+      {
+        "label": "B6 uses SUM",
+        "type": "formula",
+        "cell": "B6",
+        "functions": [
+          "SUM"
+        ],
+        "references": [
+          "B2:B5"
+        ]
+      },
+      {
+        "label": "The chart shows B2:B5",
+        "type": "chart",
+        "range": "B2:B5"
+      }
+    ]
+  },
+  "solution": {
+    "cells": {
+      "B5": "0",
+      "B6": "=SUM(B2:B5)"
+    },
+    "chart": {
+      "range": "B2:B5"
+    }
+  }
+}
+```
+
+**Fill the blanks (`fillblanks`)**
+
+<!-- task-example:fillblanks -->
+```json
+{
+  "spec": {
+    "prompt": "Complete the sentence.",
+    "text": "The {blank:cpu} is the brain of the computer. Files are kept on the {blank:disk}.",
+    "blanks": {
+      "cpu": {
+        "answers": [
+          "CPU",
+          "processor"
+        ],
+        "options": [
+          "CPU",
+          "Mouse",
+          "Screen"
+        ]
+      },
+      "disk": {
+        "answers": [
+          "hard disk",
+          "disk"
+        ],
+        "caseSensitive": false
+      }
+    }
+  },
+  "solution": {
+    "blanks": {
+      "cpu": "CPU",
+      "disk": "hard disk"
+    }
+  }
+}
+```
+
+### How to author a lesson with activities
+
+1. Create `frontend/src/lessons/<name>.json` with `"runtime": "activity"` (or add activities to a code lesson) and, for a new course, a `course` slug.
+2. For each task give a `type`, `instruction`, `hints`, a `spec` and a `solution` (the canonical answer). Keep sentences short; the text goes through the safe renderer.
+3. Run `npm run verify-lessons`. It checks unknown fields, missing correct answers, duplicate ids, unreachable story nodes, spreadsheet goals that cannot be met,
+   that the `solution` passes the real checker and that an empty answer does not, that public specs hide the secrets, and that activity lessons contain no
+   real-looking web addresses, phone numbers or brand names.
+4. `npm run test:components` exercises every workspace; `npm run test:unit` the checkers.
+5. In Frappe: `bench --site <site> codelab-import-lessons`. A teacher can put **any** lesson task, code or activity, into a timed test, with marks; the marker marks it
+   (activities with the checker's score times the marks).
 
 ## Connecting to Frappe
 
