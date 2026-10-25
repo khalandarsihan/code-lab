@@ -33,6 +33,8 @@ jobs:
         run: npm run test:components
       - name: English and Arabic strings match (and docs/translation-review.md is current)
         run: npm run check-translations
+      - name: Licences of every runtime dependency are allowed (and docs/third-party-licences.md is current)
+        run: npm run licences -- --check
       - name: Build (local mode)
         run: npm run build
       - name: Install browser for the smoke test

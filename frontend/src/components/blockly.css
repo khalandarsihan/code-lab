@@ -1,0 +1,11 @@
+/* The block editor. Logical properties; the Blockly canvas itself mirrors from its `rtl` option. */
+.blockly-editor { display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; height: 100%; }
+.bl-toolbar { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.bl-toolbar .btn-small { margin-inline-start: 0; min-height: 40px; }
+.bl-host { position: relative; flex: 1; min-height: 20rem; border: 2px solid var(--ds-border, #dde2f2); border-radius: 12px; overflow: hidden; background: var(--ds-bg, #f5f7ff); }
+.blockly-editor.is-compact .bl-host { min-height: 12rem; }
+.bl-host:focus-within { outline: 3px solid var(--ds-focus, #1a56db); outline-offset: 1px; }
+.bl-help { margin: 0; font-size: 0.8rem; color: var(--ds-text-muted, #4a5170); }
+.bl-python { margin: 0; padding: 0.7rem 0.9rem; background: #14172b; color: #f5f7ff; border-radius: 10px; font-family: var(--ds-font-mono, monospace); font-size: 0.9rem; line-height: 1.6; overflow: auto; max-height: 14rem; white-space: pre; }
+.bl-python:focus-visible { outline: 3px solid var(--ds-focus, #1a56db); outline-offset: 2px; }
+.blocklyHighlightedConnectionPath, .blocklySelected > .blocklyPath { stroke-width: 3px; }

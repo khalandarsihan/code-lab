@@ -17,3 +17,4 @@ frontend/dist-frappe-test
 codelab-passwords-*.csv
 *.passwords.csv
 .ruff_cache
+frontend/public/blockly-media

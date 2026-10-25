@@ -1,0 +1,73 @@
+// The robot program model. A student program is blocks OR Python-like text; BOTH compile to this one plain-data AST,
+// and only this AST is ever interpreted (engine.js). There is no eval, no Function constructor and no way for a student
+// to put anything into the AST that is not one of the node kinds below.
+//
+//   Program    { functions: { [name]: { id, body: Stmt[] } }, main: Stmt[] }
+//   Stmt       { op, id, ... }   id = the block id (blocks) or "L<line>" (text), used to highlight what is running
+//     move_forward { n: Expr }            turn_left   turn_right   pick_up   put_down   wait
+//     repeat       { count: Expr, var?: string, body: Stmt[] }
+//     repeat_until { cond: Expr, body: Stmt[] }
+//     if           { branches: [{ cond: Expr, body: Stmt[] }], orelse: Stmt[] | null }     (if / else if / else)
+//     call         { name }       set { name, value: Expr }
+//   Expr       { k, ... }
+//     int { v }   bool { v }   var { name }   sense { name }   facing { dir }   not { a }
+//     cmp { op, a, b }  (== != < <= > >=)   add { op: "+" | "-", a, b }
+//
+// Pure functions only: this folder is copied into the marker image as well.
+
+export const COMMANDS = ['move_forward', 'turn_left', 'turn_right', 'pick_up', 'put_down', 'wait']
+export const SENSES = ['front_is_clear', 'wall_ahead', 'on_goal', 'on_item', 'has_item']
+export const DIRECTIONS = ['north', 'east', 'south', 'west']
+export const COMPARISONS = ['==', '!=', '<', '<=', '>', '>=']
+export const MAX_INT = 1_000_000
+
+/** Python words and our own words that a function or variable may not be called. */
+export const RESERVED = new Set([
+  ...COMMANDS, ...SENSES, 'facing', 'range', 'def', 'if', 'elif', 'else', 'for', 'while', 'in', 'not', 'and', 'or', 'True', 'False',
+  'pass', 'return', 'None', 'import', 'from', 'class', 'lambda', 'print', 'input', 'eval', 'exec', 'break', 'continue', 'global',
+])
+export const NAME = /^[a-z_][a-z0-9_]{0,29}$/
+
+/** Number of statements (the "blocks used" metric): every statement node, including those inside loops, ifs and functions. */
+export function countStatements(program) {
+  let n = 0
+  const walk = (list) => {
+    for (const s of list) {
+      n++
+      if (s.op === 'repeat' || s.op === 'repeat_until') walk(s.body)
+      else if (s.op === 'if') {
+        for (const b of s.branches) walk(b.body)
+        if (s.orelse) walk(s.orelse)
+      }
+    }
+  }
+  walk(program.main)
+  for (const f of Object.values(program.functions)) {
+    n++ // the "define" block itself
+    walk(f.body)
+  }
+  return n
+}
+
+/** Every statement node, depth first (main first, then each function in name order). */
+export function* statements(program) {
+  function* walk(list) {
+    for (const s of list) {
+      yield s
+      if (s.op === 'repeat' || s.op === 'repeat_until') yield* walk(s.body)
+      else if (s.op === 'if') {
+        for (const b of s.branches) yield* walk(b.body)
+        if (s.orelse) yield* walk(s.orelse)
+      }
+    }
+  }
+  yield* walk(program.main)
+  for (const name of Object.keys(program.functions).sort()) yield* walk(program.functions[name].body)
+}
+
+export const usesLoop = (program) => [...statements(program)].some((s) => s.op === 'repeat' || s.op === 'repeat_until')
+export const usesConditional = (program) => [...statements(program)].some((s) => s.op === 'if')
+export const usesFunction = (program) => Object.keys(program.functions).length > 0 && [...statements(program)].some((s) => s.op === 'call')
+export const loopCount = (program) => [...statements(program)].filter((s) => s.op === 'repeat' || s.op === 'repeat_until').length
+
+export const emptyProgram = () => ({ functions: {}, main: [] })
