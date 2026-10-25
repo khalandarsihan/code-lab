@@ -134,7 +134,7 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
           .map((l) => {
             const total = l.tasks.length
             const done = Math.min(counts[l.id].completed, total)
-            return { id: l.id, title: l.title, grade: l.grade, runtime: l.runtime, sequence: l.sequence_in_course, task_count: total, completed_tasks: done, percent: percent(done, total), status: statusOf(total, done, counts[l.id].attempted), last_attempt_on: counts[l.id].last ? stamp(counts[l.id].last) : null, teacher_review_recommended: l.teacher_review_recommended === true, _last: counts[l.id].last }
+            return { id: l.id, title: l.title, grade: l.grade, runtime: l.runtime, sequence: l.sequence_in_course, task_count: total, completed_tasks: done, percent: percent(done, total), status: statusOf(total, done, counts[l.id].attempted), last_attempt_on: counts[l.id].last ? stamp(counts[l.id].last) : null, teacher_review_recommended: l.teacher_review_recommended === true, learning_objectives: l.learning_objectives ?? [], curriculum_tags: l.curriculum_tags ?? [], _last: counts[l.id].last }
           })
         const tasks = rows.reduce((n, r) => n + r.task_count, 0)
         const done = rows.reduce((n, r) => n + r.completed_tasks, 0)
@@ -146,7 +146,7 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
         return { course: c, rows, totals }
       })
   }
-  const courseInfo = (c) => ({ slug: c.slug, title: c.title, description: c.description, grade_band: c.grade_band, category: c.category, icon: c.icon, accent_color: c.accent_color, estimated_hours: c.estimated_hours, sequence: c.sequence })
+  const courseInfo = (c) => ({ slug: c.slug, title: c.title, description: c.description, grade_band: c.grade_band, category: c.category, icon: c.icon, accent_color: c.accent_color, estimated_hours: c.estimated_hours, sequence: c.sequence, curriculum_tags: c.curriculum_tags ?? [], learning_objectives: c.learning_objectives ?? [] })
   const publicRows = (rows) => rows.map(({ _last, ...r }) => r)
   const nextLesson = (rows) => {
     const open = rows.filter((r) => r.status !== 'Completed')

@@ -11,6 +11,11 @@
     "formulas",
     "charts"
   ],
+  "learning_objectives": [
+    "Enter numbers and total them with SUM",
+    "Find an average with AVERAGE",
+    "Draw a bar chart of a range"
+  ],
   "tasks": [
     {
       "id": "total-runs",

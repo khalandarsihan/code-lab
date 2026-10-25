@@ -11,6 +11,10 @@
     "presentations",
     "toolbar"
   ],
+  "learning_objectives": [
+    "Say what common toolbar buttons do",
+    "Put the steps of making a presentation in order"
+  ],
   "tasks": [
     {
       "id": "toolbar-gaps",

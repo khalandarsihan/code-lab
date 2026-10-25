@@ -107,6 +107,18 @@ for (const { file, data: l } of lessons) {
   }
 }
 
+// ---- curriculum tags and learning objectives (optional; the tags are the author's own mapping, never an official alignment) ----
+function checkMeta(where, node) {
+  for (const key of ['curriculum_tags', 'learning_objectives']) {
+    const v = node[key]
+    if (v === undefined) continue
+    if (!Array.isArray(v) || v.length === 0 || !v.every((x) => typeof x === 'string' && x.trim() && x.length <= 160)) problem(where, `"${key}" must be a list of short texts`)
+  }
+  for (const tag of node.curriculum_tags ?? []) if (!/^Topics related to /.test(tag)) problem(where, `curriculum tag "${tag}" must begin "Topics related to " (a tag is not a claim of official alignment)`)
+}
+for (const { data: l } of lessons) checkMeta(l.id ?? '?', l)
+for (const c of courses) checkMeta(`course ${c.slug}`, c)
+
 // ---- courses ---------------------------------------------------------------
 const ICONS = ['code', 'terminal', 'globe', 'database', 'git-branch', 'server', 'box', 'cpu', 'book-open', 'rocket', 'puzzle', 'layout', 'palette', 'braces']
 const COLORS = ['blue', 'indigo', 'purple', 'pink', 'orange', 'amber', 'green', 'teal']

@@ -69,7 +69,22 @@
     "ar": {
       "title": "أساسيات الحاسوب والثقافة الرقمية",
       "description": "تعرّف على أجزاء الحاسوب، واكتب بثقة، ورتّب الملفات والمجلدات، وابحث في الويب بحكمة، واصنع مستندات وشرائح، واستخدم جدول بيانات. أنشطة قصيرة بأمثلة ودّية من المدرسة والأسرة والكريكيت."
-    }
+    },
+    "curriculum_tags": [
+      "Topics related to CBSE primary computer studies",
+      "Topics related to Kerala SCERT primary IT",
+      "Topics related to Cambridge IGCSE CS 3.x (hardware)"
+    ],
+    "learning_objectives": [
+      "Name the main parts of a computer and say what each one does",
+      "Tell input, output and storage devices apart",
+      "Type words, sentences and a paragraph with growing accuracy",
+      "Use common keyboard shortcuts: copy, paste, undo and save",
+      "Create, rename, move, delete and restore files and folders",
+      "Search the web with good words and spot signs a page may not be reliable",
+      "Use the main toolbar buttons of a document and plan a presentation",
+      "Enter numbers in a spreadsheet, use SUM and AVERAGE and make a bar chart"
+    ]
   },
   {
     "slug": "cyber-safety",
@@ -87,6 +102,19 @@
     "ar": {
       "title": "السلامة الإلكترونية والوعي على الإنترنت",
       "description": "ابقَ آمناً ولطيفاً على الإنترنت: كلمات مرور قوية، واكتشاف الاحتيال، والخصوصية، والاحتيال والألعاب، والتنمّر الإلكتروني، والتنزيلات الآمنة، وبصمتك الرقمية. أنشطة هادئة قائمة على القصص بأمثلة مُختلقة."
-    }
+    },
+    "curriculum_tags": [
+      "Topics related to CBSE cyber safety",
+      "Topics related to Cambridge IGCSE CS 5.x (the internet and cyber security)"
+    ],
+    "learning_objectives": [
+      "Make and keep a strong passphrase, and explain why passwords are not reused",
+      "Spot the warning signs of phishing in an email, a text message and a chat",
+      "Decide which personal information to keep private and say no to strangers",
+      "Recognise fake prizes, fake in-game offers and other scams",
+      "Respond to cyberbullying: save evidence, do not hit back, block, report and tell a trusted adult",
+      "Keep devices safe: attachments, updates, app sources, USB drives and public Wi-Fi",
+      "Explain what a digital footprint is and post with care"
+    ]
   }
 ]

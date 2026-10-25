@@ -12,6 +12,10 @@
     "updates",
     "public wifi"
   ],
+  "learning_objectives": [
+    "Handle attachments and downloads carefully",
+    "Keep devices safe with updates, screen locks and care on public Wi-Fi and with USB drives"
+  ],
   "tasks": [
     {
       "id": "attachment",

@@ -11,6 +11,11 @@
     "personal information",
     "location"
   ],
+  "learning_objectives": [
+    "Sort personal and safe-to-share information",
+    "Handle a stranger asking for details",
+    "Choose private settings and switch off location tags"
+  ],
   "tasks": [
     {
       "id": "sort-personal",

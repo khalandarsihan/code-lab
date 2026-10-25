@@ -12,6 +12,11 @@
     "storage",
     "cpu"
   ],
+  "learning_objectives": [
+    "Match common devices to their jobs",
+    "Sort devices into input, output and storage",
+    "Say what the CPU does"
+  ],
   "tasks": [
     {
       "id": "devices",

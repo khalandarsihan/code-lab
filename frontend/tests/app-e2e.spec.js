@@ -494,3 +494,21 @@ test.describe('activities in Frappe mode', () => {
     await expect(page.getByRole('article')).toHaveCount(1)
   })
 })
+
+test.describe('curriculum tags and learning objectives', () => {
+  test('the course page shows cautious tags as badges and a "What you will learn" list; lessons list their own', async ({ page }) => {
+    await visitLogin(page)
+    await signIn(page, STUDENT)
+    await page.goto('/codelab#/course/computer-basics')
+    const tags = page.getByRole('list', { name: 'Topics related to these curricula' })
+    await expect(tags.getByRole('listitem').first()).toContainText('Topics related to')
+    for (const tag of await tags.getByRole('listitem').allTextContents()) expect(tag).toMatch(/^Topics related to /)
+    await expect(page.getByRole('heading', { name: 'What you will learn' })).toBeVisible()
+    await expect(page.getByText('Name the main parts of a computer and say what each one does')).toBeVisible()
+    await expect(page.getByText(/not an official alignment/)).toBeVisible()
+    await page.getByText('What you will learn').nth(1).click() // the first lesson's own list
+    await expect(page.getByText('Say what the CPU does')).toBeVisible()
+    await page.goto('/codelab#/course/python-basics')
+    await expect(page.getByRole('heading', { name: 'What you will learn' })).toHaveCount(0) // courses without objectives show nothing
+  })
+})

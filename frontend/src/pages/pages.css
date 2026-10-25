@@ -126,3 +126,9 @@
 
 /* course page: the note only teachers see on a lesson that needs care */
 .teacher-review-note { margin: 0.3rem 0 0; font-size: var(--ds-text-sm); color: var(--ds-text-muted); }
+
+.course-tags { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.course-learn ul { margin: 0; padding-inline-start: 1.2rem; display: grid; gap: 0.3rem; }
+.course-tags-note { margin: 0.6rem 0 0; font-size: var(--ds-text-sm); }
+.lesson-learn { margin: 0.3rem 0; font-size: var(--ds-text-sm); position: relative; z-index: 1; } /* above the card's stretched link */
+.lesson-learn ul { margin: 0.3rem 0 0; padding-inline-start: 1.2rem; }

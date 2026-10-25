@@ -50,6 +50,11 @@ export default function CoursePage() {
         <div className="course-hero-text">
           <h1>{course.title}</h1>
           <p>{course.description}</p>
+          {course.curriculumTags?.length > 0 && (
+            <ul className="course-tags" aria-label={t('courses.page.tagsLabel')}>
+              {course.curriculumTags.map((tag) => <li key={tag}><Badge tone="neutral">{tag}</Badge></li>)}
+            </ul>
+          )}
           <div className="course-hero-badges">
             {course.gradeBand && <Badge>{course.gradeBand}</Badge>}
             <Badge tone="accent">{course.category}</Badge>
@@ -68,6 +73,16 @@ export default function CoursePage() {
           <p>{t('courses.page.tasksDone', { done: formatNumber(course.completedTasks), total: formatNumber(course.taskCount) })}</p>
         </div>
       </header>
+
+      {course.learningObjectives?.length > 0 && (
+        <section aria-labelledby="learn" className="course-learn">
+          <div className="section-head"><h2 id="learn">{t('courses.page.learn')}</h2></div>
+          <Card padding="md">
+            <ul>{course.learningObjectives.map((o) => <li key={o}>{o}</li>)}</ul>
+            {course.curriculumTags?.length > 0 && <p className="muted course-tags-note">{t('courses.page.tagsNote')}</p>}
+          </Card>
+        </section>
+      )}
 
       <section aria-labelledby="lessons">
         <div className="section-head"><h2 id="lessons">{t('courses.page.lessons')}</h2></div>
@@ -104,6 +119,12 @@ function LessonRow({ lesson, index, course, teacher }) {
             <p className="teacher-review-note" role="note">
               <Badge tone="warning">{t('courses.page.teacherReview')}</Badge> {t('courses.page.teacherReviewText')}
             </p>
+          )}
+          {lesson.learningObjectives?.length > 0 && (
+            <details className="lesson-learn">
+              <summary>{t('courses.page.learn')}</summary>
+              <ul>{lesson.learningObjectives.map((o) => <li key={o}>{o}</li>)}</ul>
+            </details>
           )}
           <p className="lesson-meta">
             <Badge>{t(`runtime.${lesson.runtime}`, { defaultValue: lesson.runtime })}</Badge>

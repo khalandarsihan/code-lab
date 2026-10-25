@@ -12,6 +12,7 @@ const courseList = () =>
   courseDefs.map((c) => localizedCourse({
     slug: c.slug, title: c.title, description: c.description, gradeBand: c.grade_band, category: c.category,
     icon: c.icon, accentColor: c.accent_color, estimatedHours: c.estimated_hours, sequence: c.sequence, ar: c.ar,
+    curriculumTags: c.curriculum_tags ?? [], learningObjectives: c.learning_objectives ?? [],
   }))
 
 const iso = (d) => (d ? d.toISOString() : null)
@@ -37,7 +38,7 @@ export async function getCourse(slug) {
   const totals = courseTotals(rows)
   return {
     ...course, ...totals, nextLessonId: nextLessonId(rows), started: totals.status !== 'not_started',
-    lessons: rows.map((r) => ({ ...r, lastAttemptOn: iso(r.lastAttemptOn), teacherReviewRecommended: lessons.find((l) => l.id === r.id)?.teacherReviewRecommended === true })),
+    lessons: rows.map((r) => ({ ...r, lastAttemptOn: iso(r.lastAttemptOn), teacherReviewRecommended: lessons.find((l) => l.id === r.id)?.teacherReviewRecommended === true, learningObjectives: lessons.find((l) => l.id === r.id)?.learningObjectives ?? [], curriculumTags: lessons.find((l) => l.id === r.id)?.curriculumTags ?? [] })),
   }
 }
 

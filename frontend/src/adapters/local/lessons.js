@@ -57,6 +57,7 @@ export function lessonMeta() {
   return lessons.map((l) => ({
     id: l.id, title: localizedLessonTitle(l), grade: l.grade, runtime: l.runtime, course: l.course,
     teacherReviewRecommended: l.teacher_review_recommended === true,
+    learningObjectives: l.learning_objectives ?? [], curriculumTags: l.curriculum_tags ?? [],
     taskCount: l.tasks.length, taskIds: l.tasks.map((t) => t.id), sequence: l.sequenceInCourse,
   }))
 }

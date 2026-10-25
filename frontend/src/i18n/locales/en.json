@@ -591,7 +591,10 @@
       "lessonTasksShort": "{{done}}/{{total}} tasks",
       "englishOnly": "English only",
       "teacherReview": "Teacher review recommended",
-      "teacherReviewText": "This lesson is about a sensitive topic. Read the teaching notes in the README and be ready to talk with pupils before you set it."
+      "teacherReviewText": "This lesson is about a sensitive topic. Read the teaching notes in the README and be ready to talk with pupils before you set it.",
+      "learn": "What you will learn",
+      "tagsLabel": "Topics related to these curricula",
+      "tagsNote": "The curriculum tags are the author's own mapping, not an official alignment. A teacher should check them."
     }
   },
   "home": {

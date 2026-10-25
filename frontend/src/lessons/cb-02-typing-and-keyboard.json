@@ -11,6 +11,11 @@
     "keyboard",
     "shortcuts"
   ],
+  "learning_objectives": [
+    "Type from the home row with care",
+    "Type sentences and a paragraph accurately",
+    "Use Ctrl+C, Ctrl+V, Ctrl+Z and Ctrl+S"
+  ],
   "tasks": [
     {
       "id": "home-row",

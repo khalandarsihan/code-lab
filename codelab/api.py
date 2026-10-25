@@ -25,7 +25,15 @@ from codelab.guards import int_arg as _int
 from codelab.guards import require_user as _require_user
 from codelab.guards import text_arg as _text
 from codelab.install import STUDENT_ROLE, TEACHER_ROLE
-from codelab.lessons import decode_code, decode_solution, loads, split_skills, sql_replay, task_view_fields
+from codelab.lessons import (
+	decode_code,
+	decode_solution,
+	list_of,
+	loads,
+	split_skills,
+	sql_replay,
+	task_view_fields,
+)
 from codelab.permissions import ADMIN_ROLE, is_admin, is_teacher, student_ids_taught_by
 from codelab.taskspec import is_activity, public_spec
 from codelab.translations_util import has_translation, pick, request_language
@@ -226,7 +234,7 @@ def get_lesson(lesson_id):
 	lesson = frappe.db.get_value(
 		"Lab Lesson",
 		lesson_id,
-		["name", "track", "course", "title", "grade", "runtime", "database", "story", "starter", "skills", "translations", "teacher_review_recommended", "support_note"],
+		["name", "track", "course", "title", "grade", "runtime", "database", "story", "starter", "skills", "translations", "teacher_review_recommended", "support_note", "curriculum_tags", "learning_objectives"],
 		as_dict=True,
 	)
 	runtime = lesson.runtime
@@ -296,6 +304,10 @@ def get_lesson(lesson_id):
 		out["support_note"] = note
 	if lesson.teacher_review_recommended:
 		out["teacher_review_recommended"] = True
+	if lesson.curriculum_tags:
+		out["curriculum_tags"] = list_of(lesson.curriculum_tags)
+	if lesson.learning_objectives:
+		out["learning_objectives"] = list_of(lesson.learning_objectives)
 	return out
 
 
@@ -518,7 +530,7 @@ def reveal_solution(lesson_id, task_id):
 # ---------------------------------------------------------------------------
 COURSE_FIELDS = [
 	"name", "title", "description", "grade_band", "category", "icon", "accent_color", "estimated_hours", "sequence",
-	"translations",
+	"translations", "curriculum_tags", "learning_objectives",
 ]  # fmt: skip
 
 
@@ -533,6 +545,8 @@ def _course_dict(course) -> dict:
 		"accent_color": course.accent_color,
 		"estimated_hours": course.estimated_hours or 0,
 		"sequence": course.sequence or 0,
+		"curriculum_tags": list_of(course.curriculum_tags),
+		"learning_objectives": list_of(course.learning_objectives),
 	}
 
 
@@ -629,13 +643,26 @@ def get_course(slug):
 	if not found:
 		frappe.throw(_("Course {0} was not found.").format(slug), frappe.DoesNotExistError)
 	course, rows, totals = found[0]
-	flagged = set(
-		frappe.get_all("Lab Lesson", filters={"course": course.name, "is_published": 1, "teacher_review_recommended": 1}, pluck="name")
-	)
+	extra = {
+		x.name: x
+		for x in frappe.get_all(
+			"Lab Lesson",
+			filters={"course": course.name, "is_published": 1},
+			fields=["name", "teacher_review_recommended", "learning_objectives", "curriculum_tags"],
+		)
+	}
 	return {
 		**_course_dict(course),
 		**totals,
-		"lessons": [{**_lesson_dict(r), "teacher_review_recommended": r["id"] in flagged} for r in rows],
+		"lessons": [
+			{
+				**_lesson_dict(r),
+				"teacher_review_recommended": bool(extra.get(r["id"]) and extra[r["id"]].teacher_review_recommended),
+				"learning_objectives": list_of(extra[r["id"]].learning_objectives) if r["id"] in extra else [],
+				"curriculum_tags": list_of(extra[r["id"]].curriculum_tags) if r["id"] in extra else [],
+			}
+			for r in rows
+		],
 		"next_lesson_id": stats.next_lesson_id(rows),
 		"started": totals["status"] != stats.NOT_STARTED,
 	}

@@ -29,6 +29,23 @@ def normalize_skills(value) -> str:
 	return ", ".join(seen)
 
 
+def clean_list(value) -> str:
+	"""A list of short texts from a lesson/course file -> the JSON text stored in the field ("" for none)."""
+	if not isinstance(value, (list, tuple)):
+		return ""
+	items = [str(v).strip() for v in value if str(v).strip()]
+	return dumps(items) if items else ""
+
+
+def list_of(text) -> list[str]:
+	"""The stored JSON text back to a list (a broken value reads as none)."""
+	try:
+		value = loads(text, [])
+	except ValueError:
+		return []
+	return [str(v) for v in value] if isinstance(value, list) else []
+
+
 def split_skills(value) -> list[str]:
 	return [s for s in (value or "").split(", ") if s]
 

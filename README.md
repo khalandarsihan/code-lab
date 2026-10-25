@@ -796,7 +796,8 @@ docs/screenshots/   the images used in this README
 | `database` | SQL lessons only: the id of a file in `src/databases/` (`"school"` is `school.sql`) |
 | `title`, `grade`, `story` | Shown to the student. `story` appears above Task 1 |
 | `starter` | Python and SQL: a string. Web: `{ "html": "", "css": "", "js": "" }` |
-| `tasks[]` | `id`, `instruction`, optional `example`, `hints[]`, `solution`, `tests[]` |
+| `tasks[]` | `id`, `instruction`, optional `example`, `hints[]`, `solution`, `tests[]` (or, for an [activity](#activities-tasks-that-are-not-code), `type`, `spec`, `solution`) |
+| `curriculum_tags`, `learning_objectives`, `support_note`, `teacher_review_recommended` | Optional, for the literacy courses: see [Literacy courses](#literacy-courses-computer-basics-and-cyber-safety) |
 
 Text supports `` `inline code` `` and blank lines between paragraphs.
 
@@ -1608,6 +1609,14 @@ opens a clean page with a *Print this page* button (its print stylesheet hides t
 | 5. Kindness online and cyberbullying | [sheet](docs/parent-tip-sheets/cs-05-kindness-online-and-cyberbullying.md) | [ورقة](docs/parent-tip-sheets/cs-05-kindness-online-and-cyberbullying.ar.md) |
 | 6. Safe downloads and devices | [sheet](docs/parent-tip-sheets/cs-06-safe-downloads-and-devices.md) | [ورقة](docs/parent-tip-sheets/cs-06-safe-downloads-and-devices.ar.md) |
 | 7. Your digital footprint | [sheet](docs/parent-tip-sheets/cs-07-your-digital-footprint.md) | [ورقة](docs/parent-tip-sheets/cs-07-your-digital-footprint.ar.md) |
+
+### Curriculum tags and "What you will learn"
+
+Courses (in `codelab/data/courses.json`) and lessons may carry `curriculum_tags` and `learning_objectives` (lists of short texts; Lab Course and Lab Lesson have fields of the same names).
+The course page shows the tags as small badges and the objectives as **What you will learn** (each lesson can list its own). **Tags are the author's own mapping, not an
+official alignment**: every tag must read "Topics related to ..." (`verify-lessons` enforces it), and only content that clearly overlaps is tagged. See
+[docs/curriculum-notes.md](docs/curriculum-notes.md), which says what is and is not claimed, and have a teacher review them. Objectives are English only for now.
+Both new courses are in the catalogue (their own grade bands and category chips) and in the test builder's course picker.
 
 ## Connecting to Frappe
 

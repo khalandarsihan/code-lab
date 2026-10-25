@@ -11,6 +11,10 @@
     "scams",
     "warning signs"
   ],
+  "learning_objectives": [
+    "Find warning signs in a pretend email, text and chat message",
+    "Sort safe and suspicious messages"
+  ],
   "tasks": [
     {
       "id": "email",

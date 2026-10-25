@@ -397,3 +397,51 @@ class TestLiteracyCourses(FrappeTestCase):
 			self.assertNotRegex(text, r"https?://|www\.", lesson)
 			self.assertIsNone(brands.search(text), lesson)
 			self.assertNotRegex(text, r"\d[ -]?\d[ -]?\d[ -]?\d[ -]?\d[ -]?\d[ -]?\d[ -]?\d[ -]?\d", lesson)  # no phone-number-like runs of digits
+
+
+class TestCurriculumMetadata(FrappeTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		prepare()
+		cls.student = make_student("cur.s1@codelab.test")
+		cls.teacher = make_teacher("cur.t1@codelab.test")
+		import_lessons(str(REPO_LESSONS))
+
+	def test_tags_and_objectives_are_stored_and_sent(self):
+		with as_user(self.student):
+			course = api.get_course("computer-basics")
+			lesson = api.get_lesson("cb-01-parts-of-a-computer")
+			plain = api.get_course("python-basics")
+		self.assertTrue(course["curriculum_tags"])
+		self.assertTrue(all(t.startswith("Topics related to ") for t in course["curriculum_tags"]))
+		self.assertIn("Name the main parts of a computer and say what each one does", course["learning_objectives"])
+		self.assertEqual(course["lessons"][0]["learning_objectives"], lesson["learning_objectives"])
+		self.assertEqual((plain["curriculum_tags"], plain["learning_objectives"]), ([], []))
+		self.assertEqual(api.get_courses.__name__, "get_courses")
+
+	def test_every_real_tag_uses_the_cautious_wording(self):
+		for field in ("curriculum_tags",):
+			for table in ("Lab Course", "Lab Lesson"):
+				for text in frappe.get_all(table, filters={field: ["is", "set"]}, pluck=field):
+					for tag in json.loads(text):
+						self.assertTrue(tag.startswith("Topics related to "), tag)
+
+	def test_importing_again_changes_nothing_and_an_admin_edit_survives(self):
+		self.assertEqual(import_lessons(str(REPO_LESSONS))["updated"], [])
+		frappe.db.set_value("Lab Course", "computer-basics", "curriculum_tags", json.dumps(["Topics related to my school"]))
+		import_lessons(str(REPO_LESSONS))
+		self.assertEqual(json.loads(frappe.db.get_value("Lab Course", "computer-basics", "curriculum_tags")), ["Topics related to my school"])
+		frappe.db.set_value("Lab Course", "computer-basics", "learning_objectives", "")
+		import_lessons(str(REPO_LESSONS))  # an empty field is filled again, everything else stays
+		self.assertTrue(frappe.db.get_value("Lab Course", "computer-basics", "learning_objectives"))
+
+	def test_the_test_builder_course_picker_lists_both_new_courses(self):
+		from codelab.assess import teacher
+
+		with as_user(self.teacher):
+			courses = {c["slug"]: c for c in teacher.browse_course_tasks()}
+		for slug, lessons in (("computer-basics", 6), ("cyber-safety", 7)):
+			self.assertEqual(len(courses[slug]["lessons"]), lessons)
+			kinds = {t["task_type"] for lesson in courses[slug]["lessons"] for t in lesson["tasks"]}
+			self.assertTrue(kinds - {"code"})

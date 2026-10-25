@@ -14,7 +14,15 @@ import frappe
 from frappe import _
 
 from codelab.courses import course_for_track, default_courses, ensure_course
-from codelab.lessons import SLUG_PATTERN, dumps, encode_code, encode_solution, normalize_skills, slugify
+from codelab.lessons import (
+	SLUG_PATTERN,
+	clean_list,
+	dumps,
+	encode_code,
+	encode_solution,
+	normalize_skills,
+	slugify,
+)
 from codelab.taskspec import CODE, is_activity
 from codelab.translations_util import dump_for_import
 
@@ -78,6 +86,8 @@ def lesson_values(data: dict, sequence: int, track: str, course: str | None = No
 		"skills": normalize_skills(data.get("skills")),
 		"teacher_review_recommended": 1 if data.get("teacher_review_recommended") is True else 0,
 		"support_note": data.get("support_note") or "",
+		"curriculum_tags": clean_list(data.get("curriculum_tags")),
+		"learning_objectives": clean_list(data.get("learning_objectives")),
 		"imported": 1,
 		"translations": dump_for_import(data, ("title", "story", "support_note")),
 		"tasks": [
@@ -101,7 +111,7 @@ def lesson_values(data: dict, sequence: int, track: str, course: str | None = No
 
 
 TASK_FIELDS = ("task_id", "sequence", "task_type", "instruction", "example", "hints", "starter", "solution", "tests", "spec", "skills", "translations")
-LESSON_FIELDS = ("track", "course", "sequence_in_course", "title", "grade", "runtime", "database", "sequence", "story", "starter", "skills", "teacher_review_recommended", "support_note", "imported", "translations")
+LESSON_FIELDS = ("track", "course", "sequence_in_course", "title", "grade", "runtime", "database", "sequence", "story", "starter", "skills", "teacher_review_recommended", "support_note", "curriculum_tags", "learning_objectives", "imported", "translations")
 
 
 def _differs(doc, values: dict) -> bool:

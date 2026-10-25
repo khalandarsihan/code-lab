@@ -11,6 +11,12 @@
     "folders",
     "recycle bin"
   ],
+  "learning_objectives": [
+    "Create and rename a folder",
+    "Move files into the right folders",
+    "Delete a file and restore it from the recycle bin",
+    "Tell file types from their endings"
+  ],
   "tasks": [
     {
       "id": "new-folder",

@@ -20,6 +20,8 @@
   "story",
   "starter",
   "skills",
+  "curriculum_tags",
+  "learning_objectives",
   "teacher_review_recommended",
   "support_note",
   "section_tasks",
@@ -139,6 +141,20 @@
    "fieldname": "skills",
    "fieldtype": "Data",
    "label": "Skills"
+  },
+  {
+   "description": "Optional JSON list of short texts, for example [\"CBSE\"]. The author's own mapping: topics related to a curriculum, NOT an official alignment (see docs/curriculum-notes.md).",
+   "fieldname": "curriculum_tags",
+   "fieldtype": "Code",
+   "label": "Curriculum Tags",
+   "options": "JSON"
+  },
+  {
+   "description": "Optional JSON list of short \"I can ...\" sentences shown as \"What you will learn\".",
+   "fieldname": "learning_objectives",
+   "fieldtype": "Code",
+   "label": "Learning Objectives",
+   "options": "JSON"
   },
   {
    "default": "0",
