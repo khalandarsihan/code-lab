@@ -1548,6 +1548,10 @@ Taken from the local demo after the task was done and **Check** pressed (`npm ru
 
 `scripts/update-deploy.sh` pulls, rebuilds the image, recreates the containers, migrates, refreshes assets, imports lessons and reconnects the marker network. Add `--marker` (with `MARKER_SHARED_SECRET` exported) when `marker/` or the task checkers changed. It never runs `down -v`. Not exercised against a real docker host by the author; read it before first use.
 
+#### Auto-deploy (local docker)
+
+`scripts/install-auto-deploy.sh` adds a cron job (every 5 minutes) that runs `scripts/auto-deploy.sh`: it fetches `origin/main` and, when there is a new commit, fast-forwards the checkout and runs `update-deploy.sh --no-pull`. The marker is rebuilt only when `marker/` or the shared checkers changed, using `MARKER_SHARED_SECRET` from `~/.config/codelab/marker.env` (chmod 600, never committed). A failed commit is not retried until a newer one arrives. Log: `~/.local/state/codelab-deploy/deploy.log`; `install-auto-deploy.sh --status` shows it and `--remove` uninstalls.
+
 #### Deploying activities and the two courses
 
 ```bash
