@@ -1,20 +1,29 @@
 :root {
-  --bg: #f5f7ff;
-  --panel: #ffffff;
-  --ink: #1e1b4b;
-  --muted: #4b5563;
-  --line: #d6dcf5;
-  --brand: #4338ca;
-  --brand-ink: #ffffff;
+  /* the lab's own names, now pointing at the theme tokens (ui/tokens.css) so they follow light and dark */
+  --bg: var(--ds-bg);
+  --panel: var(--ds-surface);
+  --ink: var(--ds-text);
+  --muted: var(--ds-text-muted);
+  --line: var(--ds-border);
+  --brand: var(--ds-primary);
+  --brand-ink: var(--ds-primary-ink);
   --run: #15803d;
-  --pass: #166534;
-  --pass-bg: #dcfce7;
-  --fail: #991b1b;
-  --fail-bg: #fee2e2;
+  --run-ink: #ffffff;
+  --pass: var(--ds-success-ink);
+  --pass-bg: var(--ds-success-soft);
+  --fail: var(--ds-danger-ink);
+  --fail-bg: var(--ds-danger-soft);
   --hint-bg: #fef9c3;
-  --code-bg: #f1f5f9;
+  --hint-ink: #422006;
+  --code-bg: var(--ds-surface-2);
   --radius: 14px;
   font-size: 18px;
+}
+:root[data-theme='dark'] {
+  --run: #4ade80;
+  --run-ink: #0e1120;
+  --hint-bg: #3a2a0a;
+  --hint-ink: #fde68a;
 }
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
@@ -40,8 +49,8 @@ pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .btn-primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 .btn-primary:hover:not(:disabled) { background: #3730a3; }
-.btn-run { background: var(--run); color: #fff; border-color: var(--run); font-size: 1.05rem; padding: 0.5rem 1.5rem; }
-.btn-run:hover:not(:disabled) { background: #166534; border-color: #166534; }
+.btn-run { background: var(--run); color: var(--run-ink); border-color: var(--run); font-size: 1.05rem; padding: 0.5rem 1.5rem; }
+.btn-run:hover:not(:disabled) { filter: brightness(0.92); }
 .btn-big { font-size: 1.1rem; padding: 0.7rem 1.4rem; margin-top: 0.5rem; }
 .btn-small { min-height: 36px; padding: 0.2rem 0.8rem; margin-inline-start: 0.5rem; font-size: 0.85rem; }
 
@@ -86,7 +95,7 @@ pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
 .note-error { margin-top: 0.6rem; font-weight: 600; }
 .help { margin-top: 1.2rem; }
 .help-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.6rem; }
-.hint { background: var(--hint-bg); border-radius: 10px; padding: 0.5rem 0.9rem; margin-top: 0.5rem; color: #422006; }
+.hint { background: var(--hint-bg); border-radius: 10px; padding: 0.5rem 0.9rem; margin-top: 0.5rem; color: var(--hint-ink); }
 .hint p { display: inline; }
 .solution { margin-top: 0.8rem; background: var(--code-bg); border-radius: 10px; padding: 0.8rem; }
 .solution .btn { margin-top: 0.6rem; }

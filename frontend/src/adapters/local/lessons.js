@@ -61,3 +61,13 @@ export function lessonMeta() {
     taskCount: l.tasks.length, taskIds: l.tasks.map((t) => t.id), sequence: l.sequenceInCourse,
   }))
 }
+
+/** { lessonId: { course, tasks: { taskId: { type, challenge } } } } for the rewards (task kinds decide some badges and the stars). */
+export function taskKinds() {
+  return Object.fromEntries(
+    lessons.map((l) => [
+      l.id,
+      { course: l.course, tasks: Object.fromEntries(l.tasks.map((t) => [t.id, { type: t.type ?? 'code', challenge: Boolean(t.spec?.challenge) }])) },
+    ]),
+  )
+}

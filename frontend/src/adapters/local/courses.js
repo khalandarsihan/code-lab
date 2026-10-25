@@ -53,5 +53,6 @@ const unavailable = async () => {
 }
 export const listClasses = unavailable
 export const getClassOverview = unavailable
+export const setClassOptions = unavailable
 export const getStudentAttempts = unavailable
 export const getAttemptCode = unavailable

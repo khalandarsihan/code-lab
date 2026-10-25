@@ -7,6 +7,7 @@ import { filterStudents, sortStudents } from '../courses/teacher.js'
 import { timeAgo } from '../courses/format.js'
 import { formatNumber } from '../i18n/format.js'
 import { errorText, useAsync } from '../hooks/useAsync.js'
+import ClassOptions from './ClassOptions.jsx'
 import Avatar from '../ui/Avatar.jsx'
 import Card from '../ui/Card.jsx'
 import EmptyState from '../ui/EmptyState.jsx'
@@ -37,6 +38,7 @@ export default function ClassSection({ cls, query, sort, onOpenStudent }) {
           <ProgressRing value={cls.completionPercent} size={64} label={t('teacherHome.classCompletion', { title: cls.title, percent: cls.completionPercent })} />
           <span className="muted">{t('teacherHome.overallCompletion')}</span>
         </div>
+        <ClassOptions cls={cls} />
       </Card>
 
       {status === 'loading' && <Card padding="md"><div role="status" aria-label={t('teacherHome.loadingStudents')}><Skeleton height={40} /><br /><Skeleton height={40} /><br /><Skeleton height={40} /></div></Card>}

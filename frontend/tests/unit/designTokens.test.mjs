@@ -2,11 +2,17 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-// Every text/background pair the design system uses must reach WCAG AA (4.5:1).
+// Every text/background pair the design system uses must reach WCAG AA (4.5:1), in the light theme AND the dark one.
 const css = readFileSync(new URL('../../src/ui/tokens.css', import.meta.url), 'utf8')
-const token = (name) => {
-  const m = new RegExp(`--ds-${name}:\\s*(#[0-9a-fA-F]{6})`).exec(css)
-  assert.ok(m, `token --ds-${name} exists`)
+const block = (selector) => {
+  const start = css.indexOf(selector)
+  assert.ok(start >= 0, `${selector} exists`)
+  return css.slice(start, css.indexOf('\n}', start))
+}
+const blocks = { light: block(':root {'), dark: block(":root[data-theme='dark'] {") }
+const token = (theme, name) => {
+  const m = new RegExp(`--ds-${name}:\\s*(#[0-9a-fA-F]{6})`).exec(blocks[theme])
+  assert.ok(m, `token --ds-${name} exists in the ${theme} theme`)
   return m[1]
 }
 const lum = (hex) => {
@@ -17,34 +23,56 @@ const ratio = (a, b) => {
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
   return (hi + 0.05) / (lo + 0.05)
 }
-const atLeast = (fg, bg, min = 4.5) => assert.ok(ratio(token(fg), token(bg)) >= min, `${fg} on ${bg}: ${ratio(token(fg), token(bg)).toFixed(2)} < ${min}`)
+const THEMES = ['light', 'dark']
+const atLeast = (theme, fg, bg, min = 4.5) => {
+  const r = ratio(token(theme, fg), token(theme, bg))
+  assert.ok(r >= min, `${theme}: ${fg} on ${bg}: ${r.toFixed(2)} < ${min}`)
+}
+const ACCENTS = ['blue', 'indigo', 'purple', 'pink', 'orange', 'amber', 'green', 'teal']
+
+test('both themes define exactly the same tokens', () => {
+  const names = (theme) => [...blocks[theme].matchAll(/--ds-([a-z0-9-]+):/g)].map((m) => m[1])
+  const light = new Set(names('light'))
+  for (const n of names('dark')) assert.ok(light.has(n), `${n} (dark) also exists in light`)
+  // the colour tokens of the light theme are all re-defined for dark (sizes, fonts and radii are shared)
+  const colour = [...light].filter((n) => /^(bg|surface|border|text|primary|focus|success|warning|danger|accent)/.test(n) && !/^text-(xs|sm|md|lg|xl|2xl|3xl)$/.test(n))
+  const dark = new Set(names('dark'))
+  for (const n of colour) assert.ok(dark.has(n), `${n} is defined for the dark theme`)
+})
 
 test('body and muted text on the page and card backgrounds', () => {
-  for (const bg of ['bg', 'surface', 'surface-2']) {
-    atLeast('text', bg)
-    atLeast('text-muted', bg)
-  }
+  for (const theme of THEMES)
+    for (const bg of ['bg', 'surface', 'surface-2']) {
+      atLeast(theme, 'text', bg)
+      atLeast(theme, 'text-muted', bg)
+    }
 })
 
 test('primary button, links and status colours', () => {
-  atLeast('primary-ink', 'primary')
-  atLeast('primary-ink', 'primary-hover')
-  atLeast('primary', 'surface')
-  atLeast('primary-soft-ink', 'primary-soft')
-  for (const tone of ['success', 'warning', 'danger']) {
-    atLeast(`${tone}-ink`, `${tone}-soft`)
+  for (const theme of THEMES) {
+    atLeast(theme, 'primary-ink', 'primary')
+    atLeast(theme, 'primary-ink', 'primary-hover')
+    atLeast(theme, 'primary', 'surface')
+    atLeast(theme, 'primary', 'bg')
+    atLeast(theme, 'primary-soft-ink', 'primary-soft')
+    for (const tone of ['success', 'warning', 'danger']) atLeast(theme, `${tone}-ink`, `${tone}-soft`)
+    atLeast(theme, 'success', 'surface')
+    atLeast(theme, 'danger', 'surface')
+    atLeast(theme, 'warning', 'surface')
+    atLeast(theme, 'focus', 'surface', 3)
+    atLeast(theme, 'focus', 'bg', 3)
+    atLeast(theme, 'border-strong', 'surface', 3) // the edge of an input must be seen (WCAG 1.4.11)
   }
-  atLeast('success', 'surface')
-  atLeast('danger', 'surface')
-  atLeast('focus', 'surface', 3)
 })
 
-test('every course accent works as text on white, and its ink on its soft tint', () => {
-  for (const c of ['blue', 'indigo', 'purple', 'pink', 'orange', 'amber', 'green', 'teal']) {
-    atLeast(`accent-${c}`, 'surface')
-    atLeast(`accent-${c}-ink`, `accent-${c}-soft`)
-    atLeast(`accent-${c}-ink`, 'surface')
-  }
+test('every course accent works as text on a card, and its ink on its soft tint', () => {
+  for (const theme of THEMES)
+    for (const c of ACCENTS) {
+      atLeast(theme, `accent-${c}`, 'surface')
+      atLeast(theme, `accent-${c}`, `accent-${c}-soft`)
+      atLeast(theme, `accent-${c}-ink`, `accent-${c}-soft`)
+      atLeast(theme, `accent-${c}-ink`, 'surface')
+    }
 })
 
 test('the accent names match the fixed palette of the server', () => {

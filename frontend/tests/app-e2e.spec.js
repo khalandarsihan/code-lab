@@ -271,16 +271,16 @@ test.describe('student journey', () => {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Courses' }).click()
     await expect(page).toHaveURL(/#\/courses$/)
     const cards = page.getByRole('article')
-    await expect(cards).toHaveCount(7)
+    await expect(cards).toHaveCount(9)
     await expect(page.getByRole('heading', { name: 'Grades 4-6' })).toBeVisible() // the Computer Basics course has its own grade band
     await page.getByRole('button', { name: /^Computer Basics/ }).click()
     await expect(cards).toHaveCount(1)
     await expect(cards.first()).toContainText('Computer Basics and Digital Literacy')
     await page.getByRole('button', { name: 'All', exact: true }).click()
-    await page.getByRole('button', { name: /^Robotics/ }).click() // the two robotics courses share a category
-    await expect(cards).toHaveCount(2)
+    await page.getByRole('button', { name: /^Robotics/ }).click() // the four robotics courses share a category
+    await expect(cards).toHaveCount(4)
     await expect(cards.first()).toContainText('Robot Grid World')
-    await expect(cards.last()).toContainText('Circuits and Electronics Basics')
+    for (const title of ['Circuits and Electronics Basics', 'Robot Navigation: Sensors and Control', 'Robot Challenges']) await expect(cards.filter({ hasText: title })).toHaveCount(1)
     await page.getByRole('button', { name: 'All', exact: true }).click()
     await page.getByRole('button', { name: /^Databases/ }).click()
     await expect(cards).toHaveCount(1)
@@ -292,7 +292,7 @@ test.describe('student journey', () => {
     await page.getByRole('searchbox', { name: 'Search courses' }).fill('zzzz')
     await expect(page.getByRole('heading', { name: 'No courses match' })).toBeVisible()
     await page.getByRole('button', { name: 'Clear search and filters' }).click()
-    await expect(cards).toHaveCount(7)
+    await expect(cards).toHaveCount(9)
   })
 
   test('an unknown course shows a friendly page, and a failed load can be retried', async ({ page }) => {
@@ -325,6 +325,101 @@ test.describe('student journey', () => {
     await page.getByRole('button', { name: /Account menu/ }).click()
     await page.getByRole('menuitem', { name: 'Sign out' }).click()
     await expect(page).toHaveURL(/#\/login/)
+  })
+})
+
+// ---- rewards, themes and sound ----------------------------------------------------------------------------------
+test.describe('rewards, themes and sound', () => {
+  async function menu(page) {
+    const list = page.getByRole('menu', { name: 'Account' })
+    if (!(await list.isVisible())) await page.getByRole('button', { name: /Account menu/ }).click() // choosing a theme leaves the menu open
+    return list
+  }
+
+  test('passing a task celebrates (stars and a first badge), and the home page keeps the stars, level and badges', async ({ page }) => {
+    await visitLogin(page)
+    await signIn(page, STUDENT)
+    await page.goto('/codelab#/course/python-basics/lesson/py-print-strings')
+    await expect(page.getByRole('heading', { name: 'Task 1', level: 2 })).toBeVisible({ timeout: 30_000 })
+    await passFirstTask(page) // the solution was shown, so the task is worth 1 star
+    const note = page.getByRole('status').filter({ hasText: 'New badge: First step' })
+    await expect(note).toContainText('You earned 1 star')
+    await page.getByRole('button', { name: 'Dismiss' }).last().click()
+    await expect(note).toBeHidden()
+
+    await page.getByRole('link', { name: 'Back to course' }).click()
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Home' }).click()
+    const rewards = page.getByRole('region', { name: 'Your rewards' })
+    await expect(rewards.locator('.rw-level')).toHaveText('Level 1: Spark')
+    await expect(rewards.getByRole('listitem').filter({ hasText: 'First step' })).toContainText('Earned')
+    await expect(rewards.getByRole('listitem').filter({ hasText: 'Fifty tasks' })).toContainText('Not earned yet')
+    await expect(page.getByRole('link', { name: /1 stars?, level 1: Spark/ })).toBeVisible() // the chip in the top bar
+  })
+
+  test('dark mode: chosen from the user menu, kept after a reload and for that user only; the sign-in page follows the device', async ({ page }) => {
+    await visitLogin(page)
+    await signIn(page, STUDENT)
+    const html = page.locator('html')
+    await expect(html).toHaveAttribute('data-theme', 'light')
+    await (await menu(page)).getByRole('menuitemradio', { name: /Dark/ }).click()
+    await expect(html).toHaveAttribute('data-theme', 'dark')
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(14, 17, 32)')
+    await page.reload()
+    await expect(html).toHaveAttribute('data-theme', 'dark')
+    await (await menu(page)).getByRole('menuitemradio', { name: /Light/ }).click()
+    await expect(html).toHaveAttribute('data-theme', 'light')
+    await (await menu(page)).getByRole('menuitemradio', { name: /Dark/ }).click()
+    await (await menu(page)).getByRole('menuitem', { name: 'Sign out' }).click()
+    await expect(page).toHaveURL(/#\/login/)
+    await expect(html).toHaveAttribute('data-theme', 'dark') // the device remembers the last theme for the sign-in page
+    await page.getByRole('button', { name: 'Dark mode' }).click() // the button on the sign-in page switches it back
+    await expect(html).toHaveAttribute('data-theme', 'light')
+  })
+
+  test('a system preference for dark is followed until the person chooses; reduced motion is honoured', async ({ browser }) => {
+    const context = await browser.newContext({ colorScheme: 'dark', reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await visitLogin(page)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
+    await context.close()
+  })
+
+  test('sound is off until the student turns it on, and "Reduce motion" can be switched on', async ({ page }) => {
+    await visitLogin(page)
+    await signIn(page, STUDENT)
+    let items = await menu(page)
+    await expect(items.getByRole('menuitemcheckbox', { name: /Sound effects: Off/ })).toHaveAttribute('aria-checked', 'false')
+    await items.getByRole('menuitemcheckbox', { name: /Sound effects/ }).click()
+    items = await menu(page)
+    await expect(items.getByRole('menuitemcheckbox', { name: /Sound effects: On/ })).toHaveAttribute('aria-checked', 'true')
+    await items.getByRole('menuitemcheckbox', { name: /Reduce motion/ }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
+    await expect(await menu(page)).toContainText('Reduce motion: On')
+  })
+
+  test('a teacher can switch rewards and sound off for a class, and the students of that class see neither', async ({ page }) => {
+    await visitLogin(page)
+    await signIn(page, TEACHER)
+    const options = page.getByRole('group', { name: 'Rewards and sound' }).first()
+    await options.getByRole('checkbox', { name: /Show stars, badges and levels/ }).uncheck()
+    await expect(options.getByRole('status')).toHaveText('Saved.')
+    await options.getByRole('checkbox', { name: /Allow sound effects/ }).uncheck()
+    await expect(options.getByRole('status')).toHaveText('Saved.')
+    await (await menu(page)).getByRole('menuitem', { name: 'Sign out' }).click()
+
+    await signIn(page, STUDENT)
+    await expect(page.getByRole('heading', { name: 'Welcome back, Demo!' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Your rewards' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: /level \d/ })).toHaveCount(0)
+    const items = await menu(page)
+    await expect(items.getByRole('menuitemcheckbox', { name: /Sound effects/ })).toHaveCount(0)
+    await expect(items.getByRole('menuitemcheckbox', { name: /Reduce motion/ })).toBeVisible()
+
+    const api = await page.request.get('/api/method/codelab.api.get_rewards')
+    expect((await api.json()).message).toEqual({ enabled: false, sound_allowed: false }) // not even the numbers are sent
   })
 })
 

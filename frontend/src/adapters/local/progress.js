@@ -18,6 +18,7 @@ import { createDraftStore, readAll, writeAll } from '../draftStore.js'
 
 const KEY = 'codelab.progress.v1'
 export const ACTIVITY_KEY = 'codelab.activity.v1'
+export const STARS_KEY = 'codelab.stars.v1' // best Bronze / Silver / Gold stars of challenge tasks, { 'lesson/task': 1..3 }
 const MAX_ACTIVITY = 300
 const DRAFT_KEY = 'codelab.draft.v1'
 
@@ -46,7 +47,7 @@ export const clearDraft = drafts.clearDraft
  * Called after every Check. Progress itself is kept by useProgress; here we only add one line to a small
  * activity log (newest last) that the home page uses for "recent results", the streak and the weekly chart.
  */
-export async function recordCheck({ lessonId, task, results, timeSpentSec }) {
+export async function recordCheck({ lessonId, task, results, timeSpentSec, challengeStars }) {
   const passed = results.filter((r) => r.pass).length
   const log = readAll(ACTIVITY_KEY)
   const list = Array.isArray(log.list) ? log.list : []
@@ -59,6 +60,11 @@ export async function recordCheck({ lessonId, task, results, timeSpentSec }) {
     t: new Date().toISOString(),
   })
   writeAll(ACTIVITY_KEY, { list: list.slice(-MAX_ACTIVITY) })
+  if (Number.isInteger(challengeStars) && challengeStars >= 1 && challengeStars <= 3) {
+    const stars = readAll(STARS_KEY)
+    const key = `${lessonId}/${task.id}`
+    if ((stars[key] ?? 0) < challengeStars) writeAll(STARS_KEY, { ...stars, [key]: challengeStars })
+  }
   return { state: 'local' }
 }
 

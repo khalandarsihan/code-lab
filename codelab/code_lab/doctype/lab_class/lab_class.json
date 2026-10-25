@@ -9,6 +9,9 @@
   "grade",
   "academic_year",
   "teacher",
+  "section_options",
+  "rewards_enabled",
+  "sound_allowed",
   "section_students",
   "students"
  ],
@@ -43,6 +46,25 @@
    "label": "Teacher",
    "options": "User",
    "reqd": 1
+  },
+  {
+   "fieldname": "section_options",
+   "fieldtype": "Section Break",
+   "label": "Rewards and sound"
+  },
+  {
+   "default": "1",
+   "description": "Students of this class see their stars, badges and level. A student who is in several classes sees them only if every class allows it.",
+   "fieldname": "rewards_enabled",
+   "fieldtype": "Check",
+   "label": "Show stars, badges and levels"
+  },
+  {
+   "default": "1",
+   "description": "Students of this class may switch sound effects on (they are off until a student turns them on). A student in several classes may only if every class allows it.",
+   "fieldname": "sound_allowed",
+   "fieldtype": "Check",
+   "label": "Allow sound effects"
   },
   {
    "fieldname": "section_students",

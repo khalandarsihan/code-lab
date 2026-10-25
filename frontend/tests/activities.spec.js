@@ -39,7 +39,9 @@ const firstOfType = new Map()
 for (const lesson of activityLessons) {
   lesson.tasks.forEach((task, index) => {
     const key = task.type === 'sort' ? `sort-${task.spec.buckets ? 'buckets' : 'order'}` : task.type
-    if (task.type && task.type !== 'code' && !firstOfType.has(key)) firstOfType.set(key, { lesson, task, index })
+    // challenge tasks come last: their reference programs are long, and typing them through the page is slow
+    const rank = task.spec?.challenge ? 1 : 0
+    if (task.type && task.type !== 'code' && (!firstOfType.has(key) || (firstOfType.get(key).rank > rank))) firstOfType.set(key, { lesson, task, index, rank })
   })
 }
 

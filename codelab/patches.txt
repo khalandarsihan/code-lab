@@ -6,3 +6,4 @@ codelab.patches.create_courses_from_tracks
 codelab.patches.make_codelab_users_website_users
 codelab.patches.add_course_translations
 codelab.patches.set_default_task_type
+codelab.patches.backfill_rewards

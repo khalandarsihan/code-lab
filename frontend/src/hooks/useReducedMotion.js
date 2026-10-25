@@ -1,17 +1,23 @@
 import { useEffect, useState } from 'react'
+import { isReducedMotion } from '../prefs/prefs.js'
 
 const QUERY = '(prefers-reduced-motion: reduce)'
-const read = () => typeof matchMedia === 'function' && matchMedia(QUERY).matches
 
-/** True when the person asked their system for less motion. Follows changes while the page is open. */
+/** True when the person asked for less motion: in Code Lab's own settings or in their system. Follows changes while the page is open. */
 export function useReducedMotion() {
-  const [reduced, setReduced] = useState(read)
+  const [reduced, setReduced] = useState(isReducedMotion)
   useEffect(() => {
-    if (typeof matchMedia !== 'function') return undefined
-    const query = matchMedia(QUERY)
-    const on = () => setReduced(query.matches)
-    query.addEventListener?.('change', on)
-    return () => query.removeEventListener?.('change', on)
+    const on = () => setReduced(isReducedMotion())
+    on()
+    const root = globalThis.document?.documentElement
+    const observer = root && typeof MutationObserver === 'function' ? new MutationObserver(on) : null
+    observer?.observe(root, { attributes: true, attributeFilter: ['data-motion'] })
+    const query = typeof matchMedia === 'function' ? matchMedia(QUERY) : null
+    query?.addEventListener?.('change', on)
+    return () => {
+      observer?.disconnect()
+      query?.removeEventListener?.('change', on)
+    }
   }, [])
   return reduced
 }

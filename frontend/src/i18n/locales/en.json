@@ -1001,7 +1001,16 @@
     "codeReadOnly": "{{label}} code, read only",
     "studentCount_one": "{{count}} student",
     "studentCount_other": "{{count}} students",
-    "challenges": "Challenges"
+    "challenges": "Challenges",
+    "options": {
+      "title": "Rewards and sound",
+      "rewards": "Show stars, badges and levels",
+      "rewardsHelp": "When this is off, students of this class do not see them. Nothing is lost: switching it back on shows everything they earned.",
+      "sound": "Allow sound effects",
+      "soundHelp": "Sound is always off until a student turns it on. When this is off, they cannot.",
+      "saved": "Saved.",
+      "error": "Could not save: {{message}}"
+    }
   },
   "tasks": {
     "workspace": "Activity",
@@ -1745,5 +1754,120 @@
     "tableCaption": "Class scores for this challenge, best first",
     "rank": "Rank",
     "score": "Best score"
+  },
+  "rewards": {
+    "title": "Your rewards",
+    "levelLabel": "Level {{n}}: {{name}}",
+    "levelShort": "Lv {{n}}",
+    "levelName": {
+      "1": "Spark",
+      "2": "Tinkerer",
+      "3": "Coder",
+      "4": "Builder",
+      "5": "Debugger",
+      "6": "Maker",
+      "7": "Engineer",
+      "8": "Inventor",
+      "9": "Wizard",
+      "10": "Legend"
+    },
+    "done": "done",
+    "youAreHere": "you are here",
+    "toNext": "{{points}} more points to reach level {{n}}",
+    "topLevel": "You reached the top level. Well done!",
+    "progressLabel": "Progress to the next level",
+    "starsWord_one": "star",
+    "starsWord_other": "stars",
+    "pointsWord_one": "point",
+    "pointsWord_other": "points",
+    "starsOf": "{{count}} of {{max}} stars",
+    "badges": "Badges",
+    "earned": "Earned",
+    "locked": "Not earned yet",
+    "how": "A task gives 1 star when you pass it, 2 if you did not use a hint or the solution, and 3 if you also got it right the first time. Challenge tasks give 1 to 3 stars for Bronze, Silver and Gold. Each task is worth 10 points and each star 5 points.",
+    "chipLabel": "{{stars}} stars, level {{level}}: {{name}}. Open my rewards.",
+    "celebrate": {
+      "nice": "Nice work!",
+      "level": "Level up! You are now level {{n}}: {{name}}",
+      "stars_one": "You earned {{count}} star",
+      "stars_other": "You earned {{count}} stars",
+      "badge": "New badge: {{name}}"
+    },
+    "badge": {
+      "first-task": {
+        "name": "First step",
+        "desc": "Pass your first task."
+      },
+      "ten-tasks": {
+        "name": "Ten tasks",
+        "desc": "Pass 10 tasks."
+      },
+      "fifty-tasks": {
+        "name": "Fifty tasks",
+        "desc": "Pass 50 tasks."
+      },
+      "first-lesson": {
+        "name": "Lesson finished",
+        "desc": "Finish every task in a lesson."
+      },
+      "three-stars": {
+        "name": "Perfect task",
+        "desc": "Get 3 stars on a task: right the first time, with no hint."
+      },
+      "stars-25": {
+        "name": "25 stars",
+        "desc": "Collect 25 stars."
+      },
+      "stars-100": {
+        "name": "100 stars",
+        "desc": "Collect 100 stars."
+      },
+      "independent": {
+        "name": "On your own",
+        "desc": "Earn 2 or more stars on 10 tasks (no hints or solutions)."
+      },
+      "streak-3": {
+        "name": "3-day streak",
+        "desc": "Practise 3 days in a row."
+      },
+      "streak-7": {
+        "name": "7-day streak",
+        "desc": "Practise 7 days in a row."
+      },
+      "robot-driver": {
+        "name": "Robot driver",
+        "desc": "Pass a robot task."
+      },
+      "robot-gold": {
+        "name": "Robot gold",
+        "desc": "Get Gold (3 stars) on a robot challenge."
+      },
+      "sumo-victor": {
+        "name": "Sumo victor",
+        "desc": "Pass a robot sumo task."
+      },
+      "circuit-builder": {
+        "name": "Circuit builder",
+        "desc": "Pass a circuit task."
+      },
+      "course": {
+        "name": "Finished {{course}}",
+        "lockedName": "Course finished",
+        "desc": "Finish every lesson of a course."
+      }
+    }
+  },
+  "prefs": {
+    "theme": "Appearance",
+    "themes": {
+      "system": "Match my device",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "sound": "Sound effects",
+    "reduceMotion": "Reduce motion",
+    "on": "On",
+    "off": "Off",
+    "darkMode": "Dark mode"
   }
 }

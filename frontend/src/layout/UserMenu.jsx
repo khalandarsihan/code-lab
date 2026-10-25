@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import LanguageSwitcher from '../i18n/LanguageSwitcher.jsx'
+import AppearanceMenu from '../prefs/AppearanceMenu.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ExternalLink, LogOut, User } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext.jsx'
@@ -24,7 +25,7 @@ export default function UserMenu({ compact = false }) {
 
   useEffect(() => {
     if (!open) return
-    const items = () => [...root.current.querySelectorAll('[role="menuitem"]')]
+    const items = () => [...root.current.querySelectorAll('[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]')]
     items()[0]?.focus()
     const onDown = (e) => !root.current?.contains(e.target) && setOpen(false)
     const onKey = (e) => {
@@ -65,6 +66,7 @@ export default function UserMenu({ compact = false }) {
           <button type="button" role="menuitem" onClick={() => (setOpen(false), setProfile(true))}><User size={18} aria-hidden="true" /> {t('userMenu.profile')}</button>
           {desk && <a role="menuitem" href={desk}><ExternalLink size={18} aria-hidden="true" /> {t('userMenu.desk')}</a>}
           <LanguageSwitcher variant="menu" />
+          <AppearanceMenu />
           {!session.local && <button type="button" role="menuitem" onClick={signOut}><LogOut size={18} aria-hidden="true" /> {t('userMenu.signOut')}</button>}
         </div>
       )}

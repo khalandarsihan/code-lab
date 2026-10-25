@@ -78,6 +78,7 @@ export async function solveTask(page, type, spec, solution) {
       await buildFlatProgram(page, solution.text)
       break
     case 'robot_nav':
+    case 'robot_sumo':
       // the Python-like text, typed into the code editor (these programs have loops and sums that blocks need many drags for)
       await page.getByRole('button', { name: 'Python text' }).click()
       await page.locator('.cm-content').fill(solution.text)

@@ -39,5 +39,5 @@
 }
 
 .login-demo pre { direction: ltr; text-align: start; }
-.login-lang { display: flex; justify-content: flex-end; margin-block-end: var(--ds-space-3); }
+.login-lang { display: flex; justify-content: flex-end; align-items: center; gap: var(--ds-space-2); margin-block-end: var(--ds-space-3); }
 .english-only { margin: var(--ds-space-2) 0 0; }

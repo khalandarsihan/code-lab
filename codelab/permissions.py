@@ -44,7 +44,7 @@ def has_codelab_access(user=None):
 # student or teacher: the DocType permissions give those roles read access only.
 # ---------------------------------------------------------------------------
 
-STUDENT_DATA_DOCTYPES = ("Lab Task Attempt", "Lab Task Progress")
+STUDENT_DATA_DOCTYPES = ("Lab Task Attempt", "Lab Task Progress", "Lab Badge Award")
 
 
 def student_ids_taught_by(teacher: str) -> list[str]:
