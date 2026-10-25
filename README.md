@@ -1550,7 +1550,7 @@ Taken from the local demo after the task was done and **Check** pressed (`npm ru
 
 #### Auto-deploy (local docker)
 
-`scripts/install-auto-deploy.sh` adds a cron job (every 5 minutes) that runs `scripts/auto-deploy.sh`: it fetches `origin/main` and, when there is a new commit, fast-forwards the checkout and runs `update-deploy.sh --no-pull`. The marker is rebuilt only when `marker/` or the shared checkers changed, using `MARKER_SHARED_SECRET` from `~/.config/codelab/marker.env` (chmod 600, never committed). A failed commit is not retried until a newer one arrives. Log: `~/.local/state/codelab-deploy/deploy.log`; `install-auto-deploy.sh --status` shows it and `--remove` uninstalls.
+`scripts/install-auto-deploy.sh` adds a cron job (every 5 minutes) that runs `scripts/auto-deploy.sh`: it fetches `origin/main` and, when there is a new commit, fast-forwards the checkout and runs `update-deploy.sh --no-pull`. The marker is rebuilt only when `marker/` or the shared checkers changed, using `MARKER_SHARED_SECRET` from `~/.config/codelab/marker.env` (chmod 600, never committed). A failed commit is not retried until a newer one arrives. Log: `~/.local/state/codelab-deploy/deploy.log`; `install-auto-deploy.sh --status` shows it and `--remove` uninstalls. The first deploy through this path was triggered by this sentence.
 
 #### Deploying activities and the two courses
 
