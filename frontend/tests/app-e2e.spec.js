@@ -271,11 +271,16 @@ test.describe('student journey', () => {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Courses' }).click()
     await expect(page).toHaveURL(/#\/courses$/)
     const cards = page.getByRole('article')
-    await expect(cards).toHaveCount(5)
+    await expect(cards).toHaveCount(7)
     await expect(page.getByRole('heading', { name: 'Grades 4-6' })).toBeVisible() // the Computer Basics course has its own grade band
     await page.getByRole('button', { name: /^Computer Basics/ }).click()
     await expect(cards).toHaveCount(1)
     await expect(cards.first()).toContainText('Computer Basics and Digital Literacy')
+    await page.getByRole('button', { name: 'All', exact: true }).click()
+    await page.getByRole('button', { name: /^Robotics/ }).click() // the two robotics courses share a category
+    await expect(cards).toHaveCount(2)
+    await expect(cards.first()).toContainText('Robot Grid World')
+    await expect(cards.last()).toContainText('Circuits and Electronics Basics')
     await page.getByRole('button', { name: 'All', exact: true }).click()
     await page.getByRole('button', { name: /^Databases/ }).click()
     await expect(cards).toHaveCount(1)
@@ -287,7 +292,7 @@ test.describe('student journey', () => {
     await page.getByRole('searchbox', { name: 'Search courses' }).fill('zzzz')
     await expect(page.getByRole('heading', { name: 'No courses match' })).toBeVisible()
     await page.getByRole('button', { name: 'Clear search and filters' }).click()
-    await expect(cards).toHaveCount(5)
+    await expect(cards).toHaveCount(7)
   })
 
   test('an unknown course shows a friendly page, and a failed load can be retried', async ({ page }) => {

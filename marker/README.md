@@ -50,9 +50,9 @@ answer is a normal failed answer: every test `pass: false`, `run_error` says why
 `output` or `crash`.
 Other replies: `400` bad request, `401` wrong or missing secret, `413` too large, `503` busy (queue full; Frappe retries),
 `502` the checker itself failed. A `"task"` job (a non-code activity: quiz, match, sort, hotspot, story, typing, file explorer,
-spreadsheet, blanks) runs no student code: the answer is plain JSON checked by the browser's own `frontend/src/tasks/checkers/`
+spreadsheet, blanks, **robot program, circuit**) runs no student code: the answer is plain JSON checked by the browser's own `frontend/src/tasks/checkers/`
 (copied into the image as `/app/tasks`, `MARKER_TASKS_DIR`). Its reply adds `"task": { "passed", "score", "details" }`, where `details`
-holds only feedback that is safe to show after answering. `GET /healthz` answers `{ "ok": true }` without a secret and says nothing else.
+holds only feedback that is safe to show after answering. A `robot_grid` job re-runs the student's blocks or text on the visible world **and the hidden worlds** (which only the marker ever sees) with the same deterministic engine, whose hard limits (steps, operations, loop turns, call depth) guarantee that it stops; a `circuit` job solves the student's circuit again for every row of the task's table. Both are data checked by pure functions, so they need no code sandbox, but they still run in the same child process with the job time limit. `GET /healthz` answers `{ "ok": true }` without a secret and says nothing else.
 
 ## Settings (environment variables)
 

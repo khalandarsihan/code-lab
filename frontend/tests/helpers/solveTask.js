@@ -47,6 +47,32 @@ export async function solveTask(page, type, spec, solution) {
       }
       break
     }
+    case 'circuit': {
+      // parts from the tray, then every wire from the "connect with lists" panel (no dragging)
+      const NAME = { battery: 'Battery', resistor: 'Resistor', led: 'LED', switch: 'Switch', button: 'Push button', buzzer: 'Buzzer', bulb: 'Bulb', sensor: 'Light sensor', fuse: 'Fuse' }
+      const TERM = { '+': 'plus (+)', '-': 'minus (−)', a: 'anode (+, longer leg)', k: 'cathode (−, flat bar)', 1: 'end 1', 2: 'end 2' }
+      const fixed = new Set((spec.fixed ?? []).map((p) => p.id))
+      const label = (ref) => {
+        const [id, term] = ref.split('.')
+        const part = solution.parts.find((p) => p.id === id)
+        return `${NAME[part.type]} ${id.replace(/\D+/, '')}, ${TERM[term]}`
+      }
+      for (const part of [...solution.parts].sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))) {
+        if (fixed.has(part.id)) continue
+        await workspace.getByRole('button', { name: new RegExp(`^Add a ${NAME[part.type]} \\(`) }).click()
+        if (part.ohms) {
+          // a part that was just added is the selected one, so its properties are on show
+          await workspace.getByLabel('Resistance').selectOption(String(part.ohms))
+        }
+      }
+      await workspace.getByText('Connect parts with lists (no dragging needed)').click()
+      for (const w of solution.wires) {
+        await workspace.getByLabel('From terminal').selectOption({ label: label(w.a) })
+        await workspace.getByLabel('To terminal').selectOption({ label: label(w.b) })
+        await workspace.getByRole('button', { name: 'Connect', exact: true }).click()
+      }
+      break
+    }
     case 'robot_grid':
       // blocks, dragged out of the toolbox with the mouse (flat programs only)
       await buildFlatProgram(page, solution.text)

@@ -38,8 +38,8 @@ export function useCircuitEditor({ spec, answer, onChange }) {
   /** A change to the parts or wires: remembered for Undo. */
   const commit = useCallback((parts, wires) => {
     setHistory((h) => ({ past: [...h.past.slice(-49), { parts: circuit.parts, wires: circuit.wires }], future: [] }))
-    emit({ parts, wires, inputs })
-  }, [circuit, inputs, emit])
+    emit({ parts, wires, inputs, ...(answer?.tested ? { tested: answer.tested } : {}) })
+  }, [circuit, inputs, emit, answer])
 
   const solved = useMemo(() => {
     try {
@@ -91,8 +91,17 @@ export function useCircuitEditor({ spec, answer, onChange }) {
   }
 
   const setProp = (id, patch) => commit(circuit.parts.map((p) => (p.id === id ? { ...p, ...patch } : p)), circuit.wires)
-  const setInput = (key, value) => emit({ ...circuit, inputs: { ...inputs, [key]: value } })
-  const setInputs = (next) => emit({ ...circuit, inputs: { ...next } })
+  // The switch, button and light settings the student has tried are kept in the answer (at most 16, newest last): for the teacher.
+  const remember = (settings) => {
+    const key = JSON.stringify(settings)
+    const old = (answer?.tested ?? []).filter((t) => JSON.stringify(t) !== key)
+    return [...old, settings].slice(-16)
+  }
+  const setInput = (key, value) => {
+    const next = { ...inputs, [key]: value }
+    emit({ ...circuit, inputs: next, tested: remember(next) })
+  }
+  const setInputs = (next) => emit({ ...circuit, inputs: { ...next }, tested: remember({ ...next }) })
 
   const moveTo = (id, x, y) => setDrag({ id, ...clampToBoard(x, y) })
   const dropAt = () => {
@@ -106,7 +115,7 @@ export function useCircuitEditor({ spec, answer, onChange }) {
     if (!history.past.length) return false
     const previous = history.past.at(-1)
     setHistory({ past: history.past.slice(0, -1), future: [{ parts: circuit.parts, wires: circuit.wires }, ...history.future] })
-    emit({ ...previous, inputs })
+    emit({ ...previous, inputs, ...(answer?.tested ? { tested: answer.tested } : {}) })
     setSelected(null)
     return true
   }
@@ -114,7 +123,7 @@ export function useCircuitEditor({ spec, answer, onChange }) {
     if (!history.future.length) return false
     const next = history.future[0]
     setHistory({ past: [...history.past, { parts: circuit.parts, wires: circuit.wires }], future: history.future.slice(1) })
-    emit({ ...next, inputs })
+    emit({ ...next, inputs, ...(answer?.tested ? { tested: answer.tested } : {}) })
     setSelected(null)
     return true
   }

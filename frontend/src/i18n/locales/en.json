@@ -1419,7 +1419,8 @@
       "battery": "Battery gives",
       "short": "short circuit",
       "wiring": "The wiring as a list ({{count}} wires)",
-      "broken": "This circuit could not be shown."
+      "broken": "This circuit could not be shown.",
+      "tested": "The student tried {{count}} different switch, button and light settings."
     }
   }
 }

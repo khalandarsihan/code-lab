@@ -26,6 +26,9 @@ const useReducedMotion = () => {
   return reduced
 }
 
+/** What the program is, without the practice metrics that ride along in the answer. */
+const programKey = (answer) => (answer?.mode === 'text' ? `t:${answer.text ?? ''}` : `b:${JSON.stringify(answer?.blocks ?? null)}`)
+
 /** Translates a text made by describe.js (its direction values are keys of their own). */
 function say(t, { key, values, dirs = [], fallback }) {
   const v = { ...values }
@@ -69,7 +72,7 @@ export default function RobotGridWorkspace({ spec, answer, onChange, feedback, l
   const [speed, setSpeed] = useState(3)
   const [problems, setProblems] = useState([])
   const [switchNote, setSwitchNote] = useState('')
-  const lastAnswer = useRef(answer)
+  const lastProgram = useRef(programKey(answer))
 
   const compiled = useMemo(() => compileAnswer(answer), [answer])
 
@@ -86,10 +89,11 @@ export default function RobotGridWorkspace({ spec, answer, onChange, feedback, l
   const blocksNow = compiled.errors.length ? null : countStatements(compiled.program)
   const idle = useMemo(() => (world ? runProgram({ functions: {}, main: [] }, world).frames[0] : null), [world])
 
-  // Any edit puts the robot back at the start.
+  // Any edit of the program puts the robot back at the start. (The metrics kept in the answer are not an edit.)
   useEffect(() => {
-    if (lastAnswer.current === answer) return
-    lastAnswer.current = answer
+    const key = programKey(answer)
+    if (lastProgram.current === key) return
+    lastProgram.current = key
     setRun(null)
     setIndex(0)
     setPlaying(false)
@@ -154,6 +158,14 @@ export default function RobotGridWorkspace({ spec, answer, onChange, feedback, l
     const id = setTimeout(() => setIndex((i) => i + 1), delay)
     return () => clearTimeout(id)
   }, [playing, run, index, last, delay])
+
+  // The outcome of the last practice run goes into the answer too (for the teacher's eyes; the marker works it out again and ignores it).
+  useEffect(() => {
+    if (!run || !finished) return
+    const metrics = { end: run.outcome.end, steps: run.metrics.steps, blocks: run.metrics.blocks, loops: run.metrics.loops, atGoal: run.outcome.atGoal }
+    if (JSON.stringify(answer?.metrics) !== JSON.stringify(metrics)) onChange({ ...answer, metrics })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished, run])
 
   // Screen readers: one sentence per step (slow speeds and the Step button); at fast speeds only the ending.
   useEffect(() => {

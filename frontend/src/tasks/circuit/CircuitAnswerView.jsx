@@ -23,6 +23,7 @@ export default function CircuitAnswerView({ spec, answer }) {
   return (
     <div className="circuit-answer">
       <CircuitBoard circuit={circuit} solved={rows[0]?.solved ?? null} compact />
+      {Array.isArray(answer.tested) && answer.tested.length > 0 && <p className="muted">{t('circuit.view.tested', { count: answer.tested.length })}</p>}
       {watched.length > 0 && rows.length > 0 && (
         <table className="circuit-table">
           <caption className="sr-only">{t('circuit.view.table')}</caption>

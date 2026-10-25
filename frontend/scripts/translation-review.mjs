@@ -91,7 +91,7 @@ lines.push('')
 
 lines.push('## Terms to agree on')
 lines.push('')
-lines.push('These words recur throughout; a reviewer should settle them once: *test / اختبار*, *task / مهمة*, *lesson / درس*, *course / دورة*, *class / صف* (a school class), *check / فحص* (pressing Check), *hint / تلميح*, *flag for review / علّم للمراجعة*, *heatmap / خريطة الإنجاز*, *stuck / متعثّر*, *submit / تسليم*.')
+lines.push('These words recur throughout; a reviewer should settle them once: *test / اختبار*, *task / مهمة*, *lesson / درس*, *course / دورة*, *class / صف* (a school class), *check / فحص* (pressing Check), *hint / تلميح*, *flag for review / علّم للمراجعة*, *heatmap / خريطة الإنجاز*, *stuck / متعثّر*, *submit / تسليم*. The robotics courses add: *robot / روبوت*, *block / كتلة*, *program / برنامج*, *loop / حلقة تكرار*, *function / دالة*, *bug / علّة (خطأ برمجي)*, *circuit / دارة*, *battery / بطارية*, *resistor / مقاومة*, *LED / ثنائي ضوئي*, *series / توالٍ*, *parallel / توازٍ*, *sensor / مستشعر*. Blockly\'s own interface texts come from the package and were not drafted here.')
 lines.push('')
 lines.push('Numbers and dates use Western digits (0-9) by design (they match code and SQL output); see `frontend/src/i18n/format.js` to change that.')
 lines.push('')

@@ -74,6 +74,40 @@ class TestPublicSpec(unittest.TestCase):
 		for entry in specs:
 			self.assertEqual(public_spec(entry["type"], entry["spec"]), entry["public"], entry["where"])
 
+	def test_robot_grid_sends_the_visible_world_and_the_goals_but_never_hidden_worlds(self):
+		spec = {
+			"prompt": "p",
+			"world": {"rows": ["S..G"]},
+			"hiddenWorlds": [{"rows": ["S...G"]}, {"rows": ["S.G"]}],
+			"allowedBlocks": ["move_forward"],
+			"mode": "both",
+			"rules": {"reachGoal": True, "maxBlocks": 3},
+			"leaderboard": True,
+		}
+		pub = public_spec("robot_grid", spec)
+		self.assertEqual(pub["hiddenCount"], 2)
+		self.assertEqual(pub["world"], {"rows": ["S..G"]})
+		self.assertEqual(pub["rules"], {"reachGoal": True, "maxBlocks": 3})
+		self.assertIs(pub["leaderboard"], True)
+		text = json.dumps(pub)
+		for secret in ("hiddenWorlds", "S...G", "S.G"):
+			self.assertNotIn(secret, text)
+		self.assertEqual(public_spec("robot_grid", {"world": {"rows": ["SG"]}, "rules": {"reachGoal": True}})["mode"], "blocks")
+
+	def test_circuit_sends_the_parts_and_the_situations_but_never_what_must_be_true(self):
+		spec = {
+			"parts": {"battery": 1, "led": 1},
+			"fixed": [{"id": "battery1", "type": "battery", "volts": 4.5}],
+			"states": [{"label": "On", "inputs": {"switch1": True}, "expect": [{"part": "led", "state": "on"}]}],
+			"rules": [{"rule": "resistorInSeriesWithLed"}],
+		}
+		pub = public_spec("circuit", spec)
+		self.assertEqual(pub["situations"], [{"label": "On", "inputs": {"switch1": True}}])
+		self.assertEqual(pub["batteryVolts"], [3, 4.5, 9])
+		text = json.dumps(pub)
+		for secret in ("expect", "rules", "resistorInSeriesWithLed", '"state"'):
+			self.assertNotIn(secret, text)
+
 
 if __name__ == "__main__":
 	unittest.main()

@@ -65,7 +65,8 @@ function wording(e) {
   const min = e.min ?? (e.max === undefined ? 1 : undefined)
   if (e.max === 0) return `no ${kind} is ${e.state}`
   if (min !== undefined && e.max !== undefined) return `between ${min} and ${e.max} ${kind}s are ${e.state}`
-  return `${min === 1 ? 'a' : `at least ${min}`} ${kind}${min === 1 ? '' : 's'} ${min === 1 ? 'is' : 'are'} ${e.state}`
+  const a = /^(LED|[AEIOU])/.test(kind) ? 'an' : 'a'
+  return `${min === 1 ? a : `at least ${min}`} ${kind}${min === 1 ? '' : 's'} ${min === 1 ? 'is' : 'are'} ${e.state}`
 }
 
 function evaluate(e, solved) {

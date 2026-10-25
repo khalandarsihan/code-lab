@@ -133,7 +133,20 @@
     "ar": {
       "title": "عالم الروبوت على الشبكة",
       "description": "تعرّف على زكي، روبوت المدرسة المساعد. أعطِه الأوامر، وأصلح برنامجاً معطوباً، وكرّر باستخدام الحلقات، واتخذ القرارات، واكتب دوالّك الخاصة، وأنهِ بتحديات صغيرة. ابدأ بالكتل الملونة وانتهِ ببضعة أسطر من نص يشبه Python."
-    }
+    },
+    "curriculum_tags": [
+      "Topics related to CBSE middle school coding and computational thinking",
+      "Topics related to Cambridge IGCSE CS 8.x (programming concepts: sequence, selection and repetition)"
+    ],
+    "learning_objectives": [
+      "Give a robot commands in the right order to reach a goal",
+      "Find and fix a bug: a wrong turn, a wrong number or a missing command",
+      "Use loops (repeat and repeat until) instead of copying commands",
+      "Use if / else with questions such as front is clear and on an item",
+      "Write a program that works in worlds you cannot see",
+      "Define a function and use it more than once",
+      "Read and write a short program as Python-like text"
+    ]
   },
   {
     "slug": "circuits-basics",
@@ -151,6 +164,18 @@
     "ar": {
       "title": "أساسيات الدارات والإلكترونيات",
       "description": "ابنِ دارات بسيطة على لوحة تجارب محاكاة: أضئ LED، وأضف مفاتيح وأزراراً، واحمِ LED بمقاومة، وقارن بين التوالي والتوازي، واستخدم مستشعر ضوء، وأنهِ بثلاثة مشاريع صغيرة. هذه محاكاة بقواعد بسيطة، وليست عتاداً حقيقياً."
-    }
+    },
+    "curriculum_tags": [
+      "Topics related to primary and lower-secondary science units on electric circuits",
+      "Topics related to Cambridge IGCSE Physics (simple circuits and Ohm's law), at a far more basic level"
+    ],
+    "learning_objectives": [
+      "Name the parts of a simple circuit and say what each does",
+      "Explain that a circuit is a complete loop and what a switch or button does",
+      "Protect an LED with a resistor and use I = V ÷ R with simple numbers",
+      "Compare bulbs in series and in parallel and explain the brightness",
+      "Use a light sensor to make a lamp that reacts to light",
+      "Test a circuit in every situation of a table, and say how to try real circuits safely"
+    ]
   }
 ]

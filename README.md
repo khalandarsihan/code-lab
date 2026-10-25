@@ -41,6 +41,8 @@ students. Teachers can also schedule **timed tests** that are marked on the serv
 | **Teacher: class heatmap.** Student against task: passed first try, passed later, attempted, stuck. | ![Heatmap](docs/screenshots/heatmap-en.png) |
 | **Arabic, right to left.** The same screens, mirrored: tests list, results, one attempt, heatmap, student result. | ![Tests list, Arabic](docs/screenshots/teacher-tests-ar.png) ![Results, Arabic](docs/screenshots/test-results-ar.png) ![Attempt, Arabic](docs/screenshots/test-attempt-ar.png) ![Heatmap, Arabic](docs/screenshots/heatmap-ar.png) ![Result, Arabic](docs/screenshots/test-result-ar.png) |
 
+Two Robotics courses (Robot Grid World, Circuits and Electronics Basics) with block coding, a robot simulator and a circuit simulator are described in [Robotics](#robotics-robot-grid-world-and-circuits-and-electronics-basics), with their own screenshots.
+
 The first five screenshots are made with demo data from the mock site: `cd frontend && PW_CHROMIUM_PATH=… npm run screenshots`.
 The test, results, heatmap and Arabic ones (`docs/screenshots/*-en.png` and `*-ar.png`) come from a real Frappe site with the
 marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of that file lists the variables).
@@ -58,8 +60,9 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [Permissions](#permissions)
 * [API reference](#api-reference)
 * [Importing lessons](#importing-lessons)
-* [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (ten task types, how they are checked, examples)
+* [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (twelve task types, how they are checked, examples)
 * [Literacy courses: Computer Basics and Cyber Safety](#literacy-courses-computer-basics-and-cyber-safety) (outlines, teacher guidance, project ideas)
+* [Robotics: Robot Grid World and Circuits and Electronics Basics](#robotics-robot-grid-world-and-circuits-and-electronics-basics) (block coding, the robot program model, the circuit model and its limits, the two task types, how to author them, course outlines, a teacher guide for real kit, deploy steps, licences)
 * [Demo data](#demo-data)
 * [Developing](#developing)
 * [Tests and CI](#tests-and-ci)
@@ -687,6 +690,12 @@ without it a random one is printed).
 | Browser end-to-end test against a real Frappe site | `CODELAB_URL=… CODELAB_STUDENT=… CODELAB_STUDENT_PASSWORD=… npm run test:e2e:frappe` | a running bench with the demo seed; `npm run build:frappe` |
 | Frappe build contains no solutions | `npm run check-no-solutions` (after `build:frappe`) | Node |
 | README screenshots | `npm run screenshots` | Chromium |
+| Licences of every runtime dependency (fails on anything but MIT, BSD, Apache-2.0, ISC, MPL-2.0 or a reviewed exception) and `docs/third-party-licences.md` up to date | `npm run licences -- --check` | Node |
+| Robot engine (parser, world, simulator, termination against adversarial programs, determinism), every robot goal rule, hidden worlds, the circuit solver (hand-calculated values, short and open circuits, numeric stability, fuzz) and every circuit rule | `cd frontend && npm run test:unit` | Node |
+| Robot and circuit workspaces, the Blockly editor (toolbox filtering, JSON save / restore, blocks to Python), the teacher's replay and circuit table | `npm run test:components` | Node (jsdom) |
+| Robot and circuit workspaces in a real browser (drag, keyboard only, terminals, lists, every robotics lesson task by task) | `npm run test:smoke` (`tests/robot.spec.js`, `tests/circuit.spec.js`, `tests/activities.spec.js`) | Chromium |
+| Robot and circuit tasks in a real timed test (written, **not run** without a bench) | `npm run test:e2e:tests` (`tests/tests-e2e-robotics.spec.js`) | a running bench, as above |
+| Robotics on a Frappe site: import, what students are sent, the marker calls, the class leaderboard (written, **not run** without a bench) | `bench --site <site> run-tests --app codelab --module codelab.tests.test_robotics` | a bench |
 
 Added with tests, marking, the heatmap and Arabic:
 
@@ -694,12 +703,12 @@ Added with tests, marking, the heatmap and Arabic:
 | --- | --- | --- |
 | Test rules, scheduling, attempts, autosave, results, overrides, marking flow, heatmap, translations (Python) | `bench --site <site> run-tests --app codelab` | a bench; the marker integration tests (`test_marker_integration`) run only when `CODELAB_TEST_MARKER_URL` and `CODELAB_TEST_MARKER_SECRET` point at a running marker |
 | Marker unit, abuse and **escape** tests (infinite loop, memory bomb, fork bomb, file and environment reads, fourteen routes to `import js`, network spy, `ATTACH DATABASE`, ...) | `cd marker && npm test` | Node (about 3 minutes) |
-| All 56 reference solutions marked correct through the sandbox | `cd marker && npm run verify-lessons` | Node |
+| Every reference solution (176 now, including the robot and circuit ones) marked correct through the sandbox | `cd marker && npm run verify-lessons` | Node |
 | Front end unit tests: server-clock countdown and auto-submit, autosave queue (write-ahead, coalescing, 409 closes the attempt), test form validation, heatmap logic, route guard, language switching and `dir` | `cd frontend && npm run test:unit` | Node |
 | English and Arabic strings match, review file current | `npm run check-translations` | Node |
 | **Real-stack end-to-end, English and Arabic**: teacher builds and publishes a test; student starts it, answers a multiple choice and a code task, submits; the marker marks it; the teacher overrides a score and releases; the student sees the result; any uncaught page error fails it | `CODELAB_URL=… CODELAB_TEACHER=… CODELAB_TEACHER_PASSWORD=… CODELAB_STUDENT=… CODELAB_STUDENT_PASSWORD=… npm run test:e2e:tests` | a running bench with the demo seed, a worker, the scheduler and a marker, and `npm run build:frappe`; **not in CI** |
 
-GitHub Actions (`.github/workflows/ci.yml`) runs three jobs: **frontend** (verify-lessons, unit tests, translation check, local build,
+GitHub Actions (`.github/workflows/ci.yml`) runs three jobs: **frontend** (verify-lessons, unit tests, component tests, translation check, **licence check**, local build,
 smoke test, the Frappe-mode browser tests against the mock site, Frappe build, no-solutions check), **marker** (its tests including the
 escape tests, all reference solutions through the sandbox, and the container build and read-only run checks) and **frappe-tests** (a real
 v15 bench with MariaDB and Redis, **with the real marker running** so the marking integration tests run: ruff, the pure-Python tests,
@@ -1029,7 +1038,7 @@ SQL lesson may also hold activities.
 
 | Task field | Meaning |
 | --- | --- |
-| `type` | `mcq`, `match`, `sort`, `hotspot`, `scenario`, `typing`, `fileexplorer`, `spreadsheet`, `fillblanks` or `passwordmeter` (omitted or `"code"` = a program) |
+| `type` | `mcq`, `match`, `sort`, `hotspot`, `scenario`, `typing`, `fileexplorer`, `spreadsheet`, `fillblanks`, `passwordmeter`, `robot_grid` or `circuit` (omitted or `"code"` = a program) |
 | `spec` | The activity itself, **including the correct answers**. See the examples below |
 | `solution` | The canonical answer (the same JSON shape a student's answer has). It is what "Show solution" shows and what `verify-lessons` feeds to the checker |
 | `instruction`, `hints`, `ar` | As for code tasks. Text goes through a safe Markdown subset (paragraphs, `- ` lists, `**bold**`, `*italic*`, `` `code` ``); there are no links, no images and no HTML |
@@ -1056,7 +1065,7 @@ so a test marked on the server uses exactly the logic the student saw.
   existing code answers are untouched. Teachers see it put into words (in an attempt, the heatmap click-through, a student's
   panel, and the student's own result after release).
 
-### The ten types
+### The twelve types
 
 Positions in `correct`/`order` count from 0. Text that appears in an answer (match, sort, blanks) must be unique within its task.
 
@@ -1072,6 +1081,8 @@ Positions in `correct`/`order` count from 0. Text that appears in an answer (mat
 | `spreadsheet` | `rows`, `cols` (up to 10), `cells{"A1": "5"}`, `locked[]`, `chart`, `goals[{label, type, ...}]` | `{ "cells": {"B6": "=SUM(B2:B5)"}, "chart": {"range": "B2:B5"} }` | every goal holds |
 | `fillblanks` | `text` with `{blank:id}`, `blanks{id: {answers[], options?[], caseSensitive?}}`, `code?` | `{ "blanks": { "id": "text" } }` | every blank has an accepted answer |
 | `passwordmeter` | `prompt?`, `minLength` (8-32, default 12), `required[]` (rules: `length`, `lower`, `upper`, `digit`, `symbol`, `notCommon`, `noRepeat`, `noPersonal`), `avoid[]` (words the password must not contain) | `{ "rules": { "length": true, ... }, "passed": true }` | every required rule is met |
+| `robot_grid` | `world`, `hiddenWorlds?` (kept on the server), `allowedBlocks?`, `mode` (`blocks`/`text`/`both`), `starter?`, `rules {reachGoal, collectAll, deliverAll, avoidWalls, maxSteps, maxBlocks, mustUseLoop, mustUseConditional, mustUseFunction}`, `leaderboard?` | `{ "mode": "blocks", "blocks": <Blockly JSON> }` or `{ "mode": "text", "text": "..." }` | the program, run on the world and on every hidden world, meets every rule. See [Robotics](#robotics-robot-grid-world-and-circuits-and-electronics-basics) |
+| `circuit` | `parts` (most of each), `fixed?`, `starter?`, `batteryVolts?`, `resistorOhms?`, `states` (a table of situations with what must be true), `rules?` | `{ "parts": [...], "wires": [...], "inputs": {...} }` | the circuit, solved again for every row of the table, behaves as required, with no short circuit and nothing burned out |
 
 * **`mcq`** shuffles its options for each visit; the answer holds positions in `options`, so the order shown does not matter.
 * **`match`/`sort` input** works with the keyboard (choose an item, then its place) and by dragging; sort items can also be moved with buttons.
@@ -1838,6 +1849,243 @@ official alignment**: every tag must read "Topics related to ..." (`verify-lesso
 [docs/curriculum-notes.md](docs/curriculum-notes.md), which says what is and is not claimed, and have a teacher review them. Objectives are English only for now.
 Both new courses are in the catalogue (their own grade bands and category chips) and in the test builder's course picker.
 
+## Robotics: Robot Grid World and Circuits and Electronics Basics
+
+Two courses in the new category **Robotics**, built on two new task types, a block-coding editor and two small simulation engines.
+
+| Course | Grades | Lessons | Task type it is built on |
+| --- | --- | --- | --- |
+| **Robot Grid World** (`robot-grid-world`) | 4-7 | 6 lessons, 32 tasks | `robot_grid`: a robot on a grid, programmed with blocks or Python-like text |
+| **Circuits and Electronics Basics** (`circuits-basics`) | 5-9 | 6 lessons, 31 tasks | `circuit`: a simulated breadboard with a battery, resistors, LEDs, switches, sensors and more |
+
+Everything is **local and deterministic**: nothing is loaded from a CDN, nothing student-written is ever executed (`eval` and the
+`Function` constructor appear nowhere, and a test searches for them), and the browser, `npm run verify-lessons` and the marker all run
+the **same** engine files (`frontend/src/tasks/checkers/robot/` and `.../circuit/`; the marker's Dockerfile copies the folder).
+No 3D, no physics engine, no real hardware control, no AI features, no uploads and no embedded outside content.
+
+| | |
+| --- | --- |
+| **Robot Grid World**, course page | ![Robot Grid World course](docs/screenshots/robot-course.png) |
+| **Blocks.** The robot runs the program step by step (speed, Run, Step, Pause, Reset), the block being run is outlined, the trail shows the path, "Show as Python" writes the same program as text. | ![Robot workspace with blocks](docs/screenshots/robot-workspace-blocks.png) |
+| **A maze with hidden worlds.** The same program has to escape two other mazes the student cannot see. Blocks or text. | ![Maze task](docs/screenshots/robot-workspace-maze.png) |
+| **Text mode.** Lessons 5 and 6 end with a task in Python-like text: the bridge from blocks to text. | ![Robot workspace in text mode](docs/screenshots/robot-workspace-text.png) |
+| **Class leaderboard.** After passing "fewest steps", a rank and percentage in the class; no names. (The demo shows a made-up class.) | ![Class leaderboard](docs/screenshots/robot-leaderboard.png) |
+| **Arabic, right to left.** The workspace mirrors; Blockly is told to use its right-to-left layout and Arabic messages. | ![Robot workspace in Arabic](docs/screenshots/robot-workspace-ar.png) |
+| **Circuits and Electronics Basics**, course page | ![Circuits course](docs/screenshots/circuits-course.png) |
+| **An LED that burns out.** "What's happening?" says why in plain language; Check lists what was expected, situation by situation. | ![Circuit workspace, burned LED](docs/screenshots/circuit-workspace-burned.png) |
+| **The fix.** A resistor in series; current flows (animated, and shown in words), the LED glows. | ![Circuit workspace](docs/screenshots/circuit-workspace.png) |
+| **A night light.** A light-level slider and "try these situations" buttons. | ![Circuit workspace with a sensor](docs/screenshots/circuit-workspace-sensor.png) |
+| **Arabic, right to left** | ![Circuit workspace in Arabic](docs/screenshots/circuit-workspace-ar.png) |
+
+Made with `cd frontend && PW_CHROMIUM_PATH=… npm run screenshots:robotics` (local demo build).
+
+### Block coding (Blockly)
+
+* **Library and licence.** [Blockly](https://github.com/google/blockly) (`blockly` on npm, **Apache-2.0**, version 13.4.0), installed from npm and served by the app.
+  It has no runtime dependencies (its `jsdom` peer dependency is only used when Blockly runs under Node, which is how the component tests use it). Its sounds and cursors are copied into
+  `frontend/public/blockly-media` after `npm install` (`scripts/copy-blockly-media.mjs`); sounds are switched off.
+* **The component.** `src/components/BlocklyEditor.jsx` is generic: it takes a **toolbox** (so each task offers only the blocks it needs), a saved **workspace as JSON**
+  (`Blockly.serialization`), and a function that writes the "Show as Python" text. It has Undo, Redo, zoom in / out / normal, a trash can plus a "Remove the selected block" button,
+  **Reset blocks** (with a confirmation) and a read-only mode for teachers. It is loaded lazily, so no other page pays for it.
+* **Blocks.** `src/blocks/robotBlocks.js` defines the robot blocks (labels come from the i18n files, so they are translated); `src/blocks/catalog.js` lists them and builds the toolbox:
+  up to 8 blocks give one plain list, more give groups (Move, Look, Loops, Decisions, Functions, Numbers). A task lists its blocks in `allowedBlocks`; the checker also rejects a program that uses a block the task does not offer (text too).
+* **Theme.** `src/blocks/theme.js`: Blockly's rounded "Zelos" renderer, larger text, colours with at least 4.5:1 contrast for the white block text, a thick amber outline for the running block.
+* **Blocks to Python.** `compile.js` turns the saved JSON into the robot AST **without loading Blockly** (so the marker can do it) and `print.js` writes the AST as text; **no generated code is ever run**.
+* **Right to left.** `rtl` and the Arabic Blockly messages (`blockly/msg/ar`, from the package) follow the active language. The labels of **our** blocks are in `ar.json` under `blocks.*` (drafted by the developer; listed in `docs/translation-review.md` for review).
+
+**Keyboard and screen readers: what was checked and what was not.** Blockly 13 has its own keyboard navigation and ARIA labels. In Chromium (Playwright, `tests/robot.spec.js`) it was checked that:
+Tab enters the block area (first the toolbox, then your program, then the trash can) and Tab leaves it again: there is no keyboard trap;
+a block can be added with **Enter** on a toolbox block, placed with the arrow keys and **Enter**;
+**W** jumps to the program, arrow keys move between blocks, the **right arrow** goes inside a block and **Enter** edits a number; the focused block has an accessible name such as "move forward, 1, steps, has input".
+Run, Step, Pause, Reset, the speed slider, Check and every button around the editor are ordinary buttons and work with the keyboard. The text mode uses CodeMirror (Esc then Tab leaves the editor, as elsewhere in the app).
+**Not verified:** behaviour with a real screen reader (NVDA, JAWS, VoiceOver, TalkBack), with Firefox or Safari, and on touch screens. Blockly's keyboard model is more work to learn than a list of buttons, and dragging blocks needs a mouse or a finger: a student who cannot use either is offered the **text mode** (in tasks whose mode is "both") but not in "blocks only" tasks, which have no other way. Blockly's own interface texts (context menus, keyboard hints) are English or Arabic from the package and were not reviewed here.
+
+### The robot program model (AST) and its limits
+
+A student program is **blocks** or **Python-like text**; both compile to **one plain-data AST** (`checkers/robot/ast.js`), and only the AST is ever interpreted.
+What is in a program:
+
+| Statement | Blocks | Text |
+| --- | --- | --- |
+| `move_forward(n)`, `turn_left()`, `turn_right()`, `pick_up()`, `put_down()`, `wait()` | the six motion blocks | `move_forward(3)`, `turn_left()` ... |
+| repeat n times | `repeat [n] times` | `for _ in range(n):` (`for i in range(n):` also works in text; `i` counts from 0) |
+| repeat until (condition) | `repeat until <condition>` | `while not <condition>:` (and `while <condition>:` means "until not") |
+| if / else if / else | `if` and `if / else` (an `if` inside `else` is an "else if") | `if` / `elif` / `else:` |
+| define and call a function (no parameters) | `define [name]`, `run [name]` | `def name():` and `name()` |
+| set a variable (whole numbers and true / false only) | `set [x] to <value>` | `x = 3`, `x = x + 1`, `done = True` |
+| nothing | | `pass` (a comment starts with `#`) |
+
+Conditions: `front_is_clear`, `wall_ahead`, `on_goal`, `on_item`, `has_item`, `facing("north")` (also east, south, west), comparisons on numbers (`== != < <= > >=`), `+` and `-` on numbers,
+variables, `True` / `False`, and `not`. **Everything else is rejected**, with a message that names the line, for example
+`line 3: I don't know the word 'moev_forward'. Did you mean move_forward?`, `"import" is not part of this robot language`, `This line is indented but the line above does not end with a colon ":"`.
+`and` and `or` are not part of the language (nest `if`s). Numbers go up to 1,000,000 and names are lower-case words (`[a-z_][a-z0-9_]*`, at most 30 characters, never a command word).
+The common error messages are translated; the rest stay in English and are marked `lang="en"` in the page.
+
+**The world** (`robot/world.js`, JSON, up to 15 x 15): `width`, `height`, `start {x, y, dir}`, optional `goal`, `walls`, `items` (`kind: "item"` or `"key"`), `doors` (locked until the robot holds a key), `dropZones`, `capacity` (how many things the robot can hold, default 1) and `stepLimit` (default 200, at most 2000).
+`x` counts from the left and `y` from the top; north is up. There is a shorthand, `"rows": ["S..#.", ".i..G"]` with `.` empty, `#` wall, `S` start, `G` goal, `i` item, `k` key, `D` door, `x` drop zone (and `startDir`; a `goal` or `start` field may also be given next to `rows`). A world is rejected if its goal or an item cannot be reached.
+
+**The simulator** (`robot/engine.js`) runs the AST one action at a time and returns **frames** (position, direction, what is held, items, the current statement id), an **outcome** and **metrics**.
+
+* **Steps.** Every move of one square, turn, pick up, put down and wait is one step. `pick_up` on an empty square, or with full hands, is a step with a note (not a crash).
+* **Outcomes.** `finished`, `crashed` (a wall, the edge of the grid or a locked door: the position and step are reported), `out_of_steps`, `infinite_loop` (a `repeat until` that returns to exactly the same state, or goes round more than 1000 times), `error` (a number and a yes/no mixed up, a variable used before it has a value, a function that does not exist, recursion deeper than 12, or too much work).
+  Flags say whether the robot ended on the goal, picked up every item, or delivered every item to a drop zone.
+* **Termination is guaranteed** by hard limits: the world's step limit, **100,000** statements and conditions evaluated, **1000** turns of any loop (and a repeat count above 1000 is refused), **12** nested function calls, and 40 levels of nested blocks (20 in text). Tests run huge loops, nested repeats, deep recursion and random token soup and check that every program stops quickly with a clear outcome.
+* **Deterministic.** No clock, no randomness: the same program and world always give the same frames (a test compares them).
+* **Metrics.** `steps`, `blocks` (statements, including those inside loops, ifs and functions, and each `define` as one), `loops`, `loopIterations`, `calls`. The metrics a browser reports are ignored: the checker counts for itself.
+
+### The `robot_grid` task type
+
+<!-- see the example under "Examples" in Activities above -->
+
+| Spec field | Meaning |
+| --- | --- |
+| `world` | The world the student sees and practises on. |
+| `hiddenWorlds` | Up to 5 more worlds the program must also solve. **Kept on the server**: a student's page gets only how many there are (`hiddenCount`). |
+| `allowedBlocks` | The blocks on offer: names such as `"move_forward"`, or objects such as `{ "block": "call", "name": "turn_around" }` (a block with its name filled in). Empty = all. Known names: `move_forward turn_left turn_right pick_up put_down wait repeat repeat_until if if_else define call front_is_clear wall_ahead on_goal on_item has_item facing set var number bool compare not add`. |
+| `mode` | `"blocks"`, `"text"` or `"both"` (default `"blocks"`). |
+| `starter` | The program the student starts from: `{ "text": "..." }` (shown as blocks in a blocks task) or `{ "mode", "blocks" }`. A "debug this" task is a starter that fails. |
+| `rules` | The goals: `reachGoal` (end on the goal), `collectAll` (pick up every item), `deliverAll` (every item on a drop zone), `avoidWalls`, `maxSteps`, `maxBlocks`, `mustUseLoop`, `mustUseConditional`, `mustUseFunction` (defined **and** called). At least one of the first three is required. |
+| `leaderboard` | `true`: keep the best step count for the class stat (below). |
+| `prompt` | A line above the grid. |
+| `solution` (task field) | The canonical answer: `{ "mode": "text", "text": "..." }` (a text solution is shown as blocks in a blocks task). |
+
+**How it is checked.** The answer is `{ "mode": "blocks", "blocks": <Blockly JSON> }` or `{ "mode": "text", "text": "..." }`. The checker compiles it, checks the allowed blocks, runs the program on the visible world **and on every hidden world**, and judges each rule on each world; program rules (`maxBlocks`, `mustUse...`) are judged once.
+The score is the share of checks passed. Feedback (`details`) says, per world, whether it worked and **how** it failed (a hidden world reveals "the robot hit a wall", never where). The marker runs the same code with its usual time limit; it needs no code sandbox for this type because the program is data.
+A crash fails the world's goals unless `avoidWalls` is off and the goal was reached first (so say `avoidWalls: true` in most tasks).
+
+**Students never receive** the hidden worlds or the solution: the public spec (`codelab/taskspec.py`, mirrored in JavaScript, compared on every lesson) leaves them out, the build has none of the lesson JSON (`npm run check-no-solutions` also looks for the hidden worlds), and the solution is only given by `reveal_solution` after an attempt.
+
+**Answer storage.** The answer JSON (the program, plus a `metrics` object with the outcome of the student's last practice run: how it ended, steps, blocks, loops, whether it was on the goal) is stored in the existing field (`Lab Task Attempt.code`, `Lab Test Answer.answer`): at most 20,000 characters (a block program of about 60 blocks is well under that). The metrics are for the teacher's eyes only: the marker works everything out again and ignores them. The teacher's view (attempt drawer, heatmap click-through, test results) shows the program **as blocks (read-only) or numbered text**, with the number of blocks and steps and a **replay of the run** on the world the student saw.
+
+**Class leaderboard (the "fewest steps" task).** With `leaderboard: true`, when a passing answer is saved the server **re-runs it on the marker** and keeps the best step count on the student's progress row (`Lab Task Progress.best_metric`, a new field: run `bench migrate`).
+`codelab.api.get_task_stat` returns, for the student, only numbers: their best, the class best, their **rank** ("number 2 of 4") and the **percentage** of the class they beat. It never returns a name or an id, and returns nothing until **at least three people** in the class (the student included) have a result, so "class best" can never point at one person.
+A student in no class sees a note instead. If the marker is down nothing is stored (and nothing is guessed). The local demo has no classes, so it compares with six made-up classmates and says so.
+
+**How to author a world and a robot task.**
+
+1. Draw the world with `rows` (a 5-wide, 3-high world is three strings of 5 characters). Add `stepLimit` and `capacity` if the defaults do not fit. Put the goal in with `G` (or a `goal` field, e.g. when the goal is also the drop zone).
+2. Write the canonical `solution` as **text**, even for a blocks task. Prefer a program that **asks questions** (`while not on_goal():`, `if front_is_clear():`): it will solve the hidden worlds too.
+3. For generalisation add 1 to 3 `hiddenWorlds`: the same idea with different lengths, positions or turns. They are checked against the canonical solution automatically.
+4. Pick `allowedBlocks` (only what the task needs) and the `rules`. A rule such as `maxBlocks: 5` with `mustUseLoop: true` makes a loop the natural answer.
+5. For a debugging task, give a `starter` that fails.
+6. Run `npm run verify-lessons`: it checks the schema, that **every world (hidden ones too) is solved by the canonical solution**, that **the starter fails**, that the solution can be shown as blocks, and that the public spec holds no hidden world.
+   The browser tests (`tests/activities.spec.js`) then load every solution into the real editor, run it and press Check.
+
+### The circuit model and its limits
+
+**This is a simplified model for learning. It is not SPICE and it is not a physical simulator.** It was written from scratch for this project (no GPL code) and its numbers were chosen to be easy to reason about, not to match a particular part.
+A teacher who needs real values should use a datasheet and a real circuit (see the teacher guide below).
+
+* **Parts** (`checkers/circuit/parts.js` holds every number): **battery** (3, 4.5 or 9 V, with a **0.2 Ω** internal resistance), **resistor** (10 Ω to 100 kΩ, from a list of standard values), **LED**, **switch**, **push button** (momentary), **buzzer** (100 Ω; sounds from 10 mA), **bulb** (15 Ω, a small torch bulb), **light sensor** (150 Ω in full light, about 240 kΩ in the dark, changing by powers of ten with the light level 0 to 100), **fuse** (0.2 Ω; blows above 500 mA). Wires are **ideal** and are a list of connections between two terminals (there is no wire "part").
+* **LED:** a two-piece model. Below **2.0 V** it is almost an open switch; above, it is 2.0 V in series with **10 Ω**. It is "lit" from 0.3 mA, "bright" from 8 mA and **burns out above 20 mA**. The wrong way round it stays off.
+* **Bulb:** lit from 10 mA, bright from 150 mA, burns out above 400 mA. A burned part becomes an open circuit and the circuit is solved again.
+* **Solver:** nodal analysis of the nets (groups of terminals joined by wires), Gaussian elimination, the batteries as current sources with a conductance. LED on/off states are settled one at a time; burn-outs are applied in rounds; each group of connected nets gets its own ground; a tiny conductance keeps floating parts from making the maths singular.
+* **What it handles without crashing or returning NaN:** open circuits, parts connected to nothing, wrong-way LEDs, two batteries pushing against each other, a second loop with its own battery, 30 parts in a row, resistors from 10 Ω to 100 kΩ, and 300 random wirings in a test. A **short circuit** (the battery sees less than 0.2 Ω) is **flagged** (`short`) and the reported currents are **capped at 1 A**.
+* **Results:** per part the voltage, the current (positive from its first to its second terminal), a state (LED / bulb: `off`, `lit`, `bright`, `burned`; buzzer: `on`, `off`; fuse: `ok`, `blown`; switch: `open`, `closed`; button: `pressed`, `released`), and a list of **plain-language explanations**, each with a code (so the page translates it) and an English sentence, for example "LED 1 is off because Switch 1 is open." The reason a part is off is found by asking the solver "what if": all switches closed, this LED turned round, this part replaced by a wire.
+* **Limits, stated plainly:** direct current only (no AC), **no capacitors, no inductors, no transistors or other semiconductors besides the LED**, no temperature effects, no tolerance, no wire resistance, no internal resistance except in the battery, no battery that runs flat, no sound or light levels in real units. The "current flow" in the picture is an **estimate** (where several wires meet, it follows the parts at the wire's ends). The **brightness and burn-out thresholds are teaching numbers**, not measurements.
+  The physical accuracy of the model was **not** checked against real components; only the arithmetic was checked, by hand calculations in `tests/unit/circuitEngine.test.mjs` (series and parallel resistors, an LED with and without a resistor, two LEDs in series and in parallel, switch states, a short circuit, an open circuit, numeric stability).
+  A real LED's forward voltage depends on its colour (about 1.8 V red to 3 V blue), so "2 V" is typical of a red one.
+
+### The `circuit` task type
+
+The student builds a circuit that has to **behave** in a small table of situations (which switches are closed, which buttons are pressed, how much light), for example "the buzzer sounds only while the button is held".
+
+| Spec field | Meaning |
+| --- | --- |
+| `parts` | The **most** of each part the circuit may have, **fixed and starter parts included**: `{ "battery": 1, "resistor": 1, "led": 1, "switch": 1 }`. The tray shows how many are left. |
+| `fixed` | Parts that are already on the board and cannot be changed or removed (a battery with its voltage). |
+| `starter` | A circuit to begin with, `{ parts, wires }`: the student may change it (a "fix the circuit" task). |
+| `batteryVolts`, `resistorOhms` | The values on offer (defaults: 3, 4.5, 9 V; 10 Ω to 100 kΩ). |
+| `states` | **The table**: 1 to 8 rows `{ "label", "inputs", "expect" }`. `inputs` sets `switch1`, `button1`... to `true` / `false` and `light` to 0-100. `expect` lists what must be true. |
+| `rules` | Optional structural rules: `resistorInSeriesWithLed`, `{ "rule": "parallel", "type": "bulb", "min": 2 }` (that many branches that start and end at the same two junctions), `{ "rule": "uses", "type": "sensor" }`. |
+
+An **expectation** is `{ "part": "led", "state": "on", "min": 1, "max": 2 }` (how many parts of that kind are in that state: `on` = lit or bright, `dim`, `bright`, `off`, `burned`, `blown`; with neither `min` nor `max` it means at least one; `{ "part": "buzzer", "state": "on", "max": 0 }` means "the buzzer is silent"),
+`{ "metric": "ledMa", "min": 5, "max": 15 }` (the current of **every** LED, in mA, and there must be an LED) or `{ "metric": "totalMa", "max": 25 }` (what the battery gives).
+**Every situation also has to be free of short circuits and burned-out parts**; that is checked without being written down. Together these cover the goal rules of the brief: "LED lit and not burned out", "buzzer on only while the button is pressed", "both LEDs lit", "LED brightness within a range (by current)", "total current below X mA", "uses at least one resistor in series with the LED", "parallel branches count" and "no short circuit".
+
+**Ids.** Parts are `battery1`, `resistor2`, `led1`, `switch1`, `button1`, `buzzer1`, `bulb1`, `sensor1`, `fuse1`: the type and a number (the workspace hands out the lowest free number), and the table refers to switches and buttons by these ids.
+**The answer** is `{ "parts": [{ "id", "type", "x", "y", "volts"?, "ohms"? }], "wires": [{ "a": "led1.a", "b": "resistor1.2" }], "inputs": { "switch1": false }, "tested": [{ "switch1": false }, { "switch1": true }] }` (`inputs` is where the switches were left and `tested` the settings the student tried, at most 16; both are for the teacher's eyes only. Terminals: `battery` `+` `-`; `led` `a` (anode) `k` (cathode); everything else `1` `2`). The checker **solves it again** for each row of the table: the page's own "What's happening?" is a convenience, never the mark.
+**Students never receive** the table's expectations, the rules or the canonical solution: the public spec has the parts on offer, the fixed and starter parts, and the **situations to try** (label and inputs, so the page can offer "try this" buttons) but nothing about what must be true; the feedback after Check then says, row by row, what was expected.
+The teacher's view is a **read-only picture** of the circuit, a **table** of what every lamp and buzzer does in each situation, and the wiring as a list.
+
+**How to author a circuit task.**
+
+1. Decide the behaviour as a table of situations. Keep rows few (a switch gives 2, two switches give 4).
+2. Place the fixed parts and build the canonical `solution` (parts with positions, and wires). Give the parts positions on a 20-unit grid so the picture is tidy.
+3. Write the `expect` lists, the `parts` limits and (if needed) `rules`. Use `resistorOhms` to narrow the choices.
+4. Run `npm run verify-lessons`: the canonical circuit must pass and the starter (or just the fixed parts) must fail.
+5. Put the safety note on the lesson (`support_note`): the circuits course has one on every lesson.
+
+**The workspace.** A parts **tray** (click a part and it is placed for you), an SVG board where parts can be **dragged**, **click one terminal and then another** to draw a wire, click a part or wire to select it, **Remove selected**, **Undo** and **Redo**; a part's **voltage or resistance** in a list when it is selected; controls to **toggle a switch**, **hold a push button** (hold the mouse, or hold Space or Enter) and a **light slider**; "Try these situations" buttons from the task; a live **"What's happening?"** panel with the solver's sentences; current drawn as moving dashes in the wires (static when the user prefers reduced motion) and a glow on a lit LED or bulb; every state also has a shape and a word, never only a colour.
+**For people who cannot drag:** the tray buttons add parts, and a **"Connect parts with lists"** panel joins any two terminals from two drop-downs ("LED 1, anode (+, longer leg)"), lists every wire with a Remove button, and lists every part with its state; the board itself is announced as "Circuit board with N parts and M wires" and the lists are its text description.
+**Not verified:** use with a screen reader or a touch screen (the board is pointer-only by design and the lists are its keyboard twin).
+
+### Course outlines
+
+**Robot Grid World** (the character, Zaki the school robot helper, is invented):
+
+| # | Lesson | Tasks |
+| --- | --- | --- |
+| 1 | Give commands | straight path, an L-shaped path, what is a program (quiz), a path that needs a left turn, pick up an item |
+| 2 | Fix the program | what is a bug (quiz), fix a wrong turn, fix a wrong number, add a missing command, two bugs, debugging steps in order |
+| 3 | Loops | what is a loop (quiz), a corridor of diamonds with a block limit, a staircase, walk around a square, `repeat until` with hidden corridors, which loop to use (quiz) |
+| 4 | Decisions | what is `if` (quiz), if / else on unknown paths (3 hidden worlds), `if on_item` (2 hidden), what is `else` (quiz), go around rocks (2 hidden) |
+| 5 | Functions | why functions (quiz), define `turn_around`, use it twice, `collect_and_return` with a function inside a function, **text task**: define a function and walk until (2 hidden worlds) |
+| 6 | Mini-challenges | **maze escape** (2 hidden mazes, blocks or text), **delivery run** (2 hidden), why hidden worlds (quiz), **fewest steps** with the class leaderboard, **text task**: deliver two parcels (2 hidden) |
+
+**Circuits and Electronics Basics** (every lesson carries the safety note):
+
+| # | Lesson | Tasks |
+| --- | --- | --- |
+| 1 | What is a circuit? | match symbols to names, what is a circuit (quiz), light an LED, follow the electricity (order), light a bulb, fix a gap |
+| 2 | Switches and buttons | a switch circuit, an open switch (quiz), a button that buzzes only while held, fill in the blanks, a desk lamp, current or not (sort) |
+| 3 | Why resistors? | an LED that burns out and its fix, what a resistor does (quiz), Ohm's law with simple numbers (fill in the blanks), choose a resistor for 5-15 mA, a bigger resistor (quiz) |
+| 4 | Series and parallel | predict two bulbs in series (quiz), build series (dim), build parallel (bright), explain the brightness (fill in the blanks), two LEDs with their own resistors, remove a bulb (quiz) |
+| 5 | Sensors | what a light sensor changes (quiz), a lamp that is on in daylight, a **night light** (the sensor in parallel with the LED), match jobs to parts, how sensors help (quiz) |
+| 6 | Mini-projects | **burglar alarm** (a key switch AND a door switch: a 4-row table), **torch** with a protected LED, what a torch needs (sort), an **"either switch" corridor light** (two switches in parallel: a 4-row table), safe real-life circuits (quiz) |
+
+The "two-way light" of the brief needs a changeover switch, which the model does not have; the lesson builds the "either switch turns it on" version and says so.
+
+### From simulation to real kit: a guide for teachers
+
+*Written for teachers. It has not been reviewed by an electronics teacher or a safety officer: **a teacher should review it, and the school's own risk assessment comes first.** Real-hardware work needs adult supervision.*
+
+Activities that mirror the lessons, with parts and batteries that stay at **low voltage (at most 4.5 V: three 1.5 V AA cells in a holder)**. Everything runs from a battery holder with a switch; **never from a wall socket or a plug-in adapter**.
+
+| Lesson | A real activity | You need |
+| --- | --- | --- |
+| 1 What is a circuit? | Light an LED: longer leg to the battery +, a resistor in the loop. Feel the idea of a loop by breaking it. | 2 AA cells in a holder (3 V), a 220 Ω to 330 Ω resistor, a red LED, jumper leads |
+| 2 Switches and buttons | Put a slide switch, then a push button, into the loop and watch the LED. | a slide switch, a push button |
+| 3 Why resistors? | Compare 330 Ω, 470 Ω and 1 kΩ at 3 V: the bigger the resistor, the dimmer the LED. **Do not try to burn out an LED**; the simulation does that for you. | the three resistors |
+| 4 Series and parallel | Two small torch bulbs (or two LEDs, each with its own resistor) in series and in parallel. Two LEDs in series need about 4 V: with 3 AA cells (4.5 V) and one resistor, they just light, as in the simulation. | 2 torch bulbs in holders, a 3 AA holder |
+| 5 Sensors | A light sensor (an LDR) in parallel with an LED, with a resistor in series: cover it with a hand and the LED lights. | an LDR (a light-dependent resistor), 330 Ω |
+| 6 Mini-projects | The torch; the alarm with two switches in series and a small buzzer. | a 3 V buzzer, switches |
+
+**Safety notes.** The simulation's numbers (a 2 V LED, 20 mA limit, bulb ratings) are **typical, not exact**: real parts differ, so check each part's datasheet.
+Supervise every build. Use **only low-voltage batteries**; **never use coin (button) cells with young children (a swallowing hazard)**, never lithium or rechargeable packs, never mains electricity. Never join the two ends of a battery with a wire (it heats up quickly), and take the batteries out when you finish.
+Check polarity (LED, buzzer, battery) before connecting. Let parts cool before touching them, and keep leads short and tidy. Tell students that **real circuits are not forgiving the way a simulation is**. Allow time for the class to talk about what the simulation simplified (no heat, no tolerance, no flat batteries).
+
+### Deploying the robotics courses
+
+1. **Pull the new code**, then `bench --site <site> migrate`: the new task types are new choices on *Lab Task*, *Robotics* is a new course category, and *Lab Task Progress* has a new field (`best_metric`) for the class leaderboard.
+2. **Build the front end:** `cd frontend && npm ci && npm run build:frappe` (`npm ci` also copies Blockly's media files). `npm run check-no-solutions` must pass.
+3. **Import the lessons:** `bench --site <site> codelab-import-lessons` (idempotent: it adds the two courses with their 12 lessons and changes nothing else). Importing again, or running it on a site that already has the courses, leaves student progress alone.
+4. **Rebuild the marker image** (`docker build -f marker/Dockerfile -t codelab-marker .` from the repository root) and restart it: both new task types are marked there, and the marker needs the new checker files. `cd marker && npm run verify-lessons` shows all 176 reference solutions pass through the sandbox.
+5. `bench restart` (and the usual `bench build` or asset refresh for your setup).
+6. The class leaderboard needs the marker (it re-runs the answer); without it the stat stays empty and nothing breaks.
+
+### Dependencies and licences
+
+One new runtime dependency: **`blockly` 13.4.0, Apache-2.0**. `npm run licences` (in `frontend/`) reads both `package-lock.json` files, lists **every runtime dependency (old and new)** with its version and licence in [docs/third-party-licences.md](docs/third-party-licences.md) and **fails** on any licence that is not MIT, BSD, Apache-2.0, ISC or MPL-2.0; CI runs it as `npm run licences -- --check`, which also fails when the file is out of date.
+**A person should confirm four reviewed exceptions** that the script accepts for reasons it writes down: `MIT-0` and `BlueOak-1.0.0` (permissive, jsdom's own dependencies in the marker), `CC0-1.0` (a data package of jsdom's) and `OFL-1.1` (the two fonts the app already used, Inter and IBM Plex Sans Arabic). Nothing is loaded from a CDN at run time: no remote fonts, images or scripts.
+There is no Python dependency (`dependencies = []`).
+
+### What was checked, and what was not
+
+* **Run and passing in the development environment:** the engine, checker and public-spec tests (Node), the component tests (jsdom, including a real Blockly workspace), the marker tests for the new types (through the sandbox), the Python tests that need no Frappe (`test_taskspec`, `test_leaderboard`: Python and JavaScript agree on every lesson), `ruff`, `npm run verify-lessons` (all 12 lessons: every world and circuit solved by its canonical solution, every starter failing), `npm run licences -- --check`, and **real-browser tests** (Chromium, Playwright): every task of all 12 lessons loaded from its solution and checked; a block program built by dragging and by keyboard alone; a circuit built by clicking terminals, by lists only, a part dragged, removed and restored with Undo; the light slider; `npm run build:frappe` and `check-no-solutions`.
+* **Written but NOT run here** (there is no Frappe site or bench in the development environment): the Python tests that need a site (`codelab/tests/test_robotics.py`), the migration of `best_metric`, `get_task_stat` and the marker call in `save_attempt` against a real database, and the Playwright test that takes a **timed test** containing both task types (`tests/tests-e2e-robotics.spec.js`, same variables as the other real-stack tests). Run them on a bench before relying on the leaderboard or on timed tests with these types. The CI changes have not been seen running on GitHub.
+* **Not verified at all:** screen-reader behaviour, touch screens and other browsers; the physical accuracy of the circuit model; the Arabic text (a developer's draft: see `docs/translation-review.md`); the curriculum tags and the circuit teacher guide (a teacher should review them).
+
 ## Connecting to Frappe
 
 Done: see [Install on a Frappe server](#install-on-a-frappe-server). The front end reaches data only through
@@ -1947,6 +2195,18 @@ the last four do nothing useful (`revealSolution` returns the solution from the 
   English; the Arabic layout was checked in Chromium only, on the screens in the screenshots and the e2e flow, not on every screen or on a phone.
 * **Test windows and times** are the server's own local time zone.
 * **Not built (by design):** AI features, payments, messaging, webcam or screen proctoring.
+
+### Robotics: known limits and trade-offs
+
+* **Two simulations, not the real thing.** The robot is a grid robot (no sensors beyond the five questions, no variables of other types, no parameters on functions, no `and` / `or`). The circuit model is a classroom simplification with ideal wires and DC only (see [the circuit model and its limits](#the-circuit-model-and-its-limits)): do not use it to size real components.
+* **Hidden worlds and the circuit table are checked on the server (Frappe) or in the page (local demo).** In the local demo the lesson files are in the browser, so a student who reads the page source can see the hidden worlds and the tables; that is the same trade-off as the solutions of the other lessons in demo mode. The Frappe build never has them.
+* **Practice runs in the browser and are trusted; marks are not.** The robot's run and the circuit's "What's happening?" are for practice. Check, and every timed test, re-run the answer on the marker with the same engine. The step count of the class leaderboard is worked out on the marker; the page's own count is only shown.
+* **Answers are limited to 20,000 characters** (the existing limit for activity answers). A block program of a few dozen blocks, or a circuit of 40 parts and 120 wires, fits.
+* **Blocks need a pointer or a keyboard that can use Blockly's navigation.** A task whose mode is "blocks" has no other way in; use mode "both" where that matters. Screen-reader behaviour of Blockly 13 was not tested.
+* **The circuit board is pointer-first.** Everything it does has a list-based twin, but only the lists were designed for the keyboard and screen readers.
+* **Some text stays in English** in an Arabic page: the checker's wording of what a circuit situation expected, the rarer robot parse messages, and Blockly's own interface text if the package has no translation for it.
+* **The leaderboard needs three results** in the class before it shows anything. It compares a student's best with the current members of their class(es); it is not a ranking of students and never shows a name.
+* **Curriculum tags and the teacher guide for real kit are drafts** for a teacher to review.
 
 ## Appendix: teacher project ideas
 
