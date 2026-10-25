@@ -122,6 +122,30 @@ export const FIXTURES = {
     ],
     secrets: ['"hiddenWorlds"', '"rows":["S..","##.","..G"]', '"rows":["S.",".G"]'],
   },
+  robot_nav: {
+    spec: {
+      prompt: 'Drive up to the wall and stop about 20 cm from it, whatever the size of the room.',
+      world: { name: 'Room', width: 240, height: 100, start: { x: 20, y: 50, heading: 90 }, robot: { sensors: { distance: ['front'] } }, maxTime: 30 },
+      hiddenWorlds: [
+        { name: 'Short room', width: 200, height: 100, start: { x: 30, y: 50, heading: 90 }, robot: { sensors: { distance: ['front'] } }, maxTime: 30 },
+        { name: 'Long room', width: 300, height: 100, start: { x: 40, y: 50, heading: 90 }, robot: { sensors: { distance: ['front'] } }, maxTime: 30 },
+      ],
+      allowedBlocks: ['drive', 'stop', 'wait', 'repeat_until', 'forever', 'if', 'if_else', 'distance', 'compare', 'not'],
+      mode: 'both',
+      starter: { text: 'drive(60)\n' },
+      graph: ['distance'],
+      rules: { stopGap: { min: 15, max: 25 }, programEnds: true, noCollisions: true, mustUseSensors: ['distance'] },
+    },
+    solution: { mode: 'text', text: 'while distance() > 24:\n    drive(60)\nstop()\n' },
+    wrong: [
+      { mode: 'text', text: 'drive(60)\nwait(10.9)\nstop()\n' }, // lucky timing: right in the visible room only
+      { mode: 'text', text: 'drive(100)\nwait(15)\nstop()\n' }, // hits the wall
+      { mode: 'text', text: 'drive(60\n' },
+      { mode: 'text', text: 'x = light()\n' },
+      { mode: 'blocks', blocks: { blocks: { blocks: [] } } },
+    ],
+    secrets: ['"hiddenWorlds"', '"width":200', '"width":300', 'Short room', 'Long room'],
+  },
   circuit: {
     spec: {
       prompt: 'Light the LED with the switch, without burning it out.',

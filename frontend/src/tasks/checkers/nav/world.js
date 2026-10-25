@@ -174,3 +174,16 @@ export function normalizeNavWorld(raw) {
     opponent: raw.opponent ? JSON.parse(JSON.stringify(raw.opponent)) : null,
   }
 }
+
+/** The ambient light level (0 to 100) at time t: it starts at `ambient` and moves in straight lines to each scheduled level. */
+export function ambientAt(light, t) {
+  if (!light) return 0
+  let a = light.ambient
+  let prevT = 0
+  for (const step of light.schedule) {
+    if (t < step.t) return a + ((step.ambient - a) * (t - prevT)) / Math.max(1e-9, step.t - prevT)
+    a = step.ambient
+    prevT = step.t
+  }
+  return a
+}

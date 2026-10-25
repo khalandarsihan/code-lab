@@ -6,7 +6,8 @@
 // dynamics beyond a speed limit and an acceleration limit, no inertia in collisions, and sensors that are idealised
 // (a distance sensor is one ray; a reflectance sensor looks at one small spot of the floor).
 import { DEG, clamp, closestOnRect, closestOnSegment, dirOf, distanceToPolyline, makeRandom, rayCircle, raySegment, rectEdges, wrap360 } from './geometry.js'
-import { DT, normalizeNavWorld } from './world.js'
+import { distanceMounts, floorSpot, lineMounts, rayOf } from './layout.js'
+import { DT, ambientAt, normalizeNavWorld } from './world.js'
 
 const SPOT = 0.8 // cm: the radius of the floor area a reflectance sensor looks at
 const CONTACT_HOLD = 5 // ticks the bumper stays pressed after a bump (and a bump is only counted again after that)
@@ -67,22 +68,10 @@ export function createSim(worldInput) {
   }
 
   // ---- the world as sensors see it -----------------------------------------------------------------------------------
-  function ambientAt(t) {
-    const L = world.light
-    if (!L) return 0
-    let a = L.ambient
-    let prevT = 0
-    for (const step of L.schedule) {
-      if (t < step.t) return a + ((step.ambient - a) * (t - prevT)) / Math.max(1e-9, step.t - prevT)
-      a = step.ambient
-      prevT = step.t
-    }
-    return a
-  }
   function lightAt(x, y, t) {
     const L = world.light
     if (!L) return 0
-    let v = ambientAt(t)
+    let v = ambientAt(L, t)
     for (const src of L.sources) {
       const d = Math.hypot(x - src.x, y - src.y)
       v += src.intensity / (1 + (d / src.radius) ** 2)
@@ -110,23 +99,22 @@ export function createSim(worldInput) {
   const noisy = (value, sd) => (rng && sd > 0 ? value + rng.gauss() * sd : value)
   const round2 = (v) => Math.round(v * 100) / 100
 
-  const lineMount = { line_left: -R.lineSpacing, line_center: 0, line_right: R.lineSpacing }
-  const distanceMount = { distance: ['front', 0], distance_left: ['left', -R.distanceAngle], distance_right: ['right', R.distanceAngle] }
+  const lineMount = lineMounts(R)
+  const distanceMount = distanceMounts(R)
 
   /** The reading a sensor would give right now (no counting, no noise): used for drawing and for the sensor dashboard. */
   function peek(name, withNoise = false) {
     if (name in distanceMount) {
       const [mount, angle] = distanceMount[name]
       if (!R.sensors.distance.includes(mount)) throw new NoSensor(name)
-      const [dx, dy] = dirOf(s.heading + angle)
-      const d = castRay(s.x + dx * R.radius, s.y + dy * R.radius, dx, dy, R.maxRange)
+      const { ox, oy, dx, dy } = rayOf(R, s, angle)
+      const d = castRay(ox, oy, dx, dy, R.maxRange)
       return round2(clamp(withNoise ? noisy(d, world.noise?.distance ?? 0) : d, 0, R.maxRange))
     }
     if (name in lineMount) {
       if (!R.sensors.line.includes(name.slice(5))) throw new NoSensor(name)
-      const [fx, fy] = dirOf(s.heading)
-      const [rx, ry] = dirOf(s.heading + 90)
-      const v = floorAt(s.x + fx * R.lineAhead + rx * lineMount[name], s.y + fy * R.lineAhead + ry * lineMount[name])
+      const spot = floorSpot(R, s, lineMount[name])
+      const v = floorAt(spot.x, spot.y)
       return round2(clamp(withNoise ? noisy(v, world.noise?.line ?? 0) : v, 0, 100))
     }
     switch (name) {
@@ -299,15 +287,15 @@ export function createSim(worldInput) {
     setCommand,
     read,
     peek,
-    ambientAt,
+    ambientAt: (time) => ambientAt(world.light, time),
     lastLightChange,
     setLamp: (level) => { s.lamp = clamp(level, 0, 100) },
     zoneIds: () => world.zones.filter((z) => inZone(z, s.x, s.y)).map((z) => z.id),
     inGoal: () => goals.some((z) => inZone(z, s.x, s.y)),
     /** Distance from the front of the robot to what is straight ahead (the truth, no noise): how close it stopped to a wall. */
     frontGap: () => {
-      const [dx, dy] = dirOf(s.heading)
-      return castRay(s.x + dx * R.radius, s.y + dy * R.radius, dx, dy, 1000)
+      const { ox, oy, dx, dy } = rayOf(R, s, 0)
+      return castRay(ox, oy, dx, dy, 1000)
     },
     lineError: () => (trackLine ? distanceToPolyline(s.x, s.y, trackLine.points) : null),
     hasTrack: Boolean(trackLine),

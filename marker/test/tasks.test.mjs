@@ -69,6 +69,23 @@ describe('non-code tasks are marked with the same checkers as the browser', () =
     assert.ok(Date.now() - t0 < 15_000, 'adversarial programs are stopped by the engine limits, not by the sandbox timeout')
   })
 
+  test('robot_nav: the reply never carries the hidden worlds, thresholds or the solution, and adversarial programs end quickly', async () => {
+    const f = FIXTURES.robot_nav
+    const spec = { ...f.spec, challenge: { tiers: { gold: { metric: 'time', max: 7.77 } } } }
+    const r = await marker.post(job('robot_nav', spec, f.wrong[0]))
+    assert.equal(r.status, 200)
+    assert.equal(r.body.task.passed, false) // right in the visible room only
+    const text = JSON.stringify(r.body)
+    for (const secret of [...f.secrets, 'gold', '7.77', 'while distance() > 24']) assert.equal(text.includes(secret), false, `reply leaks ${secret}`)
+    const t0 = Date.now()
+    for (const code of ['while True:\n    pass', 'def f():\n    f()\nf()', 'for i in range(1000):\n    for j in range(1000):\n        for k in range(1000):\n            x = 1', 'x = 0\nwhile x < 900000:\n    x = x + 1', 'while True:\n    wait(60)']) {
+      const bad = await marker.post(job('robot_nav', spec, { mode: 'text', text: code }))
+      assert.equal(bad.status, 200)
+      assert.equal(bad.body.task.passed, false)
+    }
+    assert.ok(Date.now() - t0 < 15_000, 'adversarial programs are stopped by the engine limits, not by the sandbox timeout')
+  })
+
   test('a malformed task request is refused with 400', async () => {
     const f = FIXTURES.mcq
     const bad = [

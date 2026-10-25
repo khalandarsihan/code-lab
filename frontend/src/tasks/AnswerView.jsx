@@ -6,6 +6,7 @@ import { displayValue, evaluateSheet } from './checkers/formula.js'
 import { mergedCells } from './checkers/spreadsheet.js'
 import { hasAnswer } from './checkers/index.js'
 import CircuitAnswerView from './circuit/CircuitAnswerView.jsx'
+import NavAnswerView from './nav/NavAnswerView.jsx'
 import RobotAnswerView from './robot/RobotAnswerView.jsx'
 
 /**
@@ -110,6 +111,7 @@ const VIEWS = {
     </>
   ),
   robot_grid: ({ spec, answer }) => <RobotAnswerView spec={spec} answer={answer} />,
+  robot_nav: ({ spec, answer }) => <NavAnswerView spec={spec} answer={answer} />,
   circuit: ({ spec, answer }) => <CircuitAnswerView spec={spec} answer={answer} />,
   fillblanks: ({ spec, answer }) => {
     const parts = []

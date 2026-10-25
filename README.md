@@ -60,9 +60,10 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [Permissions](#permissions)
 * [API reference](#api-reference)
 * [Importing lessons](#importing-lessons)
-* [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (twelve task types, how they are checked, examples)
+* [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (thirteen task types, how they are checked, examples)
 * [Literacy courses: Computer Basics and Cyber Safety](#literacy-courses-computer-basics-and-cyber-safety) (outlines, teacher guidance, project ideas)
 * [Robotics: Robot Grid World and Circuits and Electronics Basics](#robotics-robot-grid-world-and-circuits-and-electronics-basics) (block coding, the robot program model, the circuit model and its limits, the two task types, how to author them, course outlines, a teacher guide for real kit, deploy steps, licences)
+* [Robot navigation: the continuous engine and the `robot_nav` task](#robot-navigation-the-continuous-engine-and-the-robot_nav-task) (units, sensors, the language, limits, rules, authoring)
 * [Demo data](#demo-data)
 * [Developing](#developing)
 * [Tests and CI](#tests-and-ci)
@@ -1065,7 +1066,7 @@ so a test marked on the server uses exactly the logic the student saw.
   existing code answers are untouched. Teachers see it put into words (in an attempt, the heatmap click-through, a student's
   panel, and the student's own result after release).
 
-### The twelve types
+### The thirteen types
 
 Positions in `correct`/`order` count from 0. Text that appears in an answer (match, sort, blanks) must be unique within its task.
 
@@ -1082,6 +1083,7 @@ Positions in `correct`/`order` count from 0. Text that appears in an answer (mat
 | `fillblanks` | `text` with `{blank:id}`, `blanks{id: {answers[], options?[], caseSensitive?}}`, `code?` | `{ "blanks": { "id": "text" } }` | every blank has an accepted answer |
 | `passwordmeter` | `prompt?`, `minLength` (8-32, default 12), `required[]` (rules: `length`, `lower`, `upper`, `digit`, `symbol`, `notCommon`, `noRepeat`, `noPersonal`), `avoid[]` (words the password must not contain) | `{ "rules": { "length": true, ... }, "passed": true }` | every required rule is met |
 | `robot_grid` | `world`, `hiddenWorlds?` (kept on the server), `allowedBlocks?`, `mode` (`blocks`/`text`/`both`), `starter?`, `rules {reachGoal, collectAll, deliverAll, avoidWalls, maxSteps, maxBlocks, mustUseLoop, mustUseConditional, mustUseFunction}`, `leaderboard?` | `{ "mode": "blocks", "blocks": <Blockly JSON> }` or `{ "mode": "text", "text": "..." }` | the program, run on the world and on every hidden world, meets every rule. See [Robotics](#robotics-robot-grid-world-and-circuits-and-electronics-basics) |
+| `robot_nav` | `world` (a continuous arena: walls, obstacles, painted lines, zones, a light field, the robot's sensors), `hiddenWorlds?` (kept on the server), `allowedBlocks?`, `mode`, `starter?`, `graph?`, `rules {reachGoal, finishWithin, maxLineError, maxLineErrorPeak, noCollisions, maxCollisions, stopGap, endInZone, finalHeading, minDistance, maxDistance, lampRule, programEnds, maxBlocks, mustUseLoop, mustUseConditional, mustUseFunction, mustUseProportional, mustUseSensors}` | `{ "mode": "blocks", "blocks": <Blockly JSON> }` or `{ "mode": "text", "text": "..." }` | the program, run on the world and on every hidden world, meets every rule. See [Robot navigation](#robot-navigation-the-continuous-engine-and-the-robot_nav-task) |
 | `circuit` | `parts` (most of each), `fixed?`, `starter?`, `batteryVolts?`, `resistorOhms?`, `states` (a table of situations with what must be true), `rules?` | `{ "parts": [...], "wires": [...], "inputs": {...} }` | the circuit, solved again for every row of the table, behaves as required, with no short circuit and nothing burned out |
 
 * **`mcq`** shuffles its options for each visit; the answer holds positions in `options`, so the order shown does not matter.
@@ -1601,6 +1603,107 @@ Each example below is checked by a unit test (`tests/unit/readmeExamples.test.mj
 }
 ```
 
+**Robot navigation (`robot_nav`)**
+
+<!-- task-example:robot_nav -->
+```json
+{
+  "spec": {
+    "prompt": "Drive up to the wall and stop about 20 cm from it, whatever the size of the room.",
+    "world": {
+      "name": "Room",
+      "width": 240,
+      "height": 100,
+      "start": {
+        "x": 20,
+        "y": 50,
+        "heading": 90
+      },
+      "robot": {
+        "sensors": {
+          "distance": [
+            "front"
+          ]
+        }
+      },
+      "maxTime": 30
+    },
+    "hiddenWorlds": [
+      {
+        "name": "Short room",
+        "width": 200,
+        "height": 100,
+        "start": {
+          "x": 30,
+          "y": 50,
+          "heading": 90
+        },
+        "robot": {
+          "sensors": {
+            "distance": [
+              "front"
+            ]
+          }
+        },
+        "maxTime": 30
+      },
+      {
+        "name": "Long room",
+        "width": 300,
+        "height": 100,
+        "start": {
+          "x": 40,
+          "y": 50,
+          "heading": 90
+        },
+        "robot": {
+          "sensors": {
+            "distance": [
+              "front"
+            ]
+          }
+        },
+        "maxTime": 30
+      }
+    ],
+    "allowedBlocks": [
+      "drive",
+      "stop",
+      "wait",
+      "repeat_until",
+      "forever",
+      "if",
+      "if_else",
+      "distance",
+      "compare",
+      "not"
+    ],
+    "mode": "both",
+    "starter": {
+      "text": "drive(60)\n"
+    },
+    "graph": [
+      "distance"
+    ],
+    "rules": {
+      "stopGap": {
+        "min": 15,
+        "max": 25
+      },
+      "programEnds": true,
+      "noCollisions": true,
+      "mustUseSensors": [
+        "distance"
+      ]
+    }
+  },
+  "solution": {
+    "mode": "text",
+    "text": "while distance() > 24:\n    drive(60)\nstop()\n"
+  }
+}
+```
+
 **Circuit (`circuit`)**
 
 <!-- task-example:circuit -->
@@ -2085,6 +2188,130 @@ There is no Python dependency (`dependencies = []`).
 * **Run and passing in the development environment:** the engine, checker and public-spec tests (Node), the component tests (jsdom, including a real Blockly workspace), the marker tests for the new types (through the sandbox), the Python tests that need no Frappe (`test_taskspec`, `test_leaderboard`: Python and JavaScript agree on every lesson), `ruff`, `npm run verify-lessons` (all 12 lessons: every world and circuit solved by its canonical solution, every starter failing), `npm run licences -- --check`, and **real-browser tests** (Chromium, Playwright): every task of all 12 lessons loaded from its solution and checked; a block program built by dragging and by keyboard alone; a circuit built by clicking terminals, by lists only, a part dragged, removed and restored with Undo; the light slider; `npm run build:frappe` and `check-no-solutions`.
 * **Written but NOT run here** (there is no Frappe site or bench in the development environment): the Python tests that need a site (`codelab/tests/test_robotics.py`), the migration of `best_metric`, `get_task_stat` and the marker call in `save_attempt` against a real database, and the Playwright test that takes a **timed test** containing both task types (`tests/tests-e2e-robotics.spec.js`, same variables as the other real-stack tests). Run them on a bench before relying on the leaderboard or on timed tests with these types. The CI changes have not been seen running on GitHub.
 * **Not verified at all:** screen-reader behaviour, touch screens and other browsers; the physical accuracy of the circuit model; the Arabic text (a developer's draft: see `docs/translation-review.md`); the curriculum tags and the circuit teacher guide (a teacher should review them).
+
+## Robot navigation: the continuous engine and the `robot_nav` task
+
+The grid robot (above) moves one square at a time. The **navigation robot** drives freely in a 2D arena and reads sensors, so students meet speed, distance, feedback and control. It is a second engine in the same shared folder (`frontend/src/tasks/checkers/nav/`), copied into the marker image like the grid engine, so the browser, `npm run verify-lessons` and the marker judge a program with **one** copy of the code.
+
+> **A teaching model, not a real robot.** The physics is deliberately simple (below). Nothing was measured against a real kit; it was designed so the *ideas* (an ultrasonic sensor sees a distance, a line sensor sees dark or light, on/off control wobbles, proportional control is smoother) carry over, not the numbers. See [From simulation to real kit](#from-simulation-to-real-kit-a-guide-for-teachers).
+
+### Files
+
+| File | What it does |
+| --- | --- |
+| `nav/world.js` | the world JSON: defaults, validation, `normalizeNavWorld`, the light schedule |
+| `nav/geometry.js` | segments, circles, rays, the seeded random generator (in-house, `mulberry32`) |
+| `nav/layout.js` | where the sensors sit (shared by the simulator and the picture) |
+| `nav/sim.js` | the differential-drive robot, the sensors, collisions, the metrics. Fixed timestep `DT = 0.02` s, hand-written integrator |
+| `nav/ast.js`, `parse.js`, `compile.js`, `print.js`, `blocksOut.js` | the program model: Python-like text and Blockly JSON both compile to **one AST**; the printer and `blocksOut` go back the other way |
+| `nav/engine.js` | the interpreter (a generator that yields once per tick) and the run result |
+| `robot_nav.js` | the task type: rules, hidden worlds, margin checks |
+
+The navigation AST is a **sibling** of the grid robot's AST (same conventions: block ids or `L<line>` ids, `functions` + `main`, friendly line-numbered errors, no `eval`, no `Function` constructor), not an extension of it: floats, `*` and `/`, `forever` loops and sensor readings do not belong in the integer grid language, and the grid lessons must not change meaning.
+
+### Units and conventions
+
+* **Centimetres**, x to the right, **y down** (like an SVG). The arena is up to 600 × 600 cm.
+* **Headings are degrees clockwise from north** (north = up the screen, 90 = east). `turn(90)` turns right, `turn(-90)` turns left. `heading()` is the compass: 0 to 360.
+* **Wheel speeds are percentages** of the robot's top speed (default 30 cm/s per wheel): `set_speed(50, 50)` is 15 cm/s. Values beyond ±100 are clamped (the wheel speed limit).
+* Time is simulated: a **tick is 20 ms**, a run is at most 120 s (default 30 s), and it is recorded every 40 ms.
+
+### The robot, in numbers (all can be changed per world in `robot`)
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `radius` | 6 cm | the round body used for collisions |
+| `wheelBase` | 10 cm | distance between the wheels |
+| `maxSpeed` | 30 cm/s | top speed of each wheel |
+| `maxAccel` | 150 cm/s² | how fast a wheel can speed up or slow down (0.2 s from rest to top speed) |
+| `maxRange` | 100 cm | the distance sensors' range |
+| `distanceAngle` | 30° | where the left and right distance sensors point |
+| `lineSpacing`, `lineAhead` | 2.5 cm, 5 cm | where the line sensors look at the floor |
+| `sensors` | `{ distance: ["front"], line: [], bumper: false, light: false }` | what is fitted. Reading a sensor the robot does not carry is a friendly error ("This robot does not have a light sensor") |
+
+**Motion.** Each tick the wheel speeds move towards the commanded speeds by at most `maxAccel·DT`; then the pose is advanced with `v = (vL+vR)/2`, `ω = (vL−vR)/wheelBase`, using the mid-step heading (second-order; exact for straight lines and for the circles the tests check by hand). `move(cm)` and `turn(degrees)` are **idealised**: they set the wheel speeds directly (no ramp), finish exactly on the target and leave the robot at rest.
+
+**Sensors** (readings as a program sees them):
+
+| Reading | Value | How |
+| --- | --- | --- |
+| `distance()`, `distance_left()`, `distance_right()` | cm, up to `maxRange` | one ray from the robot's edge against walls, obstacles, pushable discs |
+| `line_left()`, `line_center()`, `line_right()` | 0 (painted line) to 100 (bare floor) | looks at a 0.8 cm radius spot of floor; the reading **fades smoothly across the line's edge**, so proportional control has something to work with |
+| `bumper()` | yes/no | true during a bump and for 0.1 s afterwards |
+| `light()` | 0 to 100 | the ambient light (which can follow a schedule, e.g. night falls) plus the light sources, which fall off with distance |
+| `heading()`, `time()` | degrees, seconds | compass and clock |
+
+Sensor **noise is off** unless the world says `noise: { seed, distance, line, light }`; then it comes from a seeded generator and is repeatable.
+
+**Collisions.** The robot is a disc. Walls (line segments), the arena edge and obstacles push it back out along the contact normal and stop both wheels. A bump is counted once when contact begins (not once per tick). With `onCollision: "end"` the first bump ends the run as `crashed`. Pushable `targets` are discs the robot pushes ahead of it (a pushed disc is not a collision); they are only kept inside the arena, not stopped by walls and obstacles. There is no friction, no momentum and no bounce.
+
+### The language (text form; the blocks are the same)
+
+```python
+set_speed(left, right)   drive(speed)   move(cm)   turn(degrees)   stop()   wait(seconds)   lamp(level)
+
+distance()  distance_left()  distance_right()  line_left()  line_center()  line_right()
+bumper()  light()  heading()  time()
+
+x = 0.5 * (line_left() - line_right())       # numbers are decimals: + - * / and unary minus
+clamp(x, -50, 50)   abs(x)   min(a, b)   max(a, b)
+a < b   a == b   not c   c and d   c or d
+if / elif / else      while cond:      while True:      for _ in range(n):      def name():
+```
+
+* **Division by zero gives 0** (and a note on the run); numbers are kept below one billion. **Comparisons with `==` on decimals are exact**, so lessons teach `<` and `>`.
+* `wait`, `move`, `turn` take time. **Every trip round a loop takes one tick** (20 ms), so `while True:` with only sensor reads runs 50 times a second, like a real control loop.
+* When the **program ends** the motors go off and the robot coasts to a halt (a stop still takes ~0.2 s, and the stopping distance counts). A `while True:` program never ends by itself: the run ends at the goal, at a crash, or at the time limit.
+* `lamp(level)` sets a lamp from 0 to 100 (the night-light lessons).
+
+### Guarantees and outcomes
+
+| Limit | Value |
+| --- | --- |
+| simulated time | the world's `maxTime`, at most 120 s |
+| work without time passing (`maxOpsPerTick`) | 4,000 statements/operators |
+| work in total | 2,000,000 |
+| `repeat` count | 1,000 |
+| function call depth | 12 |
+| one `wait` | 60 s |
+| nothing changing (same pose, commands, variables, no changing light) | 8 s → `infinite_loop` |
+| asked to move for 3 s without getting anywhere | `stuck` |
+
+`outcome.end` is one of `finished`, `reached_goal`, `crashed`, `stuck`, `timeout`, `infinite_loop`, `out_of_ring`, `error`. The run also reports `metrics`: `time`, `distance`, `lineErrorMean` and `lineErrorMax` (how far the robot's middle is from the track line while it is moving; the track is the line with `track: true`, or the first one), `offLineAt` (first time more than 4 cm away), `collisions`, `sensorReads`, `blocks`, `ops`. The same inputs always give identical frames (a test compares whole traces), and a test runs hostile programs (empty loops, recursion, huge `repeat`s, endless waiting) against the limits.
+
+### The `robot_nav` task type
+
+| Spec field | Meaning |
+| --- | --- |
+| `world` | The world the student sees and practises on. |
+| `hiddenWorlds` | Up to 5 more worlds the program must also solve (a different line shape, another wall distance). **Kept on the server**: a student's page gets only how many there are. |
+| `allowedBlocks`, `mode`, `starter`, `prompt` | As for `robot_grid`. Block names: `set_speed drive move turn stop wait lamp forever repeat repeat_until if if_else define call distance distance_left distance_right line_left line_center line_right bumper light heading time set var number bool compare arith not and_or clamp abs min_max`. |
+| `graph` | The readings the Graph tab starts with (up to 6 of `distance distance_left distance_right line_left line_center line_right light vl vr cl cr heading`). |
+| `rules` | The goals; at least one about the robot. **In every world:** `reachGoal`, `finishWithin` (seconds), `maxLineError` (mean cm), `maxLineErrorPeak` (cm), `noCollisions`, `maxCollisions`, `stopGap {min?, max}` (cm from the wall ahead when the run ends), `endInZone` (zone id), `finalHeading {deg, tol}`, `minDistance`, `maxDistance`, `programEnds`, `lampRule {dark, bright, delay}`. **About the program:** `maxBlocks`, `mustUseLoop`, `mustUseConditional`, `mustUseFunction`, `mustUseProportional` (a sensor reading multiplied by something), `mustUseSensors` (readings that must appear). |
+| `challenge` | Tiers and scoring for the *Robot Challenges* course (see below). Never sent to a student. |
+
+**How it is checked.** Exactly like `robot_grid`: compile, check the allowed blocks, run on the visible world **and every hidden world**, judge each rule on each world; program rules once. A robot that never moves cannot pass a line-error rule by having zero error (it must travel more than 5 cm). The reply carries per-world pass/fail and **how** a hidden world failed (`crashed`, `timeout`...), never where; for the visible world it adds the numbers (`time`, `distance`, `lineErrorMean`, `collisions`, `frontGap`) and where it went wrong.
+
+**Authoring checks (`npm run verify-lessons`, also in `validateTask`).**
+
+1. The canonical solution passes **every** world, hidden ones included; the starter (or an empty program) fails.
+2. **No knife-edge results.** Each numeric limit must have ≥ 4% of slack against the canonical solution, and the solution must still pass when the start of each world is nudged by ±0.5 cm or ±1°. A task that only passes by a hair is reported as "too fragile".
+3. Rules need what they refer to (`reachGoal` needs a goal zone; a line-error rule needs a painted line; `lampRule` needs a light sensor and a light field).
+4. The public spec holds no hidden world.
+
+**Students never receive** the hidden worlds, the solution, or the tier thresholds before passing or revealing: the public spec (`codelab/taskspec.py`, mirrored in JavaScript and compared in tests) leaves them out. The *goal rules* (for example "stop between 15 and 25 cm from the wall") are the task and are shown as the checklist.
+
+**The workspace.** A top-down arena with the sensor beams drawn (solid with a dot where they hit, dashed when they see nothing), a live sensor strip (distance and line bars, wheel speeds, bumper, light, timer), **Run / Step (0.2 s) / Pause / Reset**, speeds **0.5× 1× 2× 4×**, a trace trail and a **replay slider** after a run. The end-of-run message is plain language ("Your robot drifted off the line at 4.2 s. Right then: the left sensor saw white, the right sensor saw white."), and the failure point is marked on the arena. The **Graph** tab plots chosen readings and wheel speeds over time (one small plot per unit, lines differ by dash pattern as well as colour, and the same numbers are available as a table with a "wobble" figure). Keyboard: **Space** run/pause, **.** step, **R** reset, **+ −** speed, **← →** move through the replay. Every key event (bump, goal, line lost, end of run) is announced politely to screen readers. With *reduce motion* the replay is **stepped** (half a second of robot time per jump) instead of gliding.
+
+**Answer storage.** The program (blocks JSON or text) plus a small `metrics` object from the last practice run, in the existing answer field (at most 20,000 characters). The metrics are for the teacher's eyes only: the marker works everything out again. Teachers see the program read-only (blocks or numbered text) with a **replay** of the run on the world the student saw.
+
+**How to author a navigation task.**
+
+1. Draw the world in centimetres. Put the robot's `sensors` in `robot`; give it only what the lesson uses.
+2. Write the canonical `solution` as **text**. Prefer a program that *reads sensors* (`while distance() > 24:`) over one that counts time: it will solve the hidden worlds too.
+3. Add 1-3 `hiddenWorlds` (another wall distance, another curve), then set `rules` with **realistic margins** (see above): run `npm run verify-lessons` and loosen any limit it calls borderline.
+4. Remember the robot needs time to stop: a rule such as `stopGap: { min: 15, max: 25 }` leaves room for the ~2 cm it travels while braking.
+5. For a debugging task give a `starter` that fails.
 
 ## Connecting to Frappe
 

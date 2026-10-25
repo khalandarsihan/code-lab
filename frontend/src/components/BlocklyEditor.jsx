@@ -4,6 +4,7 @@ import * as BlocklyEn from 'blockly/msg/en'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { withStart } from '../blocks/catalog.js'
+import { defineNavBlocks } from '../blocks/navBlocks.js'
 import { defineRobotBlocks } from '../blocks/robotBlocks.js'
 import { codelabTheme } from '../blocks/theme.js'
 import ConfirmDialog from './ConfirmDialog.jsx'
@@ -23,8 +24,9 @@ const START_SCALE = 1.1
  *   renderText   (state) => string, the read-only "Show as Python" panel; omit to hide the panel
  *   highlightId  id of the block that is running now
  *   readOnly     shows the blocks, nothing can be changed (teacher view)
+ *   blockSet     which blocks exist: "robot" (the grid robot) or "nav" (the navigation robot)
  */
-export default function BlocklyEditor({ toolbox, value, starter, onChange, renderText, highlightId = null, readOnly = false, compact = false }) {
+export default function BlocklyEditor({ toolbox, value, starter, onChange, renderText, highlightId = null, readOnly = false, compact = false, blockSet = 'robot' }) {
   const { t, i18n } = useTranslation()
   const hostRef = useRef(null)
   const wsRef = useRef(null)
@@ -68,7 +70,8 @@ export default function BlocklyEditor({ toolbox, value, starter, onChange, rende
     const host = hostRef.current
     if (!host) return undefined
     Blockly.setLocale(i18n.language === 'ar' ? BlocklyAr : BlocklyEn)
-    defineRobotBlocks(t)
+    if (blockSet === 'nav') defineNavBlocks(t)
+    else defineRobotBlocks(t)
     const ws = Blockly.inject(host, {
       toolbox: readOnly ? undefined : toolbox,
       theme: codelabTheme(),
@@ -102,7 +105,7 @@ export default function BlocklyEditor({ toolbox, value, starter, onChange, rende
       wsRef.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [toolboxKey, i18n.language, readOnly])
+  }, [toolboxKey, i18n.language, readOnly, blockSet])
 
   function lastStateOrStarter() {
     return lastJson.current ? JSON.parse(lastJson.current) : starterRef.current
