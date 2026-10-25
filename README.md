@@ -65,6 +65,7 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [Robotics: Robot Grid World and Circuits and Electronics Basics](#robotics-robot-grid-world-and-circuits-and-electronics-basics) (block coding, the robot program model, the circuit model and its limits, the two task types, how to author them, course outlines, a teacher guide for real kit, deploy steps, licences)
 * [Robot navigation: the continuous engine and the `robot_nav` task](#robot-navigation-the-continuous-engine-and-the-robot_nav-task) (units, sensors, the language, limits, rules, authoring)
 * [Robot challenges, sumo and leaderboards](#robot-challenges-sumo-and-leaderboards) (tiers and stars, the class leaderboard and its privacy, the sumo push rule, the course)
+* [Themes, motion, sound, Bit and rewards](#themes-motion-sound-bit-and-rewards) (dark mode, reduced motion, sound, stars / badges / levels, bundle sizes)
 * [Demo data](#demo-data)
 * [Developing](#developing)
 * [Tests and CI](#tests-and-ci)
@@ -2545,6 +2546,59 @@ bench --site <site> codelab-import-lessons   # the two new courses
 # rebuild the marker image (the sumo opponents and the challenge checks are part of the shared checker folder), restart it, then
 bench restart
 ```
+
+## Themes, motion, sound, Bit and rewards
+
+### Light and dark, and the person's own choices
+
+* **Design tokens** are in `frontend/src/ui/tokens.css` (the app) and `frontend/src/ui/scene.css` (the drawn scenes: arenas, grid world, circuit board, sensor graph). The dark theme is one block, `:root[data-theme='dark']`, with the same token names. The rest of the style sheets use `var(--ds-...)` (solid fills that carry white text are `--ds-success-solid` and `--ds-danger-solid`, the same in both themes). A few things are deliberately the same in both themes: the dark console and code panes, toasts and the sign-in brand panel.
+* **`<html data-theme="light|dark">`** is set by `src/prefs/prefs.js` before the first paint: the person's choice (*Match my device*, *Light*, *Dark*) or the system's. The choice is made in the user menu (and with a moon/sun button on the sign-in page).
+* **Per person, in this browser.** Choices are kept under `codelab.prefs.v1:<user>` so students sharing a school computer do not share them; the device also remembers the last theme and motion choice (never sound) for the sign-in page. Nothing is sent to a server.
+* **WCAG AA is checked, not hoped for.** `tests/unit/designTokens.test.mjs` computes the contrast of every text/background pair and every accent in **both** themes (4.5:1 for text, 3:1 for focus rings, input borders and solid fills). `npm run test:a11y` runs axe-core (WCAG 2.0/2.1 A and AA, which includes colour contrast) on the sign-in page, home, courses, a course, quiz / grid-robot / navigation-robot / sumo / circuit / Python / web / SQL lessons, the user menu and the teacher pages (including the challenge board, heatmap and test builder), in light, dark, Arabic and Arabic-dark (20 runs). One thing is set aside on purpose: Blockly's own markup (a listbox holding figures) fails two ARIA *structure* rules; everything else inside the block canvas is still checked, and every block program can also be written as text. axe-core is MPL-2.0, used unmodified and only in the tests (see `docs/third-party-licences.md`).
+* The **code editor** and the **Blockly canvas** follow the theme (`components/codeTheme.js`, `blocks/theme.js`). The dark editor palette is our own because the stock one's comments were 3.6:1.
+* Not covered by a machine check: the colours of the arenas' *robot, goal and warning* shapes against every floor (they were chosen by eye), and pages that need a test or a class with data (student test pages).
+
+### Motion
+
+`src/ui/motion.css` has the timing tokens, a few named animations (`ds-enter`, `ds-pop`, `ds-star-in`, `ds-confetti`) and **one** rule that turns every animation and transition off when the person's system asks for reduced motion *or* they switch **Reduce motion** on in the user menu (`<html data-motion="reduced">`). The robot replays and Bit follow the same setting (`useReducedMotion`). Motion explains something that just happened; nothing moves by itself and nothing flashes.
+
+### Sound (off until the student turns it on)
+
+`src/prefs/sound.js` makes six short sounds (`tap`, `success`, `star`, `badge`, `levelUp`, `tryAgain`) from plain oscillator notes with the Web Audio API: **no sound files, nothing downloaded**. They are off by default, never remembered by the device, quiet (a master gain of 0.18), and "try again" is a soft two-note fall, not a buzzer. A teacher can forbid sound for a class (below). Tests check it with a fake audio context: nothing is even created while sound is off. Nobody has listened to them on real speakers in this project yet: the notes are a first draft for a human to judge.
+
+### Bit, the mascot
+
+`src/mascot/Mascot.jsx` is an original SVG robot drawn for this project (plain shapes, theme colours). Moods: `happy`, `wave`, `cheer`, `thinking`, `oops`, `sleepy`. Bit is decoration (hidden from screen readers) unless given a `label`.
+
+### Stars, badges, levels (stored on the server)
+
+| | Rule (`codelab/rewards_rules.py`, copied in `frontend/src/rewards/rules.js`, both tested on `codelab/tests/rewards_cases.json`) |
+| --- | --- |
+| **Stars for a task** | 1 for passing; 2 for passing without a hint or the solution; 3 for passing on the first try without either. A *challenge* task gets the stars of its Bronze / Silver / Gold tier from the marker (1 if the marker could not be reached). Stars only go up. |
+| **Points** | 10 per task passed + 5 per star. |
+| **Level** | Ten levels from 0, 50, 125, 225, 350, 500, 700, 950, 1250, 1600 points (Spark, Tinkerer, Coder, Builder, Debugger, Maker, Engineer, Inventor, Wizard, Legend). |
+| **Badges** | 15 kinds (first task, 10 / 50 tasks, a lesson, a course (one per course), a 3-star task, 25 / 100 stars, "on your own", 3 / 7-day streaks, robot driver, robot gold, sumo victor, circuit builder). Earned once, never taken away. |
+
+* Stars live on `Lab Task Progress.stars` (set by `save_attempt`), badges on the new DocType **Lab Badge Award** (unique per student, badge and ref; written by `codelab/rewards.py`). `get_rewards` is read-only and only about *yourself*; badge rows are protected like attempts.
+* **Teacher switches per class** (*Teacher home → a class → Rewards and sound*): `Lab Class.rewards_enabled` and `Lab Class.sound_allowed`. With rewards off, the server sends the student `{enabled: false}` and no numbers at all; turning them back on loses nothing. A student in several classes gets the strictest.
+* The **celebration** card (stars, a badge, a level) is polite for screen readers, closes by itself and never appears for a failed check.
+* **Migration:** `bench migrate` adds the DocType and the two class fields and runs the patch `codelab.patches.backfill_rewards`, which gives every completed task its stars and every student their badges (safe to run twice). In the local demo the same rules run in the browser (`adapters/local/rewards.js`).
+
+### What was made lazy (bundle sizes)
+
+Measured with `npm run bundle-report` (raw / gzip JavaScript the browser needs to show the first page):
+
+| Build | Before | After |
+| --- | --- | --- |
+| Frappe build (the one that is deployed) | 784 kB / 248 kB | **464 kB / 156 kB** |
+| Local demo build | 1094 kB / 336 kB | **517 kB / 170 kB** |
+| First-page CSS (raw / gzip) | 85 kB / 17 kB | 59 kB / 14 kB |
+
+What changed: the Arabic strings are a separate file fetched when Arabic is used; the local demo's lessons are fetched one by one from a small generated index (`npm run lesson-index`, checked by a test); the test pages, the robot / circuit workspaces and each kind of code lab (Python, web, SQL, with the 618 kB code editor) are loaded when first opened, with a skeleton while they arrive and a *Try again* if the file cannot be fetched. A quiz lesson no longer downloads the code editor. ("Before" was measured at the start of the polish work, after the rewards were added.)
+
+### Screenshots
+
+`npm run screenshots:polish` writes `docs/screenshots/polish-<screen>-<light|dark|ar>.png` for the sign-in page, home with rewards, a course, a quiz, navigation, sumo, circuit and Python lessons, and the teacher home. In Arabic the lesson text of the newer robot courses is still English (they have Arabic titles and objectives only); the page shows it as it is.
 
 ## Connecting to Frappe
 

@@ -28,7 +28,8 @@
     "check-translations": "node scripts/translation-review.mjs --check",
     "test:e2e:tests": "playwright test -c playwright.tests.config.js",
     "screenshots:tasks": "node scripts/screenshots-tasks.mjs",
-    "screenshots:robotics": "node scripts/screenshots-robotics.mjs"
+    "screenshots:robotics": "node scripts/screenshots-robotics.mjs",
+    "screenshots:polish": "node scripts/screenshots-polish.mjs"
   },
   "dependencies": {
     "@codemirror/lang-css": "^6.3.1",

@@ -27,7 +27,7 @@ jobs:
       - run: npm ci
       - name: Verify lessons (every solution and every activity answer passes the real checker; specs are checked against their schema)
         run: npm run verify-lessons
-      - name: Unit tests (SQL checks, attempt queue, route guard and role redirects, login errors, course progress, design tokens)
+      - name: Unit tests (SQL checks, attempt queue, route guard, login errors, course progress, design-token contrast in both themes, rewards rules, preferences and sound, lesson index)
         run: npm run test:unit
       - name: Component tests (every task workspace: keyboard use, announcements, nothing remote, nothing secret)
         run: npm run test:components
@@ -41,8 +41,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser smoke test (local mode)
         run: npm run test:smoke
-      - name: Browser tests of the whole app in Frappe mode (login, roles, courses, labs, teacher home; mock site)
+      - name: Browser tests of the whole app in Frappe mode (login, roles, courses, labs, teacher home, rewards, themes; mock site) and axe accessibility checks in light, dark and Arabic
         run: npm run test:app
+      - name: Bundle sizes (first page, all chunks)
+        run: npm run bundle-report
       - name: Build for Frappe
         run: npm run build:frappe
       - name: The Frappe build must not contain lesson solutions
@@ -155,7 +157,7 @@ jobs:
       - name: Pure-Python unit tests (progress arithmetic, student CSV reader, public task specs agree with the JavaScript ones)
         run: |
           cd codelab-src
-          python -m unittest codelab.tests.test_stats codelab.tests.test_student_csv codelab.tests.test_assess_rules codelab.tests.test_heatmap_rules codelab.tests.test_taskspec codelab.tests.test_leaderboard
+          python -m unittest codelab.tests.test_stats codelab.tests.test_student_csv codelab.tests.test_assess_rules codelab.tests.test_heatmap_rules codelab.tests.test_taskspec codelab.tests.test_leaderboard codelab.tests.test_rewards_rules
 
       - name: Start the marker service (the integration tests talk to the real one)
         run: |

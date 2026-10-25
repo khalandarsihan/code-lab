@@ -46,3 +46,11 @@ To change a tag: edit `curriculum_tags` in `codelab/data/courses.json` (courses)
 * **Grade bands** (7-10 for Robot Navigation, 6-12 for Robot Challenges) say how hard the tasks are, not where a board teaches the topics.
 * **Nothing is claimed for Omani or Saudi (KSA) curricula**, as before.
 * **The physics is a teaching simplification** (see "Robot navigation" in the README): no slipping, no battery drain, perfect thin sensor beams. A teacher should decide whether a task is a good match for a unit before relying on it.
+
+## Added with themes, mascot, sound and rewards (needs a human eye)
+
+* **Star rules** (1 for passing, 2 without help, 3 on the first try without help) are a teaching choice: some teachers may not want "first try" rewarded. A teacher can switch rewards off per class.
+* **Level names** (Spark ... Legend) and the **badge names and descriptions** in English and Arabic are first drafts; the Arabic is in `docs/translation-review.md` (keys `rewards.*`, `prefs.*`, `teacherHome.options.*`).
+* **Sound design**: the six sounds are plain synthesised notes nobody has yet judged on real speakers. They are off by default.
+* **Mascot**: Bit's look and moods are one person's design; review before using it in front of children, especially the "oops" mood (it should read as "try again", never as failure).
+* **Streak badges** reward practising on consecutive days; consider whether that suits a school with weekends and holidays.
