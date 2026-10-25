@@ -1,0 +1,500 @@
+{
+  "id": "ce-06-mini-projects",
+  "track": "Circuits Basics",
+  "course": "circuits-basics",
+  "runtime": "activity",
+  "title": "Mini-projects",
+  "grade": 9,
+  "story": "Time to put everything together! Today you build three little **projects**: a burglar alarm, a torch and a corridor light. Each one has a list of situations it must handle, so test them all.",
+  "support_note": "This is a **simulation**. Real circuits should only be built with a teacher, and only with small low-voltage batteries. Never connect the two ends of a battery with just a wire, and never touch the electricity from a wall socket.",
+  "skills": [
+    "project",
+    "design",
+    "testing"
+  ],
+  "learning_objectives": [
+    "Combine switches in series and in parallel to get AND and OR behaviour",
+    "Build a torch with a protected LED",
+    "Test a circuit in every situation of a table",
+    "Say how to try real circuits safely"
+  ],
+  "tasks": [
+    {
+      "id": "burglar-alarm",
+      "type": "circuit",
+      "instruction": "**Burglar alarm!** Use two switches: a **key switch** that arms the alarm, and a **door switch** that closes when the door opens. The buzzer must sound only when **both** are closed. Test all four situations.",
+      "hints": [
+        "Switches that both have to be closed are joined one after the other (in series).",
+        "Battery + → switch → switch → buzzer → battery −."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "switch": 2,
+          "buzzer": 1
+        },
+        "states": [
+          {
+            "label": "Disarmed, door shut",
+            "inputs": {
+              "switch1": false,
+              "switch2": false
+            },
+            "expect": [
+              {
+                "part": "buzzer",
+                "state": "on",
+                "max": 0
+              }
+            ]
+          },
+          {
+            "label": "Disarmed, door opened",
+            "inputs": {
+              "switch1": false,
+              "switch2": true
+            },
+            "expect": [
+              {
+                "part": "buzzer",
+                "state": "on",
+                "max": 0
+              }
+            ]
+          },
+          {
+            "label": "Armed, door shut",
+            "inputs": {
+              "switch1": true,
+              "switch2": false
+            },
+            "expect": [
+              {
+                "part": "buzzer",
+                "state": "on",
+                "max": 0
+              }
+            ]
+          },
+          {
+            "label": "Armed, door opened",
+            "inputs": {
+              "switch1": true,
+              "switch2": true
+            },
+            "expect": [
+              {
+                "part": "buzzer",
+                "state": "on"
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 3
+          }
+        ]
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 3
+          },
+          {
+            "id": "switch1",
+            "type": "switch",
+            "x": 200,
+            "y": 60
+          },
+          {
+            "id": "switch2",
+            "type": "switch",
+            "x": 360,
+            "y": 60
+          },
+          {
+            "id": "buzzer1",
+            "type": "buzzer",
+            "x": 520,
+            "y": 200
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "switch1.1"
+          },
+          {
+            "a": "switch1.2",
+            "b": "switch2.1"
+          },
+          {
+            "a": "switch2.2",
+            "b": "buzzer1.1"
+          },
+          {
+            "a": "buzzer1.2",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "project"
+      ]
+    },
+    {
+      "id": "torch",
+      "type": "circuit",
+      "instruction": "Build a **torch**: an LED with a **switch** and a **resistor** to protect it. Off when the switch is open. When it is closed the LED is bright and the battery gives **less than 20 mA**.",
+      "hints": [
+        "Use the three parts in one loop.",
+        "Pick a resistor that keeps the current between 5 and 15 mA."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "switch": 1,
+          "resistor": 1,
+          "led": 1
+        },
+        "states": [
+          {
+            "label": "Switch open",
+            "inputs": {
+              "switch1": false
+            },
+            "expect": [
+              {
+                "part": "led",
+                "state": "on",
+                "max": 0
+              }
+            ]
+          },
+          {
+            "label": "Switch closed",
+            "inputs": {
+              "switch1": true
+            },
+            "expect": [
+              {
+                "part": "led",
+                "state": "on"
+              },
+              {
+                "metric": "ledMa",
+                "min": 5,
+                "max": 15
+              },
+              {
+                "metric": "totalMa",
+                "max": 20
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          }
+        ],
+        "rules": [
+          {
+            "rule": "resistorInSeriesWithLed"
+          }
+        ]
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          },
+          {
+            "id": "switch1",
+            "type": "switch",
+            "x": 200,
+            "y": 60
+          },
+          {
+            "id": "resistor1",
+            "type": "resistor",
+            "x": 360,
+            "y": 60,
+            "ohms": 220
+          },
+          {
+            "id": "led1",
+            "type": "led",
+            "x": 520,
+            "y": 200
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "switch1.1"
+          },
+          {
+            "a": "switch1.2",
+            "b": "resistor1.1"
+          },
+          {
+            "a": "resistor1.2",
+            "b": "led1.a"
+          },
+          {
+            "a": "led1.k",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "project",
+        "resistor"
+      ]
+    },
+    {
+      "id": "torch-parts",
+      "type": "sort",
+      "instruction": "What does a torch need? **Sort the parts.**",
+      "hints": [
+        "A torch is portable and low voltage."
+      ],
+      "spec": {
+        "prompt": "Put each part in the right box.",
+        "buckets": {
+          "A torch needs it": [
+            "Battery",
+            "LED",
+            "Switch",
+            "Resistor"
+          ],
+          "A torch does not need it": [
+            "Light sensor",
+            "Buzzer"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "Battery": "A torch needs it",
+          "LED": "A torch needs it",
+          "Switch": "A torch needs it",
+          "Resistor": "A torch needs it",
+          "Light sensor": "A torch does not need it",
+          "Buzzer": "A torch does not need it"
+        }
+      }
+    },
+    {
+      "id": "either-switch",
+      "type": "circuit",
+      "instruction": "A **corridor light** with a switch at **each end**: the LED must light when **either** switch (or both) is closed. Test all four situations. *(Real staircase lights use a special changeover switch, which this simulator does not have. Here you make an \"either switch\" light.)*",
+      "hints": [
+        "Switches where either one is enough are joined side by side (in parallel).",
+        "Join both switches between the same two points, then go on to the resistor and the LED."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "switch": 2,
+          "resistor": 1,
+          "led": 1
+        },
+        "states": [
+          {
+            "label": "Both open",
+            "inputs": {
+              "switch1": false,
+              "switch2": false
+            },
+            "expect": [
+              {
+                "part": "led",
+                "state": "on",
+                "max": 0
+              }
+            ]
+          },
+          {
+            "label": "Left closed",
+            "inputs": {
+              "switch1": true,
+              "switch2": false
+            },
+            "expect": [
+              {
+                "part": "led",
+                "state": "on"
+              }
+            ]
+          },
+          {
+            "label": "Right closed",
+            "inputs": {
+              "switch1": false,
+              "switch2": true
+            },
+            "expect": [
+              {
+                "part": "led",
+                "state": "on"
+              }
+            ]
+          },
+          {
+            "label": "Both closed",
+            "inputs": {
+              "switch1": true,
+              "switch2": true
+            },
+            "expect": [
+              {
+                "part": "led",
+                "state": "on"
+              },
+              {
+                "metric": "ledMa",
+                "min": 3,
+                "max": 18
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          }
+        ],
+        "rules": [
+          {
+            "rule": "parallel",
+            "type": "switch",
+            "min": 2
+          },
+          {
+            "rule": "resistorInSeriesWithLed"
+          }
+        ]
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          },
+          {
+            "id": "switch1",
+            "type": "switch",
+            "x": 200,
+            "y": 40
+          },
+          {
+            "id": "switch2",
+            "type": "switch",
+            "x": 200,
+            "y": 140
+          },
+          {
+            "id": "resistor1",
+            "type": "resistor",
+            "x": 380,
+            "y": 80,
+            "ohms": 220
+          },
+          {
+            "id": "led1",
+            "type": "led",
+            "x": 540,
+            "y": 200
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "switch1.1"
+          },
+          {
+            "a": "battery1.+",
+            "b": "switch2.1"
+          },
+          {
+            "a": "switch1.2",
+            "b": "resistor1.1"
+          },
+          {
+            "a": "switch2.2",
+            "b": "resistor1.1"
+          },
+          {
+            "a": "resistor1.2",
+            "b": "led1.a"
+          },
+          {
+            "a": "led1.k",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "project",
+        "parallel"
+      ]
+    },
+    {
+      "id": "safe-real-life",
+      "type": "mcq",
+      "instruction": "You have built a lot of circuits in the simulation. Real ones are **different**: real batteries and parts can get hot, and electricity from the wall socket is dangerous.",
+      "hints": [
+        "Who should be with you when you build a real circuit?"
+      ],
+      "spec": {
+        "question": "What is the safe way to try a real circuit like these?",
+        "options": [
+          "Only with a teacher, using small low-voltage batteries",
+          "Alone, using a wall socket",
+          "With a big car battery",
+          "By joining both ends of a battery with a wire"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Only build real circuits with a teacher, with small low-voltage batteries. Never use the wall socket, and never join the two ends of a battery with just a wire."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "مشاريع صغيرة",
+    "story": "حان وقت جمع كل شيء معاً! اليوم تبني ثلاثة **مشاريع** صغيرة: جهاز إنذار ضد اللصوص ومصباح جيب وضوء ممر. لكل مشروع قائمة حالات يجب أن يتعامل معها، فجرّبها كلها.",
+    "support_note": "هذه **محاكاة**. لا تُبنَ الدارات الحقيقية إلا مع معلم، وبأعمدة صغيرة منخفضة الجهد فقط. لا تصِل أبداً طرفَي البطارية بسلك فقط، ولا تلمس كهرباء مقبس الجدار أبداً."
+  }
+}

@@ -1,0 +1,349 @@
+{
+  "id": "ce-05-sensors",
+  "track": "Circuits Basics",
+  "course": "circuits-basics",
+  "runtime": "activity",
+  "title": "Sensors",
+  "grade": 8,
+  "story": "Some lamps switch on by themselves when it gets dark. How? With a **sensor**. Today you use a light sensor, and a slider pretends the sun is going up and down.",
+  "support_note": "This is a **simulation**. Real circuits should only be built with a teacher, and only with small low-voltage batteries. Never connect the two ends of a battery with just a wire, and never touch the electricity from a wall socket.",
+  "skills": [
+    "sensor",
+    "light",
+    "parallel"
+  ],
+  "learning_objectives": [
+    "Say what a light sensor does",
+    "Build a lamp that is on in bright light",
+    "Build a night light that turns on in the dark",
+    "Match jobs to the right part"
+  ],
+  "tasks": [
+    {
+      "id": "what-is-a-sensor",
+      "type": "mcq",
+      "instruction": "A **sensor** is a part that notices something about the world. A **light sensor** notices how bright it is.",
+      "hints": [
+        "Its resistance is the thing that changes."
+      ],
+      "spec": {
+        "question": "What does a light sensor change when the light changes?",
+        "options": [
+          "Its resistance",
+          "Its colour",
+          "Its voltage rating",
+          "Its size"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A light sensor has a lot of resistance in the dark and only a little in bright light. Circuits can use that to react to the light."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "daylight-lamp",
+      "type": "circuit",
+      "instruction": "First the easy way: put the light sensor **in series** with the resistor and the LED. Slide the **light level** and watch. The LED should be **on in bright light** and **off in the dark**.",
+      "hints": [
+        "Battery + → resistor → light sensor → LED → battery −.",
+        "Use the light slider in the Try it box."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "resistor": 1,
+          "sensor": 1,
+          "led": 1
+        },
+        "states": [
+          {
+            "label": "Bright light",
+            "inputs": {
+              "light": 100
+            },
+            "expect": [
+              {
+                "part": "led",
+                "state": "on"
+              }
+            ]
+          },
+          {
+            "label": "Dark",
+            "inputs": {
+              "light": 0
+            },
+            "expect": [
+              {
+                "part": "led",
+                "state": "on",
+                "max": 0
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          }
+        ],
+        "resistorOhms": [
+          220,
+          330,
+          1000
+        ]
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          },
+          {
+            "id": "resistor1",
+            "type": "resistor",
+            "x": 200,
+            "y": 60,
+            "ohms": 220
+          },
+          {
+            "id": "sensor1",
+            "type": "sensor",
+            "x": 360,
+            "y": 60
+          },
+          {
+            "id": "led1",
+            "type": "led",
+            "x": 520,
+            "y": 200
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "resistor1.1"
+          },
+          {
+            "a": "resistor1.2",
+            "b": "sensor1.1"
+          },
+          {
+            "a": "sensor1.2",
+            "b": "led1.a"
+          },
+          {
+            "a": "led1.k",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "sensor"
+      ]
+    },
+    {
+      "id": "night-light",
+      "type": "circuit",
+      "instruction": "Now a **night light**: the LED should turn **on when it is dark** and **off when it is bright**. Here is the trick: put the sensor **in parallel with the LED**. In bright light the sensor lets the current take a shortcut past the LED. In the dark it cannot.",
+      "hints": [
+        "Battery + → resistor → a junction. From the junction, one branch goes to the LED and another to the light sensor.",
+        "Both the LED and the sensor then go back to the battery's −."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "resistor": 1,
+          "sensor": 1,
+          "led": 1
+        },
+        "states": [
+          {
+            "label": "Dark",
+            "inputs": {
+              "light": 0
+            },
+            "expect": [
+              {
+                "part": "led",
+                "state": "on"
+              }
+            ]
+          },
+          {
+            "label": "Bright light",
+            "inputs": {
+              "light": 100
+            },
+            "expect": [
+              {
+                "part": "led",
+                "state": "on",
+                "max": 0
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          }
+        ],
+        "rules": [
+          {
+            "rule": "uses",
+            "type": "sensor"
+          }
+        ],
+        "resistorOhms": [
+          220,
+          330,
+          1000
+        ]
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          },
+          {
+            "id": "resistor1",
+            "type": "resistor",
+            "x": 200,
+            "y": 40,
+            "ohms": 330
+          },
+          {
+            "id": "led1",
+            "type": "led",
+            "x": 460,
+            "y": 40
+          },
+          {
+            "id": "sensor1",
+            "type": "sensor",
+            "x": 460,
+            "y": 140
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "resistor1.1"
+          },
+          {
+            "a": "resistor1.2",
+            "b": "led1.a"
+          },
+          {
+            "a": "resistor1.2",
+            "b": "sensor1.1"
+          },
+          {
+            "a": "led1.k",
+            "b": "battery1.-"
+          },
+          {
+            "a": "sensor1.2",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "sensor",
+        "parallel"
+      ]
+    },
+    {
+      "id": "sensor-jobs",
+      "type": "match",
+      "instruction": "Where do we use these parts? **Match each job to the part.**",
+      "hints": [
+        "A sensor lets a machine react by itself."
+      ],
+      "spec": {
+        "prompt": "Choose a job, then choose the part.",
+        "pairs": [
+          {
+            "left": "A street lamp that switches on at dusk",
+            "right": "Light sensor"
+          },
+          {
+            "left": "A doorbell you press",
+            "right": "Push button"
+          },
+          {
+            "left": "Turning the room light on and off",
+            "right": "Switch"
+          },
+          {
+            "left": "Making a sound",
+            "right": "Buzzer"
+          }
+        ],
+        "distractors": [
+          "Battery of 100 volts"
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Light sensor",
+          "1": "Push button",
+          "2": "Switch",
+          "3": "Buzzer"
+        }
+      }
+    },
+    {
+      "id": "how-sensors-help",
+      "type": "mcq",
+      "instruction": "Machines around you use sensors all the time.",
+      "hints": [
+        "Think about a street lamp that nobody switches on."
+      ],
+      "spec": {
+        "question": "How do sensors help a circuit?",
+        "options": [
+          "They let it react to the world by itself",
+          "They make the battery last forever",
+          "They remove the need for wires",
+          "They make the current bigger"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A sensor lets a circuit notice light, heat or movement and react without a person pressing anything."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "المستشعرات",
+    "story": "بعض المصابيح تضيء وحدها عندما يحلّ الظلام. كيف؟ بواسطة **مستشعر**. اليوم تستخدم مستشعر ضوء، ويتظاهر مؤشر بأن الشمس تصعد وتنزل.",
+    "support_note": "هذه **محاكاة**. لا تُبنَ الدارات الحقيقية إلا مع معلم، وبأعمدة صغيرة منخفضة الجهد فقط. لا تصِل أبداً طرفَي البطارية بسلك فقط، ولا تلمس كهرباء مقبس الجدار أبداً."
+  }
+}

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import CircuitWorkspace from './workspaces/CircuitWorkspace.jsx'
 import FileExplorerWorkspace from './workspaces/FileExplorerWorkspace.jsx'
 import FillBlanksWorkspace from './workspaces/FillBlanksWorkspace.jsx'
 import HotspotWorkspace from './workspaces/HotspotWorkspace.jsx'
@@ -25,6 +26,7 @@ export const WORKSPACES = {
   fillblanks: FillBlanksWorkspace,
   passwordmeter: PasswordMeterWorkspace,
   robot_grid: RobotGridWorkspace,
+  circuit: CircuitWorkspace,
 }
 
 /**

@@ -122,4 +122,39 @@ export const FIXTURES = {
     ],
     secrets: ['"hiddenWorlds"', '"rows":["S..","##.","..G"]', '"rows":["S.",".G"]'],
   },
+  circuit: {
+    spec: {
+      prompt: 'Light the LED with the switch, without burning it out.',
+      parts: { battery: 1, resistor: 1, led: 1, switch: 1 },
+      fixed: [{ id: 'battery1', type: 'battery', volts: 4.5, x: 60, y: 200 }],
+      batteryVolts: [3, 4.5],
+      states: [
+        { label: 'Switch open', inputs: { switch1: false }, expect: [{ part: 'led', state: 'on', max: 0 }] },
+        { label: 'Switch closed', inputs: { switch1: true }, expect: [{ part: 'led', state: 'on' }, { metric: 'ledMa', min: 3, max: 18 }, { metric: 'totalMa', max: 25 }] },
+      ],
+      rules: [{ rule: 'resistorInSeriesWithLed' }],
+    },
+    solution: {
+      parts: [
+        { id: 'battery1', type: 'battery', volts: 4.5, x: 60, y: 200 },
+        { id: 'switch1', type: 'switch', x: 200, y: 60 },
+        { id: 'resistor1', type: 'resistor', ohms: 220, x: 340, y: 60 },
+        { id: 'led1', type: 'led', x: 480, y: 200 },
+      ],
+      wires: [{ a: 'battery1.+', b: 'switch1.1' }, { a: 'switch1.2', b: 'resistor1.1' }, { a: 'resistor1.2', b: 'led1.a' }, { a: 'led1.k', b: 'battery1.-' }],
+    },
+    wrong: [
+      // no resistor: the LED burns out
+      { parts: [{ id: 'battery1', type: 'battery', volts: 4.5 }, { id: 'switch1', type: 'switch' }, { id: 'led1', type: 'led' }], wires: [{ a: 'battery1.+', b: 'switch1.1' }, { a: 'switch1.2', b: 'led1.a' }, { a: 'led1.k', b: 'battery1.-' }] },
+      // the LED the wrong way round: never lights
+      { parts: [{ id: 'battery1', type: 'battery', volts: 4.5 }, { id: 'switch1', type: 'switch' }, { id: 'resistor1', type: 'resistor', ohms: 220 }, { id: 'led1', type: 'led' }], wires: [{ a: 'battery1.+', b: 'switch1.1' }, { a: 'switch1.2', b: 'resistor1.1' }, { a: 'resistor1.2', b: 'led1.k' }, { a: 'led1.a', b: 'battery1.-' }] },
+      // the switch is not in the loop: the LED is always on
+      { parts: [{ id: 'battery1', type: 'battery', volts: 4.5 }, { id: 'switch1', type: 'switch' }, { id: 'resistor1', type: 'resistor', ohms: 220 }, { id: 'led1', type: 'led' }], wires: [{ a: 'battery1.+', b: 'resistor1.1' }, { a: 'resistor1.2', b: 'led1.a' }, { a: 'led1.k', b: 'battery1.-' }] },
+      // more parts than the task allows
+      { parts: [{ id: 'battery1', type: 'battery', volts: 4.5 }, { id: 'led1', type: 'led' }, { id: 'led2', type: 'led' }], wires: [] },
+      // the fixed battery was changed
+      { parts: [{ id: 'battery1', type: 'battery', volts: 3 }], wires: [] },
+    ],
+    secrets: ['"expect"', '"ledMa"', '"resistorInSeriesWithLed"', '"totalMa"'],
+  },
 }

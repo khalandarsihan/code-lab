@@ -1,0 +1,427 @@
+{
+  "id": "ce-02-switches-and-buttons",
+  "track": "Circuits Basics",
+  "course": "circuits-basics",
+  "runtime": "activity",
+  "title": "Switches and buttons",
+  "grade": 5,
+  "story": "A circuit that is always on is not much use! Switches and buttons let **you** decide when the electricity flows. Today you build a torch, a doorbell and a desk lamp.",
+  "support_note": "This is a **simulation**. Real circuits should only be built with a teacher, and only with small low-voltage batteries. Never connect the two ends of a battery with just a wire, and never touch the electricity from a wall socket.",
+  "skills": [
+    "switch",
+    "button",
+    "control"
+  ],
+  "learning_objectives": [
+    "Say what an open and a closed switch do",
+    "Build a circuit with a switch",
+    "Build a circuit that works only while a button is held"
+  ],
+  "tasks": [
+    {
+      "id": "switch-led",
+      "type": "circuit",
+      "instruction": "Build a **torch circuit**: the LED should be off when the switch is open and on when the switch is closed. Use the switch, the resistor and the LED. Then try both situations with the buttons under the board.",
+      "hints": [
+        "The switch goes in the loop, just like any other part.",
+        "Battery + → switch → resistor → LED → battery −."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "switch": 1,
+          "resistor": 1,
+          "led": 1
+        },
+        "states": [
+          {
+            "label": "Switch open",
+            "inputs": {
+              "switch1": false
+            },
+            "expect": [
+              {
+                "part": "led",
+                "state": "on",
+                "max": 0
+              }
+            ]
+          },
+          {
+            "label": "Switch closed",
+            "inputs": {
+              "switch1": true
+            },
+            "expect": [
+              {
+                "part": "led",
+                "state": "on"
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          }
+        ],
+        "rules": [
+          {
+            "rule": "uses",
+            "type": "switch"
+          }
+        ]
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          },
+          {
+            "id": "switch1",
+            "type": "switch",
+            "x": 220,
+            "y": 60
+          },
+          {
+            "id": "resistor1",
+            "type": "resistor",
+            "x": 380,
+            "y": 60,
+            "ohms": 220
+          },
+          {
+            "id": "led1",
+            "type": "led",
+            "x": 520,
+            "y": 200
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "switch1.1"
+          },
+          {
+            "a": "switch1.2",
+            "b": "resistor1.1"
+          },
+          {
+            "a": "resistor1.2",
+            "b": "led1.a"
+          },
+          {
+            "a": "led1.k",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "switch"
+      ]
+    },
+    {
+      "id": "open-switch",
+      "type": "mcq",
+      "instruction": "A switch is a gap that you can open and close.",
+      "hints": [
+        "A broken loop cannot carry electricity."
+      ],
+      "spec": {
+        "question": "What does an **open** switch do?",
+        "options": [
+          "It breaks the loop, so no current flows",
+          "It lets more current flow",
+          "It makes the battery stronger",
+          "It lights the LED"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "An open switch is a gap in the loop. A closed switch joins the loop again so current can flow."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "button-buzzer",
+      "type": "circuit",
+      "instruction": "Make a **doorbell**: the buzzer should sound **only while the push button is held down**. Hold the button in the *Try it* box to test it.",
+      "hints": [
+        "Use the push button where you used the switch before.",
+        "Battery + → push button → buzzer → battery −."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "button": 1,
+          "buzzer": 1
+        },
+        "states": [
+          {
+            "label": "Button held down",
+            "inputs": {
+              "button1": true
+            },
+            "expect": [
+              {
+                "part": "buzzer",
+                "state": "on"
+              }
+            ]
+          },
+          {
+            "label": "Button let go",
+            "inputs": {
+              "button1": false
+            },
+            "expect": [
+              {
+                "part": "buzzer",
+                "state": "on",
+                "max": 0
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 3
+          }
+        ]
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 3
+          },
+          {
+            "id": "button1",
+            "type": "button",
+            "x": 220,
+            "y": 60
+          },
+          {
+            "id": "buzzer1",
+            "type": "buzzer",
+            "x": 380,
+            "y": 200
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "button1.1"
+          },
+          {
+            "a": "button1.2",
+            "b": "buzzer1.1"
+          },
+          {
+            "a": "buzzer1.2",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "button"
+      ]
+    },
+    {
+      "id": "switch-blanks",
+      "type": "fillblanks",
+      "instruction": "Finish the sentences about switches and buttons.",
+      "hints": [
+        "A switch stays where you put it. A button springs back."
+      ],
+      "spec": {
+        "prompt": "Choose the right word for each gap.",
+        "text": "A switch {blank:a} in the position you leave it in. A push button only works {blank:b} you hold it down. When a switch is {blank:c}, electricity can flow round the loop.",
+        "blanks": {
+          "a": {
+            "answers": [
+              "stays"
+            ],
+            "options": [
+              "stays",
+              "springs back",
+              "disappears"
+            ]
+          },
+          "b": {
+            "answers": [
+              "while"
+            ],
+            "options": [
+              "while",
+              "after",
+              "before"
+            ]
+          },
+          "c": {
+            "answers": [
+              "closed"
+            ],
+            "options": [
+              "open",
+              "closed",
+              "broken"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "a": "stays",
+          "b": "while",
+          "c": "closed"
+        }
+      }
+    },
+    {
+      "id": "torch-bulb",
+      "type": "circuit",
+      "instruction": "A **desk lamp**: the bulb should be off when the switch is open and bright when the switch is closed.",
+      "hints": [
+        "The bulb needs no resistor. This battery is 3 volts, which is just right for it."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "switch": 1,
+          "bulb": 1
+        },
+        "states": [
+          {
+            "label": "Switch open",
+            "inputs": {
+              "switch1": false
+            },
+            "expect": [
+              {
+                "part": "bulb",
+                "state": "on",
+                "max": 0
+              }
+            ]
+          },
+          {
+            "label": "Switch closed",
+            "inputs": {
+              "switch1": true
+            },
+            "expect": [
+              {
+                "part": "bulb",
+                "state": "bright"
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 3
+          }
+        ]
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 3
+          },
+          {
+            "id": "switch1",
+            "type": "switch",
+            "x": 220,
+            "y": 60
+          },
+          {
+            "id": "bulb1",
+            "type": "bulb",
+            "x": 380,
+            "y": 200
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "switch1.1"
+          },
+          {
+            "a": "switch1.2",
+            "b": "bulb1.1"
+          },
+          {
+            "a": "bulb1.2",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "switch",
+        "bulb"
+      ]
+    },
+    {
+      "id": "current-or-not",
+      "type": "sort",
+      "instruction": "Sort the situations: does the current flow or not?",
+      "hints": [
+        "Only closed loops carry current."
+      ],
+      "spec": {
+        "prompt": "Put each situation in the right box.",
+        "buckets": {
+          "Current flows": [
+            "Switch closed",
+            "Button held down"
+          ],
+          "No current": [
+            "Switch open",
+            "Button let go"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "Switch closed": "Current flows",
+          "Button held down": "Current flows",
+          "Switch open": "No current",
+          "Button let go": "No current"
+        }
+      }
+    }
+  ],
+  "ar": {
+    "title": "المفاتيح والأزرار",
+    "story": "الدارة التي تعمل دائماً ليست مفيدة كثيراً! المفاتيح والأزرار تتيح **لك** أن تقرر متى تسري الكهرباء. اليوم تبني مصباح جيب وجرس باب ومصباح مكتب.",
+    "support_note": "هذه **محاكاة**. لا تُبنَ الدارات الحقيقية إلا مع معلم، وبأعمدة صغيرة منخفضة الجهد فقط. لا تصِل أبداً طرفَي البطارية بسلك فقط، ولا تلمس كهرباء مقبس الجدار أبداً."
+  }
+}

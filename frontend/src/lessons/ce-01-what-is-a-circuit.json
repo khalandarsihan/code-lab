@@ -1,0 +1,382 @@
+{
+  "id": "ce-01-what-is-a-circuit",
+  "track": "Circuits Basics",
+  "course": "circuits-basics",
+  "runtime": "activity",
+  "title": "What is a circuit?",
+  "grade": 5,
+  "story": "Every light, buzzer and gadget works because electricity travels round a **circuit**. Today you meet the parts, learn their symbols and light your first LED.",
+  "support_note": "This is a **simulation**. Real circuits should only be built with a teacher, and only with small low-voltage batteries. Never connect the two ends of a battery with just a wire, and never touch the electricity from a wall socket.",
+  "skills": [
+    "circuit",
+    "symbols",
+    "led"
+  ],
+  "learning_objectives": [
+    "Name the parts of a simple circuit and their symbols",
+    "Explain that electricity needs a complete loop",
+    "Light an LED and a bulb with a battery and wires",
+    "Find a gap in a circuit"
+  ],
+  "tasks": [
+    {
+      "id": "symbol-match",
+      "type": "match",
+      "instruction": "Electronics drawings use **symbols**: small pictures that stand for the parts. **Match each symbol to its name.**",
+      "hints": [
+        "The battery has a long line and a short line.",
+        "The lamp is a circle with a cross inside."
+      ],
+      "spec": {
+        "prompt": "Choose a symbol, then choose its name.",
+        "pairs": [
+          {
+            "left": "┤├",
+            "right": "Battery"
+          },
+          {
+            "left": "▭",
+            "right": "Resistor"
+          },
+          {
+            "left": "▷|",
+            "right": "LED"
+          },
+          {
+            "left": "⊗",
+            "right": "Lamp (bulb)"
+          },
+          {
+            "left": "o╱ o",
+            "right": "Switch"
+          }
+        ],
+        "distractors": [
+          "Wall socket"
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Battery",
+          "1": "Resistor",
+          "2": "LED",
+          "3": "Lamp (bulb)",
+          "4": "Switch"
+        }
+      }
+    },
+    {
+      "id": "what-is-a-circuit",
+      "type": "mcq",
+      "instruction": "Electricity needs a path to travel on. The path must go all the way round, like a race track.",
+      "hints": [
+        "Think about a race track with a start that is also the finish."
+      ],
+      "spec": {
+        "question": "What is a **circuit**?",
+        "options": [
+          "A closed loop that electricity can flow around",
+          "A kind of battery",
+          "A wire with one end loose",
+          "A bright light"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A circuit is a closed loop: from the battery, through the parts, and back to the battery. If the loop is broken anywhere, the electricity stops."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "light-the-led",
+      "type": "circuit",
+      "instruction": "Light the LED! The battery is already on the board. Add the **resistor** and the **LED** (the resistor keeps the LED safe, you will learn why in lesson 3). Join them in a loop with the battery. Click a dot on one part, then a dot on another part, to draw a wire.",
+      "hints": [
+        "Join: battery + → resistor → LED anode (+) → LED cathode (−) → battery −.",
+        "The LED only works one way round: the longer leg (anode) faces the + of the battery."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "resistor": 1,
+          "led": 1
+        },
+        "states": [
+          {
+            "label": "Everything joined",
+            "expect": [
+              {
+                "part": "led",
+                "state": "on"
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          }
+        ]
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          },
+          {
+            "id": "resistor1",
+            "type": "resistor",
+            "x": 220,
+            "y": 60,
+            "ohms": 220
+          },
+          {
+            "id": "led1",
+            "type": "led",
+            "x": 460,
+            "y": 200
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "resistor1.1"
+          },
+          {
+            "a": "resistor1.2",
+            "b": "led1.a"
+          },
+          {
+            "a": "led1.k",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "circuit",
+        "led"
+      ]
+    },
+    {
+      "id": "electricity-path",
+      "type": "sort",
+      "instruction": "Follow the electricity round the loop. **Put the steps in order.**",
+      "hints": [
+        "It starts at the battery and ends at the battery."
+      ],
+      "spec": {
+        "prompt": "Put the steps in the order the electricity travels.",
+        "items": [
+          "It leaves the battery's + side",
+          "It flows through the wire and the lamp",
+          "It comes back to the battery's − side"
+        ],
+        "order": [
+          0,
+          1,
+          2
+        ]
+      },
+      "solution": {
+        "order": [
+          "It leaves the battery's + side",
+          "It flows through the wire and the lamp",
+          "It comes back to the battery's − side"
+        ]
+      }
+    },
+    {
+      "id": "light-the-bulb",
+      "type": "circuit",
+      "instruction": "Now light a **bulb**. This little bulb works well with the 3 volt battery. Join the bulb and the battery in a loop.",
+      "hints": [
+        "A loop needs two wires here: one from each side of the battery to the bulb."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "bulb": 1
+        },
+        "states": [
+          {
+            "label": "Everything joined",
+            "expect": [
+              {
+                "part": "bulb",
+                "state": "on"
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 3
+          }
+        ]
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 3
+          },
+          {
+            "id": "bulb1",
+            "type": "bulb",
+            "x": 300,
+            "y": 60
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "bulb1.1"
+          },
+          {
+            "a": "bulb1.2",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "circuit",
+        "bulb"
+      ]
+    },
+    {
+      "id": "fix-the-gap",
+      "type": "circuit",
+      "instruction": "This circuit has a **gap**: one wire is missing, so the LED is off. Read **What's happening?** to find the problem, then add the missing wire.",
+      "hints": [
+        "The panel says there is no complete loop. Which part is not joined at both ends?",
+        "The LED cathode (flat bar) is not joined to the battery's − yet."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "resistor": 1,
+          "led": 1
+        },
+        "states": [
+          {
+            "label": "Fixed",
+            "expect": [
+              {
+                "part": "led",
+                "state": "on"
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          }
+        ],
+        "starter": {
+          "parts": [
+            {
+              "id": "battery1",
+              "type": "battery",
+              "x": 40,
+              "y": 200,
+              "volts": 4.5
+            },
+            {
+              "id": "resistor1",
+              "type": "resistor",
+              "x": 220,
+              "y": 60,
+              "ohms": 220
+            },
+            {
+              "id": "led1",
+              "type": "led",
+              "x": 460,
+              "y": 200
+            }
+          ],
+          "wires": [
+            {
+              "a": "battery1.+",
+              "b": "resistor1.1"
+            },
+            {
+              "a": "resistor1.2",
+              "b": "led1.a"
+            }
+          ]
+        }
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          },
+          {
+            "id": "resistor1",
+            "type": "resistor",
+            "x": 220,
+            "y": 60,
+            "ohms": 220
+          },
+          {
+            "id": "led1",
+            "type": "led",
+            "x": 460,
+            "y": 200
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "resistor1.1"
+          },
+          {
+            "a": "resistor1.2",
+            "b": "led1.a"
+          },
+          {
+            "a": "led1.k",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "debugging"
+      ]
+    }
+  ],
+  "ar": {
+    "title": "ما هي الدارة الكهربائية؟",
+    "story": "كل ضوء وجرس وجهاز يعمل لأن الكهرباء تسري في **دارة**. اليوم تتعرّف على الأجزاء ورموزها وتضيء أول LED لك.",
+    "support_note": "هذه **محاكاة**. لا تُبنَ الدارات الحقيقية إلا مع معلم، وبأعمدة صغيرة منخفضة الجهد فقط. لا تصِل أبداً طرفَي البطارية بسلك فقط، ولا تلمس كهرباء مقبس الجدار أبداً."
+  }
+}

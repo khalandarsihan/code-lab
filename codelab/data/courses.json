@@ -134,5 +134,23 @@
       "title": "عالم الروبوت على الشبكة",
       "description": "تعرّف على زكي، روبوت المدرسة المساعد. أعطِه الأوامر، وأصلح برنامجاً معطوباً، وكرّر باستخدام الحلقات، واتخذ القرارات، واكتب دوالّك الخاصة، وأنهِ بتحديات صغيرة. ابدأ بالكتل الملونة وانتهِ ببضعة أسطر من نص يشبه Python."
     }
+  },
+  {
+    "slug": "circuits-basics",
+    "title": "Circuits and Electronics Basics",
+    "description": "Build simple circuits on a simulated breadboard: light an LED, add switches and buttons, protect an LED with a resistor, compare series and parallel, use a light sensor and finish with three mini-projects. A simulation with simple rules, not real hardware.",
+    "grade_band": "Grades 5-9",
+    "category": "Robotics",
+    "icon": "cpu",
+    "accent_color": "amber",
+    "estimated_hours": 6,
+    "sequence": 7,
+    "tracks": [
+      "circuits-basics"
+    ],
+    "ar": {
+      "title": "أساسيات الدارات والإلكترونيات",
+      "description": "ابنِ دارات بسيطة على لوحة تجارب محاكاة: أضئ LED، وأضف مفاتيح وأزراراً، واحمِ LED بمقاومة، وقارن بين التوالي والتوازي، واستخدم مستشعر ضوء، وأنهِ بثلاثة مشاريع صغيرة. هذه محاكاة بقواعد بسيطة، وليست عتاداً حقيقياً."
+    }
   }
 ]

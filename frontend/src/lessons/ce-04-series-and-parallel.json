@@ -1,0 +1,412 @@
+{
+  "id": "ce-04-series-and-parallel",
+  "track": "Circuits Basics",
+  "course": "circuits-basics",
+  "runtime": "activity",
+  "title": "Series and parallel",
+  "grade": 7,
+  "story": "Two bulbs, one battery: what happens? It depends on **how** you join them. Today you **predict**, then **build**, then explain what you saw.",
+  "support_note": "This is a **simulation**. Real circuits should only be built with a teacher, and only with small low-voltage batteries. Never connect the two ends of a battery with just a wire, and never touch the electricity from a wall socket.",
+  "skills": [
+    "series",
+    "parallel",
+    "brightness"
+  ],
+  "learning_objectives": [
+    "Predict the brightness of bulbs in series",
+    "Build series and parallel circuits",
+    "Explain why parallel bulbs are brighter",
+    "Give two LEDs their own resistors"
+  ],
+  "tasks": [
+    {
+      "id": "predict-series",
+      "type": "mcq",
+      "instruction": "**Predict first!** Two bulbs are joined one after the other (in **series**) to one 3 volt battery. They have to share the battery's push.",
+      "hints": [
+        "Each bulb gets only part of the voltage."
+      ],
+      "spec": {
+        "question": "How bright will each bulb be, compared with a single bulb on the same battery?",
+        "options": [
+          "Dimmer",
+          "Brighter",
+          "The same",
+          "They will burn out"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "In series the bulbs share the voltage, so each gets less than a single bulb would. Both are dimmer. Now build it and see!"
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "series-bulbs",
+      "type": "circuit",
+      "instruction": "Build it: **two bulbs in series**. Both should light, but only **dimly**. Look at the currents in **What's happening?**",
+      "hints": [
+        "Battery + → bulb 1 → bulb 2 → battery −. One loop, no branches."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "bulb": 2
+        },
+        "states": [
+          {
+            "label": "Two bulbs in series",
+            "expect": [
+              {
+                "part": "bulb",
+                "state": "dim",
+                "min": 2
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 3
+          }
+        ]
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 3
+          },
+          {
+            "id": "bulb1",
+            "type": "bulb",
+            "x": 220,
+            "y": 60
+          },
+          {
+            "id": "bulb2",
+            "type": "bulb",
+            "x": 380,
+            "y": 60
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "bulb1.1"
+          },
+          {
+            "a": "bulb1.2",
+            "b": "bulb2.1"
+          },
+          {
+            "a": "bulb2.2",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "series"
+      ]
+    },
+    {
+      "id": "parallel-bulbs",
+      "type": "circuit",
+      "instruction": "Now **two bulbs in parallel**: each bulb has its own path to the battery. Both should be **bright**.",
+      "hints": [
+        "Join both bulbs between the same two points: the battery's + and the battery's −.",
+        "Each bulb needs two wires: one to + and one to −."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "bulb": 2
+        },
+        "states": [
+          {
+            "label": "Two bulbs in parallel",
+            "expect": [
+              {
+                "part": "bulb",
+                "state": "bright",
+                "min": 2
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 3
+          }
+        ],
+        "rules": [
+          {
+            "rule": "parallel",
+            "type": "bulb",
+            "min": 2
+          }
+        ]
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 3
+          },
+          {
+            "id": "bulb1",
+            "type": "bulb",
+            "x": 300,
+            "y": 40
+          },
+          {
+            "id": "bulb2",
+            "type": "bulb",
+            "x": 300,
+            "y": 140
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "bulb1.1"
+          },
+          {
+            "a": "battery1.+",
+            "b": "bulb2.1"
+          },
+          {
+            "a": "bulb1.2",
+            "b": "battery1.-"
+          },
+          {
+            "a": "bulb2.2",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "parallel"
+      ]
+    },
+    {
+      "id": "brightness-blanks",
+      "type": "fillblanks",
+      "instruction": "Explain what you saw. Choose the right words.",
+      "hints": [
+        "Think about who gets the whole battery voltage."
+      ],
+      "spec": {
+        "prompt": "Finish the explanation.",
+        "text": "In series the bulbs {blank:a} the voltage, so each one is {blank:b}. In parallel each bulb gets the {blank:c} battery voltage, so they are bright.",
+        "blanks": {
+          "a": {
+            "answers": [
+              "share"
+            ],
+            "options": [
+              "share",
+              "steal",
+              "double"
+            ]
+          },
+          "b": {
+            "answers": [
+              "dimmer"
+            ],
+            "options": [
+              "dimmer",
+              "brighter",
+              "louder"
+            ]
+          },
+          "c": {
+            "answers": [
+              "whole"
+            ],
+            "options": [
+              "whole",
+              "half",
+              "no"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "a": "share",
+          "b": "dimmer",
+          "c": "whole"
+        }
+      }
+    },
+    {
+      "id": "two-leds",
+      "type": "circuit",
+      "instruction": "Light **two LEDs** at once, each with its **own resistor**, in parallel, on the 4.5 volt battery. Both should be lit and safe.",
+      "hints": [
+        "Build one branch (resistor + LED), then a second branch next to it.",
+        "Both branches connect to the battery's + and −."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "resistor": 2,
+          "led": 2
+        },
+        "states": [
+          {
+            "label": "Both lit",
+            "expect": [
+              {
+                "part": "led",
+                "state": "on",
+                "min": 2
+              },
+              {
+                "metric": "ledMa",
+                "min": 3,
+                "max": 18
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          }
+        ],
+        "rules": [
+          {
+            "rule": "parallel",
+            "type": "led",
+            "min": 2
+          },
+          {
+            "rule": "resistorInSeriesWithLed"
+          }
+        ]
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 4.5
+          },
+          {
+            "id": "resistor1",
+            "type": "resistor",
+            "x": 220,
+            "y": 40,
+            "ohms": 220
+          },
+          {
+            "id": "resistor2",
+            "type": "resistor",
+            "x": 220,
+            "y": 140,
+            "ohms": 220
+          },
+          {
+            "id": "led1",
+            "type": "led",
+            "x": 420,
+            "y": 40
+          },
+          {
+            "id": "led2",
+            "type": "led",
+            "x": 420,
+            "y": 140
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "resistor1.1"
+          },
+          {
+            "a": "battery1.+",
+            "b": "resistor2.1"
+          },
+          {
+            "a": "resistor1.2",
+            "b": "led1.a"
+          },
+          {
+            "a": "resistor2.2",
+            "b": "led2.a"
+          },
+          {
+            "a": "led1.k",
+            "b": "battery1.-"
+          },
+          {
+            "a": "led2.k",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "parallel",
+        "led"
+      ]
+    },
+    {
+      "id": "remove-a-bulb",
+      "type": "mcq",
+      "instruction": "Fairy lights and house lights are usually in **parallel**.",
+      "hints": [
+        "In parallel, each bulb has its own path."
+      ],
+      "spec": {
+        "question": "In a parallel circuit one bulb is taken out. What happens to the other bulb?",
+        "options": [
+          "It stays lit",
+          "It goes out",
+          "It burns out",
+          "It gets dimmer"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Each branch of a parallel circuit has its own path to the battery, so the other branch is not affected. In a series circuit, taking one bulb out breaks the only loop."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "التوالي والتوازي",
+    "story": "مصباحان وبطارية واحدة: ماذا سيحدث؟ يتوقف الأمر على **كيفية** توصيلهما. اليوم **تتوقع** ثم **تبني** ثم تشرح ما رأيت.",
+    "support_note": "هذه **محاكاة**. لا تُبنَ الدارات الحقيقية إلا مع معلم، وبأعمدة صغيرة منخفضة الجهد فقط. لا تصِل أبداً طرفَي البطارية بسلك فقط، ولا تلمس كهرباء مقبس الجدار أبداً."
+  }
+}

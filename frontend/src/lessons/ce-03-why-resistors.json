@@ -1,0 +1,335 @@
+{
+  "id": "ce-03-why-resistors",
+  "track": "Circuits Basics",
+  "course": "circuits-basics",
+  "runtime": "activity",
+  "title": "Why resistors?",
+  "grade": 6,
+  "story": "LEDs are tough little lights, but they have one weakness: **too much current** burns them out in a blink. Resistors are the LED's bodyguards. Today you protect an LED, and meet Ohm's law with simple numbers.",
+  "support_note": "This is a **simulation**. Real circuits should only be built with a teacher, and only with small low-voltage batteries. Never connect the two ends of a battery with just a wire, and never touch the electricity from a wall socket.",
+  "skills": [
+    "resistor",
+    "ohms law",
+    "led"
+  ],
+  "learning_objectives": [
+    "Explain why an LED needs a resistor",
+    "Use I = V ÷ R with simple numbers",
+    "Choose a resistor so an LED is bright but safe"
+  ],
+  "tasks": [
+    {
+      "id": "led-burns",
+      "type": "circuit",
+      "instruction": "Oh no! Someone joined the LED straight to the **9 volt** battery and it burned out. Add the **resistor** to protect it. (Remove a wire, then join the parts again with the resistor in the loop.) Choose a resistor value so the LED is bright but safe.",
+      "hints": [
+        "Select a wire in the list under the board and remove it.",
+        "Put the resistor between the battery and the LED.",
+        "9 volts needs a big resistor. Try 470 Ω or more."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "resistor": 1,
+          "led": 1
+        },
+        "states": [
+          {
+            "label": "LED protected",
+            "expect": [
+              {
+                "part": "led",
+                "state": "on"
+              },
+              {
+                "metric": "ledMa",
+                "min": 3,
+                "max": 18
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 9
+          }
+        ],
+        "starter": {
+          "parts": [
+            {
+              "id": "battery1",
+              "type": "battery",
+              "x": 40,
+              "y": 200,
+              "volts": 9
+            },
+            {
+              "id": "led1",
+              "type": "led",
+              "x": 300,
+              "y": 60
+            }
+          ],
+          "wires": [
+            {
+              "a": "battery1.+",
+              "b": "led1.a"
+            },
+            {
+              "a": "led1.k",
+              "b": "battery1.-"
+            }
+          ]
+        },
+        "rules": [
+          {
+            "rule": "resistorInSeriesWithLed"
+          }
+        ],
+        "resistorOhms": [
+          100,
+          220,
+          470,
+          1000,
+          4700
+        ],
+        "batteryVolts": [
+          3,
+          4.5,
+          9
+        ]
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 9
+          },
+          {
+            "id": "resistor1",
+            "type": "resistor",
+            "x": 220,
+            "y": 60,
+            "ohms": 470
+          },
+          {
+            "id": "led1",
+            "type": "led",
+            "x": 460,
+            "y": 200
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "resistor1.1"
+          },
+          {
+            "a": "resistor1.2",
+            "b": "led1.a"
+          },
+          {
+            "a": "led1.k",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "resistor"
+      ]
+    },
+    {
+      "id": "what-resistor-does",
+      "type": "mcq",
+      "instruction": "An LED is greedy: it takes as much current as it can get, until it burns out.",
+      "hints": [
+        "A resistor *resists*: it makes it harder for current to flow."
+      ],
+      "spec": {
+        "question": "What does a **resistor** do in an LED circuit?",
+        "options": [
+          "It limits the current so the LED is not burned out",
+          "It makes the battery bigger",
+          "It stores electricity",
+          "It switches the LED off"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A resistor limits the current. The bigger the resistor, the smaller the current. An LED can only take about 20 milliamps."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "ohms-law",
+      "type": "fillblanks",
+      "instruction": "**Ohm's law** says: current = voltage ÷ resistance, or **I = V ÷ R**. Use it with these friendly numbers.",
+      "hints": [
+        "Divide the voltage by the resistance.",
+        "1 amp is 1000 milliamps."
+      ],
+      "spec": {
+        "prompt": "Type each answer as a number.",
+        "text": "With 6 volts across a 2 ohm resistor the current is {blank:a} amps. With 12 volts across 4 ohms it is {blank:b} amps. With 5 volts across 100 ohms it is {blank:c} milliamps.",
+        "blanks": {
+          "a": {
+            "answers": [
+              "3"
+            ]
+          },
+          "b": {
+            "answers": [
+              "3"
+            ]
+          },
+          "c": {
+            "answers": [
+              "50"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "a": "3",
+          "b": "3",
+          "c": "50"
+        }
+      }
+    },
+    {
+      "id": "choose-the-resistor",
+      "type": "circuit",
+      "instruction": "The LED is dim with a big resistor and burns out with a small one. Build the circuit and choose a resistor so the current is between **5 and 15 milliamps** (the LED is bright and safe). Select the resistor to change its value.",
+      "hints": [
+        "Current = (9 − 2) volts ÷ (resistor + 10 ohms).",
+        "For 10 mA you need about 700 ohms."
+      ],
+      "spec": {
+        "parts": {
+          "battery": 1,
+          "resistor": 1,
+          "led": 1
+        },
+        "states": [
+          {
+            "label": "Bright and safe",
+            "expect": [
+              {
+                "part": "led",
+                "state": "on"
+              },
+              {
+                "metric": "ledMa",
+                "min": 5,
+                "max": 15
+              }
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 9
+          }
+        ],
+        "resistorOhms": [
+          100,
+          220,
+          470,
+          680,
+          1000,
+          4700,
+          10000
+        ]
+      },
+      "solution": {
+        "parts": [
+          {
+            "id": "battery1",
+            "type": "battery",
+            "x": 40,
+            "y": 200,
+            "volts": 9
+          },
+          {
+            "id": "resistor1",
+            "type": "resistor",
+            "x": 220,
+            "y": 60,
+            "ohms": 680
+          },
+          {
+            "id": "led1",
+            "type": "led",
+            "x": 460,
+            "y": 200
+          }
+        ],
+        "wires": [
+          {
+            "a": "battery1.+",
+            "b": "resistor1.1"
+          },
+          {
+            "a": "resistor1.2",
+            "b": "led1.a"
+          },
+          {
+            "a": "led1.k",
+            "b": "battery1.-"
+          }
+        ]
+      },
+      "skills": [
+        "resistor",
+        "ohms law"
+      ]
+    },
+    {
+      "id": "bigger-resistor",
+      "type": "mcq",
+      "instruction": "Think about Ohm's law: I = V ÷ R.",
+      "hints": [
+        "If R goes up and V stays the same, what happens to I?"
+      ],
+      "spec": {
+        "question": "You swap a 220 Ω resistor for a 1000 Ω one. What happens to the current?",
+        "options": [
+          "It gets smaller",
+          "It gets bigger",
+          "It stays the same",
+          "It turns into voltage"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A bigger resistor means a smaller current (I = V ÷ R). The LED gets dimmer, but safer."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "لماذا نحتاج المقاومات؟",
+    "story": "الـ LED مصباح صغير قوي، لكن له نقطة ضعف واحدة: **التيار الكبير** يحرقه في لحظة. المقاومات هي حرّاس الـ LED. اليوم تحمي LED وتتعرّف على قانون أوم بأرقام بسيطة.",
+    "support_note": "هذه **محاكاة**. لا تُبنَ الدارات الحقيقية إلا مع معلم، وبأعمدة صغيرة منخفضة الجهد فقط. لا تصِل أبداً طرفَي البطارية بسلك فقط، ولا تلمس كهرباء مقبس الجدار أبداً."
+  }
+}

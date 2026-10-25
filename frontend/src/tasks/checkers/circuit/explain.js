@@ -80,7 +80,7 @@ export function explain({ parts, result, solve, shorted }) {
     } else if (p.type === 'fuse' && r.state === 'blown') {
       add('fuse_blown', p.id, `${r.name} blew: it carried ${fmt(r.peakMa)} mA, more than the 500 mA it is made for. That is what a fuse is for: it breaks the circuit before something worse happens.`, { mA: round(r.peakMa, 1) }, 'warn')
     } else if (p.type === 'sensor') {
-      add('sensor_info', p.id, `${r.name} sees light level ${Math.round(r.light)} out of 100, so its resistance is ${ohms(r.ohms)} (more light, less resistance).`, { light: Math.round(r.light), ohms: round(r.ohms, 0) })
+      add('sensor_info', p.id, `${r.name} sees light level ${Math.round(r.light)} out of 100, so its resistance is ${ohms(r.ohms)} (more light, less resistance).`, { light: Math.round(r.light), ohms: round(r.ohms, 0), ohmsText: ohms(r.ohms) })
     }
   }
   if (!out.length) add('nothing_to_show', null, 'Add a lamp, an LED or a buzzer and join everything in a loop with the battery.', {})

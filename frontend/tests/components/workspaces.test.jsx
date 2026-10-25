@@ -445,3 +445,86 @@ describe('robot_grid', () => {
     expect(answerOf(screen).text).toContain('while not on_goal():')
   })
 })
+
+describe('circuit', () => {
+  const { spec, solution } = FIXTURES.circuit
+  const addPart = (name) => userEvent.click(screen.getByRole('button', { name }))
+  const connect = async (user, from, to) => {
+    await user.selectOptions(screen.getByLabelText('From terminal'), from)
+    await user.selectOptions(screen.getByLabelText('To terminal'), to)
+    await user.click(screen.getByRole('button', { name: 'Connect' }))
+  }
+
+  it('shows the parts to add and the situations to try, but not what must be true', () => {
+    const { container } = render(<Host type="circuit" spec={spec} />)
+    expect(screen.getByRole('button', { name: 'Add a Battery (0 left)' })).toBeDisabled() // the battery is fixed and already placed
+    expect(screen.getByRole('button', { name: 'Add a LED (1 left)' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Switch open' })).toBeTruthy()
+    expect(screen.getByText(/This is a simulation/)).toBeTruthy()
+    expect(container.innerHTML).not.toContain('resistorInSeriesWithLed')
+    expect(container.querySelector('a, img, iframe, script')).toBeNull()
+  })
+
+  it('builds a circuit with the buttons and lists only (no mouse), then Check passes', async () => {
+    const user = userEvent.setup()
+    render(<Host type="circuit" spec={spec} />)
+    await addPart('Add a Switch (1 left)')
+    await addPart('Add a Resistor (1 left)')
+    await addPart('Add a LED (1 left)')
+    await user.click(screen.getByText('Connect parts with lists (no dragging needed)'))
+    await connect(user, 'Battery 1, plus (+)', 'Switch 1, end 1')
+    await connect(user, 'Switch 1, end 2', 'Resistor 1, end 1')
+    await connect(user, 'Resistor 1, end 2', 'LED 1, anode (+, longer leg)')
+    await connect(user, 'LED 1, cathode (−, flat bar)', 'Battery 1, minus (−)')
+    expect(answerOf(screen).wires).toHaveLength(4)
+    // the live panel explains why the LED is off, then it lights when the switch is closed
+    expect(screen.getByText('LED 1 is off because Switch 1 is open.')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: /Switch 1: open/ }))
+    expect(screen.getByText(/LED 1 is lit brightly: 10\.9 mA flows through it\./)).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'CHECK' }))
+    expect(resultOf(screen).passed).toBe(true)
+    expect(screen.getAllByText('Everything is as it should be.').length).toBe(2)
+  })
+
+  it('a missing resistor burns the LED out and says why; Undo takes the last wire back', async () => {
+    const user = userEvent.setup()
+    render(<Host type="circuit" spec={spec} initial={{ parts: [...solution.parts.filter((p) => p.id !== 'resistor1')], wires: [{ a: 'battery1.+', b: 'switch1.1' }, { a: 'switch1.2', b: 'led1.a' }, { a: 'led1.k', b: 'battery1.-' }] }} />)
+    await user.click(screen.getByRole('button', { name: /Switch 1: open/ }))
+    expect(screen.getByText(/LED 1 burned out! It carried 243\.9 mA/)).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'CHECK' }))
+    expect(resultOf(screen).passed).toBe(false)
+    expect(screen.getAllByText('Something burned out.').length).toBeGreaterThan(0)
+    await user.click(screen.getByRole('button', { name: 'Add a Resistor (1 left)' }))
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(answerOf(screen).parts.some((p) => p.id === 'resistor1')).toBe(false)
+  })
+
+  it('the selected part can be changed or removed, a fixed part cannot', async () => {
+    const user = userEvent.setup()
+    render(<Host type="circuit" spec={spec} initial={{ ...solution, inputs: {} }} />)
+    await user.click(screen.getByText('Connect parts with lists (no dragging needed)'))
+    await user.click(screen.getByRole('button', { name: 'Resistor 1', pressed: false }))
+    await user.selectOptions(screen.getByLabelText('Resistance'), '470')
+    expect(answerOf(screen).parts.find((p) => p.id === 'resistor1').ohms).toBe(470)
+    await user.click(screen.getByRole('button', { name: 'Remove selected' }))
+    expect(answerOf(screen).parts.some((p) => p.id === 'resistor1')).toBe(false)
+    expect(answerOf(screen).wires.some((w) => w.a.startsWith('resistor1') || w.b.startsWith('resistor1'))).toBe(false) // its wires went with it
+    await user.click(screen.getByRole('button', { name: 'Battery 1', pressed: false }))
+    expect(screen.getByRole('button', { name: 'Remove selected' })).toBeDisabled()
+    expect(screen.getByText(/fixed: this part cannot be changed or removed/)).toBeTruthy()
+  })
+
+  it('a push button works while it is held: Space down and Space up', async () => {
+    const user = userEvent.setup()
+    const buzzer = { prompt: 'x', parts: { battery: 1, button: 1, buzzer: 1 }, fixed: [{ id: 'battery1', type: 'battery', volts: 3, x: 40, y: 40 }], states: [{ label: 'Pressed', inputs: { button1: true }, expect: [{ part: 'buzzer', state: 'on' }] }] }
+    const circuit = { parts: [{ id: 'battery1', type: 'battery', volts: 3, x: 40, y: 40 }, { id: 'button1', type: 'button', x: 200, y: 40 }, { id: 'buzzer1', type: 'buzzer', x: 360, y: 40 }], wires: [{ a: 'battery1.+', b: 'button1.1' }, { a: 'button1.2', b: 'buzzer1.1' }, { a: 'buzzer1.2', b: 'battery1.-' }] }
+    render(<Host type="circuit" spec={buzzer} initial={circuit} />)
+    expect(screen.getByText('Buzzer 1 is off because Push button 1 is not pressed.')).toBeTruthy()
+    const hold = screen.getByRole('button', { name: 'Push button 1: press and hold' })
+    hold.focus()
+    await user.keyboard('[Space>]') // Space down (and held)
+    expect(screen.getByText(/Buzzer 1 is sounding/)).toBeTruthy()
+    await user.keyboard('[/Space]')
+    expect(screen.getByText('Buzzer 1 is off because Push button 1 is not pressed.')).toBeTruthy()
+  })
+})

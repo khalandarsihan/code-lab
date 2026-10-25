@@ -13,7 +13,7 @@ import re
 import unicodedata
 
 CODE = "code"
-TASK_TYPES = ("mcq", "match", "sort", "hotspot", "scenario", "typing", "fileexplorer", "spreadsheet", "fillblanks", "passwordmeter", "robot_grid")
+TASK_TYPES = ("mcq", "match", "sort", "hotspot", "scenario", "typing", "fileexplorer", "spreadsheet", "fillblanks", "passwordmeter", "robot_grid", "circuit")
 BLANK = re.compile(r"\{blank:([A-Za-z0-9-]+)\}")
 
 
@@ -126,6 +126,26 @@ def _robot_grid(spec):
 	}
 
 
+# The values a circuit task offers when it does not say (keep in step with BATTERY_VOLTS and RESISTOR_OHMS in
+# frontend/src/tasks/checkers/circuit/parts.js; a test compares the public specs on every circuit task).
+BATTERY_VOLTS = [3, 4.5, 9]
+RESISTOR_OHMS = [10, 47, 100, 150, 220, 330, 470, 680, 1000, 2200, 4700, 10000, 100000]
+
+
+def _circuit(spec):
+	"""The parts on offer, the parts already placed and the situations to try (a label and which switches/buttons/light level).
+	What must be true in each situation, and the structural rules, are never sent."""
+	return {
+		"prompt": spec.get("prompt") or "",
+		"parts": copy.deepcopy(spec.get("parts") or {}),
+		"fixed": copy.deepcopy(spec.get("fixed") or []),
+		"starter": copy.deepcopy(spec["starter"]) if spec.get("starter") else None,
+		"batteryVolts": copy.deepcopy(spec.get("batteryVolts") or BATTERY_VOLTS),
+		"resistorOhms": copy.deepcopy(spec.get("resistorOhms") or RESISTOR_OHMS),
+		"situations": [{"label": s["label"], "inputs": copy.deepcopy(s.get("inputs") or {})} for s in spec["states"]],
+	}
+
+
 _PUBLIC = {
 	"mcq": _mcq,
 	"match": _match,
@@ -138,6 +158,7 @@ _PUBLIC = {
 	"fillblanks": _fillblanks,
 	"passwordmeter": _passwordmeter,
 	"robot_grid": _robot_grid,
+	"circuit": _circuit,
 }
 
 

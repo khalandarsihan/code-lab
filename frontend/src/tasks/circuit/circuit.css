@@ -1,0 +1,59 @@
+/* Circuit workspace. Logical properties; motion respects prefers-reduced-motion; no meaning is colour-only. */
+.circuit-ws { display: grid; gap: 0.9rem; align-content: start; max-width: 70rem; }
+.circuit-safety { margin: 0; }
+.circuit-boardbox { display: grid; gap: 0.5rem; }
+.circuit-toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.circuit-toolbar .btn-small { margin-inline-start: 0; min-height: 40px; }
+.circuit-pending { display: inline-flex; gap: 0.5rem; align-items: center; font-weight: 700; color: var(--ds-primary-soft-ink, #312e81); background: var(--ds-primary-soft, #e8eaff); border-radius: 8px; padding: 0.2rem 0.6rem; }
+.circuit-board-wrap { border: 2px solid var(--ds-border-strong, #b9c1dc); border-radius: 12px; overflow: hidden; background: #f7f9ff; touch-action: none; }
+.circuit-board-wrap:focus-visible { outline: 3px solid var(--ds-focus, #1a56db); outline-offset: 2px; }
+.circuit-board { display: block; width: 100%; height: auto; user-select: none; }
+.circuit-board.is-compact { max-height: 22rem; }
+.circuit-hint { margin: 0; font-size: 0.85rem; color: var(--ds-text-muted, #4a5170); }
+.circuit-part { cursor: grab; }
+.circuit-part:active { cursor: grabbing; }
+.circuit-part .part-frame { stroke: transparent; stroke-width: 3; }
+.circuit-part.is-selected .part-frame { stroke: var(--ds-focus, #1a56db); stroke-dasharray: 6 4; fill: rgba(26, 86, 219, 0.06); }
+.part-name { font-size: 13px; font-weight: 700; fill: #14172b; }
+.part-value { font-size: 12px; font-weight: 600; fill: #4a5170; }
+.terminal-dot { fill: #fff; stroke: #14172b; stroke-width: 3; }
+.terminal-hit { fill: transparent; cursor: crosshair; }
+.circuit-terminal:hover .terminal-dot { fill: #fde68a; }
+.circuit-terminal.is-first .terminal-dot { fill: #f59e0b; stroke-width: 4; }
+.wire-base { stroke: #14172b; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.circuit-wire.is-selected .wire-base { stroke: var(--ds-focus, #1a56db); stroke-width: 6; }
+.wire-hit { stroke: transparent; stroke-width: 16; cursor: pointer; }
+.wire-flow { stroke: #f59e0b; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 4 14; animation: circuit-flow 1.1s linear infinite; pointer-events: none; }
+.wire-flow.is-fast { animation-duration: 0.4s; }
+.wire-flow.is-medium { animation-duration: 0.75s; }
+.wire-flow.is-slow { animation-duration: 1.4s; }
+.wire-flow.is-back { animation-direction: reverse; }
+@keyframes circuit-flow { to { stroke-dashoffset: -18; } }
+@media (prefers-reduced-motion: reduce) { .wire-flow { animation: none; } }
+.circuit-columns { display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.circuit-tray h3, .circuit-props h3, .circuit-try h3, .circuit-says h3, .circuit-feedback h3 { margin: 0 0 0.4rem; }
+.circuit-tray-buttons, .circuit-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.circuit-tray-buttons .btn, .circuit-controls .btn { margin: 0; min-height: 44px; font-weight: 700; }
+.circuit-controls .btn[aria-pressed='true'] { background: var(--ds-primary-soft, #e8eaff); border-color: var(--ds-primary, #4338ca); box-shadow: inset 0 0 0 1px var(--ds-primary, #4338ca); }
+.circuit-props-body { display: grid; gap: 0.5rem; }
+.circuit-props select, .circuit-connect select { font: inherit; min-height: 40px; max-width: 100%; margin-inline-start: 0.4rem; }
+.circuit-light { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.circuit-light input { min-height: 32px; accent-color: var(--ds-primary, #4338ca); }
+.circuit-situations { margin-top: 0.6rem; display: grid; gap: 0.3rem; }
+.circuit-situations .btn-small { margin: 0 0.4rem 0.4rem 0; min-height: 40px; }
+.circuit-label { font-weight: 700; font-size: 0.9rem; }
+.circuit-says ul, .circuit-results ul { margin: 0; padding-inline-start: 1.2rem; }
+.circuit-says ul { list-style: none; padding: 0; display: grid; gap: 0.35rem; }
+.circuit-says li { display: flex; gap: 0.5rem; padding: 0.35rem 0.6rem; border-radius: 8px; background: var(--ds-surface-2, #eef1fb); }
+.circuit-says .says-good { background: var(--ds-success-soft, #dcfce7); color: var(--ds-success-ink, #14532d); }
+.circuit-says .says-bad { background: var(--ds-danger-soft, #fee2e2); color: var(--ds-danger-ink, #7f1d1d); font-weight: 600; }
+.circuit-says .says-warn { background: var(--ds-warning-soft, #fef3c7); color: var(--ds-warning-ink, #78350f); }
+.says-mark { font-weight: 800; min-width: 1rem; }
+.circuit-connect { display: grid; gap: 0.5rem; margin: 0.6rem 0; justify-items: start; }
+.circuit-wirelist, .circuit-partlist { list-style: none; padding: 0; display: grid; gap: 0.3rem; }
+.circuit-lists summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+.circuit-results { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.circuit-feedback { border-inline-start: 5px solid var(--ds-primary, #4338ca); background: #f5f7ff; padding: 0.6rem 0.9rem; border-radius: 8px; }
+.circuit-answer { display: grid; gap: 0.8rem; }
+.circuit-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+.circuit-table th, .circuit-table td { border: 1px solid var(--ds-border, #dde2f2); padding: 0.3rem 0.5rem; text-align: start; }
