@@ -32,3 +32,17 @@ To change a tag: edit `curriculum_tags` in `codelab/data/courses.json` (courses)
 * **Nothing about robots or circuits is claimed for Omani or Saudi (KSA) curricula**, for the same reason as above.
 * **Grade bands** (4-7 and 5-9) are suggestions for how hard the tasks are, not a claim about where any board teaches the topics.
 * **The circuit model is a teaching simplification** (see "The circuit model and its limits" in the README). A teacher should decide whether a lesson matches a unit before relying on it, and should check the numbers in the lessons (an LED that burns out at 20 mA, a bulb that is bright at 150 mA, a 3.2-decade light sensor) are acceptable for their class: they were chosen to be easy to reason about, not to match a particular real part.
+
+## Added with Robot Navigation and Robot Challenges
+
+| Course | Tag | Why it is there | What is NOT claimed |
+| --- | --- | --- | --- |
+| Robot Navigation: Sensors and Control | Topics related to CBSE middle and secondary school coding and computational thinking | Sequence, repetition, selection and subprograms are used all the time, with sensors as the input to decisions | That it follows any CBSE unit or textbook |
+| Robot Navigation: Sensors and Control | Topics related to Cambridge IGCSE Computer Science (automated systems: sensors, feedback and control), at a far more basic level | Lessons 2 to 6 use sensors, a feedback loop and simple control; the IGCSE Computer Science syllabus has a topic on automated and emerging technologies that mentions sensors and control | That it covers any syllabus section. **No section number is given** because the author could not check one; a teacher should check the current syllabus |
+| Robot Navigation: Sensors and Control | Topics related to school science and maths units on speed, distance and time, and on graphs | Lesson 1 works with distance = speed × time; lessons 2, 3 and 5 read graphs of a quantity over time | That it matches a named unit or grade |
+| Robot Challenges | Topics related to CBSE middle and secondary school coding and computational thinking | Improving a program against a measure (steps, time, collisions) is optimisation and testing | That CBSE sets a robot-challenge programme |
+| Robot Challenges | Topics related to Cambridge IGCSE Computer Science (algorithm design, testing and improving programs) | Choosing a better algorithm for the same task and comparing results | That it covers a syllabus section; no section number is given |
+
+* **Grade bands** (7-10 for Robot Navigation, 6-12 for Robot Challenges) say how hard the tasks are, not where a board teaches the topics.
+* **Nothing is claimed for Omani or Saudi (KSA) curricula**, as before.
+* **The physics is a teaching simplification** (see "Robot navigation" in the README): no slipping, no battery drain, perfect thin sensor beams. A teacher should decide whether a task is a good match for a unit before relying on it.

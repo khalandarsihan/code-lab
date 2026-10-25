@@ -44,7 +44,7 @@
 .nav-graph-opt input { width: 22px; height: 22px; accent-color: var(--ds-primary, #4338ca); }
 .nav-graph-opt.is-on { font-weight: 700; }
 .nav-plot { display: block; width: 100%; height: auto; }
-.nav-plot-text { font-size: 11px; fill: var(--ds-text-muted, #4a5170); font-variant-numeric: tabular-nums; }
+.nav-plot-text { font-size: 17px; fill: var(--ds-text-muted, #4a5170); font-variant-numeric: tabular-nums; }
 .nav-plot-unit { font-weight: 700; }
 .nav-graph-table summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
 .nav-graph-table table { border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }

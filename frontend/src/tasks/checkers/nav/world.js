@@ -7,7 +7,7 @@
 //     "arena": { "shape": "ring", "r": 50 },           OR a round sumo ring (no walls: leaving the ring loses). width/height are set from r
 //     "start": { "x": 20, "y": 50, "heading": 90 },
 //     "robot": { "radius": 6, "wheelBase": 10, "maxSpeed": 30, "maxAccel": 150,
-//                "sensors": { "distance": ["front","left","right"], "line": ["left","center","right"], "bumper": true, "light": true } },
+//                "sensors": { "distance": ["front","left","right"], "line": ["left","center","right"], "bumper": true, "light": true } },     (no "sensors" at all = just the front distance sensor)
 //     "walls": [ { "x1": 60, "y1": 0, "x2": 60, "y2": 60 } ],
 //     "obstacles": [ { "shape": "circle", "x": 80, "y": 40, "r": 8 }, { "shape": "rect", "x": 100, "y": 10, "w": 20, "h": 30 } ],
 //     "lines": [ { "points": [[10,50],[190,50]], "width": 3 }, { "circle": { "x": 50, "y": 50, "r": 48 }, "width": 3 } ],
@@ -132,7 +132,8 @@ export function normalizeNavWorld(raw) {
   const height = ring ? ring.r * 2 : raw.height
   const robot = { ...DEFAULT_ROBOT, ...(raw.robot ?? {}) }
   robot.sensors = {
-    distance: raw.robot?.sensors?.distance ?? ['front'],
+    // a robot with no "sensors" at all carries the front distance sensor; one that lists its sensors carries just those
+    distance: raw.robot?.sensors?.distance ?? (raw.robot?.sensors ? [] : ['front']),
     line: raw.robot?.sensors?.line ?? [],
     bumper: raw.robot?.sensors?.bumper ?? false,
     light: raw.robot?.sensors?.light ?? false,

@@ -10,6 +10,7 @@
 //     reachGoal *            the robot reaches a goal zone            finishWithin *   seconds: the run ends (goal or program end) in time
 //     maxLineError *         mean distance from the line, cm          maxLineErrorPeak *   the worst distance from the line, cm
 //     noCollisions *         no bump at all                           maxCollisions *   at most n bumps
+//     maxCommandChanges *    the wheel commands change at most n times (a steady controller changes them rarely, on/off chatters)
 //     stopGap *              { min?, max } cm between the robot's front and the wall ahead when the run ends
 //     endInZone *            the id of the zone the robot must end in finalHeading *   { deg, tol }  compass heading at the end
 //     minDistance * / maxDistance *   cm travelled                    programEnds *    the program finishes by itself
@@ -33,9 +34,9 @@ export const FIELDS = ['prompt', 'world', 'hiddenWorlds', 'allowedBlocks', 'mode
 export const MODES = ['blocks', 'text', 'both']
 export const MAX_HIDDEN = 5
 export const FLAG_RULES = ['reachGoal', 'noCollisions', 'programEnds', 'mustUseLoop', 'mustUseConditional', 'mustUseFunction', 'mustUseProportional']
-export const NUMBER_RULES = ['finishWithin', 'maxLineError', 'maxLineErrorPeak', 'maxCollisions', 'minDistance', 'maxDistance', 'maxBlocks']
+export const NUMBER_RULES = ['finishWithin', 'maxLineError', 'maxLineErrorPeak', 'maxCollisions', 'maxCommandChanges', 'minDistance', 'maxDistance', 'maxBlocks']
 export const OBJECT_RULES = ['stopGap', 'endInZone', 'finalHeading', 'lampRule', 'mustUseSensors']
-const WORLD_RULES = ['reachGoal', 'noCollisions', 'programEnds', 'finishWithin', 'maxLineError', 'maxLineErrorPeak', 'maxCollisions', 'minDistance', 'maxDistance', 'stopGap', 'endInZone', 'finalHeading', 'lampRule']
+const WORLD_RULES = ['reachGoal', 'noCollisions', 'programEnds', 'finishWithin', 'maxLineError', 'maxLineErrorPeak', 'maxCollisions', 'maxCommandChanges', 'minDistance', 'maxDistance', 'stopGap', 'endInZone', 'finalHeading', 'lampRule']
 const RULE_ORDER = [...FLAG_RULES, ...NUMBER_RULES, ...OBJECT_RULES]
 export const GRAPH_SERIES = ['distance', 'distance_left', 'distance_right', 'line_left', 'line_center', 'line_right', 'light', 'bumper', 'vl', 'vr', 'cl', 'cr', 'heading']
 const clone = (v) => JSON.parse(JSON.stringify(v))
@@ -134,6 +135,7 @@ export function judgeWorld(rules, run) {
   if (rules.maxLineErrorPeak !== undefined) put('maxLineErrorPeak', ran && moved && m.lineErrorMax <= rules.maxLineErrorPeak, round(m.lineErrorMax), (rules.maxLineErrorPeak - m.lineErrorMax) / rules.maxLineErrorPeak)
   if (rules.noCollisions) put('noCollisions', ran && m.collisions === 0, m.collisions)
   if (rules.maxCollisions !== undefined) put('maxCollisions', ran && m.collisions <= rules.maxCollisions, m.collisions)
+  if (rules.maxCommandChanges !== undefined) upTo('maxCommandChanges', m.commandChanges, rules.maxCommandChanges)
   if (rules.programEnds) put('programEnds', o.end === 'finished' || o.end === 'reached_goal', o.end)
   if (rules.minDistance !== undefined) put('minDistance', ran && m.distance >= rules.minDistance, round(m.distance, 1), (m.distance - rules.minDistance) / rules.minDistance)
   if (rules.maxDistance !== undefined) upTo('maxDistance', round(m.distance, 1), rules.maxDistance)
@@ -240,7 +242,7 @@ export function publicSpec(spec) {
 }
 
 // ---- authoring checks -----------------------------------------------------------------------------------------------
-const NUMBER_RANGES = { finishWithin: [1, 120], maxLineError: [0.1, 50], maxLineErrorPeak: [0.1, 100], maxCollisions: [0, 20], minDistance: [1, 3000], maxDistance: [1, 5000], maxBlocks: [1, 200] }
+const NUMBER_RANGES = { finishWithin: [1, 120], maxLineError: [0.1, 50], maxLineErrorPeak: [0.1, 100], maxCollisions: [0, 20], maxCommandChanges: [0, 100000], minDistance: [1, 3000], maxDistance: [1, 5000], maxBlocks: [1, 200] }
 
 export function validateSpec(spec, solution) {
   const problems = []
@@ -280,7 +282,7 @@ export function validateSpec(spec, solution) {
     if (rules.finalHeading !== undefined && !(isObject(rules.finalHeading) && Number.isFinite(rules.finalHeading.deg) && Number.isFinite(rules.finalHeading.tol) && rules.finalHeading.tol > 0)) problems.push('spec.rules.finalHeading must be { deg, tol }')
     if (rules.lampRule !== undefined && !(isObject(rules.lampRule) && ['dark', 'bright', 'delay'].every((k) => Number.isFinite(rules.lampRule[k])) && rules.lampRule.dark < rules.lampRule.bright)) problems.push('spec.rules.lampRule must be { dark, bright, delay } with dark < bright')
     if (rules.mustUseSensors !== undefined && !(Array.isArray(rules.mustUseSensors) && rules.mustUseSensors.every((s) => SENSES.includes(s)))) problems.push(`spec.rules.mustUseSensors must list readings (${SENSES.join(', ')})`)
-    const goalRules = ['reachGoal', 'noCollisions', 'programEnds', 'finishWithin', 'maxLineError', 'maxLineErrorPeak', 'maxCollisions', 'minDistance', 'maxDistance', 'stopGap', 'endInZone', 'finalHeading', 'lampRule']
+    const goalRules = ['reachGoal', 'noCollisions', 'programEnds', 'finishWithin', 'maxLineError', 'maxLineErrorPeak', 'maxCollisions', 'maxCommandChanges', 'minDistance', 'maxDistance', 'stopGap', 'endInZone', 'finalHeading', 'lampRule']
     if (!goalRules.some((r) => rules[r] !== undefined && rules[r] !== false)) problems.push('spec.rules needs at least one goal rule about the robot (not only about the program)')
     for (const [i, w] of worlds.entries()) {
       let world

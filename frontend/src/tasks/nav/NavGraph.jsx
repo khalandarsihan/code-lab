@@ -27,8 +27,8 @@ const STYLES = [
   { color: '#4b5563', dash: '1 3' },
 ]
 const W = 640
-const H = 150
-const PAD = { l: 44, r: 12, t: 10, b: 24 }
+const H = 190
+const PAD = { l: 56, r: 14, t: 12, b: 34 }
 const MAX_POINTS = 360
 
 const niceStep = (span) => {
@@ -56,17 +56,17 @@ function Plot({ group, series, frames, tMax, cursorT, maxRange, ids }) {
       {yTicks.map((v) => (
         <g key={v}>
           <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="#dde2f2" />
-          <text x={PAD.l - 6} y={y(v) + 4} textAnchor="end" className="nav-plot-text">{Math.round(v)}</text>
+          <text x={PAD.l - 6} y={y(v) + 6} textAnchor="end" className="nav-plot-text">{Math.round(v)}</text>
         </g>
       ))}
       {xTicks.map((v) => (
         <g key={v}>
           <line x1={x(v)} x2={x(v)} y1={PAD.t} y2={H - PAD.b} stroke="#eef1fb" />
-          <text x={x(v)} y={H - 7} textAnchor="middle" className="nav-plot-text">{Math.round(v * 10) / 10}</text>
+          <text x={x(v)} y={H - 9} textAnchor="middle" className="nav-plot-text">{Math.round(v * 10) / 10}</text>
         </g>
       ))}
-      <text x={W - PAD.r} y={H - 7} textAnchor="end" className="nav-plot-text">{t('nav.graph.seconds')}</text>
-      <text x={PAD.l + 4} y={PAD.t + 11} className="nav-plot-text nav-plot-unit">{def.unit}</text>
+      <text x={W - PAD.r} y={H - 9} textAnchor="end" className="nav-plot-text">{t('nav.graph.seconds')}</text>
+      <text x={PAD.l + 6} y={PAD.t + 17} className="nav-plot-text nav-plot-unit">{def.unit}</text>
       {series.map((s) => {
         const pts = []
         for (let i = 0; i < frames.length; i += stride) pts.push(`${x(frames[i].t).toFixed(1)},${y(s.get(frames[i])).toFixed(1)}`)

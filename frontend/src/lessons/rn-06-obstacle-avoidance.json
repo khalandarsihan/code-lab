@@ -1,0 +1,557 @@
+{
+  "id": "rn-06-obstacle-avoidance",
+  "track": "Robot Navigation",
+  "course": "robot-navigation",
+  "runtime": "activity",
+  "title": "Obstacle avoidance",
+  "grade": 9,
+  "story": "A robot that only follows a fixed list of moves is blind: if someone puts a box in its way, it bumps into it. A robot that **senses and decides** can go round. Tali now has three distance sensors: one ahead, one pointing a little to the left and one a little to the right. Your programs must work in places you cannot see.",
+  "skills": [
+    "sensor",
+    "decision",
+    "obstacle",
+    "generalisation"
+  ],
+  "learning_objectives": [
+    "Choose which sensor answers which question",
+    "Turn at a wall using the distance sensor",
+    "Steer away from whatever the side sensors see",
+    "Write one program that works in several layouts"
+  ],
+  "tasks": [
+    {
+      "id": "which-sensor",
+      "type": "mcq",
+      "instruction": "The idea: the left and right distance sensors point a little **outwards**, so they notice things at the sides that the front sensor misses.",
+      "hints": [
+        "Read each answer slowly.",
+        "Cross out the answers that cannot be right."
+      ],
+      "spec": {
+        "question": "A box is at Tali's front-left corner and the front sensor reads far. Which sensor will warn Tali?",
+        "options": [
+          "The front sensor",
+          "The left sensor",
+          "The right sensor",
+          "The line sensor"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "The left sensor looks to the front-left, where the box is. The front sensor looks straight ahead and misses it."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "turn-at-the-wall",
+      "type": "robot_nav",
+      "instruction": "The idea: **decide with the sensor.** Tali drives east until a wall is closer than 20 cm, then turns right and drives to the flag in the corner. The room can be any size. (The flag zone stops the run when Tali arrives.)",
+      "hints": [
+        "`while distance() > 20:` `drive(80)` brings Tali to the wall.",
+        "Then `turn(90)`, `drive(80)` and `wait(10)` to cross the room."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Drive to the wall, turn right and reach the flag in the corner.",
+        "world": {
+          "width": 300,
+          "height": 200,
+          "start": {
+            "x": 20,
+            "y": 40,
+            "heading": 90
+          },
+          "robot": {
+            "sensors": {
+              "distance": [
+                "front"
+              ],
+              "bumper": true
+            }
+          },
+          "maxTime": 30,
+          "zones": [
+            {
+              "id": "goal",
+              "kind": "goal",
+              "shape": "rect",
+              "x": 255,
+              "y": 155,
+              "w": 45,
+              "h": 45
+            }
+          ]
+        },
+        "hiddenWorlds": [
+          {
+            "width": 360,
+            "height": 220,
+            "start": {
+              "x": 30,
+              "y": 50,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front"
+                ],
+                "bumper": true
+              }
+            },
+            "maxTime": 30,
+            "zones": [
+              {
+                "id": "goal",
+                "kind": "goal",
+                "shape": "rect",
+                "x": 315,
+                "y": 175,
+                "w": 45,
+                "h": 45
+              }
+            ]
+          },
+          {
+            "width": 260,
+            "height": 180,
+            "start": {
+              "x": 20,
+              "y": 30,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front"
+                ],
+                "bumper": true
+              }
+            },
+            "maxTime": 30,
+            "zones": [
+              {
+                "id": "goal",
+                "kind": "goal",
+                "shape": "rect",
+                "x": 215,
+                "y": 135,
+                "w": 45,
+                "h": 45
+              }
+            ]
+          }
+        ],
+        "allowedBlocks": [
+          "drive",
+          "turn",
+          "stop",
+          "wait",
+          "repeat_until",
+          "forever",
+          "if",
+          "if_else",
+          "distance",
+          "compare",
+          "not",
+          "move"
+        ],
+        "starter": {
+          "text": "drive(80)\nwait(3)\n"
+        },
+        "rules": {
+          "reachGoal": true,
+          "noCollisions": true,
+          "mustUseSensors": [
+            "distance"
+          ]
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while distance() > 20:\n    drive(80)\nturn(90)\ndrive(80)\nwait(10)\n"
+      }
+    },
+    {
+      "id": "bump-and-turn",
+      "type": "robot_nav",
+      "instruction": "The idea: sometimes the **bumper** is the sensor you have. Tali drives until it touches the wall (the bumper is pressed), backs off 10 cm, turns right and drives to the flag. One bump is fine; more than one is not.",
+      "hints": [
+        "`while not bumper():` keeps driving until the bumper is pressed.",
+        "`move(-10)` backs off. Then `turn(90)` and drive on."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Bump once, back off, turn right and reach the flag.",
+        "world": {
+          "width": 300,
+          "height": 200,
+          "start": {
+            "x": 20,
+            "y": 40,
+            "heading": 90
+          },
+          "robot": {
+            "sensors": {
+              "distance": [
+                "front"
+              ],
+              "bumper": true
+            }
+          },
+          "maxTime": 30,
+          "zones": [
+            {
+              "id": "goal",
+              "kind": "goal",
+              "shape": "rect",
+              "x": 255,
+              "y": 155,
+              "w": 45,
+              "h": 45
+            }
+          ]
+        },
+        "hiddenWorlds": [
+          {
+            "width": 340,
+            "height": 200,
+            "start": {
+              "x": 30,
+              "y": 60,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front"
+                ],
+                "bumper": true
+              }
+            },
+            "maxTime": 30,
+            "zones": [
+              {
+                "id": "goal",
+                "kind": "goal",
+                "shape": "rect",
+                "x": 295,
+                "y": 155,
+                "w": 45,
+                "h": 45
+              }
+            ]
+          }
+        ],
+        "allowedBlocks": [
+          "drive",
+          "turn",
+          "stop",
+          "wait",
+          "repeat_until",
+          "forever",
+          "if",
+          "if_else",
+          "bumper",
+          "move",
+          "not"
+        ],
+        "starter": {
+          "text": "drive(80)\nwait(3)\n"
+        },
+        "rules": {
+          "reachGoal": true,
+          "maxCollisions": 1,
+          "mustUseSensors": [
+            "bumper"
+          ]
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while not bumper():\n    drive(80)\nmove(-10)\nturn(90)\ndrive(80)\nwait(10)\n"
+      }
+    },
+    {
+      "id": "around-the-box",
+      "type": "robot_nav",
+      "instruction": "The idea: **react to what the sensors see.** Steer away from anything the left or right sensor sees, turn when something is ahead, and otherwise drive. Reach the flag area on the right without touching the box. The box will be in different places in the hidden worlds.",
+      "hints": [
+        "If the left sensor sees something close, turn right a little: `turn(15)`. If the right one does, turn left: `turn(-15)`.",
+        "If only the front sensor sees something close, turn right more: `turn(30)`. Otherwise `drive(70)`."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Reach the flag area. Do not touch the box.",
+        "world": {
+          "width": 320,
+          "height": 160,
+          "start": {
+            "x": 20,
+            "y": 80,
+            "heading": 90
+          },
+          "robot": {
+            "sensors": {
+              "distance": [
+                "front",
+                "left",
+                "right"
+              ]
+            }
+          },
+          "maxTime": 40,
+          "obstacles": [
+            {
+              "shape": "circle",
+              "x": 160,
+              "y": 80,
+              "r": 22
+            }
+          ],
+          "zones": [
+            {
+              "id": "goal",
+              "kind": "goal",
+              "shape": "rect",
+              "x": 280,
+              "y": 0,
+              "w": 40,
+              "h": 160
+            }
+          ]
+        },
+        "hiddenWorlds": [
+          {
+            "width": 320,
+            "height": 160,
+            "start": {
+              "x": 20,
+              "y": 80,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front",
+                  "left",
+                  "right"
+                ]
+              }
+            },
+            "maxTime": 40,
+            "obstacles": [
+              {
+                "shape": "circle",
+                "x": 200,
+                "y": 70,
+                "r": 28
+              }
+            ],
+            "zones": [
+              {
+                "id": "goal",
+                "kind": "goal",
+                "shape": "rect",
+                "x": 280,
+                "y": 0,
+                "w": 40,
+                "h": 160
+              }
+            ]
+          },
+          {
+            "width": 320,
+            "height": 160,
+            "start": {
+              "x": 20,
+              "y": 80,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front",
+                  "left",
+                  "right"
+                ]
+              }
+            },
+            "maxTime": 40,
+            "obstacles": [
+              {
+                "shape": "circle",
+                "x": 130,
+                "y": 95,
+                "r": 20
+              }
+            ],
+            "zones": [
+              {
+                "id": "goal",
+                "kind": "goal",
+                "shape": "rect",
+                "x": 280,
+                "y": 0,
+                "w": 40,
+                "h": 160
+              }
+            ]
+          },
+          {
+            "width": 320,
+            "height": 160,
+            "start": {
+              "x": 20,
+              "y": 80,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front",
+                  "left",
+                  "right"
+                ]
+              }
+            },
+            "maxTime": 40,
+            "obstacles": [
+              {
+                "shape": "circle",
+                "x": 180,
+                "y": 60,
+                "r": 25
+              }
+            ],
+            "zones": [
+              {
+                "id": "goal",
+                "kind": "goal",
+                "shape": "rect",
+                "x": 280,
+                "y": 0,
+                "w": 40,
+                "h": 160
+              }
+            ]
+          }
+        ],
+        "graph": [
+          "distance",
+          "distance_left",
+          "distance_right"
+        ],
+        "allowedBlocks": [
+          "forever",
+          "if_else",
+          "if",
+          "drive",
+          "turn",
+          "stop",
+          "distance",
+          "distance_left",
+          "distance_right",
+          "compare",
+          "and_or",
+          "not"
+        ],
+        "starter": {
+          "text": "while True:\n    drive(70)\n"
+        },
+        "rules": {
+          "reachGoal": true,
+          "noCollisions": true,
+          "finishWithin": 35,
+          "mustUseSensors": [
+            "distance",
+            "distance_left",
+            "distance_right"
+          ]
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while True:\n    if distance_left() < 25:\n        turn(15)\n    elif distance_right() < 25:\n        turn(-15)\n    elif distance() < 30:\n        turn(30)\n    else:\n        drive(70)\n"
+      }
+    },
+    {
+      "id": "sensor-jobs",
+      "type": "match",
+      "instruction": "The idea: choose the sensor that answers the question.",
+      "hints": [
+        "Start with the pair you are surest of.",
+        "Each item on the left has exactly one partner."
+      ],
+      "spec": {
+        "prompt": "Match each question to the best sensor.",
+        "pairs": [
+          {
+            "left": "Is the wall closer than 20 cm?",
+            "right": "distance sensor"
+          },
+          {
+            "left": "Am I on the painted line?",
+            "right": "line sensor"
+          },
+          {
+            "left": "Have I touched something?",
+            "right": "bumper"
+          },
+          {
+            "left": "Is it getting dark?",
+            "right": "light sensor"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "distance sensor",
+          "1": "line sensor",
+          "2": "bumper",
+          "3": "light sensor"
+        }
+      }
+    },
+    {
+      "id": "avoid-loop",
+      "type": "sort",
+      "instruction": "The idea: an avoiding robot repeats a short list of decisions.",
+      "hints": [
+        "Think about what has to happen first.",
+        "The last step is the one that uses the result."
+      ],
+      "spec": {
+        "prompt": "Put the steps of one pass through the loop in order.",
+        "items": [
+          "Read the left, right and front sensors",
+          "If something is close on a side, turn away from it",
+          "Otherwise, if something is close ahead, turn",
+          "Otherwise drive forward"
+        ],
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "solution": {
+        "order": [
+          "Read the left, right and front sensors",
+          "If something is close on a side, turn away from it",
+          "Otherwise, if something is close ahead, turn",
+          "Otherwise drive forward"
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "تجنّب العوائق",
+    "story": "الروبوت الذي ينفّذ قائمة ثابتة من الحركات أعمى: إن وضع أحدهم صندوقًا في طريقه فسيصطدم به. أما الروبوت الذي **يستشعر ويقرّر** فيستطيع الالتفاف حوله. لدى تالي الآن ثلاثة مستشعرات للمسافة: واحد أمامها وواحد يتجه قليلًا نحو اليسار وواحد قليلًا نحو اليمين. يجب أن تعمل برامجك في أماكن لا تراها."
+  }
+}

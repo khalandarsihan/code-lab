@@ -1,0 +1,384 @@
+{
+  "id": "rn-01-driving",
+  "track": "Robot Navigation",
+  "course": "robot-navigation",
+  "runtime": "activity",
+  "title": "Driving: speed, time and distance",
+  "grade": 7,
+  "story": "Meet **Tali**, a small six-wheeled rover. Tali has two motors (a left one and a right one), and does exactly what the program says, as fast as you say. A speed of **100** means full speed, which is **30 centimetres every second**. In this lesson you teach Tali to drive a distance, to turn and to drive a square.",
+  "skills": [
+    "speed",
+    "distance",
+    "turning",
+    "loops"
+  ],
+  "learning_objectives": [
+    "Say how far a robot goes from its speed and the time",
+    "Use drive, wait, stop, move and turn",
+    "Turn by a number of degrees (right is positive, left is negative)",
+    "Drive a square with a loop"
+  ],
+  "tasks": [
+    {
+      "id": "speed-time-distance",
+      "type": "mcq",
+      "instruction": "The idea: **distance = speed × time**. Tali at full speed goes 30 cm every second.",
+      "hints": [
+        "Read each answer slowly.",
+        "Cross out the answers that cannot be right."
+      ],
+      "spec": {
+        "question": "Tali drives at full speed (30 cm per second) for 2 seconds. How far does Tali go?",
+        "options": [
+          "15 cm",
+          "30 cm",
+          "60 cm",
+          "90 cm"
+        ],
+        "correct": [
+          2
+        ],
+        "explanation": "Distance is speed times time: 30 cm per second × 2 seconds = 60 cm."
+      },
+      "solution": {
+        "selected": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "reach-the-flag",
+      "type": "robot_nav",
+      "instruction": "The idea: **the wheels keep turning until you say otherwise.** `drive(100)` sets both wheels to full speed. `wait(5)` lets 5 seconds pass while Tali keeps going. When the program **ends**, Tali switches off. Make Tali reach the flag: the starter ends too soon.",
+      "hints": [
+        "The flag is about 200 cm away. At full speed Tali goes 30 cm every second.",
+        "Add `wait(10)` after `drive(100)`: Tali stops by itself the moment it reaches the flag."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Drive Tali to the green flag zone.",
+        "world": {
+          "width": 300,
+          "height": 100,
+          "start": {
+            "x": 20,
+            "y": 50,
+            "heading": 90
+          },
+          "robot": {
+            "sensors": {
+              "distance": [
+                "front"
+              ]
+            }
+          },
+          "maxTime": 30,
+          "zones": [
+            {
+              "id": "goal",
+              "kind": "goal",
+              "shape": "rect",
+              "x": 230,
+              "y": 20,
+              "w": 50,
+              "h": 60
+            }
+          ]
+        },
+        "allowedBlocks": [
+          "drive",
+          "wait",
+          "stop"
+        ],
+        "starter": {
+          "text": "drive(100)\n"
+        },
+        "rules": {
+          "reachGoal": true,
+          "noCollisions": true
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "drive(100)\nwait(10)\n"
+      }
+    },
+    {
+      "id": "turn-words",
+      "type": "match",
+      "instruction": "The idea: **turn(degrees)** turns Tali on the spot. A positive number turns to the right (clockwise), a negative number to the left. 90 degrees is a quarter turn.",
+      "hints": [
+        "Start with the pair you are surest of.",
+        "Each item on the left has exactly one partner."
+      ],
+      "spec": {
+        "prompt": "Match each command to what Tali does.",
+        "pairs": [
+          {
+            "left": "turn(90)",
+            "right": "a quarter turn to the right"
+          },
+          {
+            "left": "turn(-90)",
+            "right": "a quarter turn to the left"
+          },
+          {
+            "left": "turn(180)",
+            "right": "turn right round to face back"
+          },
+          {
+            "left": "move(50)",
+            "right": "drive straight for 50 centimetres"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "a quarter turn to the right",
+          "1": "a quarter turn to the left",
+          "2": "turn right round to face back",
+          "3": "drive straight for 50 centimetres"
+        }
+      }
+    },
+    {
+      "id": "exact-distance",
+      "type": "robot_nav",
+      "instruction": "The idea: `move(cm)` drives an **exact distance** and then stops, however long that takes. Use it when you know how far to go. Make Tali travel **100 cm** (anything from 95 to 105 is fine) and then stop.",
+      "hints": [
+        "`move(100)` is one block.",
+        "The program must end by itself. Tali travels the distance and stops."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Travel 100 cm. The starter only goes 50.",
+        "world": {
+          "width": 300,
+          "height": 200,
+          "start": {
+            "x": 30,
+            "y": 100,
+            "heading": 90
+          },
+          "robot": {
+            "sensors": {
+              "distance": [
+                "front"
+              ]
+            }
+          },
+          "maxTime": 30
+        },
+        "hiddenWorlds": [
+          {
+            "width": 300,
+            "height": 200,
+            "start": {
+              "x": 150,
+              "y": 170,
+              "heading": 0
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front"
+                ]
+              }
+            },
+            "maxTime": 30
+          },
+          {
+            "width": 300,
+            "height": 200,
+            "start": {
+              "x": 250,
+              "y": 60,
+              "heading": 270
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front"
+                ]
+              }
+            },
+            "maxTime": 30
+          }
+        ],
+        "allowedBlocks": [
+          "move",
+          "turn",
+          "stop",
+          "wait",
+          "drive"
+        ],
+        "starter": {
+          "text": "move(50)\n"
+        },
+        "rules": {
+          "minDistance": 95,
+          "maxDistance": 105,
+          "programEnds": true,
+          "noCollisions": true
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "move(100)\n"
+      }
+    },
+    {
+      "id": "square",
+      "type": "robot_nav",
+      "instruction": "The idea: a **loop** repeats commands, so a square is \"move, turn\" four times. Drive Tali round a square with sides of 40 cm and finish back where you started, facing the same way. Use a loop, with at most 5 blocks.",
+      "hints": [
+        "A square has 4 equal sides and 4 equal turns.",
+        "Each corner is a quarter turn: `turn(90)`."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Drive a square (40 cm sides) and end on the start spot.",
+        "world": {
+          "width": 300,
+          "height": 220,
+          "start": {
+            "x": 100,
+            "y": 150,
+            "heading": 90
+          },
+          "robot": {
+            "sensors": {
+              "distance": [
+                "front"
+              ]
+            }
+          },
+          "maxTime": 30,
+          "zones": [
+            {
+              "id": "home",
+              "kind": "zone",
+              "shape": "circle",
+              "x": 100,
+              "y": 150,
+              "r": 8
+            }
+          ]
+        },
+        "hiddenWorlds": [
+          {
+            "width": 300,
+            "height": 220,
+            "start": {
+              "x": 180,
+              "y": 70,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front"
+                ]
+              }
+            },
+            "maxTime": 30,
+            "zones": [
+              {
+                "id": "home",
+                "kind": "zone",
+                "shape": "circle",
+                "x": 180,
+                "y": 70,
+                "r": 8
+              }
+            ]
+          }
+        ],
+        "allowedBlocks": [
+          "move",
+          "turn",
+          "repeat",
+          "stop"
+        ],
+        "starter": {
+          "text": "move(40)\nturn(90)\n"
+        },
+        "rules": {
+          "endInZone": "home",
+          "finalHeading": {
+            "deg": 90,
+            "tol": 5
+          },
+          "minDistance": 150,
+          "programEnds": true,
+          "noCollisions": true,
+          "mustUseLoop": true,
+          "maxBlocks": 5
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "for _ in range(4):\n    move(40)\n    turn(90)\n"
+      }
+    },
+    {
+      "id": "which-command",
+      "type": "fillblanks",
+      "instruction": "The idea: some commands take **time** and some take **distance**.",
+      "hints": [
+        "Read the whole sentence first.",
+        "Look at the lesson for the missing words."
+      ],
+      "spec": {
+        "prompt": "Complete the sentences.",
+        "text": "`move(60)` drives {blank:what} and then stops. `wait(2)` lets {blank:time} pass while the wheels keep going. `drive(50)` is {blank:half} of full speed.",
+        "blanks": {
+          "what": {
+            "answers": [
+              "60 centimetres",
+              "60 cm",
+              "sixty centimetres"
+            ],
+            "options": [
+              "60 centimetres",
+              "60 seconds",
+              "60 degrees"
+            ]
+          },
+          "time": {
+            "answers": [
+              "2 seconds",
+              "two seconds"
+            ],
+            "options": [
+              "2 seconds",
+              "2 centimetres",
+              "2 degrees"
+            ]
+          },
+          "half": {
+            "answers": [
+              "half"
+            ],
+            "options": [
+              "half",
+              "double",
+              "a quarter"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "what": "60 centimetres",
+          "time": "2 seconds",
+          "half": "half"
+        }
+      }
+    }
+  ],
+  "ar": {
+    "title": "القيادة: السرعة والزمن والمسافة",
+    "story": "تعرّف على **تالي**، مركبة استكشاف صغيرة بستّ عجلات. لدى تالي محرّكان (أيسر وأيمن) وهي تفعل بالضبط ما يقوله البرنامج وبالسرعة التي تحدّدها. السرعة **100** تعني السرعة القصوى، أي **30 سنتيمترًا كل ثانية**. في هذا الدرس تعلّم تالي أن تقطع مسافة وأن تدور وأن ترسم مربعًا."
+  }
+}

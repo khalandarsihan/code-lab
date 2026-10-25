@@ -273,7 +273,8 @@ export function runProgram(program, worldInput, options = {}) {
   let stop = null
   let idleSig = ''
   let idleCount = 0
-  const signature = () => `${s.x.toFixed(2)},${s.y.toFixed(2)},${s.heading.toFixed(1)},${s.cmdL.toFixed(2)},${s.cmdR.toFixed(2)},${s.lamp},${current},${[...vars].map(([k, v]) => `${k}=${typeof v === 'number' ? v.toFixed(3) : v}`).join(',')},${s.bodies.map((b) => `${b.x.toFixed(1)},${b.y.toFixed(1)}`).join(';')}`
+  // (A loop that keeps READING sensors is not idle: it may be waiting for the world to change, and ends at the time limit.)
+  const signature = () => `${s.sensorReads},${s.x.toFixed(2)},${s.y.toFixed(2)},${s.heading.toFixed(1)},${s.cmdL.toFixed(2)},${s.cmdR.toFixed(2)},${s.lamp},${current},${[...vars].map(([k, v]) => `${k}=${typeof v === 'number' ? v.toFixed(3) : v}`).join(',')},${s.bodies.map((b) => `${b.x.toFixed(1)},${b.y.toFixed(1)}`).join(';')}`
 
   if (record) pushFrame('start')
   let programDone = false
@@ -363,6 +364,7 @@ export function runProgram(program, worldInput, options = {}) {
     ops: stats.ops,
     ticks: s.tick,
     lampChanges: lampLog.length,
+    commandChanges: s.cmdChanges,
   }
   return { frames, outcome, metrics, world, lamp: lampLog, bumps: s.bumps }
 }

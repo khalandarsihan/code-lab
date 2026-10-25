@@ -152,7 +152,8 @@ export default function RobotNavWorkspace({ spec, answer, onChange, feedback }) 
   }
 
   const finished = Boolean(run) && play.atEnd
-  const stmt = frame?.stmt && !finished ? frame.stmt : run && finished ? run.outcome.stmt ?? frame?.stmt : null
+  // While the robot runs, the block or line it is on is outlined; at the end only the one that caused an error is.
+  const stmt = run && !finished ? frame?.stmt ?? null : run && finished ? run.outcome.stmt : null
   const runLine = mode === 'text' && stmt && String(stmt).startsWith('L') ? Number(String(stmt).slice(1)) : null
   const errorLines = mode === 'text' ? problems.map((p) => p.line).filter(Boolean) : []
   const trail = useMemo(() => (run ? frames.slice(0, play.index + 1).map((f) => [f.x, f.y]) : []), [run, frames, play.index])

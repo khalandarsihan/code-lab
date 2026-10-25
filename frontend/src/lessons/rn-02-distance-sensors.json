@@ -1,0 +1,354 @@
+{
+  "id": "rn-02-distance-sensors",
+  "track": "Robot Navigation",
+  "course": "robot-navigation",
+  "runtime": "activity",
+  "title": "Distance sensors",
+  "grade": 7,
+  "story": "Tali cannot see, but Tali has a **distance sensor** on the front. It sends out a thin beam and says how many centimetres away the first thing is. The number is small when something is close and big when it is far. In this lesson Tali learns to stop in front of a wall without bumping into it.",
+  "skills": [
+    "sensor",
+    "distance",
+    "decision",
+    "loop"
+  ],
+  "learning_objectives": [
+    "Read a distance sensor and say what the number means",
+    "Stop at a chosen distance from a wall using a loop",
+    "Allow for the distance a robot rolls while it brakes",
+    "Write programs that work in rooms of any size"
+  ],
+  "tasks": [
+    {
+      "id": "what-it-measures",
+      "type": "mcq",
+      "instruction": "The idea: a distance sensor measures **how far away** the thing in front is, in centimetres. It looks only along a thin line, straight ahead.",
+      "hints": [
+        "Read each answer slowly.",
+        "Cross out the answers that cannot be right."
+      ],
+      "spec": {
+        "question": "The distance sensor on Tali reads **35**. What does that mean?",
+        "options": [
+          "Tali has driven 35 cm",
+          "The first thing in front of Tali is 35 cm away",
+          "Tali is going at speed 35",
+          "Tali has been running for 35 seconds"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "The sensor reports the distance to the nearest thing in its beam. It does not say how far Tali has driven or how fast."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "experiment",
+      "type": "robot_nav",
+      "instruction": "The idea: **the reading falls as Tali drives closer.** Run the starter and open the **Graph** tab to see the distance reading drop. Then change the wait so that Tali drives about **40 cm** (between 35 and 45) and stops.",
+      "hints": [
+        "At speed 50 Tali goes 15 cm every second.",
+        "40 cm at 15 cm every second is a bit over 2.5 seconds. Try `wait(2.7)`."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Drive about 40 cm, then stop. Watch the distance reading on the graph.",
+        "world": {
+          "width": 300,
+          "height": 100,
+          "start": {
+            "x": 100,
+            "y": 50,
+            "heading": 90
+          },
+          "robot": {
+            "sensors": {
+              "distance": [
+                "front"
+              ]
+            }
+          },
+          "maxTime": 30
+        },
+        "graph": [
+          "distance"
+        ],
+        "allowedBlocks": [
+          "drive",
+          "wait",
+          "stop"
+        ],
+        "starter": {
+          "text": "drive(50)\nwait(1)\nstop()\n"
+        },
+        "rules": {
+          "minDistance": 35,
+          "maxDistance": 45,
+          "programEnds": true,
+          "noCollisions": true
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "drive(50)\nwait(2.7)\nstop()\n"
+      }
+    },
+    {
+      "id": "reading-falls",
+      "type": "mcq",
+      "instruction": "The idea: **change in reading = distance driven** (when driving straight at a wall).",
+      "hints": [
+        "Read each answer slowly.",
+        "Cross out the answers that cannot be right."
+      ],
+      "spec": {
+        "question": "Tali starts 90 cm from a wall and drives straight at it. When Tali stops, the sensor reads **50**. How far did Tali drive?",
+        "options": [
+          "140 cm",
+          "90 cm",
+          "50 cm",
+          "40 cm"
+        ],
+        "correct": [
+          3
+        ],
+        "explanation": "90 − 50 = 40. The reading fell by exactly the distance Tali drove."
+      },
+      "solution": {
+        "selected": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "stop-20",
+      "type": "robot_nav",
+      "instruction": "The idea: **ask the sensor again and again.** `while distance() > 24:` keeps driving as long as the wall is farther than 24 cm. When the loop ends, `stop()`. Tali rolls a few centimetres while braking, so stop a little early. Stop **15 to 25 cm** from the wall. Your program must also work in rooms of other sizes.",
+      "hints": [
+        "Counting time works in one room only. Use the sensor.",
+        "Try `while distance() > 24:` with `drive(60)` inside, then `stop()`."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Stop 15 to 25 cm from the wall, in any room.",
+        "world": {
+          "width": 240,
+          "height": 100,
+          "start": {
+            "x": 20,
+            "y": 50,
+            "heading": 90
+          },
+          "robot": {
+            "sensors": {
+              "distance": [
+                "front"
+              ]
+            }
+          },
+          "maxTime": 30
+        },
+        "hiddenWorlds": [
+          {
+            "width": 200,
+            "height": 100,
+            "start": {
+              "x": 30,
+              "y": 50,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front"
+                ]
+              }
+            },
+            "maxTime": 30
+          },
+          {
+            "width": 300,
+            "height": 100,
+            "start": {
+              "x": 40,
+              "y": 50,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front"
+                ]
+              }
+            },
+            "maxTime": 30
+          }
+        ],
+        "allowedBlocks": [
+          "drive",
+          "stop",
+          "wait",
+          "repeat_until",
+          "forever",
+          "if",
+          "if_else",
+          "distance",
+          "compare",
+          "not"
+        ],
+        "starter": {
+          "text": "drive(60)\n"
+        },
+        "rules": {
+          "stopGap": {
+            "min": 15,
+            "max": 25
+          },
+          "programEnds": true,
+          "noCollisions": true,
+          "mustUseSensors": [
+            "distance"
+          ]
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while distance() > 24:\n    drive(60)\nstop()\n"
+      }
+    },
+    {
+      "id": "park-gently",
+      "type": "robot_nav",
+      "instruction": "The idea: **the faster you go, the farther you roll while braking.** Park Tali **8 to 14 cm** from the wall, without touching it. Drive fast to start with if you like, but allow for the braking.",
+      "hints": [
+        "Tali keeps rolling after you say stop. At full speed that is about 3 cm.",
+        "Try `while distance() > 16:` at full speed."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Park 8 to 14 cm from the wall. Do not touch it.",
+        "world": {
+          "width": 300,
+          "height": 100,
+          "start": {
+            "x": 20,
+            "y": 50,
+            "heading": 90
+          },
+          "robot": {
+            "sensors": {
+              "distance": [
+                "front"
+              ]
+            }
+          },
+          "maxTime": 30
+        },
+        "hiddenWorlds": [
+          {
+            "width": 220,
+            "height": 100,
+            "start": {
+              "x": 30,
+              "y": 50,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front"
+                ]
+              }
+            },
+            "maxTime": 30
+          },
+          {
+            "width": 380,
+            "height": 100,
+            "start": {
+              "x": 40,
+              "y": 50,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front"
+                ]
+              }
+            },
+            "maxTime": 30
+          }
+        ],
+        "allowedBlocks": [
+          "drive",
+          "stop",
+          "wait",
+          "repeat_until",
+          "forever",
+          "if",
+          "if_else",
+          "distance",
+          "compare",
+          "not"
+        ],
+        "starter": {
+          "text": "while distance() > 5:\n    drive(100)\nstop()\n"
+        },
+        "rules": {
+          "stopGap": {
+            "min": 7,
+            "max": 15
+          },
+          "programEnds": true,
+          "noCollisions": true,
+          "mustUseLoop": true
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while distance() > 16:\n    drive(100)\nstop()\n"
+      }
+    },
+    {
+      "id": "sense-loop",
+      "type": "sort",
+      "instruction": "The idea: a robot that reacts to the world repeats **sense, decide, act**.",
+      "hints": [
+        "Think about what has to happen first.",
+        "The last step is the one that uses the result."
+      ],
+      "spec": {
+        "prompt": "Put the steps of \"stop before the wall\" in order.",
+        "items": [
+          "Read the distance sensor",
+          "Is the wall farther than the target? If yes, keep driving",
+          "If no, leave the loop",
+          "Stop the wheels"
+        ],
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "solution": {
+        "order": [
+          "Read the distance sensor",
+          "Is the wall farther than the target? If yes, keep driving",
+          "If no, leave the loop",
+          "Stop the wheels"
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "مستشعرات المسافة",
+    "story": "تالي لا ترى، لكن في مقدّمتها **مستشعر مسافة**. يرسل حزمة رفيعة ويخبرك كم سنتيمترًا يبعد أول شيء أمامها. الرقم صغير عندما يكون الشيء قريبًا وكبير عندما يكون بعيدًا. في هذا الدرس تتعلّم تالي أن تتوقف أمام جدار دون أن تصطدم به."
+  }
+}

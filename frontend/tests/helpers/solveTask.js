@@ -77,6 +77,11 @@ export async function solveTask(page, type, spec, solution) {
       // blocks, dragged out of the toolbox with the mouse (flat programs only)
       await buildFlatProgram(page, solution.text)
       break
+    case 'robot_nav':
+      // the Python-like text, typed into the code editor (these programs have loops and sums that blocks need many drags for)
+      await page.getByRole('button', { name: 'Python text' }).click()
+      await page.locator('.cm-content').fill(solution.text)
+      break
     case 'typing':
       await workspace.getByLabel(/^Type here$/).pressSequentially(solution.typed)
       break

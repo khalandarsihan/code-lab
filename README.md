@@ -2274,8 +2274,8 @@ if / elif / else      while cond:      while True:      for _ in range(n):      
 | `repeat` count | 1,000 |
 | function call depth | 12 |
 | one `wait` | 60 s |
-| nothing changing (same pose, commands, variables, no changing light) | 8 s → `infinite_loop` |
-| asked to move for 3 s without getting anywhere | `stuck` |
+| nothing changing for 8 s (same pose, commands, variables, no sensor read, light not changing) | `infinite_loop` |
+| asked to move for 3 s, pressed against something, without getting anywhere | `stuck` (a robot that dithers back and forth in free space, like an on/off controller, is not stuck) |
 
 `outcome.end` is one of `finished`, `reached_goal`, `crashed`, `stuck`, `timeout`, `infinite_loop`, `out_of_ring`, `error`. The run also reports `metrics`: `time`, `distance`, `lineErrorMean` and `lineErrorMax` (how far the robot's middle is from the track line while it is moving; the track is the line with `track: true`, or the first one), `offLineAt` (first time more than 4 cm away), `collisions`, `sensorReads`, `blocks`, `ops`. The same inputs always give identical frames (a test compares whole traces), and a test runs hostile programs (empty loops, recursion, huge `repeat`s, endless waiting) against the limits.
 
@@ -2312,6 +2312,48 @@ if / elif / else      while cond:      while True:      for _ in range(n):      
 3. Add 1-3 `hiddenWorlds` (another wall distance, another curve), then set `rules` with **realistic margins** (see above): run `npm run verify-lessons` and loosen any limit it calls borderline.
 4. Remember the robot needs time to stop: a rule such as `stopGap: { min: 15, max: 25 }` leaves room for the ~2 cm it travels while braking.
 5. For a debugging task give a `starter` that fails.
+
+### The course: Robot Navigation, Sensors and Control (`robot-navigation`, Grades 7-10)
+
+Category *Robotics*, 7 lessons, 39 tasks, about 8 hours. A recurring invented character, **Tali**, a small six-wheeled rover. Every task starts with one short idea ("The idea: **distance = speed × time**"), then the task. Arabic titles and stories are in the files (marked for review in `docs/translation-review.md`); task instructions are in English for now.
+
+| Lesson | Tasks | What students do |
+| --- | --- | --- |
+| 1 Driving: speed, time and distance | mcq, **drive to the flag**, match, **exact distance** (hidden worlds), **drive a square** (loop, back where you started), fill the blanks | `drive` / `wait` / `stop`, `move(cm)`, `turn(degrees)`, loops |
+| 2 Distance sensors | mcq, **experiment** (graph of the reading), mcq (reading falls = distance driven), **stop 15-25 cm from a wall** (hidden rooms), **park 7-15 cm** (braking distance), sort | `distance()`, `while` loops, allowing for braking |
+| 3 On/off control | mcq (thermostat), **hold 30 cm** (on/off, graph), mcq (why it wobbles), **dead band** (≤ 20 command changes), match (target, error, dead band, feedback) | `if` / `else`, comparing a reading with a target |
+| 4 Line sensing | mcq, match (0 / 50 / 100), **find the line**, **follow the edge with one sensor** (on/off), fill the blanks, sort | `line_center()`, zig-zag steering |
+| 5 Proportional control | mcq (error), fill the blanks (formula), **one sensor + proportional term**, **two sensors: average error under 0.35 cm** (on/off cannot do it), mcq (gain too big), **fast and smooth** (< 17 s and < 0.45 cm) | `error = left - right`, gain, a base speed |
+| 6 Obstacle avoidance | mcq, **turn at the wall** (any room), **bump and turn** (bumper), **around the box** (three sensors, hidden layouts), match, sort | `distance_left()` / `distance_right()`, nested decisions |
+| 7 Mini-projects | **night-light** (light sensor + lamp, hidden day), **line-following robot**, **obstacle-avoiding robot**, mcq (real kit safety) | combining everything |
+
+The "wobble" lessons rely on the Graph tab: students look at the wheel speeds of an on/off run and of a proportional run. The tasks that must beat on/off (`two-sensors-p`, `fast-and-smooth`, `line-project`) are tuned so a well-built on/off program misses the limit with a margin (a test measures it), and a sensible proportional one meets it with a margin.
+Tags and objectives are in `codelab/data/courses.json`; the tags are the author's own wording ("Topics related to ...", see `docs/curriculum-notes.md`).
+
+### From simulation to real kit: a guide for teachers (robot navigation)
+
+*Written for teachers. It has not been reviewed by a robotics or safety teacher: **a teacher should review it, and the school's own risk assessment comes first.** Real-robot work needs adult supervision.*
+
+A real kit needs a small chassis with two geared motors, a motor driver, a microcontroller board, and sensors. Use a **ready-made classroom kit** with its **own sealed low-voltage battery pack** (typically 4 × AA, 6 V); never mains power and never the battery that came with something else. Everything below mirrors a lesson.
+
+| Lesson | A real activity | You need |
+| --- | --- | --- |
+| 1 Driving | Mark a start and a finish with tape. Time the kit over 1 m at a fixed speed, compute cm per second, then predict a 2 m run. Drive a 50 cm square and measure how far it is from the start (it will not close: real wheels slip, which the simulation does not do). | the kit, tape, a metre rule, a stopwatch |
+| 2 Distance sensors | Point an ultrasonic or infrared distance sensor at a wall and write down the reading at 10, 20, 40 cm. Plot reading against real distance. Then stop the kit 20 cm from a box. | a distance sensor, a box or a book as a wall, a tape measure |
+| 3 On/off control | Hold 30 cm from a wall with `if` / `else`. Watch it jitter; add a dead band. | as above |
+| 4 Line sensing | Draw a black tape line (about 2 cm wide) on a pale floor. Read the sensor over the line and over the floor (the numbers will not be 0 and 100). Follow the line with one sensor. | 1 to 3 reflectance sensors, black electrical tape |
+| 5 Proportional control | Follow a gentle curve, then a tighter one. Change the gain and watch the kit wobble when it is too big. Record each attempt in a table. | as above |
+| 6 Obstacle avoidance | Place three boxes. Compare the simulation to the kit: the simulation's beam is a thin perfect ray; a real sensor sees a cone and fails on soft or angled surfaces. | boxes, a tape measure |
+| 7 Mini-projects | A night-light with an LDR light sensor and an LED (the circuits course explains the circuit) and a line-following run. | an LDR, an LED and a resistor |
+
+**Safety notes.**
+
+* Supervise every session. Use **only** the kit's sealed low-voltage battery pack. Never open a pack, never use damaged or swollen batteries, never charge a battery that is not rechargeable, and **never leave charging batteries unattended**.
+* Put the robot on a **table with a lip, or on the floor**: a fast robot goes off a table edge in a second. Keep long hair, sleeves and fingers away from wheels and gears. Switch off before touching it.
+* Use a **mat or a small arena** with a wall or tape boundary, and keep the area clear of feet. Robots can be tripped over.
+* Obstacles should be soft or light (cardboard boxes). Do not use a robot against people or animals; it has no way to know they are there.
+* Distance sensors that use infrared or ultrasound are safe at the power of school kits; lasers are not part of these activities and should not be used.
+* The simulation is **simpler than real life** on purpose: there is no slipping, no battery drain, no motor noise, no sensor delay, and its sensor beam is a perfect thin ray. Students should expect to tune a real robot again (speeds, thresholds, gains). Talk about *why* the numbers change, because that is the point.
 
 ## Connecting to Frappe
 

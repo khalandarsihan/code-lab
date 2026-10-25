@@ -56,6 +56,7 @@ export function createSim(worldInput) {
     // metrics
     distance: 0,
     sensorReads: 0,
+    cmdChanges: 0, // times the wheel commands changed (an on/off controller changes them all the time)
     lineErrSum: 0,
     lineErrMax: 0,
     lineErrN: 0,
@@ -63,6 +64,7 @@ export function createSim(worldInput) {
     offLinePose: null,
     commandedFor: 0, // seconds in a row the wheels were commanded but the robot did not get anywhere
     stuckAnchor: { t: 0, x: world.start.x, y: world.start.y, heading: world.start.heading },
+    touched: false, // the robot has been in contact with something since the anchor
     stuck: false,
     ended: null, // 'crashed' when onCollision is "end" and the robot hit something
   }
@@ -210,8 +212,11 @@ export function createSim(worldInput) {
   // ---- one tick ------------------------------------------------------------------------------------------------------
   function setCommand(left, right, ideal = false) {
     const m = R.maxSpeed
-    s.cmdL = clamp(left, -m, m)
-    s.cmdR = clamp(right, -m, m)
+    const l = clamp(left, -m, m)
+    const r = clamp(right, -m, m)
+    if (!ideal && (l !== s.cmdL || r !== s.cmdR)) s.cmdChanges++
+    s.cmdL = l
+    s.cmdR = r
     s.ideal = ideal
   }
   function step() {
@@ -272,11 +277,14 @@ export function createSim(worldInput) {
     }
     if (world.ring && Math.hypot(s.x - world.ring.cx, s.y - world.ring.cy) > world.ring.r) s.outOfRing = true
 
-    // "stuck": the wheels have been asked to move for a while but the robot has not got anywhere (pressed against a wall)
+    // "stuck": the wheels have been asked to move for a while but the robot has not got anywhere AND it is pressed against
+    // something (a robot that dithers back and forth in free space, like an on/off controller holding a distance, is not stuck)
+    if (s.contactLeft > 0 || s.pushed) s.touched = true
+    const reanchor = () => { s.stuckAnchor = { t: s.t, x: s.x, y: s.y, heading: s.heading }; s.touched = false }
     const asked = Math.abs(s.cmdL) > 1 || Math.abs(s.cmdR) > 1
-    if (!asked) s.stuckAnchor = { t: s.t, x: s.x, y: s.y, heading: s.heading }
-    else if (Math.hypot(s.x - s.stuckAnchor.x, s.y - s.stuckAnchor.y) > 1 || Math.abs(s.heading - s.stuckAnchor.heading) > 5) s.stuckAnchor = { t: s.t, x: s.x, y: s.y, heading: s.heading }
-    else if (s.t - s.stuckAnchor.t >= 3) s.stuck = true
+    if (!asked) reanchor()
+    else if (Math.hypot(s.x - s.stuckAnchor.x, s.y - s.stuckAnchor.y) > 1 || Math.abs(s.heading - s.stuckAnchor.heading) > 5) reanchor()
+    else if (s.t - s.stuckAnchor.t >= 3 && s.touched) s.stuck = true
   }
 
   return {
