@@ -1531,6 +1531,65 @@ Each example below is checked by a unit test (`tests/unit/readmeExamples.test.mj
 }
 ```
 
+**Robot program (`robot_grid`)**
+
+<!-- task-example:robot_grid -->
+```json
+{
+  "spec": {
+    "prompt": "Help the robot follow the path to the goal.",
+    "world": {
+      "rows": [
+        "S...",
+        "###.",
+        "...G"
+      ],
+      "stepLimit": 60
+    },
+    "hiddenWorlds": [
+      {
+        "rows": [
+          "S..",
+          "##.",
+          "..G"
+        ],
+        "stepLimit": 60
+      },
+      {
+        "rows": [
+          "S.",
+          ".G"
+        ],
+        "stepLimit": 60
+      }
+    ],
+    "allowedBlocks": [
+      "move_forward",
+      "turn_left",
+      "turn_right",
+      "repeat_until",
+      "if_else",
+      "front_is_clear",
+      "on_goal"
+    ],
+    "mode": "both",
+    "starter": {
+      "text": "move_forward(1)\n"
+    },
+    "rules": {
+      "reachGoal": true,
+      "avoidWalls": true,
+      "mustUseLoop": true,
+      "maxBlocks": 6
+    }
+  },
+  "solution": {
+    "mode": "text",
+    "text": "while not on_goal():\n    if front_is_clear():\n        move_forward(1)\n    else:\n        turn_right()\n"
+  }
+}
+```
+
 #### Screenshots of each task type
 
 Taken from the local demo after the task was done and **Check** pressed (`npm run screenshots:tasks`; the hotspot is half done so its "Why?" list shows).
