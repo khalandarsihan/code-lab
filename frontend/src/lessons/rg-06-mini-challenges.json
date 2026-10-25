@@ -1,0 +1,296 @@
+{
+  "id": "rg-06-mini-challenges",
+  "track": "Robot Grid World",
+  "course": "robot-grid-world",
+  "runtime": "activity",
+  "title": "Mini-challenges",
+  "grade": 7,
+  "story": "Zaki has learned commands, loops, decisions and functions. Now it is time for **real challenges**: escape a maze, deliver a parcel and race against the step counter. You can use blocks or text, whichever you like. The last task is in text only: you can do it!",
+  "skills": [
+    "challenges",
+    "algorithms",
+    "text"
+  ],
+  "learning_objectives": [
+    "Escape a maze with a rule that works in any maze",
+    "Deliver an item using loops and questions",
+    "Plan a short route and count steps",
+    "Write a complete program as text"
+  ],
+  "tasks": [
+    {
+      "id": "maze-escape",
+      "type": "robot_grid",
+      "instruction": "Zaki is lost in a maze! Here is a trick that works in many mazes: **always try to turn right first**. If the front is not clear, turn left until it is, then move. Keep going until the flag. You can switch between blocks and text with the buttons above the editor. Other mazes are hidden!",
+      "hints": [
+        "Repeat until on the goal.",
+        "Inside: turn right, then repeat until the front is clear: turn left. Then move forward 1.",
+        "In text: `while not front_is_clear():`"
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "#######",
+            "#S#...#",
+            "#.#.#.#",
+            "#.#.#.#",
+            "#.###.#",
+            "#....G#",
+            "#######"
+          ],
+          "stepLimit": 600
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "turn_left",
+          "turn_right",
+          "repeat_until",
+          "front_is_clear",
+          "on_goal"
+        ],
+        "mode": "both",
+        "rules": {
+          "reachGoal": true,
+          "avoidWalls": true,
+          "mustUseLoop": true
+        },
+        "hiddenWorlds": [
+          {
+            "rows": [
+              "#######",
+              "#S#...#",
+              "#.###.#",
+              "#.....#",
+              "#####.#",
+              "#....G#",
+              "#######"
+            ],
+            "stepLimit": 600
+          },
+          {
+            "rows": [
+              "#######",
+              "#S....#",
+              "#####.#",
+              "#...#.#",
+              "#.#.#.#",
+              "#.#..G#",
+              "#######"
+            ],
+            "stepLimit": 600
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while not on_goal():\n    turn_right()\n    while not front_is_clear():\n        turn_left()\n    move_forward(1)\n"
+      }
+    },
+    {
+      "id": "delivery-run",
+      "type": "robot_grid",
+      "instruction": "Zaki must **deliver a parcel**: walk to the diamond, pick it up, carry it to the flag (the drop zone) and put it down. The parcel is in a different place in other worlds!",
+      "hints": [
+        "Repeat until on the item: move forward 1. Then pick up.",
+        "Repeat until on the goal: move forward 1. Then put down."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S..i....x"
+          ],
+          "goal": {
+            "x": 8,
+            "y": 0
+          },
+          "stepLimit": 80
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "pick_up",
+          "put_down",
+          "repeat_until",
+          "on_item",
+          "on_goal"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "deliverAll": true,
+          "avoidWalls": true,
+          "mustUseLoop": true
+        },
+        "hiddenWorlds": [
+          {
+            "rows": [
+              "S.i.......x"
+            ],
+            "goal": {
+              "x": 10,
+              "y": 0
+            },
+            "stepLimit": 80
+          },
+          {
+            "rows": [
+              "S.....i..x"
+            ],
+            "goal": {
+              "x": 9,
+              "y": 0
+            },
+            "stepLimit": 80
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while not on_item():\n    move_forward(1)\npick_up()\nwhile not on_goal():\n    move_forward(1)\nput_down()\n"
+      }
+    },
+    {
+      "id": "why-hidden",
+      "type": "mcq",
+      "instruction": "Some tasks tested your program on worlds you could not see. Why do programmers do that?",
+      "hints": [
+        "A program should work for every case, not just one."
+      ],
+      "spec": {
+        "question": "Why can a program work in one world and fail in another?",
+        "options": [
+          "It only fits that one world's exact layout",
+          "Computers get tired",
+          "The grid changes colour",
+          "The hidden world is broken"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "If you count squares by hand, your program only fits one world. A program that asks questions (like *is the front clear?*) works in many worlds. That is called generalising."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "fewest-steps",
+      "type": "robot_grid",
+      "instruction": "Collect **all four diamonds** and finish on the flag using as **few steps** as you can. Every move, turn and pick up counts as a step. After you pass, you will see how your best compares with your class. No names are ever shown.",
+      "hints": [
+        "Plan a route on paper first.",
+        "Turning costs a step too, so a route with fewer turns is often shorter.",
+        "You can run your program again and again: only your best result counts."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S.....",
+            ".i....",
+            "....i.",
+            ".i....",
+            "....iG"
+          ],
+          "capacity": 4,
+          "stepLimit": 100
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "turn_left",
+          "turn_right",
+          "pick_up",
+          "repeat"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "collectAll": true,
+          "avoidWalls": true,
+          "maxSteps": 51
+        },
+        "leaderboard": true
+      },
+      "solution": {
+        "mode": "text",
+        "text": "move_forward(1)\nturn_right()\nmove_forward(1)\npick_up()\nmove_forward(2)\nturn_left()\nturn_left()\npick_up()\nmove_forward(1)\nturn_right()\nmove_forward(3)\nturn_right()\npick_up()\nmove_forward(2)\nturn_left()\npick_up()\nmove_forward(1)\n"
+      }
+    },
+    {
+      "id": "text-challenge",
+      "type": "robot_grid",
+      "instruction": "Last challenge, in **text**: deliver **two parcels** to the flag (the drop zone). Walk along the corridor, pick up each diamond when you are on it, and put both down at the end. Write it in text. The diamonds are in other places in the hidden worlds.",
+      "hints": [
+        "`while not on_goal():` walks to the end.",
+        "Inside: `if on_item():` then `pick_up()`, and `move_forward(1)`.",
+        "At the end put down two times."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S.i..i...x"
+          ],
+          "goal": {
+            "x": 9,
+            "y": 0
+          },
+          "capacity": 2,
+          "stepLimit": 100
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "pick_up",
+          "put_down",
+          "repeat_until",
+          "if",
+          "on_item",
+          "on_goal"
+        ],
+        "mode": "text",
+        "rules": {
+          "reachGoal": true,
+          "deliverAll": true,
+          "avoidWalls": true,
+          "mustUseLoop": true,
+          "mustUseConditional": true
+        },
+        "hiddenWorlds": [
+          {
+            "rows": [
+              "Si..i.....x"
+            ],
+            "goal": {
+              "x": 10,
+              "y": 0
+            },
+            "capacity": 2,
+            "stepLimit": 100
+          },
+          {
+            "rows": [
+              "S....i.i.x"
+            ],
+            "goal": {
+              "x": 9,
+              "y": 0
+            },
+            "capacity": 2,
+            "stepLimit": 100
+          }
+        ],
+        "starter": {
+          "mode": "text",
+          "text": "# walk to the flag, pick up every diamond on the way\n# then put both diamonds down\n"
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while not on_goal():\n    if on_item():\n        pick_up()\n    move_forward(1)\nput_down()\nput_down()\n"
+      }
+    }
+  ],
+  "ar": {
+    "title": "تحديات صغيرة",
+    "story": "تعلّم زكي الأوامر والحلقات والقرارات والدوال. حان وقت **التحديات الحقيقية**: اهرب من متاهة، وسلّم طرداً، وتسابق مع عدّاد الخطوات. يمكنك استخدام الكتل أو النص، كما تحب. المهمة الأخيرة بالنص فقط: أنت قادر!"
+  }
+}

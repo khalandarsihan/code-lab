@@ -1,0 +1,218 @@
+{
+  "id": "rg-02-fix-the-program",
+  "track": "Robot Grid World",
+  "course": "robot-grid-world",
+  "runtime": "activity",
+  "title": "Fix the program",
+  "grade": 4,
+  "story": "Oh no! Zaki's programs have **bugs**. A bug is a mistake. Don't worry: every programmer makes them, and finding a bug is like solving a puzzle. Your job today is to be a bug detective.",
+  "skills": [
+    "debugging",
+    "sequence"
+  ],
+  "learning_objectives": [
+    "Say what a bug is",
+    "Run a program and notice what goes wrong",
+    "Fix a wrong turn, a wrong number and a missing command"
+  ],
+  "tasks": [
+    {
+      "id": "what-is-a-bug",
+      "type": "mcq",
+      "instruction": "Zaki's program does not work! Programmers have a special word for a mistake in a program.",
+      "hints": [
+        "It is not an animal. It is a small mistake that is hard to see."
+      ],
+      "spec": {
+        "question": "What is a bug in a program?",
+        "options": [
+          "A mistake in the program",
+          "A small insect",
+          "A new kind of block",
+          "A wall in the grid"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A bug is a mistake in a program. Finding and fixing bugs is called debugging, and every programmer does it all the time."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "wrong-turn",
+      "type": "robot_grid",
+      "instruction": "The blocks are already there, but Zaki does not reach the flag. **Run** the program, see what goes wrong, then fix the bug and press **Check**.",
+      "hints": [
+        "Zaki turned the wrong way. Which way should he face to go down?",
+        "Swap the turn block for the other turn."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S...",
+            "###.",
+            "###.",
+            "###G"
+          ]
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "turn_left",
+          "turn_right"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "avoidWalls": true
+        },
+        "starter": {
+          "text": "move_forward(3)\nturn_left()\nmove_forward(3)\n"
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "move_forward(3)\nturn_right()\nmove_forward(3)\n"
+      }
+    },
+    {
+      "id": "too-far",
+      "type": "robot_grid",
+      "instruction": "Zaki walks into the edge of the grid. Look at the number in the program and fix the bug.",
+      "hints": [
+        "Count the squares to the flag.",
+        "The number is too big."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S..G."
+          ]
+        },
+        "allowedBlocks": [
+          "move_forward"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "avoidWalls": true
+        },
+        "starter": {
+          "text": "move_forward(5)\n"
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "move_forward(3)\n"
+      }
+    },
+    {
+      "id": "missing-pickup",
+      "type": "robot_grid",
+      "instruction": "Zaki must pick up the diamond, but he walks right past it. One command is **missing**. Add it.",
+      "hints": [
+        "Zaki needs to pick something up.",
+        "Put the new block where Zaki stands on the diamond."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S.i.G"
+          ]
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "pick_up"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "collectAll": true,
+          "avoidWalls": true
+        },
+        "starter": {
+          "text": "move_forward(2)\nmove_forward(2)\n"
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "move_forward(2)\npick_up()\nmove_forward(2)\n"
+      }
+    },
+    {
+      "id": "two-bugs",
+      "type": "robot_grid",
+      "instruction": "This program has **two** bugs. Find both. Tip: fix one, run again, then look for the next.",
+      "hints": [
+        "Run it and watch where Zaki goes wrong first.",
+        "Both bugs are numbers.",
+        "Count the squares along each side of the path."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S...",
+            "###.",
+            "###.",
+            "###G"
+          ]
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "turn_left",
+          "turn_right"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "avoidWalls": true
+        },
+        "starter": {
+          "text": "move_forward(4)\nturn_right()\nmove_forward(2)\n"
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "move_forward(3)\nturn_right()\nmove_forward(3)\n"
+      }
+    },
+    {
+      "id": "debug-steps",
+      "type": "sort",
+      "instruction": "Good programmers debug in the same order every time. **Put the steps in the right order.**",
+      "hints": [
+        "What do you do first: notice, or fix?"
+      ],
+      "spec": {
+        "prompt": "Drag or use the buttons to put the steps in order.",
+        "items": [
+          "Notice that something is wrong",
+          "Find the line or block that is wrong",
+          "Fix it",
+          "Run the program again to test it"
+        ],
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "solution": {
+        "order": [
+          "Notice that something is wrong",
+          "Find the line or block that is wrong",
+          "Fix it",
+          "Run the program again to test it"
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "أصلح البرنامج",
+    "story": "يا للهول! في برامج زكي **أخطاء**. الخطأ في البرنامج يسمى «علّة» (bug). لا تقلق، كل مبرمج يخطئ، وإيجاد العلّة يشبه حل لغز. مهمتك اليوم أن تكون محقق علل."
+  }
+}

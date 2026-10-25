@@ -1,0 +1,239 @@
+{
+  "id": "rg-03-loops",
+  "track": "Robot Grid World",
+  "course": "robot-grid-world",
+  "runtime": "activity",
+  "title": "Loops",
+  "grade": 5,
+  "story": "Zaki is tired of hearing the same command again and again! Today you teach him **loops**: tell him once what to repeat, and how long to keep going. Programs with loops are shorter, and shorter programs have fewer places for bugs to hide.",
+  "skills": [
+    "loops",
+    "repeat",
+    "patterns"
+  ],
+  "learning_objectives": [
+    "Use a repeat block to do the same thing many times",
+    "Spot a repeating pattern in a path",
+    "Use repeat until when the length is not known"
+  ],
+  "tasks": [
+    {
+      "id": "what-is-a-loop",
+      "type": "mcq",
+      "instruction": "Zaki's corridor is long. Writing *move forward 1* over and over is boring. There is a better way: a **loop**.",
+      "hints": [
+        "A loop does something again and again."
+      ],
+      "spec": {
+        "question": "What does a **repeat** block do?",
+        "options": [
+          "It runs the blocks inside it again and again",
+          "It deletes the program",
+          "It makes Zaki sleep",
+          "It turns the grid"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A loop repeats the commands inside it. You say what to do once and how many times, and the computer does the rest."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "corridor",
+      "type": "robot_grid",
+      "instruction": "Diamonds are lying along the corridor, every second square. Use a **repeat** block so you do not need many blocks. At most 5 blocks!",
+      "hints": [
+        "Do the same two things again and again: move, then pick up.",
+        "Repeat 4 times, then walk to the flag."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S.i.i.i.i.G"
+          ],
+          "capacity": 4,
+          "stepLimit": 60
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "pick_up",
+          "repeat"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "collectAll": true,
+          "avoidWalls": true,
+          "mustUseLoop": true,
+          "maxBlocks": 5
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "for _ in range(4):\n    move_forward(2)\n    pick_up()\nmove_forward(2)\n"
+      }
+    },
+    {
+      "id": "staircase",
+      "type": "robot_grid",
+      "instruction": "Zaki must climb the staircase. Look for a pattern that repeats! Use a loop and at most 6 blocks.",
+      "hints": [
+        "Each step is: forward 1, turn right, forward 1, turn left.",
+        "The pattern repeats 4 times."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S.###",
+            "#..##",
+            "##..#",
+            "###..",
+            "####G"
+          ],
+          "stepLimit": 60
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "turn_left",
+          "turn_right",
+          "repeat"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "avoidWalls": true,
+          "mustUseLoop": true,
+          "maxBlocks": 6
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "for _ in range(4):\n    move_forward(1)\n    turn_right()\n    move_forward(1)\n    turn_left()\n"
+      }
+    },
+    {
+      "id": "square-walk",
+      "type": "robot_grid",
+      "instruction": "Walk around the square, pick up the diamond in every corner, and end back where you started (the flag). One loop and at most 5 blocks!",
+      "hints": [
+        "A square has 4 sides and 4 corners.",
+        "Each side: walk 3, pick up, turn right."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S..i",
+            ".##.",
+            ".##.",
+            "i..i"
+          ],
+          "goal": {
+            "x": 0,
+            "y": 0
+          },
+          "capacity": 3,
+          "stepLimit": 60
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "pick_up",
+          "turn_right",
+          "repeat"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "collectAll": true,
+          "avoidWalls": true,
+          "mustUseLoop": true,
+          "maxBlocks": 5
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "for _ in range(4):\n    move_forward(3)\n    pick_up()\n    turn_right()\n"
+      }
+    },
+    {
+      "id": "until-goal",
+      "type": "robot_grid",
+      "instruction": "You do not know how long the corridor is! Use **repeat until** to walk until Zaki is on the goal. Your program will be tested on other corridors that you cannot see.",
+      "hints": [
+        "Repeat until: on the goal.",
+        "Inside the loop, just move forward 1."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S.....G"
+          ],
+          "stepLimit": 60
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "repeat_until",
+          "on_goal"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "avoidWalls": true,
+          "mustUseLoop": true
+        },
+        "hiddenWorlds": [
+          {
+            "rows": [
+              "S...G"
+            ],
+            "stepLimit": 60
+          },
+          {
+            "rows": [
+              "S.........G"
+            ],
+            "stepLimit": 60
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while not on_goal():\n    move_forward(1)\n"
+      }
+    },
+    {
+      "id": "which-loop",
+      "type": "mcq",
+      "instruction": "There are two kinds of loop blocks. Choose the right one for the job.",
+      "hints": [
+        "Do you know the number of times?"
+      ],
+      "spec": {
+        "question": "When is **repeat until** better than **repeat 5 times**?",
+        "options": [
+          "When you do not know how many times to repeat",
+          "When you want the robot to stop",
+          "When there are no walls",
+          "Never"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Use repeat with a number when you know how many times. Use repeat until when you only know the stopping condition, like reaching the goal."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "الحلقات التكرارية",
+    "story": "زكي تعب من سماع الأمر نفسه مراراً! اليوم تعلّمه **الحلقات**: قل له مرة واحدة ماذا يكرّر وإلى متى. البرامج التي فيها حلقات أقصر، والبرامج الأقصر فيها أماكن أقل تختبئ فيها الأخطاء."
+  }
+}

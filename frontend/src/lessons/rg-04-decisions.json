@@ -1,0 +1,254 @@
+{
+  "id": "rg-04-decisions",
+  "track": "Robot Grid World",
+  "course": "robot-grid-world",
+  "runtime": "activity",
+  "title": "Decisions",
+  "grade": 5,
+  "story": "Zaki cannot see the whole map. He can only ask little questions: *Is the front clear? Am I on an item?* With **if** blocks he can decide what to do, so one program can work in many different worlds. Some of the worlds are hidden: your program must be clever, not lucky!",
+  "skills": [
+    "conditions",
+    "if-else",
+    "generalising"
+  ],
+  "learning_objectives": [
+    "Use if and if / else with the questions front is clear and on an item",
+    "Write one program that works in worlds you cannot see",
+    "Go around an obstacle"
+  ],
+  "tasks": [
+    {
+      "id": "what-is-if",
+      "type": "mcq",
+      "instruction": "Sometimes Zaki must **decide**. An **if** block asks a yes/no question and only runs its blocks when the answer is yes.",
+      "hints": [
+        "A yes/no question has only two answers."
+      ],
+      "spec": {
+        "question": "Which of these is a question Zaki can ask in an **if** block?",
+        "options": [
+          "Is the front clear?",
+          "Move forward 3",
+          "Turn left",
+          "Repeat 4 times"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "An if block needs a question with the answer yes or no, like *front is clear* or *on an item*. The others are commands."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "bounce",
+      "type": "robot_grid",
+      "instruction": "Walk to the flag when you do not know where the turns are. **If** the front is clear, move forward, **else** turn right. Zaki will be tested on other paths too.",
+      "hints": [
+        "Repeat until on the goal.",
+        "Inside the loop use if / else.",
+        "If front is clear: move forward 1. Else: turn right."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S...",
+            "###.",
+            "..#.",
+            "..#G"
+          ],
+          "stepLimit": 80
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "turn_right",
+          "repeat_until",
+          "if_else",
+          "front_is_clear",
+          "on_goal"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "avoidWalls": true,
+          "mustUseLoop": true,
+          "mustUseConditional": true
+        },
+        "hiddenWorlds": [
+          {
+            "rows": [
+              "S..",
+              "##.",
+              "..G"
+            ],
+            "stepLimit": 80
+          },
+          {
+            "rows": [
+              "S.",
+              ".G"
+            ],
+            "stepLimit": 80
+          },
+          {
+            "rows": [
+              "S.....",
+              "#####.",
+              "#####.",
+              "#####G"
+            ],
+            "stepLimit": 80
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while not on_goal():\n    if front_is_clear():\n        move_forward(1)\n    else:\n        turn_right()\n"
+      }
+    },
+    {
+      "id": "pick-if-item",
+      "type": "robot_grid",
+      "instruction": "Diamonds are scattered along the corridor, but you do not know where. At every square: **if** Zaki is on an item, pick it up. Then move on. Other corridors will have the diamonds in other places!",
+      "hints": [
+        "Repeat until on the goal.",
+        "Inside: if on an item → pick up. Then move forward 1."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S.i..i.i.G"
+          ],
+          "capacity": 5,
+          "stepLimit": 80
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "pick_up",
+          "repeat_until",
+          "if",
+          "on_item",
+          "on_goal"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "collectAll": true,
+          "avoidWalls": true,
+          "mustUseLoop": true,
+          "mustUseConditional": true
+        },
+        "hiddenWorlds": [
+          {
+            "rows": [
+              "S.ii....i.G"
+            ],
+            "capacity": 5,
+            "stepLimit": 80
+          },
+          {
+            "rows": [
+              "Si.....i.G"
+            ],
+            "capacity": 5,
+            "stepLimit": 80
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while not on_goal():\n    if on_item():\n        pick_up()\n    move_forward(1)\n"
+      }
+    },
+    {
+      "id": "what-is-else",
+      "type": "mcq",
+      "instruction": "In *if / else*, one of the two groups of blocks always runs.",
+      "hints": [
+        "Think about what happens when the answer to the question is no."
+      ],
+      "spec": {
+        "question": "What does the **else** part of an if / else block do?",
+        "options": [
+          "It runs when the answer to the question is no",
+          "It runs before the if part",
+          "It repeats the if part",
+          "It stops the program"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "If the answer is yes, the blocks after *if* run. If the answer is no, the blocks after *else* run. Never both."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "detour",
+      "type": "robot_grid",
+      "instruction": "Challenge! A rock (a wall square) may block the corridor. When the front is not clear, go around it: **left, forward 1, right, forward 2, right, forward 1, left**. Other corridors have rocks in other places!",
+      "hints": [
+        "Repeat until on the goal. If front is clear, move forward 1.",
+        "Else: do the long detour from the task."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            ".......",
+            "S..#..G",
+            "......."
+          ],
+          "stepLimit": 120
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "turn_left",
+          "turn_right",
+          "repeat_until",
+          "if_else",
+          "front_is_clear",
+          "on_goal"
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "avoidWalls": true,
+          "mustUseLoop": true,
+          "mustUseConditional": true
+        },
+        "hiddenWorlds": [
+          {
+            "rows": [
+              "...........",
+              "S....#....G",
+              "..........."
+            ],
+            "stepLimit": 120
+          },
+          {
+            "rows": [
+              "............",
+              "S..#....#..G",
+              "............"
+            ],
+            "stepLimit": 120
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while not on_goal():\n    if front_is_clear():\n        move_forward(1)\n    else:\n        turn_left()\n        move_forward(1)\n        turn_right()\n        move_forward(2)\n        turn_right()\n        move_forward(1)\n        turn_left()\n"
+      }
+    }
+  ],
+  "ar": {
+    "title": "القرارات",
+    "story": "زكي لا يرى الخريطة كلها. يستطيع أن يسأل أسئلة صغيرة فقط: *هل الأمام خالٍ؟ هل أنا على غرض؟* وبكتل **إذا** يقرر ماذا يفعل، فيعمل برنامج واحد في عوالم كثيرة مختلفة. بعض العوالم مخفية: يجب أن يكون برنامجك ذكياً، لا محظوظاً!"
+  }
+}

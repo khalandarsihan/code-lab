@@ -4,6 +4,7 @@ import { buildToolbox } from '../../blocks/catalog.js'
 import CodeEditor from '../../components/CodeEditor.jsx'
 import { convertAnswer, emptyAnswer } from '../checkers/robot_grid.js'
 import { compileAnswer, countStatements, emptyBlocks, normalizeWorld, printProgram, runProgram } from '../checkers/robot/index.js'
+import { getTaskStat } from '../../adapters/taskAdapter.js'
 import { Live, Prompt, useAnnouncer } from '../common.jsx'
 import { frameAngles, frameText, outcomeText } from '../robot/describe.js'
 import RobotWorld from '../robot/RobotWorld.jsx'
@@ -47,7 +48,7 @@ const isTranslated = (error) => TRANSLATED_ERRORS.includes(error.code)
  * The robot runs HERE for practice, on the world shown (the shared engine); Check is judged by the shared checker
  * (in the browser for the demo, on the server otherwise) which also tries the hidden worlds.
  */
-export default function RobotGridWorkspace({ spec, answer, onChange, feedback }) {
+export default function RobotGridWorkspace({ spec, answer, onChange, feedback, lessonId, taskId, saved = 0 }) {
   const { t } = useTranslation()
   const reducedMotion = useReducedMotion()
   const announcer = useAnnouncer()
@@ -71,6 +72,17 @@ export default function RobotGridWorkspace({ spec, answer, onChange, feedback })
   const lastAnswer = useRef(answer)
 
   const compiled = useMemo(() => compileAnswer(answer), [answer])
+
+  // A task with a class leaderboard: once the answer has passed (and been saved), how does the student's best compare with the class?
+  const passedNow = feedback?.stage === 'ran' && feedback.rules?.every((r) => r.ok) && !feedback.notAllowed?.length
+  const stepsNow = feedback?.metrics?.steps
+  const [stat, setStat] = useState(null)
+  useEffect(() => {
+    if (!spec.leaderboard || !lessonId || !taskId || !passedNow) return undefined
+    let alive = true
+    getTaskStat({ lesson: { id: lessonId }, task: { id: taskId }, steps: stepsNow }).then((s) => alive && setStat(s), () => {})
+    return () => { alive = false }
+  }, [spec.leaderboard, lessonId, taskId, passedNow, stepsNow, saved])
   const blocksNow = compiled.errors.length ? null : countStatements(compiled.program)
   const idle = useMemo(() => (world ? runProgram({ functions: {}, main: [] }, world).frames[0] : null), [world])
 
@@ -155,6 +167,7 @@ export default function RobotGridWorkspace({ spec, answer, onChange, feedback })
   const runLine = mode === 'text' && stmt && String(stmt).startsWith('L') ? Number(String(stmt).slice(1)) : null
   const errorLines = mode === 'text' ? problems.map((p) => p.line).filter(Boolean) : []
   const crash = frame?.event === 'crash' ? frame.crash : null
+  const trail = useMemo(() => (run ? run.frames.slice(0, Math.min(index, last) + 1).map((f) => [f.x, f.y]) : []), [run, index, last])
   const outcome = finished ? outcomeText(run.outcome, run.metrics, world) : null
 
   const switchTo = (next) => {
@@ -218,7 +231,7 @@ export default function RobotGridWorkspace({ spec, answer, onChange, feedback })
     <div className="task-body robot-ws">
       <Prompt text={spec.prompt} />
       <div className="robot-worldbox">
-        <RobotWorld world={world} frame={frame} angle={angle} moveMs={Math.min(delay * 0.85, 400)} reducedMotion={reducedMotion} crash={crash} />
+        <RobotWorld world={world} frame={frame} angle={angle} moveMs={Math.min(delay * 0.85, 400)} reducedMotion={reducedMotion} crash={crash} trail={trail} />
       </div>
       <div className="robot-side">
         <div className="robot-controls" role="group" aria-label={t('robot.controls.label')}>
@@ -246,6 +259,23 @@ export default function RobotGridWorkspace({ spec, answer, onChange, feedback })
         <Live message={announcer.message} visible={false} />
         {goalsBox}
       </div>
+
+      {spec.leaderboard && passedNow && stat?.available && (
+        <section className="robot-stat" aria-label={t('robot.stat.title')}>
+          <h3>{t('robot.stat.title')}</h3>
+          {stat.demo && <p className="robot-hidden-note">{t('robot.stat.demo')}</p>}
+          {stat.mine && <p>{t('robot.stat.yours', { steps: stat.mine })}</p>}
+          {stat.shown ? (
+            <>
+              <p>{t('robot.stat.rank', { rank: stat.rank, count: stat.outOf })}</p>
+              <p>{t('robot.stat.best', { steps: stat.best })}</p>
+              <p>{t('robot.stat.percentile', { percent: stat.percentile })}</p>
+            </>
+          ) : (
+            <p>{stat.inClass ? t('robot.stat.keepGoing') : t('robot.stat.noClass')}</p>
+          )}
+        </section>
+      )}
 
       <div className="robot-editor">
         {modes.length > 1 && (

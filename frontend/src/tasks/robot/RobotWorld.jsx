@@ -8,7 +8,7 @@ const CELL = 44
  * asked for less motion). Nothing here is colour-only: walls are hatched, the goal has a flag, items are diamonds, keys have teeth,
  * doors have a lock, and a crash is a cross. `frame` is a frame from the engine; `angle` the robot's turn in degrees.
  */
-export default function RobotWorld({ world, frame, angle, moveMs, reducedMotion, crash }) {
+export default function RobotWorld({ world, frame, angle, moveMs, reducedMotion, crash, trail = [] }) {
   const { t } = useTranslation()
   const w = world.width * CELL
   const h = world.height * CELL
@@ -37,6 +37,9 @@ export default function RobotWorld({ world, frame, angle, moveMs, reducedMotion,
         {Array.from({ length: world.height }, (_, y) => Array.from({ length: world.width }, (_, x) => (
           <rect key={`${x},${y}`} x={x * CELL} y={y * CELL} width={CELL} height={CELL} fill={(x + y) % 2 ? '#f1f4ff' : '#ffffff'} stroke="#dde2f2" />
         )))}
+        {trail.length > 1 && (
+          <polyline points={trail.map(([x, y]) => `${x * CELL + CELL / 2},${y * CELL + CELL / 2}`).join(' ')} fill="none" stroke="#4338ca" strokeOpacity="0.45" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1 11" />
+        )}
         {world.dropZones.map((p) => (
           <rect key={`d${p.x},${p.y}`} x={p.x * CELL + 5} y={p.y * CELL + 5} width={CELL - 10} height={CELL - 10} rx="6" fill="#e0e7ff" stroke="#4338ca" strokeWidth="2.5" strokeDasharray="5 4" />
         ))}

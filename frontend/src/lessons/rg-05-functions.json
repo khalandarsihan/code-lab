@@ -1,0 +1,275 @@
+{
+  "id": "rg-05-functions",
+  "track": "Robot Grid World",
+  "course": "robot-grid-world",
+  "runtime": "activity",
+  "title": "Functions",
+  "grade": 6,
+  "story": "Zaki keeps turning around, again and again. *Turn left, turn left. Turn left, turn left.* There must be a shorter way! Today you teach Zaki new words by writing **functions**, and at the end you try writing a program as **text**, the way grown-up programmers do.",
+  "skills": [
+    "functions",
+    "reuse",
+    "text"
+  ],
+  "learning_objectives": [
+    "Define a function and run it more than once",
+    "Put a function inside another function",
+    "Write a short program as Python-like text"
+  ],
+  "tasks": [
+    {
+      "id": "why-functions",
+      "type": "mcq",
+      "instruction": "Turning around means *turn left, turn left*. Imagine writing that again and again! A **function** gives a group of commands a name, so you can use the name instead.",
+      "hints": [
+        "Think of a recipe name: you do not read out every step each time."
+      ],
+      "spec": {
+        "question": "Why do programmers write **functions**?",
+        "options": [
+          "To give a group of commands a name and reuse it",
+          "To make the robot faster",
+          "To remove all the walls",
+          "To make the program longer"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A function is a group of commands with a name. You write it once (define it) and then use it (call it) as many times as you like."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "define-turn-around",
+      "type": "robot_grid",
+      "instruction": "Zaki must fetch the diamond and come back to the start (the flag). **Define** a function called `turn_around` that turns left twice, then **run** it when Zaki needs to face back. Use at most 8 blocks.",
+      "hints": [
+        "First build the define block: turn left, turn left.",
+        "Walk to the diamond, pick up, run turn_around, walk back."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S...i"
+          ],
+          "goal": {
+            "x": 0,
+            "y": 0
+          },
+          "stepLimit": 60
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "pick_up",
+          "turn_left",
+          {
+            "block": "define",
+            "name": "turn_around"
+          },
+          {
+            "block": "call",
+            "name": "turn_around"
+          }
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "collectAll": true,
+          "avoidWalls": true,
+          "mustUseFunction": true,
+          "maxBlocks": 8
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "def turn_around():\n    turn_left()\n    turn_left()\n\nmove_forward(4)\npick_up()\nturn_around()\nmove_forward(4)\n"
+      }
+    },
+    {
+      "id": "use-it-twice",
+      "type": "robot_grid",
+      "instruction": "Now there are diamonds on both sides, and Zaki starts in the middle. Define `turn_around` once and use it **twice**. End on the flag (where Zaki started).",
+      "hints": [
+        "Right first: walk to the diamond, pick up, turn around.",
+        "Then walk past the start to the left diamond, pick up, turn around and walk back to the middle."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "i...S...i"
+          ],
+          "goal": {
+            "x": 4,
+            "y": 0
+          },
+          "capacity": 2,
+          "stepLimit": 80
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "pick_up",
+          "turn_left",
+          {
+            "block": "define",
+            "name": "turn_around"
+          },
+          {
+            "block": "call",
+            "name": "turn_around"
+          }
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "collectAll": true,
+          "avoidWalls": true,
+          "mustUseFunction": true,
+          "maxBlocks": 11
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "def turn_around():\n    turn_left()\n    turn_left()\n\nmove_forward(4)\npick_up()\nturn_around()\nmove_forward(8)\npick_up()\nturn_around()\nmove_forward(4)\n"
+      }
+    },
+    {
+      "id": "collect-and-return",
+      "type": "robot_grid",
+      "instruction": "Three diamonds are at the ends of three arms. Define **two** functions: `turn_around`, and `collect_and_return` (walk 2, pick up, turn around, walk 2). Then run `collect_and_return` for each arm, turning to face the next arm. At most 14 blocks.",
+      "hints": [
+        "collect_and_return can run turn_around inside it.",
+        "After collecting, Zaki faces back at the middle. Turn left to face the next arm."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "##i##",
+            "##.##",
+            "..S.i",
+            "##.##",
+            "##i##"
+          ],
+          "startDir": "north",
+          "goal": {
+            "x": 2,
+            "y": 2
+          },
+          "capacity": 3,
+          "stepLimit": 100
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "pick_up",
+          "turn_left",
+          "turn_right",
+          {
+            "block": "define",
+            "name": "turn_around"
+          },
+          {
+            "block": "call",
+            "name": "turn_around"
+          },
+          {
+            "block": "define",
+            "name": "collect_and_return"
+          },
+          {
+            "block": "call",
+            "name": "collect_and_return"
+          }
+        ],
+        "mode": "blocks",
+        "rules": {
+          "reachGoal": true,
+          "collectAll": true,
+          "avoidWalls": true,
+          "mustUseFunction": true,
+          "maxBlocks": 14
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "def turn_around():\n    turn_left()\n    turn_left()\n\ndef collect_and_return():\n    move_forward(2)\n    pick_up()\n    turn_around()\n    move_forward(2)\n\ncollect_and_return()\nturn_left()\ncollect_and_return()\nturn_left()\ncollect_and_return()\n"
+      }
+    },
+    {
+      "id": "text-bridge",
+      "type": "robot_grid",
+      "instruction": "Time to write the same ideas as **text**, like real programmers do! In the blocks tasks you could press *Show as Python*: this is that text. Fetch the diamond (you do not know how far it is), come back to the flag, and use a function. Your text must work on other worlds too.",
+      "hints": [
+        "Start with `def turn_around():` and indent the next two lines.",
+        "`while not on_item():` walks until the diamond.",
+        "`while not on_goal():` walks back to the flag."
+      ],
+      "spec": {
+        "world": {
+          "rows": [
+            "S....i"
+          ],
+          "goal": {
+            "x": 0,
+            "y": 0
+          },
+          "stepLimit": 80
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "pick_up",
+          "turn_left",
+          "repeat_until",
+          "on_item",
+          "on_goal",
+          "define",
+          "call"
+        ],
+        "mode": "text",
+        "rules": {
+          "reachGoal": true,
+          "collectAll": true,
+          "avoidWalls": true,
+          "mustUseFunction": true,
+          "mustUseLoop": true
+        },
+        "hiddenWorlds": [
+          {
+            "rows": [
+              "S...i"
+            ],
+            "goal": {
+              "x": 0,
+              "y": 0
+            },
+            "stepLimit": 80
+          },
+          {
+            "rows": [
+              "S.......i"
+            ],
+            "goal": {
+              "x": 0,
+              "y": 0
+            },
+            "stepLimit": 80
+          }
+        ],
+        "starter": {
+          "mode": "text",
+          "text": "# 1. define turn_around\n# 2. walk until you are on the diamond\n# 3. pick it up, turn around, walk back to the flag\n"
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "def turn_around():\n    turn_left()\n    turn_left()\n\nwhile not on_item():\n    move_forward(1)\npick_up()\nturn_around()\nwhile not on_goal():\n    move_forward(1)\n"
+      }
+    }
+  ],
+  "ar": {
+    "title": "الدوال",
+    "story": "زكي يستمر في الاستدارة مراراً. *يسار، يسار. يسار، يسار.* لا بد من طريقة أقصر! اليوم تعلّم زكي كلمات جديدة بكتابة **دوال**، وفي النهاية تجرّب كتابة برنامج على شكل **نص** كما يفعل المبرمجون الكبار."
+  }
+}

@@ -51,6 +51,8 @@ function fromRows(raw, problems) {
       else if (ch === 'x') out.dropZones.push(at)
     })
   })
+  // Only what the rows say: an explicit "goal" or "start" field stays when the rows have no G or S.
+  for (const key of Object.keys(out)) if (out[key] === undefined) delete out[key]
   return out
 }
 

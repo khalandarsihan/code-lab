@@ -370,7 +370,7 @@ def save_attempt(lesson_id, task_id, code, tests_passed, tests_total, hints_used
 		client_id = _text(client_id, "client_id", 64)
 
 	_published_lesson(lesson_id)
-	task = _task_row(lesson_id, task_id, ["name", "tests", "hints", "task_type"])
+	task = _task_row(lesson_id, task_id, ["name", "tests", "hints", "task_type", "spec"])
 	activity = is_activity(task.task_type)
 	actual_total = 1 if activity else len(loads(task.tests, []))  # an activity counts as one check
 	actual_hints = len(loads(task.hints, []))
@@ -394,6 +394,10 @@ def save_attempt(lesson_id, task_id, code, tests_passed, tests_total, hints_used
 			return _attempt_result(existing, user, lesson_id, task_id)
 
 	_check_rate_limit(user)
+
+	# A robot task with a class leaderboard keeps its best step count. It is worked out on the marker BEFORE the progress row is
+	# locked (a call to another service must not hold a database lock) and never taken from the browser.
+	metric = _leaderboard_metric(task, code) if tests_total and tests_passed == tests_total else None
 
 	frappe.db.savepoint("codelab_save_attempt")
 	try:
@@ -422,6 +426,8 @@ def save_attempt(lesson_id, task_id, code, tests_passed, tests_total, hints_used
 		if attempt.passed:
 			progress.status = "Completed"
 			progress.first_passed_on = progress.first_passed_on or attempt.attempted_on
+			if metric is not None and (not progress.best_metric or metric < progress.best_metric):
+				progress.best_metric = metric
 		elif progress.status != "Completed":
 			progress.status = "In progress"
 		progress.save(ignore_permissions=True)
@@ -430,6 +436,27 @@ def save_attempt(lesson_id, task_id, code, tests_passed, tests_total, hints_used
 		raise
 
 	return _attempt_result(attempt.name, user, lesson_id, task_id)
+
+
+def _leaderboard_metric(task, answer_text):
+	"""For a robot task with a class leaderboard: the step count of an answer that PASSES, worked out on the marker.
+	None when the task has no leaderboard, the answer does not pass, or the marker cannot be reached."""
+	if task.task_type != "robot_grid":
+		return None
+	spec = loads(task.spec, {})
+	if not isinstance(spec, dict) or spec.get("leaderboard") is not True:
+		return None
+	from codelab.assess import marking
+	from codelab.exceptions import CheckerUnavailable
+
+	try:
+		out = marking.check_activity("robot_grid", spec, _activity_answer(answer_text))
+	except (CheckerUnavailable, InvalidAttempt):
+		return None
+	if not out.get("passed"):
+		return None
+	steps = ((out.get("details") or {}).get("metrics") or {}).get("steps")
+	return steps if isinstance(steps, int) and not isinstance(steps, bool) and steps > 0 else None
 
 
 def _lock_progress(user: str, lesson_id: str, task_id: str):
@@ -502,6 +529,47 @@ def check_task(lesson_id, task_id, answer):
 	value = _activity_answer(answer)
 	service.check_save_rate(user)
 	return marking.check_activity(task.task_type, loads(task.spec, {}), value)
+
+
+@frappe.whitelist(allow_guest=True)
+def get_task_stat(lesson_id, task_id):
+	"""For a task with a class leaderboard (best steps): how this student's best compares with their classmates'.
+
+	Only numbers come back: the student's own best, the class best, a rank and a percentage. Never a name or an id. A student in no
+	class, or in a class where fewer than three people have a result, gets no comparison (`shown` is false), so "the class best"
+	can never point at one person.
+	"""
+	from codelab.leaderboard import class_stat
+
+	user = _require_user()
+	lesson_id = _text(lesson_id, "lesson_id", 140)
+	task_id = _text(task_id, "task_id", 140)
+	_published_lesson(lesson_id)
+	task = _task_row(lesson_id, task_id, ["task_type", "spec"])
+	spec = loads(task.spec, {}) if task.task_type == "robot_grid" else {}
+	if not isinstance(spec, dict) or spec.get("leaderboard") is not True:
+		return {"available": False}
+	key = {"lesson": lesson_id, "task_id": task_id}
+	mine = frappe.db.get_value("Lab Task Progress", {**key, "student": user}, "best_metric")
+	classes = [
+		row[0]
+		for row in frappe.db.sql(
+			"select distinct parent from `tabLab Class Student` where parenttype = 'Lab Class' and student = %s", (user,)
+		)
+	]
+	if not classes:
+		return {"available": True, "in_class": False, "metric": "steps", "mine": mine or None, "shown": False}
+	peers = [
+		row[0]
+		for row in frappe.db.sql(
+			"select distinct student from `tabLab Class Student` where parenttype = 'Lab Class' and parent in %s and student != %s",
+			(classes, user),
+		)
+	]
+	others = (
+		frappe.get_all("Lab Task Progress", filters={**key, "student": ["in", peers]}, pluck="best_metric") if peers else []
+	)
+	return {"available": True, "in_class": True, "metric": "steps", **class_stat(mine or None, others)}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])

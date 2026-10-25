@@ -34,14 +34,19 @@
 .robot-side { display: grid; gap: 0.7rem; align-content: start; justify-items: center; }
 .robot-side .robot-goals-box { justify-self: start; width: 100%; }
 @container (min-width: 40rem) {
-  .robot-ws { grid-template-columns: minmax(14rem, 22rem) minmax(0, 1fr); grid-template-areas: 'prompt prompt' 'world side' 'editor editor'; align-items: start; }
+  .robot-ws { grid-template-columns: minmax(14rem, 22rem) minmax(0, 1fr); grid-template-areas: 'prompt prompt' 'world side' 'stat stat' 'editor editor'; align-items: start; }
+  .robot-ws > .robot-stat { grid-area: stat; }
   .robot-ws > .task-prompt { grid-area: prompt; }
   .robot-ws > .robot-worldbox { grid-area: world; }
   .robot-ws > .robot-side { grid-area: side; }
   .robot-ws > .robot-editor { grid-area: editor; min-height: 26rem; }
 }
 @container (min-width: 64rem) {
-  .robot-ws { grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr); grid-template-areas: 'prompt editor' 'world editor' 'side editor'; }
+  .robot-ws { grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr); grid-template-areas: 'prompt editor' 'world editor' 'side editor' 'stat editor'; }
   .robot-ws > .robot-editor { min-height: 34rem; align-self: stretch; }
 }
 .task-workspace[data-task-type='robot_grid'] { container-type: inline-size; }
+
+.robot-stat { border: 2px solid var(--ds-border-strong, #b9c1dc); border-radius: 12px; padding: 0.6rem 1rem; background: var(--ds-surface, #fff); grid-column: 1 / -1; }
+.robot-stat h3 { margin: 0 0 0.3rem; }
+.robot-stat p { margin: 0.15rem 0; font-weight: 600; }

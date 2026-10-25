@@ -1280,7 +1280,9 @@
       "rank": "You are number {{rank}} of {{count}} in your class",
       "percentile": "That is better than {{percent}}% of your class.",
       "none": "Nobody in your class has solved this yet. Be the first!",
-      "noClass": "Join a class to see how you compare. Names are never shown."
+      "noClass": "Join a class to see how you compare. Names are never shown.",
+      "keepGoing": "You will see how you compare when three or more people in your class have a result. Names are never shown.",
+      "demo": "Demo: these are made-up classmates."
     }
   }
 }

@@ -16,7 +16,8 @@
   "hints_used",
   "solution_viewed",
   "time_spent_seconds",
-  "last_attempt_on"
+  "last_attempt_on",
+  "best_metric"
  ],
  "fields": [
   {
@@ -96,6 +97,13 @@
    "fieldname": "last_attempt_on",
    "fieldtype": "Datetime",
    "label": "Last Attempt On"
+  },
+  {
+   "description": "The best (smallest) result of a task with a class leaderboard, for example the fewest steps. Worked out on the marker, never taken from the browser.",
+   "fieldname": "best_metric",
+   "fieldtype": "Int",
+   "label": "Best Result",
+   "read_only": 1
   }
  ],
  "in_create": 1,

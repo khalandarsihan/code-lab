@@ -39,6 +39,7 @@ function Lab() {
   const [outcomes, setOutcomes] = useState({})
   const [answers, setAnswers] = useState({}) // activities: task id -> the answer so far
   const [feedback, setFeedback] = useState({}) // activities: task id -> details of the last check
+  const [saves, setSaves] = useState({}) // activities: task id -> how many Checks have been stored (a class leaderboard waits for the save)
   const [resets, setResets] = useState(0) // "Start again" remounts the activity (a workspace may hold typing of its own)
   const [checking, setChecking] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -139,7 +140,10 @@ function Lab() {
           results: [{ pass: res.passed }],
           hintsUsed: progress?.tasks[task.id]?.hintsUsed ?? 0,
           timeSpentSec: takeTaskSeconds(task.id),
-        }).catch(() => {})
+        }).then(
+          () => setSaves((n) => ({ ...n, [task.id]: (n[task.id] ?? 0) + 1 })),
+          () => {},
+        )
       } catch (e) {
         setOutcomes((o) => ({ ...o, [task.id]: { results: [], taskError: e?.message || t('tasks.result.checkFailed') } }))
       } finally {
@@ -236,6 +240,9 @@ function Lab() {
               feedback={feedback[task.id]}
               onCheck={checkActivity}
               checking={checking}
+              lessonId={lesson.id}
+              taskId={task.id}
+              saved={saves[task.id] ?? 0}
               toolbar={
                 <TaskToolbar
                   fullscreen={fullscreen}
