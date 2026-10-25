@@ -1544,6 +1544,10 @@ Taken from the local demo after the task was done and **Check** pressed (`npm ru
 | Spreadsheet (`spreadsheet`) ![spreadsheet](docs/screenshots/task-spreadsheet.png) | Fill the blanks (`fillblanks`) ![fill the blanks](docs/screenshots/task-fillblanks.png) |
 | Password practice (`passwordmeter`) ![password meter](docs/screenshots/task-passwordmeter.png) | The same matching task in Arabic, right to left ![match, Arabic](docs/screenshots/task-match-ar.png) |
 
+#### Updating a local docker deployment
+
+`scripts/update-deploy.sh` pulls, rebuilds the image, recreates the containers, migrates, refreshes assets, imports lessons and reconnects the marker network. Add `--marker` (with `MARKER_SHARED_SECRET` exported) when `marker/` or the task checkers changed. It never runs `down -v`. Not exercised against a real docker host by the author; read it before first use.
+
 #### Deploying activities and the two courses
 
 ```bash
