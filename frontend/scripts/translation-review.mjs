@@ -75,15 +75,17 @@ lines.push('| --- | --- | --- |')
 for (const c of courses) for (const [f, v] of Object.entries(c.ar ?? {})) lines.push(`| \`${c.slug}\` | ${f} | ${esc(v)} |`)
 lines.push('')
 
-lines.push('## 4. Lesson titles')
+lines.push('## 4. Lesson and task text')
 lines.push('')
-lines.push('Source: `frontend/src/lessons/*.json` (`ar` object). Lesson stories and task text (instructions, hints) are **not translated yet** and are shown in English with an "English only" label.')
+lines.push('Source: `frontend/src/lessons/*.json` (`ar` objects of lessons and tasks: title, story, instruction, hints). Only the instructions and hints are translated, not the contents of an activity (its options, items, passages): those stay in English and a task without an Arabic instruction is shown with an "English only" label. The Python, HTML/CSS and SQL lessons have Arabic titles only.')
 lines.push('')
-lines.push('| Lesson | Arabic (needs review) |')
+lines.push('| Where | Arabic (needs review) |')
 lines.push('| --- | --- |')
+const arabic = (v) => (Array.isArray(v) ? v.join(' / ') : v)
 for (const f of readdirSync(join(root, 'frontend/src/lessons')).filter((x) => x.endsWith('.json')).sort()) {
   const l = read(`frontend/src/lessons/${f}`)
-  for (const [field, v] of Object.entries(l.ar ?? {})) lines.push(`| \`${l.id}\` (${field}) | ${esc(v)} |`)
+  for (const [field, v] of Object.entries(l.ar ?? {})) lines.push(`| \`${l.id}\` (${field}) | ${esc(arabic(v))} |`)
+  for (const task of l.tasks ?? []) for (const [field, v] of Object.entries(task.ar ?? {})) lines.push(`| \`${l.id}/${task.id}\` (${field}) | ${esc(arabic(v))} |`)
 }
 lines.push('')
 

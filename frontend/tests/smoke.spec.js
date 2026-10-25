@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const dir = join(import.meta.dirname, '..', 'src', 'lessons')
-const lessons = readdirSync(dir).sort().map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')))
+const lessons = readdirSync(dir).sort().map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8'))).filter((l) => l.runtime !== 'activity') // activities: tests/activities.spec.js
 const firstPerTrack = lessons.filter((l, i) => lessons.findIndex((x) => x.track === l.track) === i)
 
 // Plus the data-changing SQL lesson: it checks that Check replays earlier tasks.

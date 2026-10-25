@@ -1,0 +1,161 @@
+{
+  "id": "cb-02-typing-and-keyboard",
+  "track": "Computer Basics",
+  "course": "computer-basics",
+  "runtime": "activity",
+  "title": "Typing and the keyboard",
+  "grade": 4,
+  "story": "Good typing saves time. Sit up straight, keep your wrists relaxed and look at the screen, not at your hands. Typing is for practice here, so you can't paste text.",
+  "skills": [
+    "typing",
+    "keyboard",
+    "shortcuts"
+  ],
+  "tasks": [
+    {
+      "id": "home-row",
+      "type": "typing",
+      "instruction": "**Home row warm-up.** Rest your fingers on the middle row of letters: `a s d f` and `j k l ;`. Type the words below.",
+      "hints": [
+        "Don't hurry. Accuracy matters more than speed.",
+        "Press the space bar with your thumb."
+      ],
+      "spec": {
+        "passage": "dad has a salad; a lad asks a lass; ask dad all",
+        "minAccuracy": 85,
+        "language": "en"
+      },
+      "solution": {
+        "typed": "dad has a salad; a lad asks a lass; ask dad all",
+        "elapsedMs": 40000
+      },
+      "ar": {
+        "instruction": "**تمرين الصف الأوسط.** ضع أصابعك على الصف الأوسط من الأحرف: `a s d f` و `j k l ;`. اكتب الكلمات أدناه.",
+        "hints": [
+          "لا تستعجل. الدقة أهم من السرعة.",
+          "اضغط مفتاح المسافة بإبهامك."
+        ]
+      }
+    },
+    {
+      "id": "sentences",
+      "type": "typing",
+      "instruction": "**Simple sentences.** Type these sentences. Start each one with a capital letter and end it with a full stop.",
+      "hints": [
+        "Hold Shift with one hand and press the letter with the other for a capital.",
+        "Take a short break if your hands feel tired."
+      ],
+      "spec": {
+        "passage": "I like cricket. We play on Sunday. My sister helps me.",
+        "minAccuracy": 90,
+        "minWpm": 8,
+        "language": "en"
+      },
+      "solution": {
+        "typed": "I like cricket. We play on Sunday. My sister helps me.",
+        "elapsedMs": 30000
+      },
+      "ar": {
+        "instruction": "**جمل بسيطة.** اكتب هذه الجمل. ابدأ كل جملة بحرف كبير وأنهِها بنقطة.",
+        "hints": [
+          "اضغط Shift بيد واحدة والحرف باليد الأخرى للحصول على حرف كبير.",
+          "خذ استراحة قصيرة إذا تعبت يداك."
+        ]
+      }
+    },
+    {
+      "id": "paragraph",
+      "type": "typing",
+      "instruction": "**A short paragraph.** You are ready for a longer text. Type it carefully.",
+      "hints": [
+        "Read a few words ahead while you type.",
+        "If you make a mistake, use Backspace and carry on."
+      ],
+      "spec": {
+        "passage": "Our school holds a sports day every year. Children run races, jump, and play cricket. Parents clap and cheer from the benches. At the end, every team gets a cup of cold juice and a big smile.",
+        "minAccuracy": 92,
+        "minWpm": 10,
+        "language": "en"
+      },
+      "solution": {
+        "typed": "Our school holds a sports day every year. Children run races, jump, and play cricket. Parents clap and cheer from the benches. At the end, every team gets a cup of cold juice and a big smile.",
+        "elapsedMs": 60000
+      },
+      "ar": {
+        "instruction": "**فقرة قصيرة.** أنت مستعد لنص أطول. اكتبه بعناية.",
+        "hints": [
+          "اقرأ بضع كلمات إلى الأمام وأنت تكتب.",
+          "إذا أخطأت فاستخدم Backspace وتابع."
+        ]
+      }
+    },
+    {
+      "id": "copy-paste",
+      "type": "mcq",
+      "instruction": "Shortcuts are keys you press together to save time. Which keys **copy** something, and which keys **paste** it?",
+      "hints": [
+        "C is for Copy."
+      ],
+      "spec": {
+        "question": "Which pair is correct?",
+        "options": [
+          "Copy is Ctrl + C and paste is Ctrl + V",
+          "Copy is Ctrl + V and paste is Ctrl + C",
+          "Copy is Ctrl + P and paste is Ctrl + S",
+          "Copy is Ctrl + Z and paste is Ctrl + X"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "C is for Copy and V is for paste (it looks like the tip of a pasting brush). Hold Ctrl and tap the letter."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "الاختصارات مفاتيح تضغطها معاً لتوفير الوقت. ما المفاتيح التي **تنسخ** وما التي **تلصق**؟",
+        "hints": [
+          "حرف C لكلمة Copy."
+        ]
+      }
+    },
+    {
+      "id": "undo-save",
+      "type": "mcq",
+      "instruction": "You made a mistake! Which shortcut takes back your last step (**undo**)? And which shortcut **saves** your work? Choose the right pair.",
+      "hints": [
+        "S is for Save."
+      ],
+      "spec": {
+        "question": "Which pair is correct?",
+        "options": [
+          "Undo is Ctrl + Z and save is Ctrl + S",
+          "Undo is Ctrl + S and save is Ctrl + Z",
+          "Undo is Ctrl + U and save is Ctrl + A",
+          "Undo is Ctrl + B and save is Ctrl + D"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Z is the last letter, so it takes you back. S is for Save. Save your work often so you don't lose it."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "ارتكبت خطأً! أي اختصار يعيد آخر خطوة (**تراجع**)؟ وأي اختصار **يحفظ** عملك؟ اختر الزوج الصحيح.",
+        "hints": [
+          "حرف S لكلمة Save."
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "الكتابة ولوحة المفاتيح",
+    "story": "الكتابة الجيدة توفّر الوقت. اجلس معتدلاً وانظر إلى الشاشة لا إلى يديك. هذا للتدريب، لذلك لا يمكنك لصق النص."
+  }
+}

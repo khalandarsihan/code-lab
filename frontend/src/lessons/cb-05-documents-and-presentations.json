@@ -1,0 +1,203 @@
+{
+  "id": "cb-05-documents-and-presentations",
+  "track": "Computer Basics",
+  "course": "computer-basics",
+  "runtime": "activity",
+  "title": "Documents and presentations",
+  "grade": 5,
+  "story": "We write reports and make slides for school. Programs for this have a row of buttons at the top, called a toolbar. Here the toolbar is shown in words, so imagine it as you read.\n\nToolbar: [ **B** ] [ *I* ] [ U ] [ Save ] [ Undo ] [ Print ]",
+  "skills": [
+    "documents",
+    "presentations",
+    "toolbar"
+  ],
+  "tasks": [
+    {
+      "id": "toolbar-gaps",
+      "type": "fillblanks",
+      "instruction": "Each button has a job. Complete the sentences with the right button name.",
+      "hints": [
+        "B is for Bold.",
+        "A leaning letter looks like *this*."
+      ],
+      "spec": {
+        "prompt": "Choose a button for each gap.",
+        "text": "The {blank:a} button (a big B) makes words thick and dark. The {blank:b} button (a slanted I) makes words lean over. The {blank:c} button keeps your work. The {blank:d} button takes back your last step.",
+        "blanks": {
+          "a": {
+            "answers": [
+              "Bold"
+            ],
+            "options": [
+              "Bold",
+              "Italic",
+              "Underline",
+              "Print"
+            ]
+          },
+          "b": {
+            "answers": [
+              "Italic"
+            ],
+            "options": [
+              "Italic",
+              "Bold",
+              "Save",
+              "Undo"
+            ]
+          },
+          "c": {
+            "answers": [
+              "Save"
+            ],
+            "options": [
+              "Save",
+              "Undo",
+              "Print",
+              "Italic"
+            ]
+          },
+          "d": {
+            "answers": [
+              "Undo"
+            ],
+            "options": [
+              "Undo",
+              "Save",
+              "Bold",
+              "Underline"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "a": "Bold",
+          "b": "Italic",
+          "c": "Save",
+          "d": "Undo"
+        }
+      },
+      "ar": {
+        "instruction": "لكل زر وظيفة. أكمل الجمل باسم الزر المناسب.",
+        "hints": [
+          "حرف B لكلمة Bold.",
+          "الحرف المائل يبدو هكذا."
+        ]
+      }
+    },
+    {
+      "id": "underline-print",
+      "type": "mcq",
+      "instruction": "You want to put a line under the title of your report. Which button do you press?",
+      "hints": [
+        "U is for Underline."
+      ],
+      "spec": {
+        "question": "Which button puts a line under your words?",
+        "options": [
+          "The U button (Underline)",
+          "The B button (Bold)",
+          "The Print button",
+          "The Undo button"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "U is for Underline. Bold makes words thick, Print puts the page on paper and Undo takes back a step."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "تريد وضع خط تحت عنوان تقريرك. أي زر تضغط؟",
+        "hints": [
+          "حرف U لكلمة Underline."
+        ]
+      }
+    },
+    {
+      "id": "font-size",
+      "type": "mcq",
+      "instruction": "Another button changes the **size** of the letters. You are making a poster. How do you make the title bigger than the other words?",
+      "hints": [
+        "Select the words first, then change them."
+      ],
+      "spec": {
+        "question": "What do you do to make the title bigger?",
+        "options": [
+          "Select the title and make the font size number bigger",
+          "Press Save",
+          "Press Print",
+          "Press Undo"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "First select the words. Then make the font size number bigger. Save, Print and Undo don't change how words look."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "هناك زر آخر يغيّر **حجم** الحروف. تصنع ملصقاً. كيف تجعل العنوان أكبر من باقي الكلمات؟",
+        "hints": [
+          "حدّد الكلمات أولاً ثم غيّرها."
+        ]
+      }
+    },
+    {
+      "id": "presentation-steps",
+      "type": "sort",
+      "instruction": "A good presentation has steps. Put the steps of making and giving a presentation in the right order.",
+      "hints": [
+        "Planning comes first, presenting comes last.",
+        "You check before you practise."
+      ],
+      "spec": {
+        "prompt": "Use the up and down buttons to put the steps in order.",
+        "items": [
+          "Plan what you want to say",
+          "Make a title slide",
+          "Add words and pictures to the slides",
+          "Check your spelling",
+          "Practise saying it aloud",
+          "Present to the class"
+        ],
+        "order": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "solution": {
+        "order": [
+          "Plan what you want to say",
+          "Make a title slide",
+          "Add words and pictures to the slides",
+          "Check your spelling",
+          "Practise saying it aloud",
+          "Present to the class"
+        ]
+      },
+      "ar": {
+        "instruction": "للعرض التقديمي الجيد خطوات. رتّب خطوات إعداد العرض وتقديمه ترتيباً صحيحاً.",
+        "hints": [
+          "التخطيط أولاً والتقديم أخيراً.",
+          "تراجع الكتابة قبل أن تتدرّب."
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "المستندات والعروض التقديمية",
+    "story": "نكتب التقارير ونصنع الشرائح للمدرسة. تحتوي البرامج على صف من الأزرار في الأعلى يسمى شريط الأدوات. نعرضه هنا بالكلمات، فتخيّله وأنت تقرأ.\n\nشريط الأدوات: [ **B** ] [ *I* ] [ U ] [ حفظ ] [ تراجع ] [ طباعة ]"
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "id": "cb-03-files-and-folders",
+  "track": "Computer Basics",
+  "course": "computer-basics",
+  "runtime": "activity",
+  "title": "Files and folders",
+  "grade": 4,
+  "story": "Your computer keeps files in folders, just like papers in a school bag. This is a pretend computer, so you can't break anything.",
+  "skills": [
+    "files",
+    "folders",
+    "recycle bin"
+  ],
+  "tasks": [
+    {
+      "id": "new-folder",
+      "type": "fileexplorer",
+      "instruction": "Make a new folder called **Homework**. Then change its name to **School Work**.",
+      "hints": [
+        "Press New folder and type the name.",
+        "Choose the folder, then press Rename."
+      ],
+      "spec": {
+        "prompt": "Use New folder, then Rename.",
+        "initial": [
+          {
+            "name": "Music",
+            "type": "folder",
+            "children": []
+          },
+          {
+            "name": "Photos",
+            "type": "folder",
+            "children": []
+          }
+        ],
+        "goals": [
+          {
+            "label": "There is a folder called School Work",
+            "type": "exists",
+            "path": "School Work",
+            "kind": "folder"
+          },
+          {
+            "label": "There is no folder called Homework any more",
+            "type": "notExists",
+            "path": "Homework"
+          }
+        ]
+      },
+      "solution": {
+        "actions": [
+          {
+            "op": "create",
+            "in": "",
+            "name": "Homework"
+          },
+          {
+            "op": "rename",
+            "path": "Homework",
+            "name": "School Work"
+          }
+        ]
+      },
+      "ar": {
+        "instruction": "أنشئ مجلداً جديداً باسم **Homework**، ثم غيّر اسمه إلى **School Work**.",
+        "hints": [
+          "اضغط مجلد جديد واكتب الاسم.",
+          "اختر المجلد ثم اضغط إعادة تسمية."
+        ]
+      }
+    },
+    {
+      "id": "tidy-up",
+      "type": "fileexplorer",
+      "instruction": "The files are all in a mess! Move each file into the right folder: the pictures go in **Photos**, the song goes in **Music** and the maths file goes in **Homework**.",
+      "hints": [
+        "The letters after the dot show what kind of file it is.",
+        ".jpg is a picture and .mp3 is a song."
+      ],
+      "spec": {
+        "prompt": "Select a file, press Cut, select a folder and press Paste. Or drag the file onto the folder.",
+        "initial": [
+          {
+            "name": "Photos",
+            "type": "folder",
+            "children": []
+          },
+          {
+            "name": "Music",
+            "type": "folder",
+            "children": []
+          },
+          {
+            "name": "Homework",
+            "type": "folder",
+            "children": []
+          },
+          {
+            "name": "diwali.jpg",
+            "type": "file"
+          },
+          {
+            "name": "cricket.jpg",
+            "type": "file"
+          },
+          {
+            "name": "song.mp3",
+            "type": "file"
+          },
+          {
+            "name": "maths.docx",
+            "type": "file"
+          }
+        ],
+        "goals": [
+          {
+            "label": "diwali.jpg is in Photos",
+            "type": "moved",
+            "from": "diwali.jpg",
+            "to": "Photos"
+          },
+          {
+            "label": "cricket.jpg is in Photos",
+            "type": "moved",
+            "from": "cricket.jpg",
+            "to": "Photos"
+          },
+          {
+            "label": "song.mp3 is in Music",
+            "type": "moved",
+            "from": "song.mp3",
+            "to": "Music"
+          },
+          {
+            "label": "maths.docx is in Homework",
+            "type": "moved",
+            "from": "maths.docx",
+            "to": "Homework"
+          }
+        ]
+      },
+      "solution": {
+        "actions": [
+          {
+            "op": "move",
+            "path": "diwali.jpg",
+            "to": "Photos"
+          },
+          {
+            "op": "move",
+            "path": "cricket.jpg",
+            "to": "Photos"
+          },
+          {
+            "op": "move",
+            "path": "song.mp3",
+            "to": "Music"
+          },
+          {
+            "op": "move",
+            "path": "maths.docx",
+            "to": "Homework"
+          }
+        ]
+      },
+      "ar": {
+        "instruction": "الملفات كلها مبعثرة! انقل كل ملف إلى المجلد المناسب: الصور إلى **Photos**، والأغنية إلى **Music**، وملف الرياضيات إلى **Homework**.",
+        "hints": [
+          "الحروف بعد النقطة تدل على نوع الملف.",
+          "الامتداد jpg لصورة، و mp3 لأغنية."
+        ]
+      }
+    },
+    {
+      "id": "delete-restore",
+      "type": "fileexplorer",
+      "instruction": "Delete **old-notes.txt** and **blurry.jpg**. Oh no, you still need **blurry.jpg**! Bring it back from the recycle bin.",
+      "hints": [
+        "Select a file and press Delete.",
+        "In the recycle bin, press Restore next to the file."
+      ],
+      "spec": {
+        "prompt": "Deleted files go to the recycle bin first, so you can get them back.",
+        "initial": [
+          {
+            "name": "old-notes.txt",
+            "type": "file"
+          },
+          {
+            "name": "blurry.jpg",
+            "type": "file"
+          },
+          {
+            "name": "story.txt",
+            "type": "file"
+          }
+        ],
+        "goals": [
+          {
+            "label": "old-notes.txt is in the recycle bin",
+            "type": "inBin",
+            "path": "old-notes.txt"
+          },
+          {
+            "label": "blurry.jpg was deleted and is back",
+            "type": "restored",
+            "path": "blurry.jpg"
+          },
+          {
+            "label": "story.txt was not touched",
+            "type": "exists",
+            "path": "story.txt",
+            "kind": "file"
+          }
+        ]
+      },
+      "solution": {
+        "actions": [
+          {
+            "op": "delete",
+            "path": "old-notes.txt"
+          },
+          {
+            "op": "delete",
+            "path": "blurry.jpg"
+          },
+          {
+            "op": "restore",
+            "path": "blurry.jpg"
+          }
+        ]
+      },
+      "ar": {
+        "instruction": "احذف **old-notes.txt** و **blurry.jpg**. يا للأسف، ما زلت بحاجة إلى **blurry.jpg**! أعده من سلة المحذوفات.",
+        "hints": [
+          "اختر الملف واضغط حذف.",
+          "في سلة المحذوفات اضغط استعادة بجانب الملف."
+        ]
+      }
+    },
+    {
+      "id": "file-types",
+      "type": "mcq",
+      "instruction": "The last letters of a file's name tell you what kind of file it is. Which of these are **picture** files?",
+      "hints": [
+        "Two of them are pictures."
+      ],
+      "spec": {
+        "question": "Which of these are picture files? (Choose all that apply.)",
+        "options": [
+          "flag.png",
+          "song.mp3",
+          "holiday.jpg",
+          "notes.txt"
+        ],
+        "correct": [
+          0,
+          2
+        ],
+        "explanation": ".png and .jpg are picture files. .mp3 is a song and .txt is plain text."
+      },
+      "solution": {
+        "selected": [
+          0,
+          2
+        ]
+      },
+      "ar": {
+        "instruction": "الحروف الأخيرة من اسم الملف تدل على نوعه. أيٌّ من هذه ملفات **صور**؟",
+        "hints": [
+          "اثنان منها صور."
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "الملفات والمجلدات",
+    "story": "يحفظ حاسوبك الملفات في مجلدات، مثل أوراق في حقيبة المدرسة. هذا حاسوب تمثيلي فلا يمكنك أن تُتلف شيئاً."
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "id": "cb-01-parts-of-a-computer",
+  "track": "Computer Basics",
+  "course": "computer-basics",
+  "runtime": "activity",
+  "title": "Parts of a computer",
+  "grade": 4,
+  "story": "A computer is a team. Each part has its own job. Let's meet the team!",
+  "skills": [
+    "input",
+    "output",
+    "storage",
+    "cpu"
+  ],
+  "tasks": [
+    {
+      "id": "devices",
+      "type": "match",
+      "instruction": "Every part of a computer has a job. **Match each part to its job.**",
+      "hints": [
+        "Think about what you do with each part at school.",
+        "The monitor is the part you look at."
+      ],
+      "spec": {
+        "prompt": "Choose a part, then choose its job.",
+        "pairs": [
+          {
+            "left": "Keyboard",
+            "right": "Type letters and numbers"
+          },
+          {
+            "left": "Mouse",
+            "right": "Point and click"
+          },
+          {
+            "left": "Monitor",
+            "right": "Show pictures and words"
+          },
+          {
+            "left": "Printer",
+            "right": "Put words on paper"
+          },
+          {
+            "left": "Speaker",
+            "right": "Play sound"
+          }
+        ],
+        "distractors": [
+          "Cook food"
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Type letters and numbers",
+          "1": "Point and click",
+          "2": "Show pictures and words",
+          "3": "Put words on paper",
+          "4": "Play sound"
+        }
+      },
+      "ar": {
+        "instruction": "لكل جزء في الحاسوب وظيفة. **طابق كل جزء بوظيفته.**",
+        "hints": [
+          "فكّر في ما تفعله بكل جزء في المدرسة.",
+          "الشاشة هي الجزء الذي تنظر إليه."
+        ]
+      }
+    },
+    {
+      "id": "input-output-storage",
+      "type": "sort",
+      "instruction": "Some parts send things **in**, some show things **out**, and some **keep** things safe. Put each part in the right box.",
+      "hints": [
+        "Input = you give the computer something.",
+        "Output = the computer gives you something.",
+        "Storage = it keeps your files for later."
+      ],
+      "spec": {
+        "prompt": "Choose a part, then press the box it belongs in.",
+        "buckets": {
+          "Input": [
+            "Mouse",
+            "Microphone",
+            "Scanner"
+          ],
+          "Output": [
+            "Monitor",
+            "Speaker",
+            "Printer"
+          ],
+          "Storage": [
+            "Pen drive",
+            "Hard disk"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "Mouse": "Input",
+          "Microphone": "Input",
+          "Scanner": "Input",
+          "Monitor": "Output",
+          "Speaker": "Output",
+          "Printer": "Output",
+          "Pen drive": "Storage",
+          "Hard disk": "Storage"
+        }
+      },
+      "ar": {
+        "instruction": "بعض الأجزاء **تُدخل** المعلومات، وبعضها **يُخرجها**، وبعضها **يحفظها**. ضع كل جزء في الصندوق المناسب.",
+        "hints": [
+          "الإدخال: أنت تعطي الحاسوب شيئاً.",
+          "الإخراج: الحاسوب يعطيك شيئاً.",
+          "التخزين: يحفظ ملفاتك لوقت لاحق."
+        ]
+      }
+    },
+    {
+      "id": "cpu",
+      "type": "mcq",
+      "instruction": "The **CPU** is a small chip inside the computer. What does it do?",
+      "hints": [
+        "Think of the brain in your head."
+      ],
+      "spec": {
+        "question": "What does the CPU do?",
+        "options": [
+          "It follows instructions and does the calculating",
+          "It shows pictures on the screen",
+          "It keeps your photos when the power is off",
+          "It plays music"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "The CPU is the computer's brain. It follows instructions and does the calculating. The screen shows pictures, and the hard disk keeps your photos."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "الـ **CPU** رقاقة صغيرة داخل الحاسوب. ماذا تفعل؟",
+        "hints": [
+          "فكّر في الدماغ داخل رأسك."
+        ]
+      }
+    },
+    {
+      "id": "memory-and-storage",
+      "type": "fillblanks",
+      "instruction": "Fill the gaps. Choose the right word for each gap.",
+      "hints": [
+        "Look back at the earlier tasks."
+      ],
+      "spec": {
+        "prompt": "Choose a word for each gap.",
+        "text": "The {blank:a} is the computer's brain. The {blank:b} keeps your files even when the computer is switched off. The {blank:c} is the part you look at.",
+        "blanks": {
+          "a": {
+            "answers": [
+              "CPU"
+            ],
+            "options": [
+              "CPU",
+              "Speaker",
+              "Mouse",
+              "Hard disk"
+            ]
+          },
+          "b": {
+            "answers": [
+              "Hard disk"
+            ],
+            "options": [
+              "Hard disk",
+              "Keyboard",
+              "CPU",
+              "Printer"
+            ]
+          },
+          "c": {
+            "answers": [
+              "Monitor"
+            ],
+            "options": [
+              "Monitor",
+              "Microphone",
+              "Mouse",
+              "Pen drive"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "a": "CPU",
+          "b": "Hard disk",
+          "c": "Monitor"
+        }
+      },
+      "ar": {
+        "instruction": "أكمل الفراغات. اختر الكلمة الصحيحة لكل فراغ.",
+        "hints": [
+          "عُد إلى المهام السابقة."
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "أجزاء الحاسوب",
+    "story": "الحاسوب فريق، ولكل جزء فيه وظيفة. هيا نتعرّف على الفريق!"
+  }
+}

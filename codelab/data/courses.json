@@ -52,5 +52,23 @@
       "title": "أساسيات SQL",
       "description": "اطرح أسئلة على قواعد بيانات حقيقية للمدرسة والكريكيت: SELECT وWHERE والربط والتجميع وتعديل البيانات."
     }
+  },
+  {
+    "slug": "computer-basics",
+    "title": "Computer Basics and Digital Literacy",
+    "description": "Meet the parts of a computer, type with confidence, tidy files and folders, search the web wisely, make documents and slides, and use a spreadsheet. Short activities with friendly examples from school, family and cricket.",
+    "grade_band": "Grades 4-6",
+    "category": "Computer Basics",
+    "icon": "cpu",
+    "accent_color": "green",
+    "estimated_hours": 4,
+    "sequence": 4,
+    "tracks": [
+      "computer-basics"
+    ],
+    "ar": {
+      "title": "أساسيات الحاسوب والثقافة الرقمية",
+      "description": "تعرّف على أجزاء الحاسوب، واكتب بثقة، ورتّب الملفات والمجلدات، وابحث في الويب بحكمة، واصنع مستندات وشرائح، واستخدم جدول بيانات. أنشطة قصيرة بأمثلة ودّية من المدرسة والأسرة والكريكيت."
+    }
   }
 ]

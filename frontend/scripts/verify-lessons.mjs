@@ -109,7 +109,7 @@ for (const { file, data: l } of lessons) {
 // ---- courses ---------------------------------------------------------------
 const ICONS = ['code', 'terminal', 'globe', 'database', 'git-branch', 'server', 'box', 'cpu', 'book-open', 'rocket', 'puzzle', 'layout', 'palette', 'braces']
 const COLORS = ['blue', 'indigo', 'purple', 'pink', 'orange', 'amber', 'green', 'teal']
-const CATEGORIES = ['Python', 'Web', 'Databases', 'Linux', 'Git', 'Docker', 'Other']
+const CATEGORIES = ['Python', 'Web', 'Databases', 'Linux', 'Git', 'Docker', 'Computer Basics', 'Cyber Safety', 'Other']
 const usedCourses = new Set(lessons.map(({ data: l }) => l.course ?? courses.find((c) => c.tracks?.includes(trackSlug(l.track ?? '')))?.slug))
 for (const c of courses) {
   checkTranslation(`course ${c.slug}`, c, ['title', 'description'])

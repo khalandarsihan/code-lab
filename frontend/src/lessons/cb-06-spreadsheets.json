@@ -1,0 +1,290 @@
+{
+  "id": "cb-06-spreadsheets",
+  "track": "Computer Basics",
+  "course": "computer-basics",
+  "runtime": "activity",
+  "title": "Spreadsheets",
+  "grade": 6,
+  "story": "A spreadsheet is a grid of boxes called cells. Each cell has a name, like **B3** (column B, row 3). A spreadsheet can add, average and draw charts for you. A formula always starts with **=**.",
+  "skills": [
+    "spreadsheet",
+    "formulas",
+    "charts"
+  ],
+  "tasks": [
+    {
+      "id": "total-runs",
+      "type": "spreadsheet",
+      "instruction": "Five friends scored runs in a cricket game. Type their runs in column **B**: 12, 8, 15, 9 and 6 (in that order, from B2 down to B6). Then, in cell **B7**, use a formula with **SUM** to find the total.",
+      "hints": [
+        "Click B2, type 12 and press Enter. The next cell is ready.",
+        "Type =SUM(B2:B6) in B7. It adds every cell from B2 to B6."
+      ],
+      "spec": {
+        "prompt": "Click a cell and type. Press Enter to save.",
+        "rows": 7,
+        "cols": 2,
+        "cells": {
+          "A1": "Friend",
+          "B1": "Runs",
+          "A2": "Asha",
+          "A3": "Ravi",
+          "A4": "Meena",
+          "A5": "Joel",
+          "A6": "Sara",
+          "A7": "Total"
+        },
+        "goals": [
+          {
+            "label": "B2 shows 12",
+            "type": "value",
+            "cell": "B2",
+            "equals": 12
+          },
+          {
+            "label": "B3 shows 8",
+            "type": "value",
+            "cell": "B3",
+            "equals": 8
+          },
+          {
+            "label": "B4 shows 15",
+            "type": "value",
+            "cell": "B4",
+            "equals": 15
+          },
+          {
+            "label": "B5 shows 9",
+            "type": "value",
+            "cell": "B5",
+            "equals": 9
+          },
+          {
+            "label": "B6 shows 6",
+            "type": "value",
+            "cell": "B6",
+            "equals": 6
+          },
+          {
+            "label": "B7 shows the total",
+            "type": "value",
+            "cell": "B7",
+            "equals": 50
+          },
+          {
+            "label": "B7 uses SUM on B2 to B6",
+            "type": "formula",
+            "cell": "B7",
+            "functions": [
+              "SUM"
+            ],
+            "references": [
+              "B2:B6"
+            ]
+          }
+        ],
+        "locked": [
+          "A1",
+          "B1",
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6",
+          "A7"
+        ]
+      },
+      "solution": {
+        "cells": {
+          "B2": "12",
+          "B3": "8",
+          "B4": "15",
+          "B5": "9",
+          "B6": "6",
+          "B7": "=SUM(B2:B6)"
+        }
+      },
+      "ar": {
+        "instruction": "سجّل خمسة أصدقاء أهدافاً في مباراة كريكت. اكتب ما سجّلوه في العمود **B**: 12 و 8 و 15 و 9 و 6 (بهذا الترتيب من B2 إلى B6). ثم في الخلية **B7** استخدم معادلة فيها **SUM** لإيجاد المجموع.",
+        "hints": [
+          "اضغط B2 واكتب 12 ثم Enter.",
+          "اكتب =SUM(B2:B6) في B7. تجمع كل الخلايا من B2 إلى B6."
+        ]
+      }
+    },
+    {
+      "id": "average-marks",
+      "type": "spreadsheet",
+      "instruction": "These are the marks of one student in five subjects. In cell **B7**, use **AVERAGE** to find the average mark.",
+      "hints": [
+        "The average is the total divided by how many marks there are. AVERAGE does it for you.",
+        "Type =AVERAGE(B2:B6)."
+      ],
+      "spec": {
+        "prompt": "The marks are locked. Only B7 is for you.",
+        "rows": 7,
+        "cols": 2,
+        "cells": {
+          "A1": "Subject",
+          "B1": "Marks",
+          "A2": "Maths",
+          "B2": "40",
+          "A3": "Science",
+          "B3": "35",
+          "A4": "English",
+          "B4": "45",
+          "A5": "Social",
+          "B5": "30",
+          "A6": "Art",
+          "B6": "50",
+          "A7": "Average"
+        },
+        "goals": [
+          {
+            "label": "B7 shows the average",
+            "type": "value",
+            "cell": "B7",
+            "equals": 40
+          },
+          {
+            "label": "B7 uses AVERAGE on B2 to B6",
+            "type": "formula",
+            "cell": "B7",
+            "functions": [
+              "AVERAGE"
+            ],
+            "references": [
+              "B2:B6"
+            ]
+          }
+        ],
+        "locked": [
+          "A1",
+          "B1",
+          "A2",
+          "B2",
+          "A3",
+          "B3",
+          "A4",
+          "B4",
+          "A5",
+          "B5",
+          "A6",
+          "B6",
+          "A7"
+        ]
+      },
+      "solution": {
+        "cells": {
+          "B7": "=AVERAGE(B2:B6)"
+        }
+      },
+      "ar": {
+        "instruction": "هذه علامات طالب في خمس مواد. في الخلية **B7** استخدم **AVERAGE** لإيجاد متوسط العلامات.",
+        "hints": [
+          "المتوسط هو المجموع مقسوماً على عدد العلامات. تقوم AVERAGE بذلك عنك.",
+          "اكتب =AVERAGE(B2:B6)."
+        ]
+      }
+    },
+    {
+      "id": "runs-chart",
+      "type": "spreadsheet",
+      "instruction": "A chart makes numbers easy to see. Here are the runs a team scored in five matches. Make a **bar chart** of the runs in column B (from B2 to B6).",
+      "hints": [
+        "Type B2:B6 in the chart box.",
+        "Then press Show chart."
+      ],
+      "spec": {
+        "prompt": "Type the range, or select cells with Shift and the arrow keys, then press Show chart.",
+        "rows": 6,
+        "cols": 2,
+        "cells": {
+          "A1": "Match",
+          "B1": "Runs",
+          "A2": "Match 1",
+          "B2": "34",
+          "A3": "Match 2",
+          "B3": "56",
+          "A4": "Match 3",
+          "B4": "21",
+          "A5": "Match 4",
+          "B5": "78",
+          "A6": "Match 5",
+          "B6": "45"
+        },
+        "goals": [
+          {
+            "label": "The chart shows B2 to B6",
+            "type": "chart",
+            "range": "B2:B6"
+          }
+        ],
+        "locked": [
+          "A1",
+          "B1",
+          "A2",
+          "B2",
+          "A3",
+          "B3",
+          "A4",
+          "B4",
+          "A5",
+          "B5",
+          "A6",
+          "B6"
+        ],
+        "chart": true
+      },
+      "solution": {
+        "cells": {},
+        "chart": {
+          "range": "B2:B6"
+        }
+      },
+      "ar": {
+        "instruction": "يجعل المخطط الأرقام سهلة الفهم. هذه الأهداف التي سجّلها فريق في خمس مباريات. اصنع **مخطط أعمدة** للأهداف في العمود B (من B2 إلى B6).",
+        "hints": [
+          "اكتب B2:B6 في صندوق المخطط.",
+          "ثم اضغط اعرض المخطط."
+        ]
+      }
+    },
+    {
+      "id": "sum-formula",
+      "type": "mcq",
+      "instruction": "Which formula adds up the numbers in the cells B2, B3, B4, B5 and B6?",
+      "hints": [
+        "B2:B6 means every cell from B2 down to B6."
+      ],
+      "spec": {
+        "question": "Which formula adds up the cells from B2 down to B6?",
+        "options": [
+          "=SUM(B2:B6)",
+          "=B2+B6",
+          "SUM B2 to B6",
+          "=ADD(B2-B6)"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "=SUM(B2:B6) adds every cell from B2 down to B6. =B2+B6 only adds two cells. A formula must start with =."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "أي معادلة تجمع الأرقام في الخلايا B2 و B3 و B4 و B5 و B6؟",
+        "hints": [
+          "B2:B6 تعني كل الخلايا من B2 إلى B6."
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "جداول البيانات",
+    "story": "جدول البيانات شبكة من الصناديق تسمى خلايا. لكل خلية اسم مثل **B3** (العمود B والصف 3). يستطيع الجدول الجمع وحساب المتوسط ورسم المخططات. وتبدأ المعادلة دائماً بعلامة **=**."
+  }
+}

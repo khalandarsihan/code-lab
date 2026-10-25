@@ -921,7 +921,7 @@ Source: `frontend/src/i18n/locales/ar.json` (English original in `en.json`). Plu
 | `tasks.files.binEmpty` | سلة المحذوفات فارغة. |
 | `tasks.files.ok` | حسناً |
 | `tasks.files.cancel` | إلغاء |
-| `tasks.files.keys` | لوحة المفاتيح: الأسهم للتنقل، السهمان الأيمن والأيسر لفتح المجلدات وإغلاقها، F2 لإعادة التسمية، Delete للحذف، Ctrl+X للقص، Ctrl+V للصق. يمكنك أيضاً السحب والإفلات. |
+| `tasks.files.keys` | اختر مجلداً (أو ملفاتي للمستوى الأعلى) لتحدد مكان المجلد الجديد. لوحة المفاتيح: الأسهم للتنقل، السهمان الأيمن والأيسر لفتح المجلدات وإغلاقها، F2 لإعادة التسمية، Delete للحذف، Ctrl+X للقص، Ctrl+V للصق. يمكنك أيضاً السحب والإفلات. |
 | `tasks.files.newFolderIn` | اسم المجلد الجديد داخل {{folder}} |
 | `tasks.files.renameLabel` | الاسم الجديد لـ {{name}} |
 | `tasks.files.folderWord` | مجلد |
@@ -1111,13 +1111,77 @@ Source: `codelab/data/courses.json` (`ar` object).
 | `html-css-basics` | description | ابنِ صفحة ويب خاصة بك ونسّقها: عناوين وألوان وخطوط وصور وروابط وصناديق. |
 | `sql-fundamentals` | title | أساسيات SQL |
 | `sql-fundamentals` | description | اطرح أسئلة على قواعد بيانات حقيقية للمدرسة والكريكيت: SELECT وWHERE والربط والتجميع وتعديل البيانات. |
+| `computer-basics` | title | أساسيات الحاسوب والثقافة الرقمية |
+| `computer-basics` | description | تعرّف على أجزاء الحاسوب، واكتب بثقة، ورتّب الملفات والمجلدات، وابحث في الويب بحكمة، واصنع مستندات وشرائح، واستخدم جدول بيانات. أنشطة قصيرة بأمثلة ودّية من المدرسة والأسرة والكريكيت. |
 
-## 4. Lesson titles
+## 4. Lesson and task text
 
-Source: `frontend/src/lessons/*.json` (`ar` object). Lesson stories and task text (instructions, hints) are **not translated yet** and are shown in English with an "English only" label.
+Source: `frontend/src/lessons/*.json` (`ar` objects of lessons and tasks: title, story, instruction, hints). Only the instructions and hints are translated, not the contents of an activity (its options, items, passages): those stay in English and a task without an Arabic instruction is shown with an "English only" label. The Python, HTML/CSS and SQL lessons have Arabic titles only.
 
-| Lesson | Arabic (needs review) |
+| Where | Arabic (needs review) |
 | --- | --- |
+| `cb-01-parts-of-a-computer` (title) | أجزاء الحاسوب |
+| `cb-01-parts-of-a-computer` (story) | الحاسوب فريق، ولكل جزء فيه وظيفة. هيا نتعرّف على الفريق! |
+| `cb-01-parts-of-a-computer/devices` (instruction) | لكل جزء في الحاسوب وظيفة. **طابق كل جزء بوظيفته.** |
+| `cb-01-parts-of-a-computer/devices` (hints) | فكّر في ما تفعله بكل جزء في المدرسة. / الشاشة هي الجزء الذي تنظر إليه. |
+| `cb-01-parts-of-a-computer/input-output-storage` (instruction) | بعض الأجزاء **تُدخل** المعلومات، وبعضها **يُخرجها**، وبعضها **يحفظها**. ضع كل جزء في الصندوق المناسب. |
+| `cb-01-parts-of-a-computer/input-output-storage` (hints) | الإدخال: أنت تعطي الحاسوب شيئاً. / الإخراج: الحاسوب يعطيك شيئاً. / التخزين: يحفظ ملفاتك لوقت لاحق. |
+| `cb-01-parts-of-a-computer/cpu` (instruction) | الـ **CPU** رقاقة صغيرة داخل الحاسوب. ماذا تفعل؟ |
+| `cb-01-parts-of-a-computer/cpu` (hints) | فكّر في الدماغ داخل رأسك. |
+| `cb-01-parts-of-a-computer/memory-and-storage` (instruction) | أكمل الفراغات. اختر الكلمة الصحيحة لكل فراغ. |
+| `cb-01-parts-of-a-computer/memory-and-storage` (hints) | عُد إلى المهام السابقة. |
+| `cb-02-typing-and-keyboard` (title) | الكتابة ولوحة المفاتيح |
+| `cb-02-typing-and-keyboard` (story) | الكتابة الجيدة توفّر الوقت. اجلس معتدلاً وانظر إلى الشاشة لا إلى يديك. هذا للتدريب، لذلك لا يمكنك لصق النص. |
+| `cb-02-typing-and-keyboard/home-row` (instruction) | **تمرين الصف الأوسط.** ضع أصابعك على الصف الأوسط من الأحرف: `a s d f` و `j k l ;`. اكتب الكلمات أدناه. |
+| `cb-02-typing-and-keyboard/home-row` (hints) | لا تستعجل. الدقة أهم من السرعة. / اضغط مفتاح المسافة بإبهامك. |
+| `cb-02-typing-and-keyboard/sentences` (instruction) | **جمل بسيطة.** اكتب هذه الجمل. ابدأ كل جملة بحرف كبير وأنهِها بنقطة. |
+| `cb-02-typing-and-keyboard/sentences` (hints) | اضغط Shift بيد واحدة والحرف باليد الأخرى للحصول على حرف كبير. / خذ استراحة قصيرة إذا تعبت يداك. |
+| `cb-02-typing-and-keyboard/paragraph` (instruction) | **فقرة قصيرة.** أنت مستعد لنص أطول. اكتبه بعناية. |
+| `cb-02-typing-and-keyboard/paragraph` (hints) | اقرأ بضع كلمات إلى الأمام وأنت تكتب. / إذا أخطأت فاستخدم Backspace وتابع. |
+| `cb-02-typing-and-keyboard/copy-paste` (instruction) | الاختصارات مفاتيح تضغطها معاً لتوفير الوقت. ما المفاتيح التي **تنسخ** وما التي **تلصق**؟ |
+| `cb-02-typing-and-keyboard/copy-paste` (hints) | حرف C لكلمة Copy. |
+| `cb-02-typing-and-keyboard/undo-save` (instruction) | ارتكبت خطأً! أي اختصار يعيد آخر خطوة (**تراجع**)؟ وأي اختصار **يحفظ** عملك؟ اختر الزوج الصحيح. |
+| `cb-02-typing-and-keyboard/undo-save` (hints) | حرف S لكلمة Save. |
+| `cb-03-files-and-folders` (title) | الملفات والمجلدات |
+| `cb-03-files-and-folders` (story) | يحفظ حاسوبك الملفات في مجلدات، مثل أوراق في حقيبة المدرسة. هذا حاسوب تمثيلي فلا يمكنك أن تُتلف شيئاً. |
+| `cb-03-files-and-folders/new-folder` (instruction) | أنشئ مجلداً جديداً باسم **Homework**، ثم غيّر اسمه إلى **School Work**. |
+| `cb-03-files-and-folders/new-folder` (hints) | اضغط مجلد جديد واكتب الاسم. / اختر المجلد ثم اضغط إعادة تسمية. |
+| `cb-03-files-and-folders/tidy-up` (instruction) | الملفات كلها مبعثرة! انقل كل ملف إلى المجلد المناسب: الصور إلى **Photos**، والأغنية إلى **Music**، وملف الرياضيات إلى **Homework**. |
+| `cb-03-files-and-folders/tidy-up` (hints) | الحروف بعد النقطة تدل على نوع الملف. / الامتداد jpg لصورة، و mp3 لأغنية. |
+| `cb-03-files-and-folders/delete-restore` (instruction) | احذف **old-notes.txt** و **blurry.jpg**. يا للأسف، ما زلت بحاجة إلى **blurry.jpg**! أعده من سلة المحذوفات. |
+| `cb-03-files-and-folders/delete-restore` (hints) | اختر الملف واضغط حذف. / في سلة المحذوفات اضغط استعادة بجانب الملف. |
+| `cb-03-files-and-folders/file-types` (instruction) | الحروف الأخيرة من اسم الملف تدل على نوعه. أيٌّ من هذه ملفات **صور**؟ |
+| `cb-03-files-and-folders/file-types` (hints) | اثنان منها صور. |
+| `cb-04-using-the-internet-safely-and-well` (title) | استخدام الإنترنت بأمان وبشكل جيد |
+| `cb-04-using-the-internet-safely-and-well` (story) | الإنترنت مليء بالأشياء المفيدة، وببعض الأشياء غير المفيدة. هيا نتعلم كيف نجد المعلومات الجيدة وكيف نكون حذرين. |
+| `cb-04-using-the-internet-safely-and-well/browser-parts` (instruction) | **المتصفح** برنامج تزور به المواقع. ما اسم الصندوق الطويل في الأعلى الذي تكتب فيه عنوان الموقع؟ |
+| `cb-04-using-the-internet-safely-and-well/browser-parts` (hints) | هو الصندوق الذي يعرض عنوان الصفحة. |
+| `cb-04-using-the-internet-safely-and-well/browser-buttons` (instruction) | فتحت صفحة بالخطأ. أي زر يعيدك إلى الصفحة **السابقة**؟ |
+| `cb-04-using-the-internet-safely-and-well/browser-buttons` (hints) | سهمه يشير إلى اليسار. |
+| `cb-04-using-the-internet-safely-and-well/search-words` (instruction) | كلمات البحث الجيدة تساعدك على إيجاد ما تريد. ضع كل عبارة بحث في الصندوق المناسب. |
+| `cb-04-using-the-internet-safely-and-well/search-words` (hints) | البحث الجيد يقول بالضبط ما تريد معرفته. / العبارات القصيرة أو الغامضة تعطي نتائج مشوَّشة. |
+| `cb-04-using-the-internet-safely-and-well/reliable-site` (instruction) | ليس كل موقع يقول الحقيقة. هذه صفحة ويب **تمثيلية**. اضغط على الأجزاء التي تجعلك تظن أن الصفحة **قد لا تكون موثوقة**. |
+| `cb-04-using-the-internet-safely-and-well/reliable-site` (hints) | ابحث عن الصراخ والوعود التي تبدو أجمل من أن تكون حقيقية والصفحات التي تُخفي كاتبها. / جزءان من الصفحة سليمان. |
+| `cb-05-documents-and-presentations` (title) | المستندات والعروض التقديمية |
+| `cb-05-documents-and-presentations` (story) | نكتب التقارير ونصنع الشرائح للمدرسة. تحتوي البرامج على صف من الأزرار في الأعلى يسمى شريط الأدوات. نعرضه هنا بالكلمات، فتخيّله وأنت تقرأ.<br><br>شريط الأدوات: [ **B** ] [ *I* ] [ U ] [ حفظ ] [ تراجع ] [ طباعة ] |
+| `cb-05-documents-and-presentations/toolbar-gaps` (instruction) | لكل زر وظيفة. أكمل الجمل باسم الزر المناسب. |
+| `cb-05-documents-and-presentations/toolbar-gaps` (hints) | حرف B لكلمة Bold. / الحرف المائل يبدو هكذا. |
+| `cb-05-documents-and-presentations/underline-print` (instruction) | تريد وضع خط تحت عنوان تقريرك. أي زر تضغط؟ |
+| `cb-05-documents-and-presentations/underline-print` (hints) | حرف U لكلمة Underline. |
+| `cb-05-documents-and-presentations/font-size` (instruction) | هناك زر آخر يغيّر **حجم** الحروف. تصنع ملصقاً. كيف تجعل العنوان أكبر من باقي الكلمات؟ |
+| `cb-05-documents-and-presentations/font-size` (hints) | حدّد الكلمات أولاً ثم غيّرها. |
+| `cb-05-documents-and-presentations/presentation-steps` (instruction) | للعرض التقديمي الجيد خطوات. رتّب خطوات إعداد العرض وتقديمه ترتيباً صحيحاً. |
+| `cb-05-documents-and-presentations/presentation-steps` (hints) | التخطيط أولاً والتقديم أخيراً. / تراجع الكتابة قبل أن تتدرّب. |
+| `cb-06-spreadsheets` (title) | جداول البيانات |
+| `cb-06-spreadsheets` (story) | جدول البيانات شبكة من الصناديق تسمى خلايا. لكل خلية اسم مثل **B3** (العمود B والصف 3). يستطيع الجدول الجمع وحساب المتوسط ورسم المخططات. وتبدأ المعادلة دائماً بعلامة **=**. |
+| `cb-06-spreadsheets/total-runs` (instruction) | سجّل خمسة أصدقاء أهدافاً في مباراة كريكت. اكتب ما سجّلوه في العمود **B**: 12 و 8 و 15 و 9 و 6 (بهذا الترتيب من B2 إلى B6). ثم في الخلية **B7** استخدم معادلة فيها **SUM** لإيجاد المجموع. |
+| `cb-06-spreadsheets/total-runs` (hints) | اضغط B2 واكتب 12 ثم Enter. / اكتب =SUM(B2:B6) في B7. تجمع كل الخلايا من B2 إلى B6. |
+| `cb-06-spreadsheets/average-marks` (instruction) | هذه علامات طالب في خمس مواد. في الخلية **B7** استخدم **AVERAGE** لإيجاد متوسط العلامات. |
+| `cb-06-spreadsheets/average-marks` (hints) | المتوسط هو المجموع مقسوماً على عدد العلامات. تقوم AVERAGE بذلك عنك. / اكتب =AVERAGE(B2:B6). |
+| `cb-06-spreadsheets/runs-chart` (instruction) | يجعل المخطط الأرقام سهلة الفهم. هذه الأهداف التي سجّلها فريق في خمس مباريات. اصنع **مخطط أعمدة** للأهداف في العمود B (من B2 إلى B6). |
+| `cb-06-spreadsheets/runs-chart` (hints) | اكتب B2:B6 في صندوق المخطط. / ثم اضغط اعرض المخطط. |
+| `cb-06-spreadsheets/sum-formula` (instruction) | أي معادلة تجمع الأرقام في الخلايا B2 و B3 و B4 و B5 و B6؟ |
+| `cb-06-spreadsheets/sum-formula` (hints) | B2:B6 تعني كل الخلايا من B2 إلى B6. |
 | `py-print-strings` (title) | الطباعة والنصوص |
 | `py-variables-input` (title) | المتغيّرات والإدخال |
 | `py-loops` (title) | الحلقات التكرارية: جداول الضرب |

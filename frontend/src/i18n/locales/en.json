@@ -904,7 +904,7 @@
       "binEmpty": "The recycle bin is empty.",
       "ok": "OK",
       "cancel": "Cancel",
-      "keys": "Keyboard: arrow keys move, Right and Left open and close folders, F2 renames, Delete deletes, Ctrl+X cuts, Ctrl+V pastes. You can also drag.",
+      "keys": "Choose a folder (or My Files for the top) to say where a new folder goes. Keyboard: arrow keys move, Right and Left open and close folders, F2 renames, Delete deletes, Ctrl+X cuts, Ctrl+V pastes. You can also drag.",
       "newFolderIn": "Name of the new folder in {{folder}}",
       "renameLabel": "New name for {{name}}",
       "folderWord": "folder",

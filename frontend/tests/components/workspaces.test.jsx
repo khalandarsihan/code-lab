@@ -237,6 +237,18 @@ describe('fileexplorer', () => {
     await user.click(within(bin).getByRole('button', { name: 'Restore photo.png' }))
     expect(answerOf(screen).actions.at(-1)).toEqual({ op: 'restore', path: 'photo.png' })
   })
+  it('"My Files" is where a new folder goes when the top is chosen; tabbing into the tree selects nothing', async () => {
+    render(<Host type="fileexplorer" spec={spec} />)
+    const user = userEvent.setup()
+    await user.click(within(screen.getByRole('tree')).getByText('Homework'))
+    await user.click(screen.getByRole('button', { name: 'My Files' }))
+    await user.click(screen.getByRole('button', { name: 'New folder' }))
+    await user.type(screen.getByLabelText(/Name of the new folder in My Files/), 'Top{Enter}')
+    expect(answerOf(screen).actions).toEqual([{ op: 'create', in: '', name: 'Top' }])
+    const tree = screen.getAllByRole('treeitem')
+    tree[0].focus()
+    expect(screen.getAllByRole('treeitem').filter((i) => i.getAttribute('aria-selected') === 'true')).toHaveLength(0)
+  })
   it('the tree is a tree with levels and a keyboard-reachable selected item', async () => {
     render(<Host type="fileexplorer" spec={spec} />)
     const items = screen.getAllByRole('treeitem')

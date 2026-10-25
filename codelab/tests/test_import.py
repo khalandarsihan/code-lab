@@ -181,8 +181,12 @@ class TestImport(ImportTestCase):
 			self.assertEqual(doc.runtime, source["runtime"])
 			self.assertEqual(len(doc.tasks), len(source["tasks"]))
 			for row, task in zip(doc.tasks, source["tasks"], strict=True):
-				self.assertEqual(json.loads(row.tests), task["tests"])
+				self.assertEqual(json.loads(row.tests), task.get("tests", []))
 				self.assertEqual(json.loads(row.hints), task["hints"])
+				self.assertEqual(row.task_type, task.get("type", "code"))
+				if task.get("type", "code") != "code":
+					self.assertEqual(json.loads(row.spec), task["spec"])
+					self.assertEqual(json.loads(row.solution), task["solution"])
 		student = make_student("imp.real@codelab.test")
 		with as_user(student):
 			sql = api.get_lesson("sql-insert-update-delete")
@@ -192,6 +196,38 @@ class TestImport(ImportTestCase):
 		self.assertEqual(set(web["starter"]), {"html", "css", "js"})
 		self.assertNotIn("solution", json.dumps([sql, web, py]))
 		self.assertEqual(import_lessons(str(REPO_LESSONS))["updated"], [])  # idempotent on the real data
+
+	def test_the_real_activity_lessons_send_students_no_secrets(self):
+		"""Every reason, explanation, feedback text, accepted blank answer and goal label of every real activity lesson stays on the server."""
+		student = make_student("imp.secret@codelab.test")
+		import_lessons(str(REPO_LESSONS))
+		checked = 0
+		for f in sorted(REPO_LESSONS.glob("*.json")):
+			source = json.loads(f.read_text())
+			for task in source["tasks"]:
+				kind = task.get("type", "code")
+				if kind == "code":
+					continue
+				spec = task["spec"]
+				secrets = []
+				if kind == "mcq":
+					secrets = [spec["explanation"]]
+				elif kind == "hotspot":
+					secrets = [x["reason"] for x in spec["segments"] if x.get("reason")]
+				elif kind == "scenario":
+					secrets = [c["feedback"] for n in spec["nodes"].values() for c in n.get("choices", [])]
+				elif kind == "fillblanks":
+					secrets = [a for b in spec["blanks"].values() if not b.get("options") for a in b["answers"]]
+				elif kind in ("fileexplorer", "spreadsheet"):
+					secrets = [g["label"] for g in spec["goals"]]
+				with as_user(student):
+					sent = json.dumps(api.get_lesson(source["id"]), ensure_ascii=False)
+				for secret in secrets:
+					if len(secret) >= 10:
+						self.assertNotIn(secret, sent, f"{source['id']}/{task['id']}")
+				self.assertNotIn('"solution"', sent)
+				checked += 1
+		self.assertGreaterEqual(checked, 1)
 
 	def test_default_location_is_found(self):
 		self.assertTrue(any(lesson_dir().glob("*.json")))

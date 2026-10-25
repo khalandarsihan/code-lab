@@ -1,0 +1,209 @@
+{
+  "id": "cb-04-using-the-internet-safely-and-well",
+  "track": "Computer Basics",
+  "course": "computer-basics",
+  "runtime": "activity",
+  "title": "Using the internet safely and well",
+  "grade": 5,
+  "story": "The internet is full of useful things, and some things that aren't. Let's learn to find good information and to be careful.",
+  "skills": [
+    "browser",
+    "search",
+    "reliable sources"
+  ],
+  "tasks": [
+    {
+      "id": "browser-parts",
+      "type": "mcq",
+      "instruction": "A **browser** is the program you use to visit websites. The long box at the top where you can type a web address is called the...",
+      "hints": [
+        "It is the box that shows the address of the page."
+      ],
+      "spec": {
+        "question": "What is the long box at the top, where you type a web address, called?",
+        "options": [
+          "The address bar",
+          "The tab",
+          "The bookmark",
+          "The search result"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "The address bar shows where you are on the web. A tab is a page you can switch to, and a bookmark saves a page so you can find it again."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "**المتصفح** برنامج تزور به المواقع. ما اسم الصندوق الطويل في الأعلى الذي تكتب فيه عنوان الموقع؟",
+        "hints": [
+          "هو الصندوق الذي يعرض عنوان الصفحة."
+        ]
+      }
+    },
+    {
+      "id": "browser-buttons",
+      "type": "mcq",
+      "instruction": "You opened a page by mistake. Which button takes you **back** to the page you were on before?",
+      "hints": [
+        "Its arrow points to the left."
+      ],
+      "spec": {
+        "question": "Which button takes you back to the page you saw before?",
+        "options": [
+          "The Back arrow",
+          "The Refresh button",
+          "The New tab button",
+          "The Bookmark star"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "The Back arrow goes to the page before. Refresh loads the same page again. New tab opens an empty page."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "فتحت صفحة بالخطأ. أي زر يعيدك إلى الصفحة **السابقة**؟",
+        "hints": [
+          "سهمه يشير إلى اليسار."
+        ]
+      }
+    },
+    {
+      "id": "search-words",
+      "type": "sort",
+      "instruction": "Good search words help you find what you need. Put each search in the right box.",
+      "hints": [
+        "A good search says exactly what you want to know.",
+        "Very short or very vague searches give messy results."
+      ],
+      "spec": {
+        "prompt": "Choose a search, then press its box.",
+        "buckets": {
+          "Good search words": [
+            "how do volcanoes erupt",
+            "cricket rules for beginners",
+            "capital city of Oman",
+            "how plants make food"
+          ],
+          "Poor search words": [
+            "stuff",
+            "tell me everything",
+            "asdfgh",
+            "the"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "how do volcanoes erupt": "Good search words",
+          "cricket rules for beginners": "Good search words",
+          "capital city of Oman": "Good search words",
+          "how plants make food": "Good search words",
+          "stuff": "Poor search words",
+          "tell me everything": "Poor search words",
+          "asdfgh": "Poor search words",
+          "the": "Poor search words"
+        }
+      },
+      "ar": {
+        "instruction": "كلمات البحث الجيدة تساعدك على إيجاد ما تريد. ضع كل عبارة بحث في الصندوق المناسب.",
+        "hints": [
+          "البحث الجيد يقول بالضبط ما تريد معرفته.",
+          "العبارات القصيرة أو الغامضة تعطي نتائج مشوَّشة."
+        ]
+      }
+    },
+    {
+      "id": "reliable-site",
+      "type": "hotspot",
+      "instruction": "Not every website tells the truth. This is a **pretend** web page. Press the parts that make you think the page may **not be reliable**.",
+      "hints": [
+        "Look for shouting, promises that are too good to be true, and pages that hide who wrote them.",
+        "Two parts of the page are fine."
+      ],
+      "spec": {
+        "prompt": "Mark every warning sign.",
+        "kind": "web",
+        "segments": [
+          {
+            "id": "a1",
+            "part": "address",
+            "text": "easy-news-4u.example/miracle",
+            "suspicious": true,
+            "reason": "A strange address full of 'easy' words and numbers is a clue to be careful."
+          },
+          {
+            "id": "a2",
+            "part": "heading",
+            "text": "DRINK THIS AND NEVER GET SICK!!!",
+            "suspicious": true,
+            "reason": "Shouting and an impossible promise are warning signs. No drink can stop all illness."
+          },
+          {
+            "id": "a3",
+            "part": "body",
+            "text": "Scientists say it works 100% for everyone.",
+            "suspicious": true,
+            "reason": "It names no scientist and nothing works 100% for everyone."
+          },
+          {
+            "id": "a4",
+            "part": "body",
+            "text": "No author and no date on this page.",
+            "suspicious": true,
+            "reason": "A reliable page tells you who wrote it and when."
+          },
+          {
+            "id": "a5",
+            "part": "body",
+            "text": "Plants need water, light and air to grow.",
+            "suspicious": false,
+            "reason": "This is a plain fact that many reliable books also say."
+          },
+          {
+            "id": "a6",
+            "part": "button",
+            "text": "CLICK NOW to claim your free gift",
+            "suspicious": true,
+            "reason": "Pushing you to click quickly, with a free gift, is a trick."
+          },
+          {
+            "id": "a7",
+            "part": "footer",
+            "text": "Written by Mr Rao, school librarian. Updated 12 March.",
+            "suspicious": false,
+            "reason": "A named author and a date are good signs."
+          }
+        ]
+      },
+      "solution": {
+        "selected": [
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a6"
+        ]
+      },
+      "ar": {
+        "instruction": "ليس كل موقع يقول الحقيقة. هذه صفحة ويب **تمثيلية**. اضغط على الأجزاء التي تجعلك تظن أن الصفحة **قد لا تكون موثوقة**.",
+        "hints": [
+          "ابحث عن الصراخ والوعود التي تبدو أجمل من أن تكون حقيقية والصفحات التي تُخفي كاتبها.",
+          "جزءان من الصفحة سليمان."
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "استخدام الإنترنت بأمان وبشكل جيد",
+    "story": "الإنترنت مليء بالأشياء المفيدة، وببعض الأشياء غير المفيدة. هيا نتعلم كيف نجد المعلومات الجيدة وكيف نكون حذرين."
+  }
+}

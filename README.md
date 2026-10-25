@@ -59,6 +59,7 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [API reference](#api-reference)
 * [Importing lessons](#importing-lessons)
 * [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (nine task types, how they are checked, examples)
+* [Literacy courses: Computer Basics and Cyber Safety](#literacy-courses-computer-basics-and-cyber-safety) (outlines, teacher guidance, project ideas)
 * [Demo data](#demo-data)
 * [Developing](#developing)
 * [Tests and CI](#tests-and-ci)
@@ -1502,6 +1503,32 @@ Each example below is checked by a unit test (`tests/unit/readmeExamples.test.mj
 5. In Frappe: `bench --site <site> codelab-import-lessons`. A teacher can put **any** lesson task, code or activity, into a timed test, with marks; the marker marks it
    (activities with the checker's score times the marks).
 
+## Literacy courses: Computer Basics and Cyber Safety
+
+Two courses made only of [activities](#activities-tasks-that-are-not-code); every task is marked automatically, so no teacher marking is needed. Both can be
+set in a timed test like any other lesson (the test builder's course picker lists them, and any task can be added with its marks).
+Text uses short sentences and a friendly tone, with examples from school, family, cricket and festivals. Every web address in them ends in `.example`;
+there are no real brands, real people or phone numbers (`verify-lessons` fails on any).
+
+### Computer Basics and Digital Literacy (`computer-basics`, Grades 4-6)
+
+Category *Computer Basics*, icon `cpu`, accent green, about 4 hours. Arabic titles, stories, instructions and hints are in the lesson files
+(for review: [docs/translation-review.md](docs/translation-review.md)); the contents of an activity (options, passages, file names) are English.
+
+| Lesson | Tasks |
+| --- | --- |
+| 1. Parts of a computer | match devices to their job; sort into Input, Output and Storage; quiz on what the CPU does; fill the gaps |
+| 2. Typing and the keyboard | three typing drills of rising difficulty (home row, simple sentences, a paragraph); two quizzes on the copy, paste, undo and save shortcuts |
+| 3. Files and folders | three file-explorer tasks (create and rename a folder; move files into the right folders; delete and restore a file); quiz on file types |
+| 4. Using the internet safely and well | two quizzes on browser parts; sort good and poor search words; spot the signs a mock web page may not be reliable |
+| 5. Documents and presentations | fill the gaps and quizzes about toolbar buttons (the toolbar is described in words, no screenshots); put the steps of a presentation in order |
+| 6. Spreadsheets | type numbers and total them with SUM; average marks with AVERAGE; a bar chart of a range; a quiz on formulas |
+
+*Teacher guidance.* Lesson 2's typing drills need a real keyboard; pasting is blocked on purpose. Lesson 3's explorer is a pretend file system, so pupils
+cannot damage anything, and works with the keyboard (arrows, F2, Delete, Ctrl+X, Ctrl+V) or by dragging. Lesson 6's spreadsheet keeps its starting numbers locked
+so each task checks one skill. Speed targets in the typing drills are deliberately low (5 to 10 words a minute); change `minAccuracy` and `minWpm` in the lesson file
+for your class.
+
 ## Connecting to Frappe
 
 Done: see [Install on a Frappe server](#install-on-a-frappe-server). The front end reaches data only through
@@ -1611,3 +1638,16 @@ the last four do nothing useful (`revealSolution` returns the solution from the 
   English; the Arabic layout was checked in Chromium only, on the screens in the screenshots and the e2e flow, not on every screen or on a phone.
 * **Test windows and times** are the server's own local time zone.
 * **Not built (by design):** AI features, payments, messaging, webcam or screen proctoring.
+
+## Appendix: teacher project ideas
+
+The literacy courses are auto-marked, so they have no project tasks. Here are ideas for hands-on work a teacher can set alongside them and mark by hand.
+
+**Computer Basics and Digital Literacy**
+
+* *Lesson 1: "Our school computer lab map".* Pupils draw their classroom computer and label every part as input, output or storage, then explain to a partner what the CPU does.
+* *Lesson 2: "Typing race".* Pairs type the same short passage and compare accuracy before speed; keep a class chart of personal bests over four weeks.
+* *Lesson 3: "A tidy school bag".* Each pupil plans a folder tree for their school work (subjects, then terms) on paper, then builds it on a real computer and names the files sensibly.
+* *Lesson 4: "Fact or fiction?".* Give pairs two real pages about the same topic (chosen by the teacher). They list the signs of a reliable page and write three good search phrases.
+* *Lesson 5: "Three-slide talk".* Pupils make a title slide plus two content slides about a festival or a sport they like, then present it in under two minutes.
+* *Lesson 6: "Class survey".* Collect the number of siblings, or favourite sports, from the class, enter the numbers in a spreadsheet, total them and make a bar chart.

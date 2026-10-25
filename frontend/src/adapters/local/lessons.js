@@ -5,6 +5,7 @@
 //   getLesson(id) -> Promise<Lesson | null>     (the lesson has `course`, the course slug)
 import courseDefs from '../../../../codelab/data/courses.json'
 import { localizedLesson, localizedLessonTitle } from '../localizeContent.js'
+import { publicSpec } from '../../tasks/checkers/index.js'
 
 const modules = import.meta.glob('../../lessons/*.json', { eager: true })
 
@@ -39,7 +40,16 @@ export async function getLesson(id) {
   const lesson = lessons.find((l) => l.id === id)
   if (!lesson) return null
   const { sequenceInCourse: _s, ...rest } = lesson
-  return structuredClone(localizedLesson(rest))
+  const copy = structuredClone(localizedLesson(rest))
+  // An activity reaches the page the same way in both modes: `spec` is the public spec. The demo keeps the full one
+  // (`fullSpec`) so the page can check an answer itself; the Frappe build never has it.
+  for (const task of copy.tasks) {
+    if (task.type && task.type !== 'code') {
+      task.fullSpec = task.spec
+      task.spec = publicSpec(task.type, task.spec)
+    }
+  }
+  return copy
 }
 
 /** Lesson facts for the course pages (local mode only): ids, counts and the order inside the course. */

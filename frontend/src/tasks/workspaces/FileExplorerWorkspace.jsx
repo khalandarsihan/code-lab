@@ -34,7 +34,7 @@ export default function FileExplorerWorkspace({ spec, answer, onChange, feedback
     return out
   }, [state, closed])
 
-  const node = selected ? state.nodes[selected] : null
+  const node = selected && selected !== 'root' ? state.nodes[selected] : null // the top (My Files) can be chosen to say where a new folder goes
   const pathText = (id) => pathOf(state, id) ?? ''
   const targetFolder = () => (node ? (node.kind === 'folder' ? node.id : node.parent ?? 'root') : 'root')
   const nameOf = (id) => state.nodes[id]?.name ?? ''
@@ -164,7 +164,9 @@ export default function FileExplorerWorkspace({ spec, answer, onChange, feedback
 
       <div className="task-files-layout">
         <section aria-label={t('tasks.files.folders')} className="task-tree-wrap">
-          <div className="task-tree-root"><Folder size={16} aria-hidden="true" /> {t('tasks.files.root')}</div>
+          <button type="button" className={`task-tree-root${selected === 'root' ? ' is-selected' : ''}`} aria-pressed={selected === 'root'} onClick={() => setSelected(selected === 'root' ? null : 'root')}>
+            <Folder size={16} aria-hidden="true" /> {t('tasks.files.root')}
+          </button>
           <ul role="tree" aria-label={t('tasks.files.folders')} className="task-tree" ref={treeRef} onKeyDown={onKeyDown}>
             {visible.length === 0 && <li className="task-empty" role="none">{t('tasks.files.emptyRoot')}</li>}
             {visible.map(({ node: n, level }, i) => {
@@ -184,7 +186,7 @@ export default function FileExplorerWorkspace({ spec, answer, onChange, feedback
                     style={{ paddingInlineStart: `${level * 1.1}rem` }}
                     draggable
                     onClick={() => setSelected(n.id)}
-                    onFocus={() => selected !== n.id && setSelected(n.id)}
+                    onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && (e.preventDefault(), setSelected(n.id))}
                     onDragStart={(e) => e.dataTransfer?.setData('text/plain', n.id)}
                     onDragOver={(e) => isFolder && e.preventDefault()}
                     onDrop={(e) => {
