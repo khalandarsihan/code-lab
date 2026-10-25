@@ -1,0 +1,19 @@
+/* The parent tip sheet: a clean page on screen, and a one-page handout on paper. */
+.tips-page { min-height: 100%; background: var(--ds-bg, #f5f7ff); padding: 1rem; }
+.tips-actions { display: flex; gap: 0.6rem; justify-content: space-between; max-width: 46rem; margin: 0 auto 1rem; }
+.tips-sheet { max-width: 46rem; margin: 0 auto; background: #fff; border: 2px solid var(--ds-border, #dde2f2); border-radius: 14px; padding: 1.6rem 2rem; font-size: 1rem; line-height: 1.55; }
+.tips-sheet h1 { margin: 0 0 0.4rem; font-size: 1.6rem; }
+.tips-sheet h2 { margin: 1.1rem 0 0.3rem; font-size: 1.1rem; color: var(--ds-primary, #4338ca); }
+.tips-sheet p, .tips-sheet ul, .tips-sheet ol { margin: 0.3rem 0 0.5rem; }
+.tips-sheet li { margin: 0.15rem 0; }
+
+@media print {
+  html, body, #root { height: auto !important; background: #fff !important; }
+  .no-print, .skip-link { display: none !important; }
+  .tips-page { padding: 0; background: #fff; }
+  .tips-sheet { max-width: none; border: 0; border-radius: 0; padding: 0; font-size: 11pt; line-height: 1.4; color: #000; }
+  .tips-sheet h1 { font-size: 18pt; }
+  .tips-sheet h2 { font-size: 12pt; color: #000; break-after: avoid; }
+  .tips-sheet li, .tips-sheet p { break-inside: avoid; }
+  @page { size: A4; margin: 16mm; }
+}

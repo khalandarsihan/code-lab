@@ -14,6 +14,7 @@ import Spinner from './ui/Spinner.jsx'
 
 // The lab (editors, Pyodide, SQL) and the teacher pages are only loaded when someone opens them.
 const LabPage = lazy(() => import('./components/LabPage.jsx'))
+const ParentTipsPage = lazy(() => import('./pages/ParentTipsPage.jsx'))
 const TeacherPage = lazy(() => import('./pages/TeacherPage.jsx'))
 const TestsListPage = lazy(() => import('./teacher/TestsListPage.jsx'))
 const TestBuilderPage = lazy(() => import('./teacher/TestBuilderPage.jsx'))
@@ -40,6 +41,7 @@ export default function App() {
           <Route path="/" element={null} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/course/:slug/lesson/:lessonId" element={<LabPage />} />
+          <Route path="/course/:slug/lesson/:lessonId/parent-tips" element={<ParentTipsPage />} />
           <Route path="/test/:testId/take" element={<TestSessionPage />} />
           <Route path="/teacher/tests/:testId/preview" element={<TestPreviewPage />} />
           <Route path="/lesson" element={<LessonRedirect />} />

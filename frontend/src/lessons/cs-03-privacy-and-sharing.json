@@ -1,0 +1,223 @@
+{
+  "id": "cs-03-privacy-and-sharing",
+  "track": "Cyber Safety",
+  "course": "cyber-safety",
+  "runtime": "activity",
+  "title": "Privacy and sharing",
+  "grade": 7,
+  "story": "Some things about you are fine to share and some are private. Once you share something online, you cannot always get it back. Let's practise choosing well.",
+  "skills": [
+    "privacy",
+    "personal information",
+    "location"
+  ],
+  "tasks": [
+    {
+      "id": "sort-personal",
+      "type": "sort",
+      "instruction": "Which information is **private** and which is usually fine to share? Sort each one.",
+      "hints": [
+        "Private information could help someone find you or get into your accounts.",
+        "Your likes and your art are usually fine."
+      ],
+      "spec": {
+        "prompt": "Choose an item, then press its box.",
+        "buckets": {
+          "Keep private": [
+            "Your home address",
+            "Your phone number",
+            "Your password",
+            "Your full date of birth",
+            "A photo of you in your school uniform with the school name"
+          ],
+          "Usually fine to share": [
+            "Your favourite colour",
+            "Your favourite cricket team",
+            "A drawing you made",
+            "Your favourite food"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "Your home address": "Keep private",
+          "Your phone number": "Keep private",
+          "Your password": "Keep private",
+          "Your full date of birth": "Keep private",
+          "A photo of you in your school uniform with the school name": "Keep private",
+          "Your favourite colour": "Usually fine to share",
+          "Your favourite cricket team": "Usually fine to share",
+          "A drawing you made": "Usually fine to share",
+          "Your favourite food": "Usually fine to share"
+        }
+      },
+      "ar": {
+        "instruction": "ما المعلومات **الخاصة** وما المعلومات التي لا بأس غالباً بمشاركتها؟ صنّف كل واحدة.",
+        "hints": [
+          "المعلومات الخاصة قد تساعد شخصاً على إيجادك أو دخول حساباتك.",
+          "ما تحبه وفنّك لا بأس بهما غالباً."
+        ]
+      }
+    },
+    {
+      "id": "stranger",
+      "type": "scenario",
+      "instruction": "Read the story and choose what you would do. You can start again whenever you like.",
+      "hints": [
+        "Strangers online may not be who they say they are.",
+        "You can always stop, block and tell an adult."
+      ],
+      "spec": {
+        "title": "A stranger in a game chat",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "You are playing an online game. A player you do not know writes: \"Hi! You are so good at this. What is your name and which school do you go to?\"",
+            "choices": [
+              {
+                "label": "Tell them: it is only a name and a school.",
+                "next": "n2",
+                "feedback": "A name and a school can help someone find you. It is kind to be friendly, but keep these private.",
+                "safe": false
+              },
+              {
+                "label": "Ask who they are.",
+                "next": "n3",
+                "feedback": "Asking is understandable, but a stranger can say anything. Stopping the chat is safer.",
+                "safe": false
+              },
+              {
+                "label": "Do not answer. Block them and tell a trusted adult.",
+                "next": "n4",
+                "feedback": "Great choice. You stopped the chat and told someone you trust.",
+                "safe": true
+              }
+            ]
+          },
+          "n2": {
+            "text": "They write: \"Great! Send me a photo and your phone number so we can be friends.\"",
+            "choices": [
+              {
+                "label": "Send the photo and number.",
+                "next": "n5",
+                "feedback": "Photos and numbers are private. Please do not send them to someone you do not know.",
+                "safe": false
+              },
+              {
+                "label": "Stop. Block them and tell a trusted adult.",
+                "next": "n4",
+                "feedback": "It is never too late to stop. Telling an adult was a good step.",
+                "safe": true
+              }
+            ]
+          },
+          "n3": {
+            "text": "They say: \"I am just a friend. Send me a photo?\"",
+            "choices": [
+              {
+                "label": "Send a photo.",
+                "next": "n5",
+                "feedback": "A new 'friend' who asks for a photo straight away is a warning sign.",
+                "safe": false
+              },
+              {
+                "label": "Block them and tell a trusted adult.",
+                "next": "n4",
+                "feedback": "Good. You said no without arguing.",
+                "safe": true
+              }
+            ]
+          },
+          "n4": {
+            "text": "You blocked the player and told your parent. They help you check your privacy settings. You feel calm and safe.",
+            "end": "safe"
+          },
+          "n5": {
+            "text": "They now have your details, and you feel unsure. That is not your fault. You can still block them and tell a trusted adult. You can start the story again and try another choice.",
+            "end": "unsafe"
+          }
+        }
+      },
+      "solution": {
+        "path": [
+          2
+        ]
+      },
+      "ar": {
+        "instruction": "اقرأ القصة واختر ما ستفعله. يمكنك البدء من جديد متى شئت.",
+        "hints": [
+          "الغرباء على الإنترنت قد لا يكونون كما يقولون.",
+          "يمكنك دائماً أن تتوقف وتحظر وتخبر شخصاً بالغاً."
+        ]
+      }
+    },
+    {
+      "id": "privacy-settings",
+      "type": "mcq",
+      "instruction": "A new app asks whether your profile should be **Public** or **Private**.",
+      "hints": [
+        "Who do you want to be able to see your photos?"
+      ],
+      "spec": {
+        "question": "Which setting is the safest choice for a young person?",
+        "options": [
+          "Private, so only people you know and your family have approved can see it",
+          "Public, so everyone can see it",
+          "Public, but only on weekends",
+          "It does not matter which one you choose"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A private profile lets you decide who sees your posts. Ask a trusted adult to help you check the settings."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "يسألك تطبيق جديد إن كان ملفك الشخصي **عاماً** أو **خاصاً**.",
+        "hints": [
+          "من تريد أن يرى صورك؟"
+        ]
+      }
+    },
+    {
+      "id": "location",
+      "type": "mcq",
+      "instruction": "Photos can carry a hidden **location tag** that shows where they were taken. Imagine you took a photo at home.",
+      "hints": [
+        "Think about whether a stranger should know where you are."
+      ],
+      "spec": {
+        "question": "What is a good idea before you post a photo?",
+        "options": [
+          "Turn off location tagging for photos you share",
+          "Add the street name so friends can find you",
+          "Post it first and check later",
+          "Share your live location with everyone"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A location tag can show where you live or go to school. Turn it off for shared photos, and only share your live location with family you trust."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "قد تحمل الصور **علامة موقع** مخفية تُظهر مكان التقاطها. تخيّل أنك التقطت صورة في بيتك.",
+        "hints": [
+          "فكّر هل ينبغي أن يعرف غريب أين أنت."
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "الخصوصية والمشاركة",
+    "story": "بعض المعلومات عنك لا بأس بمشاركتها وبعضها خاص. وبعد أن تشارك شيئاً على الإنترنت قد لا تستطيع استرجاعه دائماً. هيا نتدرّب على حُسن الاختيار."
+  }
+}

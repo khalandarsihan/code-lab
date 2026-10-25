@@ -271,7 +271,7 @@ test.describe('student journey', () => {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Courses' }).click()
     await expect(page).toHaveURL(/#\/courses$/)
     const cards = page.getByRole('article')
-    await expect(cards).toHaveCount(4)
+    await expect(cards).toHaveCount(5)
     await expect(page.getByRole('heading', { name: 'Grades 4-6' })).toBeVisible() // the Computer Basics course has its own grade band
     await page.getByRole('button', { name: /^Computer Basics/ }).click()
     await expect(cards).toHaveCount(1)
@@ -287,7 +287,7 @@ test.describe('student journey', () => {
     await page.getByRole('searchbox', { name: 'Search courses' }).fill('zzzz')
     await expect(page.getByRole('heading', { name: 'No courses match' })).toBeVisible()
     await page.getByRole('button', { name: 'Clear search and filters' }).click()
-    await expect(cards).toHaveCount(4)
+    await expect(cards).toHaveCount(5)
   })
 
   test('an unknown course shows a friendly page, and a failed load can be retried', async ({ page }) => {
@@ -404,5 +404,93 @@ test.describe('teacher home', () => {
     for (const method of ['get_my_classes', 'get_class_overview?class_name=CLASS-00001']) {
       expect((await page.request.get(`/api/method/codelab.api.${method}`)).status()).toBe(403)
     }
+  })
+})
+
+// ---- activities and the two literacy courses, in Frappe mode (the mock site checks answers like check_task does) ------------
+test.describe('activities in Frappe mode', () => {
+  test('the page is sent the public spec only, Check is answered by the server, and reasons come back for what was marked', async ({ page }) => {
+    const bodies = []
+    page.on('response', async (res) => {
+      if (/codelab\.api\.(get_lesson|check_task|get_course)/.test(res.url())) bodies.push({ url: res.url(), text: await res.text().catch(() => '') })
+    })
+    await visitLogin(page)
+    await signIn(page, STUDENT)
+    await page.goto('/codelab#/course/cyber-safety/lesson/cs-02-spot-the-phishing')
+    await expect(page.getByRole('heading', { name: 'Task 1', level: 2 })).toBeVisible()
+    await expect(page.getByText('Pretend example - not real')).toBeVisible()
+
+    // Nothing in the lesson response gives away an answer: no reasons, no flags, no solution.
+    const lesson = bodies.find((b) => b.url.includes('get_lesson'))
+    expect(lesson.text).toContain('Zorbit Pay Security')
+    for (const secret of ['"suspicious":', 'The link goes to a lookalike address', 'A tight deadline is an urgency trick', '"solution"', 'Nobody honest']) expect(lesson.text).not.toContain(secret)
+
+    // Mark one warning sign and press Check: the server explains THAT one only.
+    await page.getByRole('button', { name: /Zorbit Pay Security/ }).click()
+    await page.getByRole('button', { name: 'Check my work' }).click()
+    await expect(page.getByText(/The sender's address adds extra words/)).toBeVisible()
+    await expect(page.getByText(/A tight deadline is an urgency trick/)).toHaveCount(0)
+    await expect(page.locator('.results-fail')).toBeVisible()
+    const check = bodies.filter((b) => b.url.includes('check_task')).at(-1)
+    expect(check.text).toContain('"missed":3')
+    expect(check.text).not.toContain('A tight deadline is an urgency trick')
+
+    // Solve it for real: the progress is saved on the server like any attempt.
+    for (const name of [/Confirm now/, /URGENT/, /Reply with the 6-digit code/]) await page.getByRole('button', { name }).click()
+    await page.getByRole('button', { name: 'Check my work' }).click()
+    await expect(page.locator('.results-pass')).toBeVisible()
+    await page.getByRole('button', { name: 'Show solution' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Show solution' }).click()
+    await expect(page.locator('.task-answer-view').last()).toBeVisible()
+  })
+
+  test('an activity answer cannot be checked for a code task, and bad answers are refused', async ({ page, request }) => {
+    await visitLogin(page)
+    await signIn(page, STUDENT)
+    const post = (task, answer, lesson = 'cs-02-spot-the-phishing') =>
+      page.evaluate(async ([l, t, a]) => {
+        const token = (await (await fetch('/api/method/codelab.api.get_session_info')).json()).message.csrf_token
+        const res = await fetch('/api/method/codelab.api.check_task', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': token }, body: JSON.stringify({ lesson_id: l, task_id: t, answer: a }) })
+        return res.status
+      }, [lesson, task, answer])
+    expect(await post('email', 'not json')).toBe(400)
+    expect(await post('email', '[1]')).toBe(400)
+    expect(await post('nope', '{}')).toBe(404)
+    expect(await post('print-it', '{}', 'py-print-strings')).toBeGreaterThanOrEqual(400)
+    void request
+  })
+
+  test('the Cyber Safety course: teachers see the review note on the cyberbullying lesson, students do not; the lesson carries a trusted-adult note and Parent tips', async ({ page }) => {
+    await visitLogin(page)
+    await signIn(page, STUDENT)
+    await page.goto('/codelab#/course/cyber-safety')
+    await expect(page.getByRole('heading', { name: 'Cyber Safety and Online Awareness', level: 1 })).toBeVisible()
+    await expect(page.getByText('Teacher review recommended')).toHaveCount(0)
+    await page.goto('/codelab#/course/cyber-safety/lesson/cs-05-kindness-online-and-cyberbullying')
+    await expect(page.getByRole('complementary', { name: 'A note for you' })).toContainText('Talk to a trusted adult')
+    await expect(page.getByRole('link', { name: 'Parent tips' })).toBeVisible()
+    await page.getByRole('link', { name: 'Parent tips' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: /Tips for parents: kindness online and cyberbullying/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Print this page' })).toBeVisible()
+    await page.emulateMedia({ media: 'print' })
+    await expect(page.getByRole('button', { name: 'Print this page' })).toBeHidden() // the print stylesheet hides the buttons
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.emulateMedia({ media: 'screen' })
+
+    await page.context().clearCookies()
+    await visitLogin(page)
+    await signIn(page, TEACHER)
+    await page.goto('/codelab#/course/cyber-safety')
+    await expect(page.getByText('Teacher review recommended')).toHaveCount(1)
+  })
+
+  test('the new courses are in the catalogue under their own grade bands', async ({ page }) => {
+    await visitLogin(page)
+    await signIn(page, STUDENT)
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Courses' }).click()
+    await expect(page.getByRole('heading', { name: 'Grades 4-6' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Grades 6-10' })).toBeVisible()
+    await page.getByRole('button', { name: /^Cyber Safety/ }).click()
+    await expect(page.getByRole('article')).toHaveCount(1)
   })
 })

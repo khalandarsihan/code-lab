@@ -56,6 +56,7 @@ export async function getLesson(id) {
 export function lessonMeta() {
   return lessons.map((l) => ({
     id: l.id, title: localizedLessonTitle(l), grade: l.grade, runtime: l.runtime, course: l.course,
+    teacherReviewRecommended: l.teacher_review_recommended === true,
     taskCount: l.tasks.length, taskIds: l.tasks.map((t) => t.id), sequence: l.sequenceInCourse,
   }))
 }

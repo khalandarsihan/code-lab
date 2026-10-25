@@ -1,0 +1,235 @@
+{
+  "id": "cs-06-safe-downloads-and-devices",
+  "track": "Cyber Safety",
+  "course": "cyber-safety",
+  "runtime": "activity",
+  "title": "Safe downloads and devices",
+  "grade": 8,
+  "story": "Apps and files are fun and useful, and some are dangerous. A few good habits keep your devices safe.",
+  "skills": [
+    "downloads",
+    "attachments",
+    "updates",
+    "public wifi"
+  ],
+  "tasks": [
+    {
+      "id": "attachment",
+      "type": "mcq",
+      "instruction": "An email from someone you do not know has an attachment named **school-photos.pdf.exe**.",
+      "hints": [
+        "Look at the very last letters after the final dot."
+      ],
+      "spec": {
+        "question": "What should you do?",
+        "options": [
+          "Do not open it. Delete it or ask a trusted adult",
+          "Open it, it is only photos",
+          "Forward it to your friends first",
+          "Open it, but only on weekends"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "The real ending is .exe, which is a program, not a photo. Opening attachments from strangers is how many devices get infected."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "في رسالة من شخص لا تعرفه مرفق اسمه **school-photos.pdf.exe**.",
+        "hints": [
+          "انظر إلى الحروف الأخيرة بعد النقطة الأخيرة."
+        ]
+      }
+    },
+    {
+      "id": "habits",
+      "type": "sort",
+      "instruction": "Which habits keep a device safe, and which are risky? Sort each one.",
+      "hints": [
+        "Official sources and updates are safe habits.",
+        "Unknown drives, pop-ups and strangers' files are risky."
+      ],
+      "spec": {
+        "prompt": "Choose a habit, then press its box.",
+        "buckets": {
+          "Safe habits": [
+            "Install apps from the official app store",
+            "Install updates when your device asks",
+            "Use a screen lock",
+            "Ask an adult before installing something"
+          ],
+          "Risky habits": [
+            "Plug in a USB drive you found in the playground",
+            "Download a free game from a pop-up",
+            "Do banking on public Wi-Fi at a cafe",
+            "Open an attachment from a stranger"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "Install apps from the official app store": "Safe habits",
+          "Install updates when your device asks": "Safe habits",
+          "Use a screen lock": "Safe habits",
+          "Ask an adult before installing something": "Safe habits",
+          "Plug in a USB drive you found in the playground": "Risky habits",
+          "Download a free game from a pop-up": "Risky habits",
+          "Do banking on public Wi-Fi at a cafe": "Risky habits",
+          "Open an attachment from a stranger": "Risky habits"
+        }
+      },
+      "ar": {
+        "instruction": "ما العادات التي تحمي الجهاز وما العادات الخطرة؟ صنّف كل واحدة.",
+        "hints": [
+          "المصادر الرسمية والتحديثات عادات آمنة.",
+          "الأقراص المجهولة والنوافذ المنبثقة وملفات الغرباء خطرة."
+        ]
+      }
+    },
+    {
+      "id": "wifi-updates",
+      "type": "mcq",
+      "instruction": "You are using free **public Wi-Fi** in a waiting room, and your phone shows an **update** message.",
+      "hints": [
+        "Public networks are shared with strangers."
+      ],
+      "spec": {
+        "question": "Which choice is the safest?",
+        "options": [
+          "Avoid logging in to important accounts or buying things on public Wi-Fi, and install updates when you are home on a trusted network",
+          "Use public Wi-Fi for everything, and never update",
+          "Share the Wi-Fi password in a post",
+          "Turn off the screen lock to save time"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Other people on public Wi-Fi might be able to see what you do. Updates fix security holes, so install them on a trusted network."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "تستخدم **شبكة واي فاي عامة** مجانية في غرفة انتظار، ويُظهر هاتفك رسالة **تحديث**.",
+        "hints": [
+          "الشبكات العامة يشاركك فيها غرباء."
+        ]
+      }
+    },
+    {
+      "id": "usb",
+      "type": "mcq",
+      "instruction": "You find a **USB drive** on the playground floor with a smiley sticker on it.",
+      "hints": [
+        "You cannot tell what is inside by looking."
+      ],
+      "spec": {
+        "question": "What is the safest thing to do?",
+        "options": [
+          "Do not plug it in. Give it to a teacher",
+          "Plug it in to find out who owns it",
+          "Plug it into a friend's computer",
+          "Plug it in, then run a game from it"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A USB drive can hide harmful software. Giving it to a teacher is safe and helpful."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "تجد **قرص USB** على أرض الملعب وعليه ملصق وجه مبتسم.",
+        "hints": [
+          "لا تستطيع أن تعرف ما بداخله بالنظر."
+        ]
+      }
+    },
+    {
+      "id": "suspicious-download",
+      "type": "scenario",
+      "instruction": "Read the story and choose what you would do.",
+      "hints": [
+        "Safe apps come from the official app store."
+      ],
+      "spec": {
+        "title": "A free game",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "You want a cricket scoring game. A pop-up says: \"Download FreeScore Pro now, only today!\" The file is named freescore_setup.exe.",
+            "choices": [
+              {
+                "label": "Download it and open it.",
+                "next": "n2",
+                "feedback": "A pop-up download with a rush is a warning sign. Opening it can harm your device.",
+                "safe": false
+              },
+              {
+                "label": "Close the pop-up and look in the official app store.",
+                "next": "n4",
+                "feedback": "A smart choice. The app store checks apps before they are listed.",
+                "safe": true
+              },
+              {
+                "label": "Ask a trusted adult first.",
+                "next": "n4",
+                "feedback": "Great. An adult can help you find a safe app.",
+                "safe": true
+              }
+            ]
+          },
+          "n2": {
+            "text": "Your device slows down and odd pop-ups appear.",
+            "choices": [
+              {
+                "label": "Tell a trusted adult right now.",
+                "next": "n4",
+                "feedback": "It is brave to tell someone. They can clean the device.",
+                "safe": true
+              },
+              {
+                "label": "Ignore it and hope it goes away.",
+                "next": "n3",
+                "feedback": "Ignoring it can let the problem grow. It is not too late to tell an adult.",
+                "safe": false
+              }
+            ]
+          },
+          "n4": {
+            "text": "You found a safe app, and nothing was harmed. You feel confident about downloads.",
+            "end": "safe"
+          },
+          "n3": {
+            "text": "The problem grows, and the device is not safe. This happens to many people. You can still tell an adult now so they can clean it. Start again to choose another way.",
+            "end": "unsafe"
+          }
+        }
+      },
+      "solution": {
+        "path": [
+          1
+        ]
+      },
+      "ar": {
+        "instruction": "اقرأ القصة واختر ما ستفعله.",
+        "hints": [
+          "التطبيقات الآمنة تأتي من متجر التطبيقات الرسمي."
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "التنزيلات والأجهزة الآمنة",
+    "story": "التطبيقات والملفات ممتعة ومفيدة، وبعضها خطر. بضع عادات جيدة تحمي أجهزتك."
+  }
+}

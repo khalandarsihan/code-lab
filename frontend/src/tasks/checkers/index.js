@@ -10,13 +10,14 @@ import * as fillblanks from './fillblanks.js'
 import * as hotspot from './hotspot.js'
 import * as match from './match.js'
 import * as mcq from './mcq.js'
+import * as passwordmeter from './passwordmeter.js'
 import * as scenario from './scenario.js'
 import * as sort from './sort.js'
 import * as spreadsheet from './spreadsheet.js'
 import * as typing from './typing.js'
 import { result } from './util.js'
 
-export const CHECKERS = { mcq, match, sort, hotspot, scenario, typing, fileexplorer, spreadsheet, fillblanks }
+export const CHECKERS = { mcq, match, sort, hotspot, scenario, typing, fileexplorer, spreadsheet, fillblanks, passwordmeter }
 export const TASK_TYPES = Object.keys(CHECKERS)
 export const isTaskType = (type) => Object.hasOwn(CHECKERS, type)
 

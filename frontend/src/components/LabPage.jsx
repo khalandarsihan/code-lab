@@ -39,6 +39,7 @@ function Lab() {
   const [outcomes, setOutcomes] = useState({})
   const [answers, setAnswers] = useState({}) // activities: task id -> the answer so far
   const [feedback, setFeedback] = useState({}) // activities: task id -> details of the last check
+  const [resets, setResets] = useState(0) // "Start again" remounts the activity (a workspace may hold typing of its own)
   const [checking, setChecking] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -118,13 +119,17 @@ function Lab() {
   // Activities: the answer is checked by the shared checker (in the browser in local mode, on the server otherwise).
   // `override` lets a workspace check an answer it has only just produced (the story checks every choice).
   const checkActivity = useCallback(
-    async (override) => {
+    async (override, pressed = false) => {
       const given = override ?? answer
       setChecking(true)
       try {
         const res = await checkTaskAnswer({ lesson, task, answer: given })
         setFeedback((f) => ({ ...f, [task.id]: res.details }))
-        if (res.details?.complete === false) return // a story that is not finished: nothing to report yet
+        if (res.details?.complete === false) {
+          // A story that is not finished has nothing to report, unless the student pressed Check: then say to keep going.
+          if (pressed) setOutcomes((o) => ({ ...o, [task.id]: { results: [], taskResult: res, unfinished: true } }))
+          return
+        }
         setOutcomes((o) => ({ ...o, [task.id]: { results: [], taskResult: res } }))
         if (res.passed) markPassed(task.id)
         recordCheck({
@@ -145,7 +150,7 @@ function Lab() {
   )
 
   const onCheck = useCallback(async () => {
-    if (activity) return checkActivity()
+    if (activity) return checkActivity(undefined, true)
     if (!task || activeCode == null) return
     setChecking(true)
     try {
@@ -223,7 +228,7 @@ function Lab() {
         <div id="workspace" tabIndex={-1} className={`workspace-panel${fullscreen ? ' fullscreen' : ''}`}>
           {activity ? (
             <TaskWorkspace
-              key={task.id}
+              key={`${task.id}-${resets}`}
               type={task.type}
               spec={task.spec}
               answer={answer}
@@ -237,6 +242,7 @@ function Lab() {
                   onToggleFullscreen={() => setFullscreen((f) => !f)}
                   onReset={() => {
                     setAnswer(emptyAnswer(task.type, task.spec))
+                    setResets((n) => n + 1)
                     setFeedback((f) => ({ ...f, [task.id]: undefined }))
                     setOutcomes((o) => ({ ...o, [task.id]: undefined }))
                   }}

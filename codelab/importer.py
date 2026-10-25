@@ -76,8 +76,10 @@ def lesson_values(data: dict, sequence: int, track: str, course: str | None = No
 		"story": data.get("story") or "",
 		"starter": encode_code(runtime, data.get("starter")),
 		"skills": normalize_skills(data.get("skills")),
+		"teacher_review_recommended": 1 if data.get("teacher_review_recommended") is True else 0,
+		"support_note": data.get("support_note") or "",
 		"imported": 1,
-		"translations": dump_for_import(data, ("title", "story")),
+		"translations": dump_for_import(data, ("title", "story", "support_note")),
 		"tasks": [
 			{
 				"task_id": t["id"],
@@ -99,7 +101,7 @@ def lesson_values(data: dict, sequence: int, track: str, course: str | None = No
 
 
 TASK_FIELDS = ("task_id", "sequence", "task_type", "instruction", "example", "hints", "starter", "solution", "tests", "spec", "skills", "translations")
-LESSON_FIELDS = ("track", "course", "sequence_in_course", "title", "grade", "runtime", "database", "sequence", "story", "starter", "skills", "imported", "translations")
+LESSON_FIELDS = ("track", "course", "sequence_in_course", "title", "grade", "runtime", "database", "sequence", "story", "starter", "skills", "teacher_review_recommended", "support_note", "imported", "translations")
 
 
 def _differs(doc, values: dict) -> bool:

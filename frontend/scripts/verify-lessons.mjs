@@ -70,7 +70,8 @@ for (const { file, data: l } of lessons) {
     problem(name, 'has no tasks')
     continue
   }
-  checkTranslation(name, l, ['title', 'story'])
+  checkTranslation(name, l, ['title', 'story', 'support_note'])
+  if (l.support_note !== undefined && !(typeof l.support_note === 'string' && l.support_note.trim())) problem(name, '"support_note" must be text')
   const taskIds = new Set()
   for (const t of l.tasks) {
     checkTranslation(`${name}/${t.id ?? '?'}`, t, ['instruction', 'hints'])
@@ -167,6 +168,24 @@ console.log(`task types covered: ${TASK_TYPES.join(', ')}`)
 
 for (const { data: l } of lessons) {
   if (l.runtime === 'activity' && Array.isArray(l.tasks)) for (const t of l.tasks) if (t.tests?.length) problem(l.id, 'an activity lesson has code tests')
+}
+
+// ---- parent tip sheets: every Cyber Safety lesson ends with a printable one-page sheet, in English and Arabic -----------------
+const tipDir = join(root, '..', 'docs', 'parent-tip-sheets')
+for (const { data: l } of lessons) {
+  if (l.course !== 'cyber-safety') continue
+  for (const suffix of ['.md', '.ar.md']) {
+    const file = join(tipDir, `${l.id}${suffix}`)
+    if (!existsSync(file)) { problem(l.id, `missing parent tip sheet docs/parent-tip-sheets/${l.id}${suffix}`); continue }
+    const text = readFileSync(file, 'utf8')
+    const words = text.split(/\s+/).filter(Boolean).length
+    if (words > 330) problem(l.id, `parent tip sheet ${suffix} is ${words} words: it must fit one printed page (330 at most)`)
+    if (!/^# /.test(text)) problem(l.id, `parent tip sheet ${suffix} must start with a # title`)
+    if (looksLikeRealLink(text)) problem(l.id, `parent tip sheet ${suffix} has a real-looking web address`)
+    if (looksLikePhoneNumber(text)) problem(l.id, `parent tip sheet ${suffix} has phone-number-like digits`)
+    const brand = BRANDS.exec(text)
+    if (brand) problem(l.id, `parent tip sheet ${suffix} names a brand "${brand[0]}"`)
+  }
 }
 
 // ---- checkers --------------------------------------------------------------

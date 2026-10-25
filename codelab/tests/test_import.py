@@ -9,7 +9,7 @@ from frappe.tests.utils import FrappeTestCase
 from codelab import api
 from codelab.courses import default_courses
 from codelab.importer import import_lessons, lesson_dir
-from codelab.tests.utils import as_user, make_course, make_student, prepare
+from codelab.tests.utils import as_user, make_course, make_student, make_teacher, prepare
 
 REPO_LESSONS = Path(frappe.get_app_path("codelab")).parent / "frontend" / "src" / "lessons"
 
@@ -328,3 +328,72 @@ class TestImportCourses(ImportTestCase):
 		for f in sorted(REPO_LESSONS.glob("*.json")):
 			source = json.loads(f.read_text())
 			self.assertIn(frappe.db.get_value("Lab Lesson", source["id"], "course"), built_in, f.name)
+
+
+class TestLiteracyCourses(FrappeTestCase):
+	"""The two literacy courses load through the normal importer, with their metadata, and the API shows it."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		prepare()
+		cls.student = make_student("lit.s1@codelab.test")
+		cls.teacher = make_teacher("lit.t1@codelab.test")
+		import_lessons(str(REPO_LESSONS))
+
+	def test_both_courses_exist_with_the_right_look_and_band(self):
+		basics = frappe.get_doc("Lab Course", "computer-basics")
+		cyber = frappe.get_doc("Lab Course", "cyber-safety")
+		self.assertEqual((basics.category, basics.grade_band, basics.icon, basics.accent_color), ("Computer Basics", "Grades 4-6", "cpu", "green"))
+		self.assertEqual((cyber.category, cyber.grade_band, cyber.icon, cyber.accent_color), ("Cyber Safety", "Grades 6-10", "globe", "purple"))
+		self.assertIn("أساسيات", json.loads(basics.translations)["ar"]["title"])
+
+	def test_lesson_counts_and_task_counts(self):
+		for course, lessons in (("computer-basics", 6), ("cyber-safety", 7)):
+			ids = frappe.get_all("Lab Lesson", filters={"course": course}, pluck="name", order_by="sequence_in_course asc")
+			self.assertEqual(len(ids), lessons, course)
+			for lesson in ids:
+				count = frappe.db.count("Lab Task", {"parent": lesson})
+				self.assertTrue(3 <= count <= 5, f"{lesson} has {count} tasks")
+				self.assertEqual(frappe.db.get_value("Lab Lesson", lesson, "runtime"), "activity")
+
+	def test_the_cyberbullying_lesson_is_flagged_and_carries_the_support_note(self):
+		flagged = frappe.get_all("Lab Lesson", filters={"teacher_review_recommended": 1}, pluck="name")
+		self.assertEqual(flagged, ["cs-05-kindness-online-and-cyberbullying"])
+		with as_user(self.student):
+			lesson = api.get_lesson("cs-05-kindness-online-and-cyberbullying")
+			plain = api.get_lesson("cs-01-strong-passwords")
+			course = api.get_course("cyber-safety")
+		self.assertIn("trusted adult", lesson["support_note"])
+		self.assertTrue(lesson["teacher_review_recommended"])
+		self.assertNotIn("support_note", plain)
+		self.assertEqual([x["id"] for x in course["lessons"] if x["teacher_review_recommended"]], ["cs-05-kindness-online-and-cyberbullying"])
+		self.assertEqual(len(course["lessons"]), 7)
+
+	def test_the_support_note_follows_the_users_language(self):
+		with as_user(self.student):
+			try:
+				frappe.local.lang = "ar"
+				lesson = api.get_lesson("cs-05-kindness-online-and-cyberbullying")
+			finally:
+				frappe.local.lang = "en"
+		self.assertIn("شخص بالغ", lesson["support_note"])
+
+	def test_every_cyber_lesson_has_an_english_and_an_arabic_parent_tip_sheet(self):
+		sheets = Path(REPO_LESSONS).parents[2] / "docs" / "parent-tip-sheets"
+		for lesson in frappe.get_all("Lab Lesson", filters={"course": "cyber-safety"}, pluck="name"):
+			for suffix in (".md", ".ar.md"):
+				text = (sheets / f"{lesson}{suffix}").read_text(encoding="utf-8")
+				self.assertTrue(text.startswith("# "), lesson)
+				self.assertLess(len(text.split()), 330, f"{lesson}{suffix} must fit one page")
+
+	def test_no_real_links_brands_or_numbers_in_what_students_read(self):
+		import re
+
+		brands = re.compile(r"\b(google|facebook|instagram|whatsapp|tiktok|youtube|paypal|amazon|microsoft|netflix|snapchat|twitter|telegram|gmail|roblox|minecraft|fortnite)\b", re.I)
+		for lesson in frappe.get_all("Lab Lesson", filters={"course": ["in", ["computer-basics", "cyber-safety"]]}, pluck="name"):
+			with as_user(self.student):
+				text = json.dumps(api.get_lesson(lesson), ensure_ascii=False)
+			self.assertNotRegex(text, r"https?://|www\.", lesson)
+			self.assertIsNone(brands.search(text), lesson)
+			self.assertNotRegex(text, r"\d[ -]?\d[ -]?\d[ -]?\d[ -]?\d[ -]?\d[ -]?\d[ -]?\d[ -]?\d", lesson)  # no phone-number-like runs of digits

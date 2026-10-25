@@ -220,8 +220,9 @@ class TestGetCourse(CoursesTestCase):
 		first = course["lessons"][0]
 		self.assertEqual(
 			set(first),
-			{"id", "title", "grade", "runtime", "sequence", "task_count", "completed_tasks", "percent", "status", "last_attempt_on"},
+			{"id", "title", "grade", "runtime", "sequence", "task_count", "completed_tasks", "percent", "status", "last_attempt_on", "teacher_review_recommended"},
 		)
+		self.assertFalse(first["teacher_review_recommended"])
 		self.assertEqual((first["task_count"], first["completed_tasks"], first["status"]), (2, 0, "Not started"))
 		self.assertEqual(course["slug"], "cx-main")
 		self.assertEqual(course["lesson_count"], 2)

@@ -37,7 +37,7 @@ export async function getCourse(slug) {
   const totals = courseTotals(rows)
   return {
     ...course, ...totals, nextLessonId: nextLessonId(rows), started: totals.status !== 'not_started',
-    lessons: rows.map((r) => ({ ...r, lastAttemptOn: iso(r.lastAttemptOn) })),
+    lessons: rows.map((r) => ({ ...r, lastAttemptOn: iso(r.lastAttemptOn), teacherReviewRecommended: lessons.find((l) => l.id === r.id)?.teacherReviewRecommended === true })),
   }
 }
 

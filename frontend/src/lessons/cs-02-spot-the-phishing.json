@@ -1,0 +1,273 @@
+{
+  "id": "cs-02-spot-the-phishing",
+  "track": "Cyber Safety",
+  "course": "cyber-safety",
+  "runtime": "activity",
+  "title": "Spot the phishing",
+  "grade": 7,
+  "story": "**Phishing** is when someone pretends to be a person or a company to trick you into giving them something, like a password, a code or money. You will see pretend messages from invented companies. Everyone can be fooled sometimes, and looking carefully is how we get better.",
+  "skills": [
+    "phishing",
+    "scams",
+    "warning signs"
+  ],
+  "tasks": [
+    {
+      "id": "email",
+      "type": "hotspot",
+      "instruction": "This is a **pretend email**. Press the parts that are warning signs of phishing.",
+      "hints": [
+        "Look at the sender, the deadline, the link and what they ask you to do.",
+        "Two parts are fine."
+      ],
+      "spec": {
+        "prompt": "Mark every warning sign.",
+        "kind": "email",
+        "segments": [
+          {
+            "id": "from",
+            "part": "from",
+            "text": "Zorbit Pay Security <help@zorbit-pay-secure.example>",
+            "suspicious": true,
+            "reason": "The sender's address adds extra words like 'secure'. Real companies use their own simple address."
+          },
+          {
+            "id": "subject",
+            "part": "subject",
+            "text": "URGENT: your account will close in 1 hour!",
+            "suspicious": true,
+            "reason": "A tight deadline is an urgency trick. It tries to stop you from thinking."
+          },
+          {
+            "id": "hello",
+            "part": "body",
+            "text": "Hello, we noticed a sign-in from another country.",
+            "suspicious": false,
+            "reason": "Scam messages often start like this, but the sentence on its own is not the warning sign. Look at what they ask next."
+          },
+          {
+            "id": "link",
+            "part": "link",
+            "text": "Confirm now: zorbit-pay-secure.example/verify-now",
+            "suspicious": true,
+            "reason": "The link goes to a lookalike address, not the real company."
+          },
+          {
+            "id": "code",
+            "part": "body",
+            "text": "Reply with the 6-digit code we sent to your phone.",
+            "suspicious": true,
+            "reason": "Nobody honest asks you to share a code. A code is like a key."
+          },
+          {
+            "id": "sign",
+            "part": "footer",
+            "text": "Zorbit Pay is a pretend company made up for this lesson.",
+            "suspicious": false,
+            "reason": "This line only reminds you that the example is pretend."
+          }
+        ]
+      },
+      "solution": {
+        "selected": [
+          "from",
+          "subject",
+          "link",
+          "code"
+        ]
+      },
+      "ar": {
+        "instruction": "هذا **بريد إلكتروني تمثيلي**. اضغط على الأجزاء التي تدل على الاحتيال.",
+        "hints": [
+          "انظر إلى المرسل والموعد النهائي والرابط وما يطلبونه منك.",
+          "جزءان سليمان."
+        ]
+      }
+    },
+    {
+      "id": "sms",
+      "type": "hotspot",
+      "instruction": "This is a **pretend text message** (SMS). Press the warning signs.",
+      "hints": [
+        "Look for money, a strange link and a rush.",
+        "Two parts are fine on their own."
+      ],
+      "spec": {
+        "prompt": "Mark every warning sign.",
+        "kind": "sms",
+        "segments": [
+          {
+            "id": "sender",
+            "part": "sender",
+            "text": "PARCELGO-INFO",
+            "suspicious": false,
+            "reason": "A sender name by itself is not enough to judge. Look at the message."
+          },
+          {
+            "id": "hold",
+            "part": "message",
+            "text": "Your parcel is on hold.",
+            "suspicious": false,
+            "reason": "It is a normal-sounding sentence. Ask: were you expecting a parcel?"
+          },
+          {
+            "id": "fee",
+            "part": "message",
+            "text": "Pay a small fee of Rs 25 to release it.",
+            "suspicious": true,
+            "reason": "A surprise request for money is a warning sign."
+          },
+          {
+            "id": "link",
+            "part": "link",
+            "text": "pgo-fee.example/x7Q",
+            "suspicious": true,
+            "reason": "A short, odd link hides where it really goes."
+          },
+          {
+            "id": "time",
+            "part": "message",
+            "text": "Reply within 2 hours or it will be sent back.",
+            "suspicious": true,
+            "reason": "A rush is an urgency trick."
+          }
+        ]
+      },
+      "solution": {
+        "selected": [
+          "fee",
+          "link",
+          "time"
+        ]
+      },
+      "ar": {
+        "instruction": "هذه **رسالة نصية تمثيلية** (SMS). اضغط على علامات الخطر.",
+        "hints": [
+          "ابحث عن المال والرابط الغريب والاستعجال.",
+          "جزءان سليمان وحدهما."
+        ]
+      }
+    },
+    {
+      "id": "chat",
+      "type": "hotspot",
+      "instruction": "This is a **pretend chat message** from a number you don't know. Press the warning signs.",
+      "hints": [
+        "Ask: would a real friend ask for a code?",
+        "Secrets and rushing are warning signs."
+      ],
+      "spec": {
+        "prompt": "Mark every warning sign.",
+        "kind": "chat",
+        "segments": [
+          {
+            "id": "name",
+            "part": "sender",
+            "text": "Sam (new number)",
+            "suspicious": true,
+            "reason": "Someone you do not know says they are your friend on a new number. Check with your friend in person or on a number you already know."
+          },
+          {
+            "id": "hi",
+            "part": "message",
+            "text": "Hey, it's Sam from your class!",
+            "suspicious": false,
+            "reason": "A friendly greeting is not a warning sign by itself."
+          },
+          {
+            "id": "locked",
+            "part": "message",
+            "text": "I'm locked out of my game account.",
+            "suspicious": false,
+            "reason": "This is the story. The warning sign comes in what they ask next."
+          },
+          {
+            "id": "code",
+            "part": "message",
+            "text": "Please send me the code that just arrived on your phone.",
+            "suspicious": true,
+            "reason": "A code is a key to YOUR account. Never share it."
+          },
+          {
+            "id": "rush",
+            "part": "message",
+            "text": "It's really urgent!!",
+            "suspicious": true,
+            "reason": "A rush is an urgency trick."
+          },
+          {
+            "id": "secret",
+            "part": "message",
+            "text": "Don't tell anyone, it's a surprise.",
+            "suspicious": true,
+            "reason": "Asking you to keep a secret from adults is a big warning sign."
+          }
+        ]
+      },
+      "solution": {
+        "selected": [
+          "name",
+          "code",
+          "rush",
+          "secret"
+        ]
+      },
+      "ar": {
+        "instruction": "هذه **رسالة دردشة تمثيلية** من رقم لا تعرفه. اضغط على علامات الخطر.",
+        "hints": [
+          "اسأل: هل سيطلب صديق حقيقي رمزاً؟",
+          "الأسرار والاستعجال علامتا خطر."
+        ]
+      }
+    },
+    {
+      "id": "sort-messages",
+      "type": "sort",
+      "instruction": "Now sort these short messages. Which look **safe** and which look **suspicious**?",
+      "hints": [
+        "Suspicious messages ask for money, codes or secrets, or rush you.",
+        "Safe ones are things you were expecting from people you know."
+      ],
+      "spec": {
+        "prompt": "Choose a message, then press its box.",
+        "buckets": {
+          "Looks safe": [
+            "Reminder: cricket practice starts at 4 today. - Coach",
+            "Your library book is due on Friday. - School library",
+            "Your teacher shared homework in your class group.",
+            "Happy birthday! See you at the party on Saturday. - Meena"
+          ],
+          "Looks suspicious": [
+            "You won a free phone! Click now to claim it!",
+            "Your account is locked. Send your PIN to fix it.",
+            "Hi, it's your cousin. I'm in trouble, send money to this new number.",
+            "Last chance! Pay Rs 10 to get your prize today."
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "Reminder: cricket practice starts at 4 today. - Coach": "Looks safe",
+          "Your library book is due on Friday. - School library": "Looks safe",
+          "Your teacher shared homework in your class group.": "Looks safe",
+          "Happy birthday! See you at the party on Saturday. - Meena": "Looks safe",
+          "You won a free phone! Click now to claim it!": "Looks suspicious",
+          "Your account is locked. Send your PIN to fix it.": "Looks suspicious",
+          "Hi, it's your cousin. I'm in trouble, send money to this new number.": "Looks suspicious",
+          "Last chance! Pay Rs 10 to get your prize today.": "Looks suspicious"
+        }
+      },
+      "ar": {
+        "instruction": "الآن صنّف هذه الرسائل القصيرة. أيها تبدو **آمنة** وأيها **مشبوهة**؟",
+        "hints": [
+          "الرسائل المشبوهة تطلب مالاً أو رموزاً أو أسراراً أو تستعجلك.",
+          "الرسائل الآمنة أشياء كنت تتوقعها من أشخاص تعرفهم."
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "اكتشف الاحتيال",
+    "story": "**التصيّد الاحتيالي** أن يتظاهر أحدهم بأنه شخص أو شركة ليخدعك فتعطيه شيئاً مثل كلمة مرور أو رمزاً أو مالاً. سترى رسائل تمثيلية من شركات مُختلقة. قد ينخدع أي شخص أحياناً، والانتباه هو طريقنا لنتحسّن."
+  }
+}

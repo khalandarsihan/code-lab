@@ -1,0 +1,310 @@
+{
+  "id": "cs-05-kindness-online-and-cyberbullying",
+  "track": "Cyber Safety",
+  "course": "cyber-safety",
+  "runtime": "activity",
+  "title": "Kindness online and cyberbullying",
+  "grade": 8,
+  "story": "Being kind online matters as much as being kind in person. Sometimes people are unkind on the internet. In these stories you will practise what to do: **save the evidence, do not hit back, block, report, and tell a trusted adult**. There is no shame in asking for help.",
+  "skills": [
+    "kindness",
+    "cyberbullying",
+    "bystander",
+    "trusted adult"
+  ],
+  "teacher_review_recommended": true,
+  "support_note": "If something online makes you feel upset, scared or left out, you are not alone. **Talk to a trusted adult**: a parent, a teacher or someone at home or school you trust. It is always okay to ask for help.",
+  "tasks": [
+    {
+      "id": "mean-comment",
+      "type": "scenario",
+      "instruction": "Read the story and choose what you would do. It is okay to feel upset in a story like this.",
+      "hints": [
+        "Save it, do not hit back, block, report and tell an adult.",
+        "Feeling angry or hurt is normal."
+      ],
+      "spec": {
+        "title": "A mean comment",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "In your class group chat, someone writes a mean comment about you. Your face feels hot and your heart is racing.",
+            "choices": [
+              {
+                "label": "Write a mean reply straight away.",
+                "next": "n2",
+                "feedback": "It is natural to want to hit back, but it usually makes things worse.",
+                "safe": false
+              },
+              {
+                "label": "Take a screenshot to save it, then pause.",
+                "next": "n3",
+                "feedback": "Saving the message keeps proof, and pausing gives you time to calm down.",
+                "safe": true
+              },
+              {
+                "label": "Delete it and tell nobody.",
+                "next": "n2",
+                "feedback": "Deleting can lose the proof, and keeping it secret can feel heavy. Telling someone helps.",
+                "safe": false
+              }
+            ]
+          },
+          "n2": {
+            "text": "The argument grows and more people join in. You feel worse.",
+            "choices": [
+              {
+                "label": "Keep arguing.",
+                "next": "n5",
+                "feedback": "Arguing keeps the fight alive. It is hard to stop when you are hurt, but you can.",
+                "safe": false
+              },
+              {
+                "label": "Stop. Save the messages and tell a trusted adult.",
+                "next": "n4",
+                "feedback": "It is never too late. Stopping and telling an adult is brave.",
+                "safe": true
+              }
+            ]
+          },
+          "n3": {
+            "text": "You have saved the evidence. What next?",
+            "choices": [
+              {
+                "label": "Block the person and report the message.",
+                "next": "n4",
+                "feedback": "Blocking and reporting protects you and others.",
+                "safe": true
+              },
+              {
+                "label": "Send an even meaner comment.",
+                "next": "n2",
+                "feedback": "Please do not hit back. It can get you into trouble too.",
+                "safe": false
+              },
+              {
+                "label": "Show a trusted adult what happened.",
+                "next": "n4",
+                "feedback": "A trusted adult can help you decide what to do next.",
+                "safe": true
+              }
+            ]
+          },
+          "n4": {
+            "text": "You saved the proof, blocked and reported, and told someone you trust. You are not alone. You feel lighter, and the adult helps you take it further.",
+            "end": "safe"
+          },
+          "n5": {
+            "text": "The argument gets bigger, and you feel worn out. That is okay, it can happen to anyone. You can still stop, save the messages and tell a trusted adult. Start again and try a different choice.",
+            "end": "unsafe"
+          }
+        }
+      },
+      "solution": {
+        "path": [
+          1,
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "اقرأ القصة واختر ما ستفعله. لا بأس أن تشعر بالانزعاج في قصة كهذه.",
+        "hints": [
+          "احفظ الدليل ولا تردّ بالمثل واحظر وبلّغ وأخبر شخصاً بالغاً.",
+          "الشعور بالغضب أو الألم طبيعي."
+        ]
+      }
+    },
+    {
+      "id": "group-chat",
+      "type": "scenario",
+      "instruction": "You are not the target this time, but you see it happening. Read the story and choose.",
+      "hints": [
+        "Helping a person who is being teased is a brave thing to do.",
+        "A kind private message and telling an adult both help."
+      ],
+      "spec": {
+        "title": "A joke that is not funny",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "In the class chat, some kids keep making fun of Joel's drawing. A few others are laughing.",
+            "choices": [
+              {
+                "label": "Laugh along or send a laughing face.",
+                "next": "n3",
+                "feedback": "Joining in can hurt Joel, even if it feels like a joke.",
+                "safe": false
+              },
+              {
+                "label": "Say nothing and scroll on.",
+                "next": "n2",
+                "feedback": "Staying silent is easy to do, but Joel may feel alone.",
+                "safe": false
+              },
+              {
+                "label": "Message Joel privately to be kind, and tell a trusted adult.",
+                "next": "n4",
+                "feedback": "A kind private message helps Joel feel supported, and an adult can step in.",
+                "safe": true
+              }
+            ]
+          },
+          "n2": {
+            "text": "The next day Joel looks sad at school.",
+            "choices": [
+              {
+                "label": "Say hello to Joel and check he is okay.",
+                "next": "n4",
+                "feedback": "A small kind act can mean a lot.",
+                "safe": true
+              },
+              {
+                "label": "Stay quiet again.",
+                "next": "n3",
+                "feedback": "It is hard to act. You can still choose to help later.",
+                "safe": false
+              }
+            ]
+          },
+          "n3": {
+            "text": "The teasing continues, and Joel feels worse. It is a hard moment for everyone. You can still choose to be kind from now on: check on Joel and tell an adult. Start the story again to try another choice.",
+            "end": "unsafe"
+          },
+          "n4": {
+            "text": "You were kind to Joel and told a trusted adult. The teacher talks to the class about being kind online. Joel says thank you.",
+            "end": "safe"
+          }
+        }
+      },
+      "solution": {
+        "path": [
+          2
+        ]
+      },
+      "ar": {
+        "instruction": "هذه المرة لست أنت المستهدف، لكنك ترى ما يحدث. اقرأ القصة واختر.",
+        "hints": [
+          "مساعدة شخص يتعرض للسخرية عمل شجاع.",
+          "رسالة خاصة لطيفة وإخبار شخص بالغ كلاهما يساعد."
+        ]
+      }
+    },
+    {
+      "id": "forward-photo",
+      "type": "scenario",
+      "instruction": "A friend sends you something unkind. Read the story and choose.",
+      "hints": [
+        "Never forward something that could hurt someone.",
+        "Deleting it and telling an adult is a good ending."
+      ],
+      "spec": {
+        "title": "Do not forward it",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "A friend sends you an embarrassing photo of a classmate and writes: \"Forward it to everyone!\"",
+            "choices": [
+              {
+                "label": "Forward it.",
+                "next": "n4",
+                "feedback": "Forwarding spreads the hurt and can get you into trouble.",
+                "safe": false
+              },
+              {
+                "label": "Tell your friend it is not okay, and do not forward it.",
+                "next": "n2",
+                "feedback": "Saying no kindly is brave.",
+                "safe": true
+              },
+              {
+                "label": "Delete it and tell a trusted adult.",
+                "next": "n3",
+                "feedback": "A trusted adult can help the classmate and you.",
+                "safe": true
+              }
+            ]
+          },
+          "n2": {
+            "text": "Your friend says: \"It is just a joke!\"",
+            "choices": [
+              {
+                "label": "Keep it and show a few friends.",
+                "next": "n4",
+                "feedback": "Showing others still spreads it.",
+                "safe": false
+              },
+              {
+                "label": "Delete it and tell a trusted adult.",
+                "next": "n3",
+                "feedback": "A good choice. The adult can help everyone.",
+                "safe": true
+              }
+            ]
+          },
+          "n3": {
+            "text": "You did not pass it on, and you told someone you trust. The classmate is helped, and you did the right thing even though it was hard.",
+            "end": "safe"
+          },
+          "n4": {
+            "text": "The photo spreads, and the classmate feels very upset. We all slip up sometimes. You can still help by telling a trusted adult and deleting the photo. Start again to choose another way.",
+            "end": "unsafe"
+          }
+        }
+      },
+      "solution": {
+        "path": [
+          2
+        ]
+      },
+      "ar": {
+        "instruction": "يرسل لك صديق شيئاً غير لطيف. اقرأ القصة واختر.",
+        "hints": [
+          "لا تُعد توجيه ما قد يؤذي أحداً.",
+          "حذفه وإخبار شخص بالغ نهاية جيدة."
+        ]
+      }
+    },
+    {
+      "id": "bystander",
+      "type": "mcq",
+      "instruction": "Being a good **bystander** means helping when you see someone treated badly.",
+      "hints": [
+        "Think about how you would want others to treat you."
+      ],
+      "spec": {
+        "question": "What are good things to do if you see someone being bullied online? (Choose all that apply.)",
+        "options": [
+          "Do not join in or share it",
+          "Be kind to the person (privately, or openly if you feel safe)",
+          "Save evidence and tell a trusted adult or report it",
+          "Laugh so you fit in",
+          "Forward it to see what others think"
+        ],
+        "correct": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "You can help by not joining in, being kind, saving proof and telling a trusted adult. Laughing or forwarding makes the hurt bigger."
+      },
+      "solution": {
+        "selected": [
+          0,
+          1,
+          2
+        ]
+      },
+      "ar": {
+        "instruction": "أن تكون **متفرجاً صالحاً** يعني أن تساعد حين ترى شخصاً يُعامَل معاملة سيئة.",
+        "hints": [
+          "فكّر كيف تحب أن يعاملك الآخرون."
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "اللطف على الإنترنت والتنمّر الإلكتروني",
+    "story": "اللطف على الإنترنت مهم مثل اللطف وجهاً لوجه. أحياناً يكون الناس غير لطفاء على الإنترنت. في هذه القصص ستتدرّب على ما ينبغي فعله: **احفظ الدليل ولا تردّ بالمثل واحظر وبلّغ وأخبر شخصاً بالغاً تثق به**. لا عيب في طلب المساعدة.",
+    "support_note": "إذا جعلك شيء على الإنترنت تشعر بالانزعاج أو الخوف أو الإقصاء فلست وحدك. **تحدّث إلى شخص بالغ تثق به**: أحد الوالدين أو معلّم أو شخص تثق به في البيت أو المدرسة. لا بأس أبداً أن تطلب المساعدة."
+  }
+}

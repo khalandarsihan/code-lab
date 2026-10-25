@@ -1,0 +1,261 @@
+{
+  "id": "cs-04-scams-and-online-games",
+  "track": "Cyber Safety",
+  "course": "cyber-safety",
+  "runtime": "activity",
+  "title": "Scams and online games",
+  "grade": 8,
+  "story": "Scammers want your money or your accounts. They love games, because many players want free things. In these stories, take your time. There is no rush, and you can always ask a trusted adult.",
+  "skills": [
+    "scams",
+    "online games",
+    "fake offers"
+  ],
+  "tasks": [
+    {
+      "id": "fake-prize",
+      "type": "scenario",
+      "instruction": "Read the story and choose what you would do.",
+      "hints": [
+        "Real prizes do not appear as pop-ups.",
+        "Never type a card number for something free."
+      ],
+      "spec": {
+        "title": "A lucky pop-up",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "A pop-up covers your screen: \"Congratulations! You are today's lucky visitor! Click to win a tablet!\"",
+            "choices": [
+              {
+                "label": "Click it to see the prize.",
+                "next": "n2",
+                "feedback": "Pop-up prizes are a favourite trick. Clicking can take you to a page that wants your details.",
+                "safe": false
+              },
+              {
+                "label": "Close the pop-up.",
+                "next": "n3",
+                "feedback": "Closing it is a safe, simple choice.",
+                "safe": true
+              },
+              {
+                "label": "Ask a trusted adult what it is.",
+                "next": "n3",
+                "feedback": "Asking is always a good idea.",
+                "safe": true
+              }
+            ]
+          },
+          "n2": {
+            "text": "The page says: \"Just type your parent's card number to pay for delivery!\"",
+            "choices": [
+              {
+                "label": "Type the card number.",
+                "next": "n4",
+                "feedback": "Never type a card number for a 'free' prize. A real prize does not ask you to pay.",
+                "safe": false
+              },
+              {
+                "label": "Close the page and tell a trusted adult.",
+                "next": "n3",
+                "feedback": "Closing and telling an adult is a great choice.",
+                "safe": true
+              }
+            ]
+          },
+          "n3": {
+            "text": "You did not give away anything. Your adult tells you the pop-up was a scam, and you both close the page and check your device is clean.",
+            "end": "safe"
+          },
+          "n4": {
+            "text": "The page now has the card number. It is not your fault: scammers are good at this. Tell your parent straight away so they can contact the bank. Then start the story again and try another choice.",
+            "end": "unsafe"
+          }
+        }
+      },
+      "solution": {
+        "path": [
+          1
+        ]
+      },
+      "ar": {
+        "instruction": "اقرأ القصة واختر ما ستفعله.",
+        "hints": [
+          "الجوائز الحقيقية لا تظهر في نوافذ منبثقة.",
+          "لا تكتب رقم بطاقة مقابل شيء مجاني."
+        ]
+      }
+    },
+    {
+      "id": "free-gems",
+      "type": "scenario",
+      "instruction": "A player in a game wants to \"help\" you. Read the story and choose.",
+      "hints": [
+        "Real games never ask for your password in chat."
+      ],
+      "spec": {
+        "title": "Free gems",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "In your game, a player writes: \"I will give you 1000 free gems! Just tell me your game password so I can add them.\"",
+            "choices": [
+              {
+                "label": "Send your password.",
+                "next": "n4",
+                "feedback": "A password is the key to your account. Never share it, even with a 'helpful' player.",
+                "safe": false
+              },
+              {
+                "label": "Say no, block the player and report them in the game.",
+                "next": "n3",
+                "feedback": "Perfect. Blocking and reporting protects you and other players.",
+                "safe": true
+              },
+              {
+                "label": "Click the link they sent to see the gems.",
+                "next": "n2",
+                "feedback": "Links from strangers can lead to fake login pages.",
+                "safe": false
+              }
+            ]
+          },
+          "n2": {
+            "text": "The page looks like your game and asks you to log in with your game account.",
+            "choices": [
+              {
+                "label": "Log in to get the gems.",
+                "next": "n4",
+                "feedback": "This is a fake page that copies your login. Close it and never type your password there.",
+                "safe": false
+              },
+              {
+                "label": "Close the page and tell a trusted adult.",
+                "next": "n3",
+                "feedback": "Good. Real games give gems inside the game, never on a link.",
+                "safe": true
+              }
+            ]
+          },
+          "n3": {
+            "text": "Your account stays safe. You feel proud, and you remember that free gems from strangers are a trick.",
+            "end": "safe"
+          },
+          "n4": {
+            "text": "Someone now has your account. It happens to many players, and it is not your fault. Tell an adult so you can reset your password. You can start again and choose differently.",
+            "end": "unsafe"
+          }
+        }
+      },
+      "solution": {
+        "path": [
+          1
+        ]
+      },
+      "ar": {
+        "instruction": "يريد لاعب في لعبة أن \"يساعدك\". اقرأ القصة واختر.",
+        "hints": [
+          "الألعاب الحقيقية لا تطلب كلمة مرورك في الدردشة."
+        ]
+      }
+    },
+    {
+      "id": "fake-followers",
+      "type": "scenario",
+      "instruction": "A message offers you fame fast. Read the story and choose.",
+      "hints": [
+        "Fame that arrives in an hour is usually a trick."
+      ],
+      "spec": {
+        "title": "Followers fast",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "You get a message: \"Get 5000 followers in one hour! Just share your login with us and we do the rest!\"",
+            "choices": [
+              {
+                "label": "Share your login.",
+                "next": "n3",
+                "feedback": "Sharing your login gives your account away. 'Fast followers' are often fake.",
+                "safe": false
+              },
+              {
+                "label": "Pay the small fee on their page.",
+                "next": "n3",
+                "feedback": "Paying a stranger for followers is risky, and the followers are usually fake.",
+                "safe": false
+              },
+              {
+                "label": "Ignore it. Real followers come from sharing things you enjoy.",
+                "next": "n2",
+                "feedback": "A calm and sensible choice. Real fans take time.",
+                "safe": true
+              }
+            ]
+          },
+          "n2": {
+            "text": "You feel good about your choice. You tell your parent about the message, and they help you report it.",
+            "end": "safe"
+          },
+          "n3": {
+            "text": "Your account may be taken or your money may be lost. This happens to many people and it is not your fault. Tell an adult. Then start again and try another choice.",
+            "end": "unsafe"
+          }
+        }
+      },
+      "solution": {
+        "path": [
+          2
+        ]
+      },
+      "ar": {
+        "instruction": "تصلك رسالة تعرض عليك الشهرة بسرعة. اقرأ القصة واختر.",
+        "hints": [
+          "الشهرة التي تأتي في ساعة غالباً خدعة."
+        ]
+      }
+    },
+    {
+      "id": "before-you-click",
+      "type": "mcq",
+      "instruction": "Think before you click or pay. What should you do first?",
+      "hints": [
+        "Slowing down is a superpower."
+      ],
+      "spec": {
+        "question": "Before you click a link or pay for something online, what should you do? (Choose all that apply.)",
+        "options": [
+          "Stop and ask: is this too good to be true?",
+          "Ask a trusted adult",
+          "Check who really sent it",
+          "Click quickly before it disappears",
+          "Type a card number to see if it works"
+        ],
+        "correct": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "Scammers want you to hurry. Stop, think, check the sender and ask an adult. Never use a card to 'test' something."
+      },
+      "solution": {
+        "selected": [
+          0,
+          1,
+          2
+        ]
+      },
+      "ar": {
+        "instruction": "فكّر قبل أن تنقر أو تدفع. ماذا ينبغي أن تفعل أولاً؟",
+        "hints": [
+          "التمهّل قدرة خارقة."
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "الاحتيال والألعاب الإلكترونية",
+    "story": "يريد المحتالون مالك أو حساباتك. وهم يحبون الألعاب لأن كثيراً من اللاعبين يريدون أشياء مجانية. في هذه القصص خذ وقتك. لا داعي للعجلة، ويمكنك دائماً أن تسأل شخصاً بالغاً تثق به."
+  }
+}

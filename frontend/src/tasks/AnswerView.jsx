@@ -100,6 +100,13 @@ const VIEWS = {
       </>
     )
   },
+  passwordmeter: ({ spec, answer, t }) => (
+    <>
+      <p>{answer.passed ? t('tasks.view.passwordPassed') : t('tasks.view.passwordNotYet')}</p>
+      <ul>{spec.required.map((r) => <li key={r}>{answer.rules?.[r] ? '✓' : '✗'} {t(`tasks.password.rule.${r}`, { count: spec.minLength })}</li>)}</ul>
+      <p className="muted">{t('tasks.view.passwordNeverStored')}</p>
+    </>
+  ),
   fillblanks: ({ spec, answer }) => {
     const parts = []
     let last = 0

@@ -156,6 +156,20 @@
 .task-blank.is-ok select, .task-blank.is-ok input { border-color: var(--pass, #166534); }
 .task-blank.is-bad select, .task-blank.is-bad input { border-color: var(--fail, #991b1b); border-style: dashed; }
 
+/* password meter */
+.task-privacy { background: #fef3c7; color: #78350f; border-radius: 8px; padding: 0.5rem 0.8rem; }
+.task-password-row { display: grid; gap: 0.3rem; }
+.task-password-field { display: flex; gap: 0.4rem; align-items: center; }
+.task-password-field input { flex: 1; font: inherit; font-size: 1.1rem; padding: 0.5rem 0.7rem; border: 2px solid var(--line, #d6dcf5); border-radius: 10px; min-height: 44px; letter-spacing: 0.04em; }
+.task-meter { position: relative; height: 1.9rem; border: 2px solid var(--line, #d6dcf5); border-radius: 99px; overflow: hidden; background: #f8faff; }
+.task-meter-bar { position: absolute; inset-block: 0; inset-inline-start: 0; width: 0; transition: width 0.2s; }
+.task-meter-bar.is-weak { width: 33%; background: #fca5a5; }
+.task-meter-bar.is-fair { width: 66%; background: #fcd34d; }
+.task-meter-bar.is-strong { width: 100%; background: #86efac; }
+.task-meter-text { position: relative; display: block; text-align: center; font-weight: 800; line-height: 1.7rem; color: #1e1b4b; }
+.task-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.task-rules li.is-met { color: var(--pass, #166534); font-weight: 700; }
+
 /* the readable answer for teachers */
 .task-answer-view ul, .task-answer-view ol { margin: 0.2rem 0; padding-inline-start: 1.3rem; }
 .task-answer-view blockquote { margin: 0.3rem 0; padding: 0.4rem 0.8rem; border-inline-start: 4px solid var(--line, #d6dcf5); background: #f8faff; white-space: pre-wrap; }

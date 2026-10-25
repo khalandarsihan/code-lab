@@ -96,4 +96,10 @@ export const FIXTURES = {
     wrong: [{ blanks: { cpu: 'Mouse', disk: 'hard disk' } }, { blanks: { cpu: 'CPU' } }],
     secrets: ['processor', '"answers"', 'hard disk'],
   },
+  passwordmeter: {
+    spec: { prompt: 'Make a strong password for the practice meter.', minLength: 12, required: ['length', 'lower', 'upper', 'digit', 'symbol', 'notCommon'], avoid: ['Asha'] },
+    solution: { rules: { length: true, lower: true, upper: true, digit: true, symbol: true, notCommon: true }, passed: true },
+    wrong: [{ rules: { length: false, lower: true, upper: true, digit: true, symbol: true, notCommon: true }, passed: false }, { rules: { length: true, lower: true, upper: true, digit: true, symbol: true, notCommon: true }, passed: false }, { rules: { length: true } }],
+    secrets: [],
+  },
 }

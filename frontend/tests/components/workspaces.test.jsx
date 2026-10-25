@@ -1,6 +1,6 @@
 import { render, screen, within, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import i18n from '../../src/i18n/index.js'
 import { FIXTURES } from '../unit/taskFixtures.mjs'
 import { Host, answerOf, resultOf } from './harness.jsx'
@@ -331,6 +331,46 @@ describe('fillblanks', () => {
   it('the accepted answers are not in the page', () => {
     const { container } = render(<Host type="fillblanks" spec={spec} />)
     expect(container.innerHTML).not.toContain('processor')
+  })
+})
+
+describe('passwordmeter', () => {
+  const { spec } = FIXTURES.passwordmeter
+  it('the password stays in the page: not in the answer, not in storage, not on the network', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.reject(new Error('no network')))
+    localStorage.clear()
+    sessionStorage.clear()
+    render(<Host type="passwordmeter" spec={spec} />)
+    const user = userEvent.setup()
+    const secret = 'Tiger!Lamp7Moon-Zebra'
+    await user.type(screen.getByLabelText('Make up a practice password'), secret)
+    const answer = answerOf(screen)
+    expect(Object.keys(answer).sort()).toEqual(['passed', 'rules'])
+    expect(JSON.stringify(answer)).not.toContain('Tiger')
+    expect(answer.passed).toBe(true)
+    expect(localStorage.length).toBe(0)
+    expect(sessionStorage.length).toBe(0)
+    expect(document.cookie).toBe('')
+    expect(fetchSpy).not.toHaveBeenCalled()
+    await check()
+    expect(resultOf(screen).passed).toBe(true)
+    expect(screen.getByTestId('answer').textContent).not.toContain('Zebra')
+    fetchSpy.mockRestore()
+  })
+  it('the field is a password field that asks not to be remembered, with a show button and live rules', async () => {
+    render(<Host type="passwordmeter" spec={spec} />)
+    const user = userEvent.setup()
+    const field = screen.getByLabelText('Make up a practice password')
+    expect(field).toHaveAttribute('type', 'password')
+    expect(field).toHaveAttribute('autocomplete', 'off')
+    await user.type(field, 'abc')
+    expect(screen.getByRole('meter')).toHaveAttribute('aria-valuetext', 'Weak: easy to guess')
+    await user.click(screen.getByRole('button', { name: 'Show the password' }))
+    expect(field).toHaveAttribute('type', 'text')
+    expect(screen.getByText(/Do NOT type a password you really use/)).toBeTruthy()
+    expect(screen.getByRole('list', { name: 'What makes a password strong' }).children).toHaveLength(spec.required.length)
+    await check()
+    expect(resultOf(screen).passed).toBe(false)
   })
 })
 

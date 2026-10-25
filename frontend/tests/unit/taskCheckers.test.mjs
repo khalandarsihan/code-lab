@@ -357,3 +357,37 @@ test('the task fixtures file is valid JSON-compatible (they travel as lesson JSO
   for (const f of Object.values(FIXTURES)) JSON.parse(JSON.stringify({ spec: f.spec, solution: f.solution }))
   assert.ok(readFileSync(new URL('../../src/tasks/checkers/index.js', import.meta.url), 'utf8').length > 0)
 })
+
+// ---- passwordmeter ---------------------------------------------------------------------------------------------------
+import { evaluateRules, strengthOf } from '../../src/tasks/checkers/passwordmeter.js'
+
+test('passwordmeter: the rules are worked out locally and common passwords never pass', () => {
+  const spec = { minLength: 12, avoid: ['Asha'], required: ['length', 'notCommon'] }
+  const rules = (p) => evaluateRules(p, spec)
+  assert.equal(rules('').length, false)
+  assert.equal(rules('Blue-Mango-Rides-12-Buses').length, true)
+  assert.deepEqual([rules('Blue-Mango-Rides-12-Buses').lower, rules('Blue-Mango-Rides-12-Buses').upper, rules('Blue-Mango-Rides-12-Buses').digit, rules('Blue-Mango-Rides-12-Buses').symbol], [true, true, true, true])
+  for (const common of ['password', 'Password123', '123456', 'qwerty', 'cricket2010', 'iloveyou!', 'LETMEIN']) assert.equal(rules(common).notCommon, false, common)
+  assert.equal(rules('aaa-bbb-ccc-ddd').noRepeat, false)
+  assert.equal(rules('abcd-Zx9').noRepeat, false) // a run
+  assert.equal(rules('Tiger!Lamp7Moon').noRepeat, true)
+  assert.equal(rules('ashaIsGreat77').noPersonal, false)
+  assert.equal(rules('Tiger!Lamp7Moon').noPersonal, true)
+  assert.equal(rules('éèüÄ9-ñ').lower, true) // other alphabets count as letters
+  assert.equal(strengthOf(rules(''), 0), 'empty')
+  assert.equal(strengthOf(rules('abc'), 3), 'weak')
+  assert.equal(strengthOf(rules('Blue-Mango-Rides-12-Buses'), 25), 'strong')
+})
+
+test('passwordmeter: the answer holds rule results only, and the checker needs every required rule', () => {
+  const { spec, solution } = FIXTURES.passwordmeter
+  assert.deepEqual(Object.keys(solution).sort(), ['passed', 'rules'])
+  const claimed = { ...solution, passed: false }
+  assert.equal(checkTask('passwordmeter', spec, claimed).passed, false)
+  const missing = { rules: { ...solution.rules, upper: false }, passed: true }
+  assert.equal(checkTask('passwordmeter', spec, missing).passed, false) // a rule that is required but not met
+  assert.equal(checkTask('passwordmeter', spec, { rules: { ...solution.rules, symbol: false }, passed: true }).passed, false)
+  assert.deepEqual(validateTask('passwordmeter', { ...spec, required: [] }, solution).length > 0, true)
+  assert.ok(validateTask('passwordmeter', { ...spec, extra: 1 }, solution).some((p) => /unknown field/.test(p)))
+  assert.ok(validateTask('passwordmeter', { ...spec, required: ['length', 'telepathy'] }, solution).length > 0)
+})

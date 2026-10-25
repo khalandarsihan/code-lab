@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { checkTask, publicSpec } from '../../src/tasks/checkers/index.js'
 
 const root = fileURLToPath(new URL('../../..', import.meta.url))
 const DAY = 24 * 3600 * 1000
@@ -24,6 +25,7 @@ const stamp = (d) =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}000`
 const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 const percent = (done, total) => (total ? Math.min(100, Math.round((100 * done) / total)) : 0)
+const isActivity = (t) => Boolean(t.type) && t.type !== 'code'
 const trackSlug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 
 export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) {
@@ -132,7 +134,7 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
           .map((l) => {
             const total = l.tasks.length
             const done = Math.min(counts[l.id].completed, total)
-            return { id: l.id, title: l.title, grade: l.grade, runtime: l.runtime, sequence: l.sequence_in_course, task_count: total, completed_tasks: done, percent: percent(done, total), status: statusOf(total, done, counts[l.id].attempted), last_attempt_on: counts[l.id].last ? stamp(counts[l.id].last) : null, _last: counts[l.id].last }
+            return { id: l.id, title: l.title, grade: l.grade, runtime: l.runtime, sequence: l.sequence_in_course, task_count: total, completed_tasks: done, percent: percent(done, total), status: statusOf(total, done, counts[l.id].attempted), last_attempt_on: counts[l.id].last ? stamp(counts[l.id].last) : null, teacher_review_recommended: l.teacher_review_recommended === true, _last: counts[l.id].last }
           })
         const tasks = rows.reduce((n, r) => n + r.task_count, 0)
         const done = rows.reduce((n, r) => n + r.completed_tasks, 0)
@@ -193,6 +195,8 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
       if (!l || !l.published) throw notFound(`Lesson ${lesson_id} was not found.`)
       const done = new Set(l.tasks.filter((t) => row(u.email, l.id, t.id)?.status === 'Completed').map((t) => t.id))
       const tasks = l.tasks.map(({ solution, ...t }) => {
+        // An activity goes out as its type and PUBLIC spec (like codelab.api.get_lesson); answers are checked by check_task.
+        if (isActivity(t)) return { id: t.id, instruction: t.instruction, hints: t.hints, tests: [], type: t.type, spec: publicSpec(t.type, t.spec), ...(t.ar ? { ar: t.ar } : {}) }
         const task = { ...t }
         if (l.runtime === 'sql' && done.has(t.id) && /\b(insert|update|delete|create|drop|alter|replace)\b/i.test(solution)) task.replay = solution
         return task
@@ -223,7 +227,7 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
       const t = l?.published && l.tasks.find((x) => x.id === a.task_id)
       if (!t) throw notFound(`Task ${a.task_id} was not found in lesson ${a.lesson_id}.`)
       const passed = Number(a.tests_passed), total = Number(a.tests_total)
-      if (total !== t.tests.length) throw invalid('tests_total does not match this task.')
+      if (total !== (isActivity(t) ? 1 : t.tests.length)) throw invalid('tests_total does not match this task.')
       if (!(passed >= 0 && passed <= total)) throw invalid('tests_passed must be between 0 and tests_total.')
       if (a.client_id) {
         const seen = attempts.find((x) => x.student === u.email && x.client_id === a.client_id)
@@ -232,6 +236,17 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
       const attempt = record(u.email, l.id, t.id, { code: String(a.code), passed, total, hints: Number(a.hints_used ?? 0), seconds: Number(a.time_spent_seconds ?? 0) })
       attempt.client_id = a.client_id
       return attemptResult(attempt)
+    },
+
+    check_task: (u, { lesson_id, task_id, answer }) => {
+      const l = lessonById.get(lesson_id)
+      const t = l?.published && l.tasks.find((x) => x.id === task_id)
+      if (!t) throw notFound(`Task ${task_id} was not found in lesson ${lesson_id}.`)
+      if (!isActivity(t)) throw invalid('This task is checked in your browser.')
+      let value
+      try { value = JSON.parse(answer) } catch { throw invalid('The answer is not in the expected format.') }
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw invalid('The answer is not in the expected format.')
+      return checkTask(t.type, t.spec, value)
     },
 
     reveal_solution: (u, { lesson_id, task_id }) => {

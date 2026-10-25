@@ -3,6 +3,7 @@ import FileExplorerWorkspace from './workspaces/FileExplorerWorkspace.jsx'
 import FillBlanksWorkspace from './workspaces/FillBlanksWorkspace.jsx'
 import HotspotWorkspace from './workspaces/HotspotWorkspace.jsx'
 import MatchWorkspace from './workspaces/MatchWorkspace.jsx'
+import PasswordMeterWorkspace from './workspaces/PasswordMeterWorkspace.jsx'
 import McqWorkspace from './workspaces/McqWorkspace.jsx'
 import ScenarioWorkspace from './workspaces/ScenarioWorkspace.jsx'
 import SortWorkspace from './workspaces/SortWorkspace.jsx'
@@ -21,6 +22,7 @@ export const WORKSPACES = {
   fileexplorer: FileExplorerWorkspace,
   spreadsheet: SpreadsheetWorkspace,
   fillblanks: FillBlanksWorkspace,
+  passwordmeter: PasswordMeterWorkspace,
 }
 
 /**

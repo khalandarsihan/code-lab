@@ -70,5 +70,23 @@
       "title": "أساسيات الحاسوب والثقافة الرقمية",
       "description": "تعرّف على أجزاء الحاسوب، واكتب بثقة، ورتّب الملفات والمجلدات، وابحث في الويب بحكمة، واصنع مستندات وشرائح، واستخدم جدول بيانات. أنشطة قصيرة بأمثلة ودّية من المدرسة والأسرة والكريكيت."
     }
+  },
+  {
+    "slug": "cyber-safety",
+    "title": "Cyber Safety and Online Awareness",
+    "description": "Stay safe and kind online: strong passwords, spotting phishing, privacy, scams and games, cyberbullying, safe downloads and your digital footprint. Calm, scenario-based activities with invented examples.",
+    "grade_band": "Grades 6-10",
+    "category": "Cyber Safety",
+    "icon": "globe",
+    "accent_color": "purple",
+    "estimated_hours": 5,
+    "sequence": 5,
+    "tracks": [
+      "cyber-safety"
+    ],
+    "ar": {
+      "title": "السلامة الإلكترونية والوعي على الإنترنت",
+      "description": "ابقَ آمناً ولطيفاً على الإنترنت: كلمات مرور قوية، واكتشاف الاحتيال، والخصوصية، والاحتيال والألعاب، والتنمّر الإلكتروني، والتنزيلات الآمنة، وبصمتك الرقمية. أنشطة هادئة قائمة على القصص بأمثلة مُختلقة."
+    }
   }
 ]

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import UserMenu from '../layout/UserMenu.jsx'
+import { hasTipSheet } from '../pages/parentTips.js'
 import Timer from './Timer.jsx'
 import './labBar.css'
 
@@ -48,6 +49,9 @@ export default function LabTopBar({ course, lesson, taskIndex, passedCount, getS
             <Link className="btn btn-small" to={`/course/${course.slug}/lesson/${encodeURIComponent(nextLesson.id)}`} title={t('lab.nextLessonTitle', { title: nextLesson.title })}>
               {t('lab.nextLesson')} <ChevronRight size={16} aria-hidden="true" className="ds-icon-flip" />
             </Link>
+          )}
+          {lesson && course && hasTipSheet(lesson.id) && (
+            <Link className="btn btn-small" to={`/course/${course.slug}/lesson/${encodeURIComponent(lesson.id)}/parent-tips`}>{t('lab.parentTips')}</Link>
           )}
           <button className="btn btn-small" onClick={onOpenLessons}>{t('lab.lessons')}</button>
           <Link className="btn btn-primary btn-small" to={courseHref}>

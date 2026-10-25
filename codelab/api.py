@@ -226,7 +226,7 @@ def get_lesson(lesson_id):
 	lesson = frappe.db.get_value(
 		"Lab Lesson",
 		lesson_id,
-		["name", "track", "course", "title", "grade", "runtime", "database", "story", "starter", "skills", "translations"],
+		["name", "track", "course", "title", "grade", "runtime", "database", "story", "starter", "skills", "translations", "teacher_review_recommended", "support_note"],
 		as_dict=True,
 	)
 	runtime = lesson.runtime
@@ -291,6 +291,11 @@ def get_lesson(lesson_id):
 		out["database"] = lesson.database
 	if lesson.skills:
 		out["skills"] = split_skills(lesson.skills)
+	note = pick(lesson.translations, "support_note", lesson.support_note or "")
+	if note:
+		out["support_note"] = note
+	if lesson.teacher_review_recommended:
+		out["teacher_review_recommended"] = True
 	return out
 
 
@@ -624,10 +629,13 @@ def get_course(slug):
 	if not found:
 		frappe.throw(_("Course {0} was not found.").format(slug), frappe.DoesNotExistError)
 	course, rows, totals = found[0]
+	flagged = set(
+		frappe.get_all("Lab Lesson", filters={"course": course.name, "is_published": 1, "teacher_review_recommended": 1}, pluck="name")
+	)
 	return {
 		**_course_dict(course),
 		**totals,
-		"lessons": [_lesson_dict(r) for r in rows],
+		"lessons": [{**_lesson_dict(r), "teacher_review_recommended": r["id"] in flagged} for r in rows],
 		"next_lesson_id": stats.next_lesson_id(rows),
 		"started": totals["status"] != stats.NOT_STARTED,
 	}

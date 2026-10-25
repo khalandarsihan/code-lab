@@ -123,3 +123,6 @@
   .continue-body { align-items: flex-start; }
   .result-row { flex-wrap: wrap; }
 }
+
+/* course page: the note only teachers see on a lesson that needs care */
+.teacher-review-note { margin: 0.3rem 0 0; font-size: var(--ds-text-sm); color: var(--ds-text-muted); }

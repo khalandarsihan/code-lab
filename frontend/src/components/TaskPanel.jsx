@@ -39,6 +39,11 @@ export default function TaskPanel({
   return (
     <section className="task-panel" aria-label={t('lab.taskGuide')}>
       <div className="task-scroll">
+        {lesson.support_note && (
+          <aside className="support-note" aria-label={t('lab.supportNoteLabel')}>
+            <strong aria-hidden="true">♥ </strong><Text text={lesson.support_note} />
+          </aside>
+        )}
         {taskIndex === 0 && lesson.story && <div className="story"><Text text={lesson.story} /></div>}
 
         <h2 ref={headingRef} tabIndex={-1} className="task-heading">
@@ -66,7 +71,7 @@ export default function TaskPanel({
             <div className={`results ${outcome.taskResult.passed ? 'results-pass' : 'results-fail'}`}>
               <div className="results-title">
                 <span aria-hidden="true">{outcome.taskResult.passed ? '✓ ' : '✗ '}</span>
-                {outcome.taskResult.passed ? t('tasks.result.passed') : t('tasks.result.notYet')}
+                {outcome.taskResult.passed ? t('tasks.result.passed') : outcome.unfinished ? t('tasks.result.unfinished') : t('tasks.result.notYet')}
               </div>
               {!outcome.taskResult.passed && outcome.taskResult.score > 0 && <p>{t('tasks.result.score', { percent: Math.round(outcome.taskResult.score * 100) })}</p>}
             </div>

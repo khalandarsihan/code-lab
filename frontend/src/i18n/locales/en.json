@@ -589,7 +589,9 @@
       "grade": "Grade {{grade}}",
       "lessonTasks": "{{title}}: {{done}} of {{total}} tasks",
       "lessonTasksShort": "{{done}}/{{total}} tasks",
-      "englishOnly": "English only"
+      "englishOnly": "English only",
+      "teacherReview": "Teacher review recommended",
+      "teacherReviewText": "This lesson is about a sensitive topic. Read the teaching notes in the README and be ready to talk with pupils before you set it."
     }
   },
   "home": {
@@ -736,7 +738,9 @@
     "pickerMeta": "Grade {{grade}} · {{count}} tasks",
     "completedSr": "Completed",
     "confirmYes": "Yes",
-    "englishOnly": "English only"
+    "englishOnly": "English only",
+    "supportNoteLabel": "A note for you",
+    "parentTips": "Parent tips"
   },
   "teacherHome": {
     "title": "Teacher home",
@@ -966,7 +970,10 @@
       "movedItem": "Moved",
       "deletedItem": "Deleted",
       "restoredItem": "Restored",
-      "chartOf": "Bar chart of {{range}}"
+      "chartOf": "Bar chart of {{range}}",
+      "passwordPassed": "The password met every rule.",
+      "passwordNotYet": "The password did not meet every rule yet.",
+      "passwordNeverStored": "The password itself is never saved. Only the rules it met are."
     },
     "test": {
       "checkingNote": "Checking is not allowed in this test.",
@@ -983,7 +990,42 @@
       "typing": "Typing",
       "fileexplorer": "Files and folders",
       "spreadsheet": "Spreadsheet",
-      "fillblanks": "Fill in the blanks"
+      "fillblanks": "Fill in the blanks",
+      "passwordmeter": "Password practice"
+    },
+    "password": {
+      "privacy": "This is only practice. Do NOT type a password you really use. What you type stays on this page: it is not saved and not sent anywhere.",
+      "avoid": "Do not use these in your password: {{words}}.",
+      "label": "Make up a practice password",
+      "show": "Show the password",
+      "hide": "Hide the password",
+      "meterLabel": "Password strength",
+      "level": {
+        "empty": "Type something to start",
+        "weak": "Weak: easy to guess",
+        "fair": "Fair: getting better",
+        "strong": "Strong"
+      },
+      "rulesTitle": "What makes a password strong",
+      "met": "done",
+      "notMet": "not yet",
+      "allMet": "All the rules are met. Well done!",
+      "rule": {
+        "length": "At least {{count}} characters long",
+        "lower": "Has a small letter",
+        "upper": "Has a capital letter",
+        "digit": "Has a number",
+        "symbol": "Has a symbol or a dash or a space",
+        "notCommon": "Is not a common password or word",
+        "noRepeat": "Has no long repeats or runs like aaa or 1234",
+        "noPersonal": "Does not use your name or other words you were asked to avoid"
+      }
     }
+  },
+  "parentTips": {
+    "title": "Tips for parents",
+    "back": "Back to the lesson",
+    "print": "Print this page",
+    "none": "There is no tip sheet for this lesson."
   }
 }

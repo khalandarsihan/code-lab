@@ -58,7 +58,7 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [Permissions](#permissions)
 * [API reference](#api-reference)
 * [Importing lessons](#importing-lessons)
-* [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (nine task types, how they are checked, examples)
+* [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (ten task types, how they are checked, examples)
 * [Literacy courses: Computer Basics and Cyber Safety](#literacy-courses-computer-basics-and-cyber-safety) (outlines, teacher guidance, project ideas)
 * [Demo data](#demo-data)
 * [Developing](#developing)
@@ -1028,7 +1028,7 @@ SQL lesson may also hold activities.
 
 | Task field | Meaning |
 | --- | --- |
-| `type` | `mcq`, `match`, `sort`, `hotspot`, `scenario`, `typing`, `fileexplorer`, `spreadsheet` or `fillblanks` (omitted or `"code"` = a program) |
+| `type` | `mcq`, `match`, `sort`, `hotspot`, `scenario`, `typing`, `fileexplorer`, `spreadsheet`, `fillblanks` or `passwordmeter` (omitted or `"code"` = a program) |
 | `spec` | The activity itself, **including the correct answers**. See the examples below |
 | `solution` | The canonical answer (the same JSON shape a student's answer has). It is what "Show solution" shows and what `verify-lessons` feeds to the checker |
 | `instruction`, `hints`, `ar` | As for code tasks. Text goes through a safe Markdown subset (paragraphs, `- ` lists, `**bold**`, `*italic*`, `` `code` ``); there are no links, no images and no HTML |
@@ -1055,7 +1055,7 @@ so a test marked on the server uses exactly the logic the student saw.
   existing code answers are untouched. Teachers see it put into words (in an attempt, the heatmap click-through, a student's
   panel, and the student's own result after release).
 
-### The nine types
+### The ten types
 
 Positions in `correct`/`order` count from 0. Text that appears in an answer (match, sort, blanks) must be unique within its task.
 
@@ -1070,6 +1070,7 @@ Positions in `correct`/`order` count from 0. Text that appears in an answer (mat
 | `fileexplorer` | `initial[{name, type: "folder"/"file", children?}]`, `goals[{label, type, ...}]` | `{ "actions": [{op, ...}] }` | every goal holds after the actions are replayed |
 | `spreadsheet` | `rows`, `cols` (up to 10), `cells{"A1": "5"}`, `locked[]`, `chart`, `goals[{label, type, ...}]` | `{ "cells": {"B6": "=SUM(B2:B5)"}, "chart": {"range": "B2:B5"} }` | every goal holds |
 | `fillblanks` | `text` with `{blank:id}`, `blanks{id: {answers[], options?[], caseSensitive?}}`, `code?` | `{ "blanks": { "id": "text" } }` | every blank has an accepted answer |
+| `passwordmeter` | `prompt?`, `minLength` (8-32, default 12), `required[]` (rules: `length`, `lower`, `upper`, `digit`, `symbol`, `notCommon`, `noRepeat`, `noPersonal`), `avoid[]` (words the password must not contain) | `{ "rules": { "length": true, ... }, "passed": true }` | every required rule is met |
 
 * **`mcq`** shuffles its options for each visit; the answer holds positions in `options`, so the order shown does not matter.
 * **`match`/`sort` input** works with the keyboard (choose an item, then its place) and by dragging; sort items can also be moved with buttons.
@@ -1087,6 +1088,9 @@ Positions in `correct`/`order` count from 0. Text that appears in an answer (mat
 * **`spreadsheet`** has a formula engine written as a small safe parser (numbers, `+ - * /`, parentheses, cell references, ranges, and
   `SUM AVERAGE MIN MAX COUNT`). **There is no `eval` and no `Function` constructor anywhere** (a test searches the code for them). Errors show as `#DIV/0!`,
   `#VALUE!`, `#REF!`, `#CIRC!` or `#ERR!`. Goals: `value` (`cell`, `equals`, `tolerance?`), `formula` (`cell`, `functions?`, `references?`: the cell must hold a formula using these), `chart` (`range`).
+* **`passwordmeter`** is a PRACTICE strength meter that works only in the page. **The password is never stored and never sent:** it lives in the component's state,
+  not in the answer, a draft, local storage or an autosave; the answer holds only which rules it met and a pass flag (a test types a password and checks all of this). The page asks the
+  browser not to remember the field, and tells the student not to type a password they really use. Because the server cannot see the password, the rule results are reported by the page and trusted.
 * **`fillblanks`** gives a dropdown when a blank has `options`, otherwise a text box. Answers are compared after trimming and collapsing spaces,
   ignoring case unless `caseSensitive` is true.
 
@@ -1454,6 +1458,40 @@ Each example below is checked by a unit test (`tests/unit/readmeExamples.test.mj
 }
 ```
 
+**Password practice (`passwordmeter`)**
+
+<!-- task-example:passwordmeter -->
+```json
+{
+  "spec": {
+    "prompt": "Make a strong password for the practice meter.",
+    "minLength": 12,
+    "required": [
+      "length",
+      "lower",
+      "upper",
+      "digit",
+      "symbol",
+      "notCommon"
+    ],
+    "avoid": [
+      "Asha"
+    ]
+  },
+  "solution": {
+    "rules": {
+      "length": true,
+      "lower": true,
+      "upper": true,
+      "digit": true,
+      "symbol": true,
+      "notCommon": true
+    },
+    "passed": true
+  }
+}
+```
+
 **Fill the blanks (`fillblanks`)**
 
 <!-- task-example:fillblanks -->
@@ -1528,6 +1566,48 @@ Category *Computer Basics*, icon `cpu`, accent green, about 4 hours. Arabic titl
 cannot damage anything, and works with the keyboard (arrows, F2, Delete, Ctrl+X, Ctrl+V) or by dragging. Lesson 6's spreadsheet keeps its starting numbers locked
 so each task checks one skill. Speed targets in the typing drills are deliberately low (5 to 10 words a minute); change `minAccuracy` and `minWpm` in the lesson file
 for your class.
+
+### Cyber Safety and Online Awareness (`cyber-safety`, Grades 6-10)
+
+Category *Cyber Safety*, icon `globe`, accent purple, about 5 hours. Scenario-based and age-appropriate, in a calm, supportive tone that never shames a student
+(a story's unsafe ending always says it is not the student's fault and invites them to try again). Brands (Zorbit Pay, ParcelGo, ...) and people (Sam, Joel, ...) are invented;
+there are no real brands, real people, real phone numbers or live links.
+
+| Lesson | Tasks |
+| --- | --- |
+| 1. Strong passwords | sort made-up passwords weak or strong; fill the gaps on passphrase rules; **build a password in a local-only strength meter**; quizzes on password reuse and on password managers |
+| 2. Spot the phishing | three "spot the warning signs" tasks on a pretend email, text message and chat message (urgency, odd sender, odd links, requests for codes or money, secrecy); sort safe and suspicious messages |
+| 3. Privacy and sharing | sort personal and safe-to-share information; a story about a stranger asking for details; quizzes on privacy settings and location sharing |
+| 4. Scams and online games | three stories (a fake prize, "free" in-game currency, a fake follower offer); a quiz on what to do before clicking or paying |
+| 5. Kindness online and cyberbullying | three stories (a mean comment, a group chat joke, forwarding an unkind photo) that teach: save evidence, do not hit back, block, report, tell a trusted adult; a quiz on being a good bystander. **Flagged `teacher_review_recommended`** |
+| 6. Safe downloads and devices | quizzes on attachments, public Wi-Fi, updates and USB drives; sort safe and risky habits; a story about a suspicious download |
+| 7. Your digital footprint | a quiz on what a footprint is; a story about posting; a quiz on what stays online; fill in a personal online-safety pledge |
+
+**The password task never sees a real password.** The student types a practice password into a meter that runs only in the page; the password is never put into
+the answer, never stored (no draft, no autosave, no local storage) and never sent. The attempt keeps only a pass flag and which rules were met. See the `passwordmeter` type above.
+
+**Teaching notes for lesson 5 (cyberbullying).** Teachers (and admins) see a *Teacher review recommended* note on this lesson in the course page; students do not
+(set `"teacher_review_recommended": true` in a lesson file to flag any lesson). Every task of the lesson shows a green note: *"If something online makes you feel upset, scared
+or left out, you are not alone. Talk to a trusted adult..."* (set `"support_note"`, with an Arabic version in `ar`, on any lesson). Before you set it:
+
+* read the lesson yourself and the [parent tip sheet](docs/parent-tip-sheets/cs-05-kindness-online-and-cyberbullying.md);
+* tell the class beforehand that the stories are invented, and that they can leave a task and talk to you (or another adult they trust) at any time;
+* set it as a class or small-group activity rather than alone, and leave time to talk afterwards;
+* some pupils will have lived through something similar. Do not ask anyone to share their own experience, and follow your school's safeguarding policy if anyone tells you about harm;
+* the stories always reach a safe ending by *saving evidence, not retaliating, blocking, reporting and telling a trusted adult*; the unsafe endings are gentle and invite another try.
+
+**Parent tip sheets.** Each lesson ends with a printable one-page sheet in plain language, with an Arabic version for review. A **Parent tips** link on each lesson page
+opens a clean page with a *Print this page* button (its print stylesheet hides the buttons and fits one A4 page). `verify-lessons` fails if a sheet is missing, too long, or names a real brand or address.
+
+| Lesson | English | Arabic |
+| --- | --- | --- |
+| 1. Strong passwords | [sheet](docs/parent-tip-sheets/cs-01-strong-passwords.md) | [ورقة](docs/parent-tip-sheets/cs-01-strong-passwords.ar.md) |
+| 2. Spot the phishing | [sheet](docs/parent-tip-sheets/cs-02-spot-the-phishing.md) | [ورقة](docs/parent-tip-sheets/cs-02-spot-the-phishing.ar.md) |
+| 3. Privacy and sharing | [sheet](docs/parent-tip-sheets/cs-03-privacy-and-sharing.md) | [ورقة](docs/parent-tip-sheets/cs-03-privacy-and-sharing.ar.md) |
+| 4. Scams and online games | [sheet](docs/parent-tip-sheets/cs-04-scams-and-online-games.md) | [ورقة](docs/parent-tip-sheets/cs-04-scams-and-online-games.ar.md) |
+| 5. Kindness online and cyberbullying | [sheet](docs/parent-tip-sheets/cs-05-kindness-online-and-cyberbullying.md) | [ورقة](docs/parent-tip-sheets/cs-05-kindness-online-and-cyberbullying.ar.md) |
+| 6. Safe downloads and devices | [sheet](docs/parent-tip-sheets/cs-06-safe-downloads-and-devices.md) | [ورقة](docs/parent-tip-sheets/cs-06-safe-downloads-and-devices.ar.md) |
+| 7. Your digital footprint | [sheet](docs/parent-tip-sheets/cs-07-your-digital-footprint.md) | [ورقة](docs/parent-tip-sheets/cs-07-your-digital-footprint.ar.md) |
 
 ## Connecting to Frappe
 
@@ -1651,3 +1731,14 @@ The literacy courses are auto-marked, so they have no project tasks. Here are id
 * *Lesson 4: "Fact or fiction?".* Give pairs two real pages about the same topic (chosen by the teacher). They list the signs of a reliable page and write three good search phrases.
 * *Lesson 5: "Three-slide talk".* Pupils make a title slide plus two content slides about a festival or a sport they like, then present it in under two minutes.
 * *Lesson 6: "Class survey".* Collect the number of siblings, or favourite sports, from the class, enter the numbers in a spreadsheet, total them and make a bar chart.
+
+**Cyber Safety and Online Awareness**
+
+* *Lesson 1: "Passphrase bake-off".* Small groups invent a passphrase on paper (never a real one) and pass it to another group to try to guess it with only the clues they are given.
+* *Lesson 2: "Phishing detectives".* Give pairs three printed pretend messages you wrote (invented companies only) and ask them to circle the warning signs and write one sentence on what they would do.
+* *Lesson 3: "My privacy checklist".* Pupils make a checklist for a new app (profile private, location off, who can message me) and explain it to a partner.
+* *Lesson 4: "Too good to be true".* The class collects offers they have seen, sorts them with the warning signs, and writes a short poster: "Stop, think, ask."
+* *Lesson 5: "Kind words poster".* Pupils write kind replies to invented unkind messages, and design a poster showing the five steps (save, do not hit back, block, report, tell a trusted adult). Do not use real messages from the class.
+* *Lesson 6: "Device habits".* Pupils write three habits for their family's devices and agree one to start this week (updates, screen lock, asking before installing).
+* *Lesson 7: "Footprint check".* Each pupil lists what a stranger could learn about an invented character from their invented posts, then decides what the character should change.
+

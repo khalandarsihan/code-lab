@@ -1,0 +1,229 @@
+{
+  "id": "cs-07-your-digital-footprint",
+  "track": "Cyber Safety",
+  "course": "cyber-safety",
+  "runtime": "activity",
+  "title": "Your digital footprint",
+  "grade": 9,
+  "story": "Everything you post, like and share leaves a trail called your **digital footprint**. Good news: you decide a lot of what goes in it.",
+  "skills": [
+    "digital footprint",
+    "posting",
+    "pledge"
+  ],
+  "tasks": [
+    {
+      "id": "what-is-footprint",
+      "type": "mcq",
+      "instruction": "Your digital footprint is the trail of things about you online.",
+      "hints": [
+        "Think about things you or others put online about you."
+      ],
+      "spec": {
+        "question": "Which of these is part of your digital footprint?",
+        "options": [
+          "Photos you post, comments you write and accounts you make",
+          "Only the pictures on your own device that you never share",
+          "Only things that your teacher posts",
+          "Nothing, because the internet forgets everything"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Your footprint is the trail of what you and others share about you online. It can be seen by people you did not think about."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "بصمتك الرقمية هي أثر ما يتعلق بك على الإنترنت.",
+        "hints": [
+          "فكّر في الأشياء التي تضعها أنت أو غيرك عنك على الإنترنت."
+        ]
+      }
+    },
+    {
+      "id": "posting",
+      "type": "scenario",
+      "instruction": "Read the story and choose what you would do before you post.",
+      "hints": [
+        "Ask: who can see this and what does it tell them about me?"
+      ],
+      "spec": {
+        "title": "The sports day photo",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "You took a funny photo at sports day. Your friend says: \"Post it! Add the school name and tag the place!\"",
+            "choices": [
+              {
+                "label": "Post it exactly like that, for everyone.",
+                "next": "n2",
+                "feedback": "The school name and place tell strangers where you are. Think before you post.",
+                "safe": false
+              },
+              {
+                "label": "Check who is in it, ask them, hide the school name and turn off the place tag. Then share only with people you know.",
+                "next": "n3",
+                "feedback": "Careful posting protects you and your friends.",
+                "safe": true
+              },
+              {
+                "label": "Post it on every app you have.",
+                "next": "n2",
+                "feedback": "More places means more people who can see and save it.",
+                "safe": false
+              }
+            ]
+          },
+          "n2": {
+            "text": "A week later, a stranger comments using details from your photo. You feel uneasy.",
+            "choices": [
+              {
+                "label": "Delete or hide the post, change your settings and tell a trusted adult.",
+                "next": "n4",
+                "feedback": "It is never too late. You changed your settings and told someone.",
+                "safe": true
+              },
+              {
+                "label": "Ignore the comment.",
+                "next": "n5",
+                "feedback": "Ignoring it leaves the problem. You can still fix it, and you can ask an adult.",
+                "safe": false
+              }
+            ]
+          },
+          "n3": {
+            "text": "Your friends are happy, and you kept your details private. You feel proud of your careful choice.",
+            "end": "safe"
+          },
+          "n4": {
+            "text": "You fixed it quickly, and your adult is proud of you. You learned that you can change things after posting, but a copy may remain.",
+            "end": "safe"
+          },
+          "n5": {
+            "text": "The stranger keeps commenting. Many people have felt like this, and it is not your fault. You can still tell a trusted adult and hide the post. Start again and try another choice.",
+            "end": "unsafe"
+          }
+        }
+      },
+      "solution": {
+        "path": [
+          1
+        ]
+      },
+      "ar": {
+        "instruction": "اقرأ القصة واختر ما ستفعله قبل أن تنشر.",
+        "hints": [
+          "اسأل: من يستطيع رؤية هذا وماذا يخبرهم عني؟"
+        ]
+      }
+    },
+    {
+      "id": "stays-online",
+      "type": "mcq",
+      "instruction": "You delete a post you shared yesterday.",
+      "hints": [
+        "Think about screenshots."
+      ],
+      "spec": {
+        "question": "What is true?",
+        "options": [
+          "Someone may already have saved or shared a copy, so think before you post",
+          "It is gone from every place forever",
+          "Nobody could have seen it in a day",
+          "Deleting always tells people not to share it"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Deleting removes your copy, but others may have saved a screenshot. That is why we think before posting."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "تحذف منشوراً شاركته أمس.",
+        "hints": [
+          "فكّر في لقطات الشاشة."
+        ]
+      }
+    },
+    {
+      "id": "pledge",
+      "type": "fillblanks",
+      "instruction": "Finish your own **online safety pledge**. Choose the words that fit.",
+      "hints": [
+        "Remember the lessons: privacy, thinking first, kindness and asking for help."
+      ],
+      "spec": {
+        "prompt": "Complete the pledge.",
+        "text": "My online safety pledge: I will keep my {blank:a} private. I will {blank:b} before I click, post or share. I will be {blank:c} to other people online. If something upsets me, I will tell a {blank:d} adult.",
+        "blanks": {
+          "a": {
+            "answers": [
+              "passwords"
+            ],
+            "options": [
+              "passwords",
+              "favourite colour",
+              "drawings"
+            ]
+          },
+          "b": {
+            "answers": [
+              "think"
+            ],
+            "options": [
+              "think",
+              "hurry",
+              "guess"
+            ]
+          },
+          "c": {
+            "answers": [
+              "kind"
+            ],
+            "options": [
+              "kind",
+              "rude",
+              "silent"
+            ]
+          },
+          "d": {
+            "answers": [
+              "trusted"
+            ],
+            "options": [
+              "trusted",
+              "unknown",
+              "online"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "a": "passwords",
+          "b": "think",
+          "c": "kind",
+          "d": "trusted"
+        }
+      },
+      "ar": {
+        "instruction": "أكمل **تعهّدك للسلامة على الإنترنت**. اختر الكلمات المناسبة.",
+        "hints": [
+          "تذكّر الدروس: الخصوصية والتفكير أولاً واللطف وطلب المساعدة."
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "بصمتك الرقمية",
+    "story": "كل ما تنشره وتعجب به وتشاركه يترك أثراً يسمى **بصمتك الرقمية**. والخبر الجيد أنك تقرّر الكثير مما يدخل فيها."
+  }
+}

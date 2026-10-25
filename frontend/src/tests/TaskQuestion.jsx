@@ -19,6 +19,7 @@ export default function TaskQuestion({ item, value, onChange, allowCheck, allowH
   const [checking, setChecking] = useState(false)
   const [hints, setHints] = useState(0)
   const [fullscreen, setFullscreen] = useState(false)
+  const [resets, setResets] = useState(0)
   const task = item.task
 
   const check = useCallback(
@@ -77,7 +78,7 @@ export default function TaskQuestion({ item, value, onChange, allowCheck, allowH
       </section>
       <div id="workspace" className={`workspace-panel${fullscreen ? ' fullscreen' : ''}`}>
         <TaskWorkspace
-          key={item.id}
+          key={`${item.id}-${resets}`}
           type={item.taskType}
           spec={item.spec}
           answer={value}
@@ -91,6 +92,7 @@ export default function TaskQuestion({ item, value, onChange, allowCheck, allowH
               onToggleFullscreen={() => setFullscreen((f) => !f)}
               onReset={() => {
                 onChange(emptyAnswer(item.taskType, item.spec))
+                setResets((n) => n + 1)
                 setFeedback(undefined)
                 setResult(null)
               }}

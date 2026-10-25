@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRight, BookOpen, CheckCircle2, Circle, Clock, Compass, ListChecks, PlayCircle } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { getCourse } from '../adapters/courseAdapter.js'
+import { useAuth } from '../auth/AuthContext.jsx'
 import { formatHours } from '../courses/format.js'
 import { formatNumber } from '../i18n/format.js'
 import { errorText, useAsync } from '../hooks/useAsync.js'
@@ -21,6 +22,8 @@ import './pages.css'
 export default function CoursePage() {
   const { t } = useTranslation()
   const { slug } = useParams()
+  const { session } = useAuth()
+  const teacher = session?.role === 'teacher' || session?.role === 'admin' // only teachers see the review notes
   const { status, data: course, error, reload } = useAsync(() => getCourse(slug), [slug])
   usePageTitle(course?.title ?? t('courses.title'))
 
@@ -72,7 +75,7 @@ export default function CoursePage() {
           <Card><EmptyState icon={<BookOpen size={28} />} title={t('courses.page.noLessonsTitle')}>{t('courses.page.noLessons')}</EmptyState></Card>
         ) : (
           <ol className="lesson-list">
-            {course.lessons.map((l, i) => <LessonRow key={l.id} lesson={l} index={i + 1} course={course} />)}
+            {course.lessons.map((l, i) => <LessonRow key={l.id} lesson={l} index={i + 1} course={course} teacher={teacher} />)}
           </ol>
         )}
       </section>
@@ -80,7 +83,7 @@ export default function CoursePage() {
   )
 }
 
-function LessonRow({ lesson, index, course }) {
+function LessonRow({ lesson, index, course, teacher }) {
   const { t } = useTranslation()
   const done = lesson.status === 'completed'
   const started = lesson.status === 'in_progress'
@@ -97,6 +100,11 @@ function LessonRow({ lesson, index, course }) {
               <span className="ds-sr-only"> — {t(`status.${lesson.status}`)}</span>
             </Link>
           </h3>
+          {teacher && lesson.teacherReviewRecommended && (
+            <p className="teacher-review-note" role="note">
+              <Badge tone="warning">{t('courses.page.teacherReview')}</Badge> {t('courses.page.teacherReviewText')}
+            </p>
+          )}
           <p className="lesson-meta">
             <Badge>{t(`runtime.${lesson.runtime}`, { defaultValue: lesson.runtime })}</Badge>
             <span>{t('courses.task', { count: lesson.taskCount })}</span>

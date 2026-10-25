@@ -13,7 +13,7 @@ import re
 import unicodedata
 
 CODE = "code"
-TASK_TYPES = ("mcq", "match", "sort", "hotspot", "scenario", "typing", "fileexplorer", "spreadsheet", "fillblanks")
+TASK_TYPES = ("mcq", "match", "sort", "hotspot", "scenario", "typing", "fileexplorer", "spreadsheet", "fillblanks", "passwordmeter")
 BLANK = re.compile(r"\{blank:([A-Za-z0-9-]+)\}")
 
 
@@ -102,6 +102,15 @@ def _fillblanks(spec):
 	return {"prompt": spec.get("prompt") or "", "code": spec.get("code") is True, "text": spec["text"], "blanks": blanks}
 
 
+def _passwordmeter(spec):
+	return {
+		"prompt": spec.get("prompt") or "",
+		"minLength": spec.get("minLength", 12),
+		"required": list(spec["required"]),
+		"avoid": list(spec.get("avoid") or []),
+	}
+
+
 _PUBLIC = {
 	"mcq": _mcq,
 	"match": _match,
@@ -112,6 +121,7 @@ _PUBLIC = {
 	"fileexplorer": _fileexplorer,
 	"spreadsheet": _spreadsheet,
 	"fillblanks": _fillblanks,
+	"passwordmeter": _passwordmeter,
 }
 
 

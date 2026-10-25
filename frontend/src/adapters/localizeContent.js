@@ -27,6 +27,7 @@ export function localizedLesson(lesson) {
     ...lesson,
     title: present(t.title) ? t.title : lesson.title,
     story: present(t.story) ? t.story : lesson.story,
+    support_note: present(t.support_note) ? t.support_note : lesson.support_note,
     tasks: lesson.tasks.map((task) => {
       const tt = task.ar ?? {}
       return {

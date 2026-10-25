@@ -98,6 +98,10 @@ export async function solveTask(page, type, spec, solution) {
       }
       break
     }
+    case 'passwordmeter':
+      // a made-up practice password that meets the usual rules (the meter works in the page; nothing is sent)
+      await workspace.getByLabel('Make up a practice password').fill('Plum-Kettle-Rides-47-Trains')
+      break
     default:
       throw new Error(`no solver for ${type}`)
   }

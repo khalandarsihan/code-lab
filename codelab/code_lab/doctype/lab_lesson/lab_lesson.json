@@ -20,6 +20,8 @@
   "story",
   "starter",
   "skills",
+  "teacher_review_recommended",
+  "support_note",
   "section_tasks",
   "tasks",
   "translations"
@@ -137,6 +139,19 @@
    "fieldname": "skills",
    "fieldtype": "Data",
    "label": "Skills"
+  },
+  {
+   "default": "0",
+   "description": "Teachers see a note on the course page: read the teaching notes before setting this lesson (for example it covers cyberbullying).",
+   "fieldname": "teacher_review_recommended",
+   "fieldtype": "Check",
+   "label": "Teacher Review Recommended"
+  },
+  {
+   "description": "Optional. A short note shown to students at the top of every task of the lesson (for example: talk to a trusted adult).",
+   "fieldname": "support_note",
+   "fieldtype": "Small Text",
+   "label": "Support Note"
   },
   {
    "fieldname": "section_tasks",
