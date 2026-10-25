@@ -11,10 +11,10 @@ export default function RewardsChip() {
   const { rewards } = useRewards()
   if (!rewards?.enabled) return null
   return (
-    <Link to="/home#rewards" className="rw-chip" aria-label={t('rewards.chipLabel', { stars: rewards.stars, level: rewards.level.level, name: t(`rewards.levelName.${rewards.level.level}`) })}>
+    <Link to="/home#rewards" className="rw-chip" title={t('rewards.chipLabel', { stars: rewards.stars, level: rewards.level.level, name: t(`rewards.levelName.${rewards.level.level}`) })}>
       <Star size={16} aria-hidden="true" className="rw-star is-on" />
-      <span aria-hidden="true">{formatNumber(rewards.stars)}</span>
-      <span aria-hidden="true" className="rw-chip-level">{t('rewards.levelShort', { n: rewards.level.level })}</span>
+      <span>{formatNumber(rewards.stars)}<span className="ds-sr-only"> {t('rewards.starsWord', { count: rewards.stars })}</span></span>
+      <span className="rw-chip-level">{t('rewards.levelShort', { n: rewards.level.level })}</span>
     </Link>
   )
 }

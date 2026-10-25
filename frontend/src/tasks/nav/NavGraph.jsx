@@ -19,12 +19,12 @@ export const SERIES = {
 const GROUPS = { distance: { unit: 'cm' }, reading: { unit: '%', min: 0, max: 100 }, wheel: { unit: '%', min: -100, max: 100 }, heading: { unit: '°', min: 0, max: 360 } }
 // Colour AND a dash pattern, so two lines differ without colour.
 const STYLES = [
-  { color: '#1d4ed8', dash: undefined },
-  { color: '#c2410c', dash: '7 4' },
-  { color: '#0f766e', dash: '2 4' },
-  { color: '#7e22ce', dash: '9 3 2 3' },
-  { color: '#be185d', dash: '4 2' },
-  { color: '#4b5563', dash: '1 3' },
+  { color: 'var(--scene-s1)', dash: undefined },
+  { color: 'var(--scene-s2)', dash: '7 4' },
+  { color: 'var(--scene-s3)', dash: '2 4' },
+  { color: 'var(--scene-s4)', dash: '9 3 2 3' },
+  { color: 'var(--scene-s5)', dash: '4 2' },
+  { color: 'var(--scene-s6)', dash: '1 3' },
 ]
 const W = 640
 const H = 190
@@ -52,16 +52,16 @@ function Plot({ group, series, frames, tMax, cursorT, maxRange, ids }) {
   const yTicks = [min, (min + max) / 2, max]
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="nav-plot" role="img" aria-label={t('nav.graph.plotLabel', { names: series.map((s) => t(`nav.sensor.${s.id}`)).join(', '), unit: def.unit })}>
-      <rect x={PAD.l} y={PAD.t} width={W - PAD.l - PAD.r} height={H - PAD.t - PAD.b} fill="#fff" stroke="#b9c1dc" />
+      <rect x={PAD.l} y={PAD.t} width={W - PAD.l - PAD.r} height={H - PAD.t - PAD.b} fill="var(--scene-floor)" stroke="var(--scene-axis)" />
       {yTicks.map((v) => (
         <g key={v}>
-          <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="#dde2f2" />
+          <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="var(--scene-grid)" />
           <text x={PAD.l - 6} y={y(v) + 6} textAnchor="end" className="nav-plot-text">{Math.round(v)}</text>
         </g>
       ))}
       {xTicks.map((v) => (
         <g key={v}>
-          <line x1={x(v)} x2={x(v)} y1={PAD.t} y2={H - PAD.b} stroke="#eef1fb" />
+          <line x1={x(v)} x2={x(v)} y1={PAD.t} y2={H - PAD.b} stroke="var(--scene-grid-faint)" />
           <text x={x(v)} y={H - 9} textAnchor="middle" className="nav-plot-text">{Math.round(v * 10) / 10}</text>
         </g>
       ))}
@@ -72,7 +72,7 @@ function Plot({ group, series, frames, tMax, cursorT, maxRange, ids }) {
         for (let i = 0; i < frames.length; i += stride) pts.push(`${x(frames[i].t).toFixed(1)},${y(s.get(frames[i])).toFixed(1)}`)
         return <polyline key={s.id} points={pts.join(' ')} fill="none" stroke={s.style.color} strokeWidth="2.2" strokeDasharray={s.style.dash} strokeLinejoin="round" strokeLinecap="round" />
       })}
-      {cursorT !== null && <line x1={x(cursorT)} x2={x(cursorT)} y1={PAD.t} y2={H - PAD.b} stroke="#14172b" strokeWidth="1.5" />}
+      {cursorT !== null && <line x1={x(cursorT)} x2={x(cursorT)} y1={PAD.t} y2={H - PAD.b} stroke="var(--scene-ink)" strokeWidth="1.5" />}
       <title id={ids}>{def.unit}</title>
     </svg>
   )
@@ -109,7 +109,7 @@ export default function NavGraph({ world, frames, available, selected, onSelect,
           return (
             <label key={id} className={`nav-graph-opt${idx >= 0 ? ' is-on' : ''}`}>
               <input type="checkbox" checked={idx >= 0} onChange={() => toggle(id)} />
-              <svg width="30" height="10" aria-hidden="true"><line x1="0" y1="5" x2="30" y2="5" stroke={style?.color ?? '#9aa3c7'} strokeWidth="3" strokeDasharray={style?.dash} /></svg>
+              <svg width="30" height="10" aria-hidden="true"><line x1="0" y1="5" x2="30" y2="5" stroke={style?.color ?? 'var(--scene-axis)'} strokeWidth="3" strokeDasharray={style?.dash} /></svg>
               {t(`nav.sensor.${id}`)}
             </label>
           )

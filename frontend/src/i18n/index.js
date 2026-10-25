@@ -6,7 +6,6 @@
 // Frappe User (see adapters/*/session.js saveLanguage). <html lang dir> follow it automatically.
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import ar from './locales/ar.json' with { type: 'json' }
 import en from './locales/en.json' with { type: 'json' }
 
 export const LANGUAGES = [
@@ -35,13 +34,33 @@ export function applyDocumentLanguage(code, doc = globalThis.document) {
   doc.documentElement.dir = directionOf(code)
 }
 
+// English is in the first download; every other language is a separate file that is fetched when somebody uses it.
+const LOADERS = { ar: () => import('./locales/ar.json', { with: { type: 'json' } }) }
+
+/** Makes sure the words of a language are in memory (a no-op for English and for a language already loaded). */
+export async function loadLanguage(code) {
+  if (!LOADERS[code] || i18n.hasResourceBundle(code, 'translation')) return
+  const module = await LOADERS[code]()
+  i18n.addResourceBundle(code, 'translation', module.default ?? module, true, true)
+}
+
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, ar: { translation: ar } },
+  resources: { en: { translation: en } },
   lng: storedLanguage() ?? DEFAULT_LANGUAGE,
   fallbackLng: DEFAULT_LANGUAGE,
   interpolation: { escapeValue: false }, // React escapes
   returnNull: false,
 })
+// Whatever asks for another language (the switcher, tests, the saved language of an account) gets its words first.
+const changeLanguage = i18n.changeLanguage.bind(i18n)
+i18n.changeLanguage = async (code, callback) => {
+  if (code) await loadLanguage(code)
+  return changeLanguage(code, callback)
+}
+
+/** Resolves when the language the page starts in is ready: main.jsx waits for it before the first render. */
+export const i18nReady = loadLanguage(i18n.language).catch(() => {})
+
 applyDocumentLanguage(i18n.language)
 i18n.on('languageChanged', (code) => applyDocumentLanguage(code))
 
@@ -49,11 +68,15 @@ i18n.on('languageChanged', (code) => applyDocumentLanguage(code))
 export async function setLanguage(code) {
   if (!isSupported(code)) return i18n.language
   try {
+    await i18n.changeLanguage(code)
+  } catch {
+    return i18n.language // the file for that language could not be fetched (offline): stay as we are
+  }
+  try {
     localStorage.setItem(LANGUAGE_KEY, code)
   } catch {
     /* storage blocked: the choice lasts until the page is closed */
   }
-  await i18n.changeLanguage(code)
   return code
 }
 

@@ -353,7 +353,7 @@ test.describe('rewards, themes and sound', () => {
     await expect(rewards.locator('.rw-level')).toHaveText('Level 1: Spark')
     await expect(rewards.getByRole('listitem').filter({ hasText: 'First step' })).toContainText('Earned')
     await expect(rewards.getByRole('listitem').filter({ hasText: 'Fifty tasks' })).toContainText('Not earned yet')
-    await expect(page.getByRole('link', { name: /1 stars?, level 1: Spark/ })).toBeVisible() // the chip in the top bar
+    await expect(page.getByRole('link', { name: /1 star.*Lv 1/ })).toBeVisible() // the chip in the top bar
   })
 
   test('dark mode: chosen from the user menu, kept after a reload and for that user only; the sign-in page follows the device', async ({ page }) => {

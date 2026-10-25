@@ -1,9 +1,9 @@
 // Local demo: lessons are bundled JSON that carries the full spec (task.fullSpec), so the shared checker runs right here.
-import { checkTask } from '../../tasks/checkers/index.js'
 import { challengeStat, classStat } from '../../tasks/classStat.js'
 import { readAll, writeAll } from '../draftStore.js'
 
 export async function checkTaskAnswer({ task, answer }) {
+  const { checkTask } = await import('../../tasks/checkers/index.js') // fetched the first time a task is checked
   return checkTask(task.type, task.fullSpec, answer)
 }
 

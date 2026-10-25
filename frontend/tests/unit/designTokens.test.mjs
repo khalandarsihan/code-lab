@@ -65,6 +65,16 @@ test('primary button, links and status colours', () => {
   }
 })
 
+test('solid fills carry white text and stand out from the page in both themes', () => {
+  for (const theme of THEMES) {
+    for (const solid of ['success-solid', 'danger-solid', 'danger-solid-hover']) {
+      const r = ratio('#ffffff', token(theme, solid))
+      assert.ok(r >= 4.5, `${theme}: white on ${solid}: ${r.toFixed(2)}`)
+    }
+    for (const solid of ['success-solid', 'danger-solid']) atLeast(theme, solid, 'surface', 3)
+  }
+})
+
 test('every course accent works as text on a card, and its ink on its soft tint', () => {
   for (const theme of THEMES)
     for (const c of ACCENTS) {

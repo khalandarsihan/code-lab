@@ -170,13 +170,15 @@ export default function CircuitWorkspace({ spec, answer, onChange, feedback }) {
 
       <section className="circuit-says" aria-label={t('circuit.saysTitle')}>
         <h3>{t('circuit.saysTitle')}</h3>
-        <ul role="status" aria-live="polite">
-          {(solved?.explain ?? []).map((item, i) => (
-            <li key={`${item.code}-${item.part}-${i}`} className={`says-${item.tone}`}>
-              <span className="says-mark" aria-hidden="true">{{ good: '✓', bad: '✗', warn: '!', info: '•' }[item.tone]}</span> {explainText(item, circuit)}
-            </li>
-          ))}
-        </ul>
+        <div role="status" aria-live="polite">
+          <ul>
+            {(solved?.explain ?? []).map((item, i) => (
+              <li key={`${item.code}-${item.part}-${i}`} className={`says-${item.tone}`}>
+                <span className="says-mark" aria-hidden="true">{{ good: '✓', bad: '✗', warn: '!', info: '•' }[item.tone]}</span> {explainText(item, circuit)}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <section className="circuit-lists">

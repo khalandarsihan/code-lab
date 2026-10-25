@@ -29,21 +29,21 @@ export default function RobotWorld({ world, frame, angle, moveMs, reducedMotion,
       <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={summary} className="robot-svg" style={{ aspectRatio: `${w} / ${h}` }}>
         <defs>
           <pattern id="rw-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="8" height="8" fill="#3a4160" />
-            <line x1="0" y1="0" x2="0" y2="8" stroke="#8c94b8" strokeWidth="3" />
+            <rect width="8" height="8" fill="var(--scene-hatch-base)" />
+            <line x1="0" y1="0" x2="0" y2="8" stroke="var(--scene-hatch-line)" strokeWidth="3" />
           </pattern>
         </defs>
-        <rect width={w} height={h} fill="#ffffff" />
+        <rect width={w} height={h} fill="var(--scene-floor)" />
         {Array.from({ length: world.height }, (_, y) => Array.from({ length: world.width }, (_, x) => (
-          <rect key={`${x},${y}`} x={x * CELL} y={y * CELL} width={CELL} height={CELL} fill={(x + y) % 2 ? '#f1f4ff' : '#ffffff'} stroke="#dde2f2" />
+          <rect key={`${x},${y}`} x={x * CELL} y={y * CELL} width={CELL} height={CELL} fill={(x + y) % 2 ? 'var(--scene-floor-alt)' : 'var(--scene-floor)'} stroke="var(--scene-grid)" />
         )))}
         {trail.length > 1 && (
-          <polyline points={trail.map(([x, y]) => `${x * CELL + CELL / 2},${y * CELL + CELL / 2}`).join(' ')} fill="none" stroke="#4338ca" strokeOpacity="0.45" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1 11" />
+          <polyline points={trail.map(([x, y]) => `${x * CELL + CELL / 2},${y * CELL + CELL / 2}`).join(' ')} fill="none" stroke="var(--scene-accent)" strokeOpacity="0.45" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1 11" />
         )}
         {world.dropZones.map((p) => (
-          <rect key={`d${p.x},${p.y}`} x={p.x * CELL + 5} y={p.y * CELL + 5} width={CELL - 10} height={CELL - 10} rx="6" fill="#e0e7ff" stroke="#4338ca" strokeWidth="2.5" strokeDasharray="5 4" />
+          <rect key={`d${p.x},${p.y}`} x={p.x * CELL + 5} y={p.y * CELL + 5} width={CELL - 10} height={CELL - 10} rx="6" fill="var(--scene-zone-fill)" stroke="var(--scene-accent)" strokeWidth="2.5" strokeDasharray="5 4" />
         ))}
-        {world.walls.map((p) => <rect key={`w${p.x},${p.y}`} x={p.x * CELL + 1} y={p.y * CELL + 1} width={CELL - 2} height={CELL - 2} rx="4" fill="url(#rw-hatch)" stroke="#14172b" strokeWidth="2" />)}
+        {world.walls.map((p) => <rect key={`w${p.x},${p.y}`} x={p.x * CELL + 1} y={p.y * CELL + 1} width={CELL - 2} height={CELL - 2} rx="4" fill="url(#rw-hatch)" stroke="var(--scene-ink)" strokeWidth="2" />)}
         {world.doors.map((p) => {
           const open = openDoors.has(`${p.x},${p.y}`)
           return (
@@ -55,8 +55,8 @@ export default function RobotWorld({ world, frame, angle, moveMs, reducedMotion,
         })}
         {world.goal && (
           <g transform={`translate(${world.goal.x * CELL}, ${world.goal.y * CELL})`}>
-            <rect x="3" y="3" width={CELL - 6} height={CELL - 6} rx="8" fill="#dcfce7" stroke="#15803d" strokeWidth="2.5" />
-            <path d="M16 33V11l14 5.5L16 22" fill="#15803d" stroke="#14532d" strokeWidth="2" strokeLinejoin="round" />
+            <rect x="3" y="3" width={CELL - 6} height={CELL - 6} rx="8" fill="var(--scene-goal-fill)" stroke="var(--scene-goal)" strokeWidth="2.5" />
+            <path d="M16 33V11l14 5.5L16 22" fill="var(--scene-goal)" stroke="var(--scene-goal-edge)" strokeWidth="2" strokeLinejoin="round" />
           </g>
         )}
         {lying.map((it) => (
@@ -70,15 +70,15 @@ export default function RobotWorld({ world, frame, angle, moveMs, reducedMotion,
         ))}
         {crash && (
           <g transform={`translate(${crash.x * CELL}, ${crash.y * CELL})`} className="robot-crash">
-            <rect x="2" y="2" width={CELL - 4} height={CELL - 4} rx="6" fill="none" stroke="#b91c1c" strokeWidth="4" />
-            <path d="M12 12l20 20M32 12L12 32" stroke="#b91c1c" strokeWidth="5" strokeLinecap="round" />
+            <rect x="2" y="2" width={CELL - 4} height={CELL - 4} rx="6" fill="none" stroke="var(--scene-hit)" strokeWidth="4" />
+            <path d="M12 12l20 20M32 12L12 32" stroke="var(--scene-hit)" strokeWidth="5" strokeLinecap="round" />
           </g>
         )}
         <g style={{ transform: pos(frame.x, frame.y), transition }} className="robot-body">
           <g style={{ transform: `rotate(${angle}deg)`, transformOrigin: `${CELL / 2}px ${CELL / 2}px`, transition }}>
-            <rect x="7" y="9" width="30" height="28" rx="8" fill="#4338ca" stroke="#1e1b4b" strokeWidth="2.5" />
-            <circle cx="16" cy="22" r="4" fill="#fff" /><circle cx="28" cy="22" r="4" fill="#fff" />
-            <circle cx="16" cy="22" r="1.8" fill="#14172b" /><circle cx="28" cy="22" r="1.8" fill="#14172b" />
+            <rect x="7" y="9" width="30" height="28" rx="8" fill="var(--scene-robot)" stroke="var(--scene-robot-edge)" strokeWidth="2.5" />
+            <circle cx="16" cy="22" r="4" fill="var(--scene-eye)" /><circle cx="28" cy="22" r="4" fill="var(--scene-eye)" />
+            <circle cx="16" cy="22" r="1.8" fill="var(--scene-pupil)" /><circle cx="28" cy="22" r="1.8" fill="var(--scene-pupil)" />
             <path d="M22 2l8 9H14z" fill="#f59e0b" stroke="#78350f" strokeWidth="2" strokeLinejoin="round" />
           </g>
           {frame.held.length > 0 && <circle cx="36" cy="10" r="7" fill="#fb923c" stroke="#7c2d12" strokeWidth="2.5" />}

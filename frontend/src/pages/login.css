@@ -3,7 +3,7 @@
 .login-brand {
   display: flex; flex-direction: column; justify-content: space-between; gap: var(--ds-space-6);
   padding: var(--ds-space-6) var(--ds-space-7);
-  color: #fff;
+  color: #fff; /* the brand panel is the same deep indigo in light and dark */
   background:
     radial-gradient(900px 500px at 110% -10%, rgb(168 85 247 / 0.55), transparent 60%),
     radial-gradient(700px 500px at -10% 110%, rgb(56 189 248 / 0.35), transparent 60%),

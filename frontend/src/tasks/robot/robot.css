@@ -1,7 +1,7 @@
 /* Robot Grid World workspace. Logical properties; motion respects prefers-reduced-motion; no meaning is colour-only. */
 .robot-ws { display: grid; gap: 0.9rem; align-content: start; }
 .robot-world { margin: 0; width: min(100%, 26rem); }
-.robot-svg { display: block; width: 100%; height: auto; border: 3px solid var(--ds-border-strong, #b9c1dc); border-radius: 12px; background: #fff; }
+.robot-svg { display: block; width: 100%; height: auto; border: 3px solid var(--ds-border-strong, #b9c1dc); border-radius: 12px; background: var(--ds-surface); }
 .robot-body, .robot-body > g { will-change: transform; }
 .robot-crash { animation: robot-shake 0.4s 2; transform-box: fill-box; }
 @keyframes robot-shake { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
@@ -27,8 +27,8 @@
 .robot-editor .code-editor { flex: 1; min-height: 14rem; border: 2px solid var(--ds-border, #dde2f2); border-radius: 12px; overflow: hidden; }
 .robot-hidden-note { margin: 0; font-size: 0.9rem; color: var(--ds-text-muted, #4a5170); }
 .robot-replay { display: grid; gap: 0.6rem; }
-.cm-line.cm-run-line { background: #fde68a; }
-.cm-line.cm-error-line { background: #fecaca; }
+.cm-line.cm-run-line { background: var(--ds-warning-soft); }
+.cm-line.cm-error-line { background: var(--ds-danger-soft); }
 /* Room for it: world and controls side by side above the editor; with a lot of room the editor moves to the right. */
 .robot-worldbox { display: grid; justify-items: center; }
 .robot-side { display: grid; gap: 0.7rem; align-content: start; justify-items: center; }

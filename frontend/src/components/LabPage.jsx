@@ -9,6 +9,7 @@ import { getDraft, saveDraft, clearDraft, recordCheck, revealSolution, flushPend
 import { useNavigate, useParams } from 'react-router-dom'
 import { useSaveState } from '../hooks/useSaveState.js'
 import LabTopBar from './LabTopBar.jsx'
+import Skeleton from '../ui/Skeleton.jsx'
 import TaskPanel from './TaskPanel.jsx'
 import Workspace from './Workspace.jsx'
 import LessonPicker from './LessonPicker.jsx'
@@ -200,7 +201,14 @@ function Lab() {
   }
 
   if (error) return <div className="page-message" role="alert">{error}</div>
-  if (!lesson || !task || code == null || !progress) return <div className="page-message">{t('lab.loading')}</div>
+  if (!lesson || !task || code == null || !progress) {
+    return (
+      <div className="lab-main" role="status" aria-busy="true" aria-label={t('lab.loading')}>
+        <div className="task-panel"><div className="task-scroll"><Skeleton width="40%" height={24} /><br /><Skeleton height={14} /><br /><Skeleton height={14} width="80%" /><br /><Skeleton height={90} radius="12px" /></div></div>
+        <div className="workspace-panel"><div className="task-scroll"><Skeleton height={36} radius="10px" /><br /><Skeleton height={260} radius="14px" /></div></div>
+      </div>
+    )
+  }
 
   const passedCount = lesson.tasks.filter((t) => progress.tasks[t.id]?.status === 'passed').length
 

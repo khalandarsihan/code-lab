@@ -12,7 +12,7 @@
 .builder-step { display: inline-flex; align-items: center; gap: var(--ds-space-2); padding: var(--ds-space-2) var(--ds-space-4); border: 2px solid var(--ds-border); border-radius: var(--ds-radius-full); background: var(--ds-surface); font: inherit; font-weight: var(--ds-weight-medium); color: var(--ds-text-muted); cursor: pointer; }
 .builder-step[aria-current='step'] { border-color: var(--ds-primary); color: var(--ds-primary-soft-ink); background: var(--ds-primary-soft); font-weight: var(--ds-weight-bold); }
 .builder-step .step-num { display: inline-grid; place-items: center; inline-size: 24px; block-size: 24px; border-radius: 50%; background: var(--ds-surface-2); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-bold); }
-.builder-step.has-error .step-num { background: var(--ds-danger); color: #fff; }
+.builder-step.has-error .step-num { background: var(--ds-danger-solid); color: #fff; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--ds-space-4); }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field > label, .field > .field-label { font-weight: var(--ds-weight-bold); font-size: var(--ds-text-sm); }
@@ -89,8 +89,8 @@
 .hm-key { border-radius: 6px; inline-size: 30px; block-size: 26px; }
 /* every state: a colour AND a glyph AND a pattern */
 .hm-not_started { background: var(--ds-surface); color: var(--ds-text-muted); }
-.hm-attempted { background: repeating-linear-gradient(90deg, var(--ds-warning-soft) 0 6px, #fff 6px 8px); color: var(--ds-warning-ink); }
+.hm-attempted { background: repeating-linear-gradient(90deg, var(--ds-warning-soft) 0 6px, var(--ds-surface) 6px 8px); color: var(--ds-warning-ink); }
 .hm-passed_first { background: var(--ds-success-soft); color: var(--ds-success-ink); }
-.hm-passed_later { background: repeating-linear-gradient(135deg, var(--ds-success-soft) 0 5px, #bbf7d0 5px 8px); color: var(--ds-success-ink); }
-.hm-stuck { background: repeating-linear-gradient(45deg, var(--ds-danger-soft) 0 5px, #fecaca 5px 8px); color: var(--ds-danger-ink); box-shadow: inset 0 0 0 2px var(--ds-danger); }
+.hm-passed_later { background: repeating-linear-gradient(135deg, var(--ds-success-soft) 0 5px, color-mix(in srgb, var(--ds-success) 40%, var(--ds-success-soft)) 5px 8px); color: var(--ds-success-ink); }
+.hm-stuck { background: repeating-linear-gradient(45deg, var(--ds-danger-soft) 0 5px, color-mix(in srgb, var(--ds-danger) 40%, var(--ds-danger-soft)) 5px 8px); color: var(--ds-danger-ink); box-shadow: inset 0 0 0 2px var(--ds-danger); }
 .hm-cell:hover { filter: brightness(0.94); }

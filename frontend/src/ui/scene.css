@@ -1,0 +1,67 @@
+/*
+ * Colours of the drawn scenes: the robot arenas, the grid world, the circuit board and the sensor graph.
+ * They are SVG pictures, so they use these names (fill="var(--scene-floor)") and follow the theme with everything else.
+ * Walls and outlines are dark ink on a light floor, and light ink on a dark floor; the robot, goal and warning colours keep their meaning.
+ */
+:root {
+  --scene-outer: #e9edfb;
+  --scene-floor: #f8f9ff;
+  --scene-floor-alt: #f1f4ff;
+  --scene-grid: #dde2f2;
+  --scene-grid-faint: #eef1fb;
+  --scene-axis: #7a84a8;
+  --scene-ink: #14172b;
+  --scene-wheel: #14172b;
+  --scene-part: #ffffff;
+  --scene-hatch-base: #3a4160;
+  --scene-hatch-line: #9aa3c7;
+  --scene-goal: #15803d;
+  --scene-goal-edge: #14532d;
+  --scene-goal-fill: #dcfce7;
+  --scene-start-fill: #dbeafe;
+  --scene-zone-fill: #e0e7ff;
+  --scene-accent: #4338ca;
+  --scene-robot: #4338ca;
+  --scene-robot-edge: #1e1b4b;
+  --scene-eye: #ffffff;
+  --scene-pupil: #14172b;
+  --scene-ray: #1d4ed8;
+  --scene-hit: #b91c1c;
+  --scene-s1: #1d4ed8;
+  --scene-s2: #c2410c;
+  --scene-s3: #0f766e;
+  --scene-s4: #7e22ce;
+  --scene-s5: #be185d;
+  --scene-s6: #4b5563;
+}
+:root[data-theme='dark'] {
+  --scene-outer: #121528;
+  --scene-floor: #1a1f36;
+  --scene-floor-alt: #20263f;
+  --scene-grid: #2c3354;
+  --scene-grid-faint: #232944;
+  --scene-axis: #8d96bf;
+  --scene-ink: #d5daf5;
+  --scene-wheel: #c9cff0;
+  --scene-part: #2a3052;
+  --scene-hatch-base: #8892c0;
+  --scene-hatch-line: #2a3052;
+  --scene-goal: #4ade80;
+  --scene-goal-edge: #bbf7d0;
+  --scene-goal-fill: #12301f;
+  --scene-start-fill: #1a2a4d;
+  --scene-zone-fill: #232759;
+  --scene-accent: #9399ff;
+  --scene-robot: #9399ff;
+  --scene-robot-edge: #0e1120;
+  --scene-eye: #0e1120;
+  --scene-pupil: #eef0fb;
+  --scene-ray: #60a5fa;
+  --scene-hit: #f87171;
+  --scene-s1: #60a5fa;
+  --scene-s2: #fb923c;
+  --scene-s3: #2dd4bf;
+  --scene-s4: #c084fc;
+  --scene-s5: #f472b6;
+  --scene-s6: #aab2d3;
+}

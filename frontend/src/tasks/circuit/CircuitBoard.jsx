@@ -60,9 +60,9 @@ export default function CircuitBoard({ circuit, solved, editor = null, compact =
     >
       <defs>
         <filter id={`${uid}-blur`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
-        <pattern id={`${uid}-grid`} width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.2" fill="#c9d0e8" /></pattern>
+        <pattern id={`${uid}-grid`} width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.2" fill="var(--scene-grid)" /></pattern>
       </defs>
-      <rect width={BOARD_W} height={BOARD_H} fill="#f7f9ff" />
+      <rect width={BOARD_W} height={BOARD_H} fill="var(--scene-floor)" />
       <rect width={BOARD_W} height={BOARD_H} fill={`url(#${uid}-grid)`} />
 
       {circuit.wires.map((w, i) => {

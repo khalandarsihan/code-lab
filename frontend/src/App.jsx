@@ -8,8 +8,6 @@ import HomePage from './pages/HomePage.jsx'
 import LessonRedirect from './pages/LessonRedirect.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFound from './pages/NotFound.jsx'
-import TestIntroPage from './tests/TestIntroPage.jsx'
-import TestResultPage from './tests/TestResultPage.jsx'
 import Spinner from './ui/Spinner.jsx'
 
 // The lab (editors, Pyodide, SQL) and the teacher pages are only loaded when someone opens them.
@@ -22,6 +20,8 @@ const TestResultsPage = lazy(() => import('./teacher/TestResultsPage.jsx'))
 const TestPreviewPage = lazy(() => import('./teacher/TestPreviewPage.jsx'))
 const HeatmapPage = lazy(() => import('./teacher/HeatmapPage.jsx'))
 const ChallengesPage = lazy(() => import('./teacher/ChallengesPage.jsx'))
+const TestIntroPage = lazy(() => import('./tests/TestIntroPage.jsx'))
+const TestResultPage = lazy(() => import('./tests/TestResultPage.jsx'))
 const TestSessionPage = lazy(() => import('./tests/TestSessionPage.jsx'))
 
 const loading = (

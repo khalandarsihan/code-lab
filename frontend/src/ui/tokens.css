@@ -28,6 +28,10 @@
   --ds-success: #15803d;
   --ds-success-soft: #dcfce7;
   --ds-success-ink: #14532d;
+  /* solid fills that carry white text, the same in both themes */
+  --ds-success-solid: #15803d;
+  --ds-danger-solid: #b91c1c;
+  --ds-danger-solid-hover: #991b1b;
   --ds-warning: #b45309;
   --ds-warning-soft: #fef3c7;
   --ds-warning-ink: #78350f;
@@ -128,6 +132,9 @@
   --ds-success: #4ade80;
   --ds-success-soft: #12301f;
   --ds-success-ink: #bbf7d0;
+  --ds-success-solid: #15803d;
+  --ds-danger-solid: #dc2626;
+  --ds-danger-solid-hover: #b91c1c;
   --ds-warning: #fbbf24;
   --ds-warning-soft: #3a2a0a;
   --ds-warning-ink: #fde68a;

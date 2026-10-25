@@ -103,3 +103,18 @@ const subscribe = (fn) => {
 export function usePrefs() {
   return [useSyncExternalStore(subscribe, getPrefs, getPrefs), setPref]
 }
+
+// ---- the theme that is on the page now ('light' or 'dark'), for the parts that draw their own colours (code editor, Blockly) ----
+const readTheme = () => (globalThis.document?.documentElement?.dataset.theme === 'dark' ? 'dark' : 'light')
+const subscribeTheme = (fn) => {
+  const root = globalThis.document?.documentElement
+  if (!root || typeof MutationObserver !== 'function') return () => {}
+  const observer = new MutationObserver(fn)
+  observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+  return () => observer.disconnect()
+}
+
+/** 'light' or 'dark': the theme in use, whether chosen or taken from the system. */
+export function useResolvedTheme() {
+  return useSyncExternalStore(subscribeTheme, readTheme, () => 'light')
+}

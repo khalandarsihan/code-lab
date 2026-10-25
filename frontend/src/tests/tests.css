@@ -103,7 +103,7 @@
 .mcq-result-options li.is-wrong { border-color: var(--ds-danger); background: var(--ds-danger-soft); color: var(--ds-danger-ink); text-decoration: line-through; text-decoration-thickness: 1px; }
 .mcq-result-icon { inline-size: 18px; flex: none; display: inline-grid; place-items: center; }
 .mcq-tag { margin-inline-start: auto; font-size: var(--ds-text-xs); font-weight: var(--ds-weight-bold); padding: 2px 8px; border-radius: var(--ds-radius-full); background: var(--ds-surface-2); color: var(--ds-text); text-decoration: none; }
-.mcq-tag.is-correct { background: var(--ds-success); color: #fff; }
+.mcq-tag.is-correct { background: var(--ds-success-solid); color: #fff; }
 .mcq-explanation { margin: var(--ds-space-3) 0 0; }
 .result-checks { list-style: none; margin: var(--ds-space-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .result-checks .pass { color: var(--ds-success-ink); }

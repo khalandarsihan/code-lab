@@ -5,11 +5,12 @@ import '@fontsource-variable/inter'
 import '@fontsource/ibm-plex-sans-arabic/arabic-400.css'
 import '@fontsource/ibm-plex-sans-arabic/arabic-500.css'
 import '@fontsource/ibm-plex-sans-arabic/arabic-700.css'
-import './i18n/index.js'
+import { i18nReady } from './i18n/index.js'
 import './styles.css'
 import './ui/tokens.css'
 import './ui/ui.css'
 import './ui/motion.css'
+import './ui/scene.css'
 import './layout/app.css'
 import { useTranslation } from 'react-i18next'
 import App from './App.jsx'
@@ -26,6 +27,8 @@ function LocalizedApp() {
   const { i18n } = useTranslation()
   return <App key={i18n.language} />
 }
+
+await i18nReady // Arabic is fetched before the first paint when it is the saved language
 
 // HashRouter: the whole app lives at /codelab, and the part after # is the route (/codelab#/login).
 createRoot(document.getElementById('root')).render(
