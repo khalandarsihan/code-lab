@@ -12,7 +12,7 @@ const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const DB_NAME = /^[a-z0-9][a-z0-9_-]{0,39}$/
 const RUNTIMES = ['python', 'web', 'sql', 'task']
 // Keep in step with TASK_TYPES in frontend/src/tasks/checkers/index.js (a test compares them).
-export const TASK_TYPES = ['mcq', 'match', 'sort', 'hotspot', 'scenario', 'typing', 'fileexplorer', 'spreadsheet', 'fillblanks', 'passwordmeter', 'robot_grid', 'circuit']
+export const TASK_TYPES = ['mcq', 'match', 'sort', 'hotspot', 'scenario', 'typing', 'fileexplorer', 'spreadsheet', 'fillblanks', 'passwordmeter', 'robot_grid', 'robot_nav', 'circuit']
 const MAX_SPEC_BYTES = 100_000
 const MAX_ANSWER_BYTES = 60_000
 const MAX_TESTS = 60

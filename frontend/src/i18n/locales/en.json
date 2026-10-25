@@ -996,6 +996,7 @@
       "fillblanks": "Fill in the blanks",
       "passwordmeter": "Password practice",
       "robot_grid": "Robot program",
+      "robot_nav": "Robot navigation",
       "circuit": "Circuit"
     },
     "password": {

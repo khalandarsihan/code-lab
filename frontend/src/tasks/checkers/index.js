@@ -13,13 +13,14 @@ import * as mcq from './mcq.js'
 import * as circuit from './circuit.js'
 import * as passwordmeter from './passwordmeter.js'
 import * as robot_grid from './robot_grid.js'
+import * as robot_nav from './robot_nav.js'
 import * as scenario from './scenario.js'
 import * as sort from './sort.js'
 import * as spreadsheet from './spreadsheet.js'
 import * as typing from './typing.js'
 import { result } from './util.js'
 
-export const CHECKERS = { mcq, match, sort, hotspot, scenario, typing, fileexplorer, spreadsheet, fillblanks, passwordmeter, robot_grid, circuit }
+export const CHECKERS = { mcq, match, sort, hotspot, scenario, typing, fileexplorer, spreadsheet, fillblanks, passwordmeter, robot_grid, robot_nav, circuit }
 export const TASK_TYPES = Object.keys(CHECKERS)
 export const isTaskType = (type) => Object.hasOwn(CHECKERS, type)
 
@@ -45,6 +46,7 @@ export function secretTexts(type, spec) {
   if (type === 'fillblanks') return Object.values(spec.blanks).flatMap((b) => (b.options ? [] : b.answers))
   if (type === 'fileexplorer' || type === 'spreadsheet') return spec.goals.map((g) => g.label)
   if (type === 'robot_grid') return (spec.hiddenWorlds ?? []).map((w) => JSON.stringify(w))
+  if (type === 'robot_nav') return (spec.hiddenWorlds ?? []).map((w) => JSON.stringify(w))
   if (type === 'circuit') return CHECKERS.circuit.secretTexts(spec)
   return []
 }

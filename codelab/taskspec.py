@@ -13,7 +13,7 @@ import re
 import unicodedata
 
 CODE = "code"
-TASK_TYPES = ("mcq", "match", "sort", "hotspot", "scenario", "typing", "fileexplorer", "spreadsheet", "fillblanks", "passwordmeter", "robot_grid", "circuit")
+TASK_TYPES = ("mcq", "match", "sort", "hotspot", "scenario", "typing", "fileexplorer", "spreadsheet", "fillblanks", "passwordmeter", "robot_grid", "robot_nav", "circuit")
 BLANK = re.compile(r"\{blank:([A-Za-z0-9-]+)\}")
 
 
@@ -126,6 +126,21 @@ def _robot_grid(spec):
 	}
 
 
+def _robot_nav(spec):
+	"""The world the student can see, the blocks on offer, the starter, the graph series and the goal rules (their checklist).
+	The hidden worlds are never sent: only how many there are. The solution and any challenge tiers are not part of the spec."""
+	return {
+		"prompt": spec.get("prompt") or "",
+		"world": copy.deepcopy(spec["world"]),
+		"allowedBlocks": copy.deepcopy(spec.get("allowedBlocks") or []),
+		"mode": spec.get("mode") or "blocks",
+		"starter": copy.deepcopy(spec.get("starter") or {}),
+		"graph": copy.deepcopy(spec.get("graph") or []),
+		"rules": copy.deepcopy(spec.get("rules") or {}),
+		"hiddenCount": len(spec.get("hiddenWorlds") or []),
+	}
+
+
 # The values a circuit task offers when it does not say (keep in step with BATTERY_VOLTS and RESISTOR_OHMS in
 # frontend/src/tasks/checkers/circuit/parts.js; a test compares the public specs on every circuit task).
 BATTERY_VOLTS = [3, 4.5, 9]
@@ -158,6 +173,7 @@ _PUBLIC = {
 	"fillblanks": _fillblanks,
 	"passwordmeter": _passwordmeter,
 	"robot_grid": _robot_grid,
+	"robot_nav": _robot_nav,
 	"circuit": _circuit,
 }
 
