@@ -5,6 +5,7 @@ import CodeEditor from '../../components/CodeEditor.jsx'
 import { useReducedMotion } from '../../hooks/useReducedMotion.js'
 import { compileAnswer, countStatements, emptyBlocks, normalizeNavWorld, printProgram, runProgram } from '../checkers/nav/index.js'
 import { convertAnswer, emptyAnswer } from '../checkers/robot_nav.js'
+import ChallengePanel, { ClassStatPanel } from '../ChallengePanel.jsx'
 import { Live, Prompt, useAnnouncer } from '../common.jsx'
 import { frameText, graphChoices, outcomeText, runEvents, sayOutcome } from '../nav/describe.js'
 import NavArena from '../nav/NavArena.jsx'
@@ -29,9 +30,10 @@ export function errorText(t, error) {
 const isTranslated = (error) => TRANSLATED_ERRORS.includes(error.code)
 
 /** The goal rules as sentences, in the order a student reads them. */
-function goalRows(t, rules) {
+function goalRows(t, rules, spec) {
   const row = (rule, key, values) => [rule, t(key, values)]
   const out = []
+  if (spec.beat !== undefined) out.push(row('beat', 'nav.rule.beat', { beat: spec.beat, count: spec.opponentCount }))
   if (rules.reachGoal) out.push(row('reachGoal', 'nav.rule.reachGoal'))
   if (rules.finishWithin !== undefined) out.push(row('finishWithin', 'nav.rule.finishWithin', { count: rules.finishWithin }))
   if (rules.maxLineError !== undefined) out.push(row('maxLineError', 'nav.rule.maxLineError', { value: rules.maxLineError }))
@@ -59,11 +61,13 @@ function goalRows(t, rules) {
  * press Check. The robot runs HERE for practice, on the world shown (the shared engine); Check is judged by the shared checker
  * (in the browser for the demo, on the server otherwise), which also tries the hidden worlds.
  */
-export default function RobotNavWorkspace({ spec, answer, onChange, feedback }) {
+export default function RobotNavWorkspace({ spec, answer, onChange, feedback, lessonId, taskId, saved = 0 }) {
   const { t } = useTranslation()
   const uid = useId().replace(/:/g, '')
   const reducedMotion = useReducedMotion()
   const announcer = useAnnouncer()
+  const sumo = spec.beat !== undefined // robot_sumo: the same workspace, with a ring, an opponent and matches to win
+  const type = sumo ? 'robot_sumo' : 'robot_nav'
   const mode = answer?.mode === 'text' ? 'text' : 'blocks'
   const modes = spec.mode === 'both' ? ['blocks', 'text'] : [spec.mode === 'text' ? 'text' : 'blocks']
   const world = useMemo(() => {
@@ -213,7 +217,7 @@ export default function RobotNavWorkspace({ spec, answer, onChange, feedback }) 
   const rules = spec.rules ?? {}
   const verdict = (name) => feedback?.rules?.find((r) => r.rule === name)
   const mark = (v) => (v === undefined ? '☐' : v.ok ? '✓' : '✗')
-  const rows = goalRows(t, rules)
+  const rows = goalRows(t, rules, spec)
   const hasLine = world.lines.length > 0
   const metricsNow = run && finished ? run.metrics : null
 
@@ -277,6 +281,8 @@ export default function RobotNavWorkspace({ spec, answer, onChange, feedback }) 
           </ul>
         )}
         <Live message={announcer.message} visible={false} />
+        <ChallengePanel spec={spec} type={type} feedback={feedback} />
+        <ClassStatPanel spec={spec} type={type} lessonId={lessonId} taskId={taskId} value={feedback?.metrics?.[spec.challenge?.metric]} passed={Boolean(feedback?.challenge?.stars >= 1 && feedback?.rules?.every((r) => r.ok))} saved={saved} />
         <div className="robot-goals-box">
           <h3>{t('nav.goals.title')}</h3>
           <ul className="robot-goals">
@@ -292,12 +298,23 @@ export default function RobotNavWorkspace({ spec, answer, onChange, feedback }) 
             })}
           </ul>
           {spec.hiddenCount > 0 && <p className="robot-hidden-note">{t('nav.goals.hidden', { count: spec.hiddenCount })}</p>}
+          {sumo && <p className="robot-hidden-note">{t('nav.goals.opponents', { count: spec.opponentCount })}</p>}
           {spec.allowedBlocks?.length > 0 && mode === 'text' && <p className="robot-hidden-note">{t('robot.goals.allowedText')}</p>}
           {feedback?.stage === 'ran' && (
             <>
               {feedback.notAllowed?.length > 0 && <p className="task-error" role="alert">{t('robot.feedback.notAllowed', { names: feedback.notAllowed.map((n) => t(`nav.blockName.${n}`, { defaultValue: n })).join(', ') })}</p>}
+              {feedback.matches && (
+                <ul className="robot-worlds">
+                  {feedback.matches.map((m) => (
+                    <li key={m.number}>
+                      <span className="mark" aria-hidden="true">{m.result === 'won' ? '✓' : '✗'}</span>
+                      <span>{t('nav.sumo.match', { number: m.number })}: {t(`nav.sumo.${m.result}`, { time: m.time })}{m.strategy ? ` (${t(`nav.sumo.strategy.${m.strategy}`)})` : ''}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <ul className="robot-worlds">
-                {feedback.worlds.map((w, i) => (
+                {(feedback.worlds ?? []).map((w, i) => (
                   <li key={i}>
                     <span className="mark" aria-hidden="true">{w.passed ? '✓' : '✗'}</span>
                     <span>{w.hidden ? t('robot.feedback.hiddenWorld', { number: i }) : t('robot.feedback.yourWorld')}: {w.passed ? t('robot.feedback.worldPassed') : t(`nav.feedback.end.${w.end}`, { defaultValue: t('robot.feedback.worldFailed') })}</span>

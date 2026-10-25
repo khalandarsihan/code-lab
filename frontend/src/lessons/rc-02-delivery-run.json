@@ -1,0 +1,265 @@
+{
+  "id": "rc-02-delivery-run",
+  "track": "Robot Challenges",
+  "course": "robot-challenges",
+  "runtime": "activity",
+  "title": "Delivery run",
+  "grade": 6,
+  "story": "Zaki has a new job: **deliveries**. Pick up a parcel, drop it where it belongs, and sometimes come home again. Every move, turn, pick up and put down costs a **step**, and a good courier plans the route so no step is wasted.",
+  "skills": [
+    "planning",
+    "optimisation",
+    "sequence"
+  ],
+  "learning_objectives": [
+    "Plan a route that picks up, delivers and returns",
+    "Count steps and find the biggest saving",
+    "Plan a route for two parcels carried one at a time",
+    "Stay inside a step budget"
+  ],
+  "tasks": [
+    {
+      "id": "what-to-count",
+      "type": "mcq",
+      "instruction": "The idea: in a delivery the robot must pick up the parcel **and** put it down on the drop zone. A parcel on the floor anywhere else does not count as delivered.",
+      "hints": [
+        "Read each answer slowly.",
+        "Cross out the answers that cannot be right."
+      ],
+      "spec": {
+        "question": "Zaki picks up a parcel and puts it down one square away from the drop zone. Is it delivered?",
+        "options": [
+          "Yes, it is close enough",
+          "No, it must be put down ON the drop zone",
+          "Yes, if Zaki ends on the flag",
+          "Only if the robot is facing the zone"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "A parcel counts as delivered only when it is put down on a drop zone square."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "one-parcel",
+      "type": "robot_grid",
+      "instruction": "The challenge: **fewest steps**. Walk to the parcel, pick it up, carry it to the drop zone and put it down. You do not need to come back. Remember a turn costs a step, so a route with fewer turns can win.",
+      "hints": [
+        "Look for the way round: some corridors are dead ends.",
+        "You can only pick up the parcel when you stand on it."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Pick up the parcel (the orange diamond) and put it down on the dashed drop zone. Fewest steps wins.",
+        "world": {
+          "rows": [
+            "S....#...",
+            ".##..#.#.",
+            ".#i..#.#x",
+            ".#..##.#.",
+            "........."
+          ],
+          "stepLimit": 150
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "turn_left",
+          "turn_right",
+          "pick_up",
+          "put_down"
+        ],
+        "rules": {
+          "deliverAll": true,
+          "avoidWalls": true
+        },
+        "challenge": {
+          "metric": "steps",
+          "tiers": {
+            "bronze": 39,
+            "silver": 29,
+            "gold": 23
+          }
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "move_forward(3)\nturn_right()\nmove_forward(2)\nturn_right()\nmove_forward(1)\nturn_left()\npick_up()\nmove_forward(2)\nturn_left()\nmove_forward(6)\nturn_left()\nmove_forward(2)\nput_down()\n"
+      }
+    },
+    {
+      "id": "there-and-back",
+      "type": "robot_grid",
+      "instruction": "The challenge: **there and back**. The same parcel, but now Zaki must also be back on the start square at the end. Your program may not use more steps than the budget in the checklist, and fewer steps give more stars.",
+      "hints": [
+        "The way back may be a different route from the way there.",
+        "Do the return walk last: the flag is on the start square."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Deliver the parcel and come back to the start. Stay inside the step budget, then use fewer steps.",
+        "world": {
+          "rows": [
+            "S....#...",
+            ".##..#.#.",
+            ".#i..#.#x",
+            ".#..##.#.",
+            "........."
+          ],
+          "goal": {
+            "x": 0,
+            "y": 0
+          },
+          "stepLimit": 150
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "turn_left",
+          "turn_right",
+          "pick_up",
+          "put_down"
+        ],
+        "rules": {
+          "deliverAll": true,
+          "reachGoal": true,
+          "avoidWalls": true,
+          "maxSteps": 90
+        },
+        "challenge": {
+          "metric": "steps",
+          "tiers": {
+            "bronze": 70,
+            "silver": 51,
+            "gold": 41
+          }
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "move_forward(3)\nturn_right()\nmove_forward(2)\nturn_right()\nmove_forward(1)\nturn_left()\npick_up()\nmove_forward(2)\nturn_left()\nmove_forward(6)\nturn_left()\nmove_forward(2)\nturn_left()\nturn_left()\nput_down()\nmove_forward(2)\nturn_right()\nmove_forward(8)\nturn_right()\nmove_forward(4)\n"
+      }
+    },
+    {
+      "id": "two-parcels",
+      "type": "robot_grid",
+      "instruction": "The challenge: **two parcels**. Zaki carries one at a time, so there are two trips. Plan them so the second parcel is on the way back, then return to the start.",
+      "hints": [
+        "Which parcel is closer to the drop zone? Take that one first.",
+        "After the first drop, go straight for the second parcel."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Two parcels, and the robot carries one at a time. Deliver both and come back to the start.",
+        "world": {
+          "rows": [
+            "S...#....",
+            ".##.#.##.",
+            ".#.i..#x.",
+            ".#.##.#..",
+            ".....i#..",
+            ".####.#.."
+          ],
+          "goal": {
+            "x": 0,
+            "y": 0
+          },
+          "stepLimit": 200
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "turn_left",
+          "turn_right",
+          "pick_up",
+          "put_down"
+        ],
+        "rules": {
+          "deliverAll": true,
+          "reachGoal": true,
+          "avoidWalls": true
+        },
+        "challenge": {
+          "metric": "steps",
+          "tiers": {
+            "bronze": 133,
+            "silver": 98,
+            "gold": 78
+          }
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "move_forward(3)\nturn_right()\nmove_forward(2)\nturn_left()\npick_up()\nmove_forward(2)\nturn_left()\nmove_forward(2)\nturn_right()\nmove_forward(3)\nturn_right()\nmove_forward(2)\nturn_right()\nmove_forward(1)\nturn_left()\nturn_left()\nput_down()\nmove_forward(1)\nturn_left()\nmove_forward(2)\nturn_left()\nmove_forward(3)\nturn_left()\nmove_forward(4)\nturn_left()\nturn_left()\npick_up()\nmove_forward(4)\nturn_right()\nmove_forward(3)\nturn_right()\nmove_forward(2)\nturn_right()\nmove_forward(1)\nturn_left()\nturn_left()\nput_down()\nmove_forward(1)\nturn_left()\nmove_forward(2)\nturn_left()\nmove_forward(3)\nturn_left()\nmove_forward(2)\nturn_right()\nmove_forward(2)\nturn_right()\nmove_forward(2)\nturn_left()\nmove_forward(3)\n"
+      }
+    },
+    {
+      "id": "plan-a-run",
+      "type": "sort",
+      "instruction": "The idea: write the plan before the program.",
+      "hints": [
+        "Think about what has to happen first.",
+        "The last step is the one that uses the result."
+      ],
+      "spec": {
+        "prompt": "Put the parts of a delivery run in order.",
+        "items": [
+          "Walk to the parcel",
+          "Pick it up",
+          "Carry it to the drop zone",
+          "Put it down",
+          "Walk back to the start"
+        ],
+        "order": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "solution": {
+        "order": [
+          "Walk to the parcel",
+          "Pick it up",
+          "Carry it to the drop zone",
+          "Put it down",
+          "Walk back to the start"
+        ]
+      }
+    },
+    {
+      "id": "budget",
+      "type": "mcq",
+      "instruction": "The idea: a **budget** is a limit you must stay inside. A score measures how well you did inside it.",
+      "hints": [
+        "Read each answer slowly.",
+        "Cross out the answers that cannot be right."
+      ],
+      "spec": {
+        "question": "A challenge has a step budget of 90 and your program uses 120 steps. What happens?",
+        "options": [
+          "You get Gold because 120 is bigger",
+          "The challenge is not passed: you are over budget",
+          "You pass but with fewer stars",
+          "The budget is ignored for the first try"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "The budget is one of the goals. A program that goes over it does not meet the goals, so it does not pass."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "جولة التوصيل",
+    "story": "لدى زكي عمل جديد: **التوصيل**. التقط طردًا، وضعه حيث يجب، وأحيانًا عُد إلى البيت. كل حركة ودوران والتقاط ووضع تكلّف **خطوة**، والموصِّل الماهر يخطّط طريقه فلا تُهدر خطوة."
+  }
+}

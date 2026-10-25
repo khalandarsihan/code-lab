@@ -29,3 +29,31 @@ def class_stat(mine, others) -> dict:
 		"rank": 1 + better,
 		"percentile": round(100 * worse / len(rest)),  # "better than this share of the class"
 	}
+
+
+def _good_number(v) -> bool:
+	return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and v not in (float("inf"), float("-inf")) and v > 0
+
+
+def challenge_stat(mine, others, lower_is_better: bool = True) -> dict:
+	"""The same numbers for a CHALLENGE, whose score is a decimal (a time in seconds, a mean error) and where bigger can be better.
+	`mine` and `others` are positive numbers (or None); scores are compared after rounding to two places. Never a name or an id, and
+	nothing until MIN_CLASS_RESULTS people (the student included) have a score."""
+	rest = [round(float(v), 2) for v in others if _good_number(v)]
+	if not _good_number(mine):
+		return {"mine": None, "shown": False, "out_of": len(rest)}
+	me = round(float(mine), 2)
+	everyone = [me, *rest]
+	if len(everyone) < MIN_CLASS_RESULTS:
+		return {"mine": me, "shown": False, "out_of": len(everyone)}
+	beats = (lambda a, b: a < b) if lower_is_better else (lambda a, b: a > b)
+	better = sum(1 for v in rest if beats(v, me))
+	worse = sum(1 for v in rest if beats(me, v))
+	return {
+		"mine": me,
+		"shown": True,
+		"out_of": len(everyone),
+		"best": min(everyone) if lower_is_better else max(everyone),
+		"rank": 1 + better,
+		"percentile": round(100 * worse / len(rest)),
+	}

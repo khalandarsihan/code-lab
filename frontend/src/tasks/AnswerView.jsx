@@ -112,6 +112,7 @@ const VIEWS = {
   ),
   robot_grid: ({ spec, answer }) => <RobotAnswerView spec={spec} answer={answer} />,
   robot_nav: ({ spec, answer }) => <NavAnswerView spec={spec} answer={answer} />,
+  robot_sumo: ({ spec, answer }) => <NavAnswerView spec={spec} answer={answer} />,
   circuit: ({ spec, answer }) => <CircuitAnswerView spec={spec} answer={answer} />,
   fillblanks: ({ spec, answer }) => {
     const parts = []

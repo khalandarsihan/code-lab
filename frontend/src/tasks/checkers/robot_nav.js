@@ -28,6 +28,7 @@ import { printProgram } from './nav/print.js'
 import { parseText } from './nav/parse.js'
 import { emptyBlocks } from './nav/ast.js'
 import { normalizeNavWorld, validateNavWorld } from './nav/world.js'
+import { challengeDetails, challengeProblems, publicChallenge, validateChallenge } from './challenge.js'
 import { isObject, isText, onlyKeys, result } from './util.js'
 
 export const FIELDS = ['prompt', 'world', 'hiddenWorlds', 'allowedBlocks', 'mode', 'starter', 'rules', 'graph', 'challenge']
@@ -221,8 +222,16 @@ export function check(spec, answer) {
     good += oks.filter(Boolean).length
   }
   if (details.notAllowed.length) total += 1 // using a block the task does not offer counts as one failed check
-  details.metrics = { time: round(first.metrics.time), distance: round(first.metrics.distance, 1), lineErrorMean: round(first.metrics.lineErrorMean), lineErrorMax: round(first.metrics.lineErrorMax), collisions: first.metrics.collisions, blocks: countStatements(program), sensorReads: first.metrics.sensorReads, goalAt: first.outcome.goalAt === null ? null : round(first.outcome.goalAt) }
-  const passed = details.rules.every((r) => r.ok) && details.notAllowed.length === 0
+  details.metrics = { time: round(first.metrics.time), distance: round(first.metrics.distance, 1), lineErrorMean: round(first.metrics.lineErrorMean), lineErrorMax: round(first.metrics.lineErrorMax), collisions: first.metrics.collisions, blocks: countStatements(program), sensorReads: first.metrics.sensorReads, commandChanges: first.metrics.commandChanges, goalAt: first.outcome.goalAt === null ? null : round(first.outcome.goalAt) }
+  let passed = details.rules.every((r) => r.ok) && details.notAllowed.length === 0
+  if (spec.challenge) {
+    // A challenge: the goal rules are met AND the measure reaches at least Bronze (the pass mark).
+    const c = challengeDetails(spec.challenge, details.metrics[spec.challenge.metric], passed)
+    details.challenge = c
+    total += 1
+    if (passed && c.stars >= 1) good += 1
+    passed = passed && c.stars >= 1
+  }
   return result(passed, total === 0 ? (passed ? 1 : 0) : good / total, details)
 }
 
@@ -238,6 +247,7 @@ export function publicSpec(spec) {
     graph: clone(spec.graph ?? []),
     rules: clone(spec.rules ?? {}),
     hiddenCount: (spec.hiddenWorlds ?? []).length,
+    ...(spec.challenge ? { challenge: publicChallenge(spec.challenge) } : {}),
   }
 }
 
@@ -250,6 +260,7 @@ export function validateSpec(spec, solution) {
   onlyKeys(spec, FIELDS, 'spec', problems)
   if (spec.prompt !== undefined && !isText(spec.prompt)) problems.push('spec.prompt must be text')
   if (spec.mode !== undefined && !MODES.includes(spec.mode)) problems.push(`spec.mode must be one of ${MODES.join(', ')}`)
+  if (spec.challenge !== undefined) problems.push(...validateChallenge(spec.challenge, 'robot_nav'))
   if (spec.graph !== undefined && !(Array.isArray(spec.graph) && spec.graph.length <= 6 && spec.graph.every((g) => GRAPH_SERIES.includes(g)))) problems.push(`spec.graph must list up to 6 of ${GRAPH_SERIES.join(', ')}`)
 
   const worlds = [spec.world, ...(Array.isArray(spec.hiddenWorlds) ? spec.hiddenWorlds : [])]
@@ -313,6 +324,7 @@ export function validateSpec(spec, solution) {
   else if ((spec.mode ?? 'blocks') === 'text' && solution.mode === 'blocks') problems.push('a "text" task needs a text solution')
 
   if (problems.length === 0) problems.push(...marginProblems(spec, solution))
+  if (problems.length === 0 && spec.challenge) problems.push(...challengeProblems(spec.challenge, check(spec, solution).details))
   return problems
 }
 

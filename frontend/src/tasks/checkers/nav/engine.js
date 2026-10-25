@@ -69,7 +69,7 @@ export function runProgram(program, worldInput, options = {}) {
     }
     frames.push({
       t: s.t, x: s.x, y: s.y, h: s.heading, vl: pct(s.vl), vr: pct(s.vr), cl: pct(s.cmdL), cr: pct(s.cmdR), lamp: s.lamp, stmt: current,
-      s: sensors, b: s.bodies.map((b) => [b.x, b.y]), ev: event,
+      s: sensors, b: s.bodies.map((b) => [b.x, b.y]), o: s.opp ? [s.opp.x, s.opp.y, s.opp.heading] : null, ev: event,
     })
   }
 
@@ -271,6 +271,8 @@ export function runProgram(program, worldInput, options = {}) {
   const stopOnGoal = world.zones.some((z) => z.kind === 'goal')
   let end = null
   let stop = null
+  // A ring ends the run when a robot leaves it. With an opponent that is a win, a loss or a draw; alone it is just "out of the ring".
+  const ringEnd = () => (!sim.hasOpponent ? 'out_of_ring' : s.oppOut && !s.outOfRing ? 'won' : s.outOfRing && !s.oppOut ? 'lost' : 'draw')
   let idleSig = ''
   let idleCount = 0
   // (A loop that keeps READING sensors is not idle: it may be waiting for the world to change, and ends at the time limit.)
@@ -294,7 +296,7 @@ export function runProgram(program, worldInput, options = {}) {
       sim.step()
       if (record && s.tick % LIMITS.recordEvery === 0) pushFrame(null)
       if (s.ended === 'crashed') end = 'crashed'
-      else if (s.outOfRing) end = 'out_of_ring'
+      else if (s.outOfRing || s.oppOut) end = ringEnd()
       else if (stopOnGoal && s.goalAt !== null) end = 'reached_goal'
       else if (s.stuck) end = 'stuck'
       else if (s.tick >= maxTicks) end = 'timeout'
@@ -320,7 +322,7 @@ export function runProgram(program, worldInput, options = {}) {
       sim.step()
       if (record && s.tick % LIMITS.recordEvery === 0) pushFrame(null)
       if (s.ended === 'crashed') { end = 'crashed'; break }
-      if (s.outOfRing) { end = 'out_of_ring'; break }
+      if (s.outOfRing || s.oppOut) { end = ringEnd(); break }
     }
     if (end === 'finished' && stopOnGoal && s.goalAt !== null) end = 'reached_goal'
   }
@@ -333,6 +335,8 @@ export function runProgram(program, worldInput, options = {}) {
     timeout: { kind: 'timeout', t: s.t, x: s.x, y: s.y },
     infinite_loop: { kind: 'loop', t: s.t, x: s.x, y: s.y },
     out_of_ring: { kind: 'out_of_ring', t: s.t, x: s.x, y: s.y },
+    lost: { kind: 'out_of_ring', t: s.t, x: s.x, y: s.y },
+    draw: { kind: 'out_of_ring', t: s.t, x: s.x, y: s.y },
     error: { kind: 'error', t: s.t, x: s.x, y: s.y },
   }[end] ?? null
   const failure = s.offLineAt !== null && end !== 'reached_goal' ? { kind: 'off_line', t: s.offLineAt, x: s.offLinePose.x, y: s.offLinePose.y } : cause
@@ -346,6 +350,8 @@ export function runProgram(program, worldInput, options = {}) {
     goalAt: s.goalAt,
     goalId: s.goalId,
     outOfRing: s.outOfRing,
+    opponentOut: s.oppOut,
+    opponent: s.opp ? { x: s.opp.x, y: s.opp.y } : null,
     failure,
     finalPose: { x: s.x, y: s.y, heading: ((s.heading % 360) + 360) % 360 },
     frontGap: sim.frontGap(),

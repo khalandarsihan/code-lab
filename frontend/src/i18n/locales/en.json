@@ -515,7 +515,8 @@
     "goals": {
       "title": "Goals",
       "measured": "you got {{value}}",
-      "hidden": "Your program must also work in {{count}} other places you cannot see."
+      "hidden": "Your program must also work in {{count}} other places you cannot see.",
+      "opponents": "There are {{count}} opponents. You practise against a sparring partner; the others are a surprise."
     },
     "rule": {
       "reachGoal": "Reach the goal zone",
@@ -536,7 +537,8 @@
       "mustUseConditional": "Use an if",
       "mustUseFunction": "Define and use a function",
       "mustUseProportional": "Use a proportional term: a reading multiplied by a number",
-      "mustUseSensors": "Use {{names}}"
+      "mustUseSensors": "Use {{names}}",
+      "beat": "Beat at least {{beat}} of the {{count}} opponents"
     },
     "live": {
       "started": "The robot is running.",
@@ -545,7 +547,9 @@
     "event": {
       "bump": "Bump at {{time}} seconds.",
       "goal": "The robot reached the goal at {{time}} seconds.",
-      "offLine": "The robot lost the line at {{time}} seconds."
+      "offLine": "The robot lost the line at {{time}} seconds.",
+      "won": "The opponent is out of the ring at {{time}} seconds. You win!",
+      "lost": "Your robot left the ring at {{time}} seconds."
     },
     "frame": "At {{time}} seconds the robot is at x {{x}}, y {{y}}, heading {{heading}} degrees.",
     "result": {
@@ -559,7 +563,11 @@
       "timeoutGoal": "The time limit of {{limit}} s ran out before the robot reached the goal.",
       "timeout": "The time limit of {{limit}} s ran out.",
       "finishedGap": "The program finished at {{time}} s. The robot stopped {{gap}} cm from the wall ahead.",
-      "finished": "The program finished at {{time}} s."
+      "finished": "The program finished at {{time}} s.",
+      "won": "You pushed the opponent out of the ring after {{time}} s!",
+      "lost": "Your robot left the ring at {{time}} s, so the opponent won.",
+      "draw": "Both robots left the ring at {{time}} s: a draw.",
+      "timeoutSumo": "The time ({{limit}} s) ran out and nobody had left the ring."
     },
     "seen": {
       "line_left": {
@@ -645,6 +653,20 @@
       "max": "Biggest",
       "wobble": "Wobble",
       "wobbleNote": "Wobble is how much the reading changes from one moment to the next, on average. A steady robot has a small wobble."
+    },
+    "sumo": {
+      "match": "Opponent {{number}}",
+      "won": "you won in {{time}} s",
+      "lost": "you lost ({{time}} s)",
+      "draw": "nobody won ({{time}} s)",
+      "error": "the program stopped with an error",
+      "strategy": {
+        "idle": "stands still",
+        "sparring": "sparring partner",
+        "spinner": "spinner",
+        "charger": "charger",
+        "edge": "edge-avoider"
+      }
     }
   },
   "time": {
@@ -978,7 +1000,8 @@
     "loadingCode": "Loading code",
     "codeReadOnly": "{{label}} code, read only",
     "studentCount_one": "{{count}} student",
-    "studentCount_other": "{{count}} students"
+    "studentCount_other": "{{count}} students",
+    "challenges": "Challenges"
   },
   "tasks": {
     "workspace": "Activity",
@@ -1185,6 +1208,7 @@
       "passwordmeter": "Password practice",
       "robot_grid": "Robot program",
       "robot_nav": "Robot navigation",
+      "robot_sumo": "Robot sumo",
       "circuit": "Circuit"
     },
     "password": {
@@ -1641,5 +1665,85 @@
       "broken": "This circuit could not be shown.",
       "tested": "The student tried {{count}} different switch, button and light settings."
     }
+  },
+  "challenge": {
+    "title": "Challenge",
+    "measure": "The score is your {{metric}}.",
+    "betterLower": "Lower is better.",
+    "betterHigher": "Higher is better.",
+    "score": "Your score: {{value}} {{unit}}",
+    "starsLabel": "{{count}} of 3 stars",
+    "tiersLabel": "Bronze, Silver and Gold marks",
+    "locked": "Meet every goal to see the Bronze, Silver and Gold marks.",
+    "next": "For {{tier}}: {{value}} {{unit}} or better.",
+    "allGold": "Gold! You earned all 3 stars.",
+    "missedBronze": "Every goal is met, but you need {{value}} {{unit}} or better to pass (Bronze).",
+    "tier": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold"
+    },
+    "metric": {
+      "steps": "number of steps",
+      "blocks": "number of blocks",
+      "time": "time",
+      "lineErrorMean": "average distance from the line",
+      "collisions": "number of bumps",
+      "distance": "distance travelled",
+      "commandChanges": "number of wheel command changes",
+      "totalTime": "total time of all matches"
+    },
+    "unit": {
+      "steps": "steps",
+      "blocks": "blocks",
+      "s": "s",
+      "cm": "cm",
+      "bumps": "bumps",
+      "changes": "changes"
+    },
+    "class": {
+      "title": "Your class",
+      "demo": "There are no classes in the demo, so this is compared with made-up classmates.",
+      "yours": "Your best: {{value}} {{unit}}",
+      "rank": "You are number {{rank}} of {{count}}.",
+      "best": "The best in the class: {{value}} {{unit}}",
+      "percentile": "You did better than {{percent}}% of your classmates.",
+      "keepGoing": "Your class numbers show up when at least three people have a score.",
+      "noClass": "You are not in a class yet, so there is nothing to compare with.",
+      "hidden": "Your teacher has hidden the class numbers for this challenge.",
+      "window": "Only attempts during the challenge window count."
+    },
+    "starsHeading": "Stars"
+  },
+  "challengeBoard": {
+    "title": "Challenge leaderboards",
+    "heading": "Challenge leaderboards",
+    "back": "Back to my classes",
+    "intro": "Names are shown here, to you only. Students see their own rank and the class best number, never anyone's name, and only when at least three people have a score.",
+    "noneTitle": "No challenges yet",
+    "none": "Challenges are the tasks in the Robot Challenges course. They will show up here once that course is imported.",
+    "pick": "Challenge",
+    "scoreIs": "Score: {{metric}}.",
+    "tiers": "Bronze {{bronze}} · Silver {{silver}} · Gold {{gold}} ({{unit}})",
+    "privacy": "Only passing attempts that the marker has checked count.",
+    "isHidden": "The class numbers are hidden from students for this challenge.",
+    "windowOn": "Challenge day is on: only attempts from {{from}} until {{until}} count.",
+    "resetOn": "The leaderboard was reset on {{when}}. Earlier attempts are kept but not counted.",
+    "hide": "Hide the class numbers from students",
+    "show": "Show the class numbers to students",
+    "reset": "Reset the leaderboard",
+    "resetTitle": "Reset the leaderboard?",
+    "resetMessage": "Attempts made before now stop counting for this class. Nothing is deleted, and each student's own best stays.",
+    "dayTitle": "Challenge day",
+    "dayHelp": "Choose a time window. Only passing attempts made inside it count for this class's leaderboard. Students can still practise at other times.",
+    "from": "Counts from",
+    "until": "Counts until",
+    "saveWindow": "Save the window",
+    "clearWindow": "Remove the window",
+    "windowProblem": "Choose a start and an end, and the end must be after the start.",
+    "noScores": "Nobody has a score yet",
+    "tableCaption": "Class scores for this challenge, best first",
+    "rank": "Rank",
+    "score": "Best score"
   }
 }

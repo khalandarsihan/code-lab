@@ -44,6 +44,9 @@ export function outcomeText(run, world) {
     case 'crashed': return { key: 'nav.result.crashed', values: { time: sec(f?.t ?? m.time) }, tone: 'bad' }
     case 'stuck': return { key: 'nav.result.stuck', values: { time: sec(f?.t ?? m.time) }, tone: 'bad' }
     case 'out_of_ring': return { key: 'nav.result.outOfRing', values: { time: sec(m.time) }, tone: 'bad' }
+    case 'won': return { key: 'nav.result.won', values: { time: sec(m.time) }, tone: 'good' }
+    case 'lost': return { key: 'nav.result.lost', values: { time: sec(m.time) }, tone: 'bad' }
+    case 'draw': return { key: 'nav.result.draw', values: { time: sec(m.time) }, tone: 'info' }
     case 'infinite_loop': return { key: 'nav.result.loop', values: { time: sec(m.time) }, tone: 'bad' }
     case 'error': return { key: `nav.result.error.${o.code}`, values: { message: o.message }, tone: 'bad', fallback: o.message }
     default: break
@@ -52,6 +55,7 @@ export function outcomeText(run, world) {
     const frame = frameAtTime(run.frames, m.offLineAt)
     return { key: 'nav.result.offLine', values: { time: sec(m.offLineAt) }, tone: 'bad', list: frame ? lineSeen(frame) : [] }
   }
+  if (o.end === 'timeout' && world.opponent) return { key: 'nav.result.timeoutSumo', values: { limit: world.maxTime }, tone: 'info' }
   if (o.end === 'timeout') return { key: goal ? 'nav.result.timeoutGoal' : 'nav.result.timeout', values: { limit: world.maxTime }, tone: 'bad' }
   const hasFront = world.robot.sensors.distance.includes('front')
   if (hasFront && Number.isFinite(o.frontGap) && o.frontGap < world.robot.maxRange) return { key: 'nav.result.finishedGap', values: { time: sec(m.time), gap: (Math.round(o.frontGap * 10) / 10).toFixed(1) }, tone: 'info' }
@@ -61,6 +65,8 @@ export function outcomeText(run, world) {
 /** Events worth announcing during a replay: bumps, the goal, the moment the line was lost. Sorted by time. */
 export function runEvents(run) {
   const events = run.bumps.map((b) => ({ t: b.t, key: 'nav.event.bump', values: { time: sec(b.t) } }))
+  if (run.outcome.end === 'won') events.push({ t: run.metrics.time, key: 'nav.event.won', values: { time: sec(run.metrics.time) } })
+  if (run.outcome.end === 'lost') events.push({ t: run.metrics.time, key: 'nav.event.lost', values: { time: sec(run.metrics.time) } })
   if (run.outcome.goalAt !== null) events.push({ t: run.outcome.goalAt, key: 'nav.event.goal', values: { time: sec(run.outcome.goalAt) } })
   if (run.metrics.offLineAt !== null) events.push({ t: run.metrics.offLineAt, key: 'nav.event.offLine', values: { time: sec(run.metrics.offLineAt) } })
   return events.sort((a, b) => a.t - b.t)

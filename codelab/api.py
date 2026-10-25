@@ -398,6 +398,8 @@ def save_attempt(lesson_id, task_id, code, tests_passed, tests_total, hints_used
 	# A robot task with a class leaderboard keeps its best step count. It is worked out on the marker BEFORE the progress row is
 	# locked (a call to another service must not hold a database lock) and never taken from the browser.
 	metric = _leaderboard_metric(task, code) if tests_total and tests_passed == tests_total else None
+	# A challenge task (a score and Bronze / Silver / Gold tiers) is checked again on the marker too; its score and stars come from there.
+	challenge = _challenge_result(task, code) if tests_total and tests_passed == tests_total else None
 
 	frappe.db.savepoint("codelab_save_attempt")
 	try:
@@ -415,6 +417,8 @@ def save_attempt(lesson_id, task_id, code, tests_passed, tests_total, hints_used
 				"solution_viewed": progress.solution_viewed,
 				"time_spent_seconds": time_spent_seconds,
 				"client_id": client_id,
+				"score": challenge["score"] if challenge else None,
+				"stars": challenge["stars"] if challenge else 0,
 			}
 		).insert(ignore_permissions=True)
 
@@ -428,6 +432,12 @@ def save_attempt(lesson_id, task_id, code, tests_passed, tests_total, hints_used
 			progress.first_passed_on = progress.first_passed_on or attempt.attempted_on
 			if metric is not None and (not progress.best_metric or metric < progress.best_metric):
 				progress.best_metric = metric
+			if challenge:
+				from codelab.challenges import is_better
+
+				if is_better(challenge["score"], progress.best_score, challenge["lower"]):
+					progress.best_score = challenge["score"]
+				progress.stars = max(progress.stars or 0, challenge["stars"])
 		elif progress.status != "Completed":
 			progress.status = "In progress"
 		progress.save(ignore_permissions=True)
@@ -436,6 +446,23 @@ def save_attempt(lesson_id, task_id, code, tests_passed, tests_total, hints_used
 		raise
 
 	return _attempt_result(attempt.name, user, lesson_id, task_id)
+
+
+def _challenge_result(task, answer_text):
+	"""For a challenge task: {score, stars, lower} of an answer that PASSES, worked out on the marker; None otherwise (no challenge, the
+	answer does not pass, or the marker cannot be reached). The browser's own numbers are never used."""
+	from codelab.challenges import CHALLENGE_TYPES, challenge_of, verify
+
+	if task.task_type not in CHALLENGE_TYPES:
+		return None
+	spec = loads(task.spec, {})
+	if challenge_of(spec) is None:
+		return None
+	try:
+		answer = _activity_answer(answer_text)
+	except InvalidAttempt:
+		return None
+	return verify(task.task_type, spec, answer)
 
 
 def _leaderboard_metric(task, answer_text):
@@ -546,6 +573,12 @@ def get_task_stat(lesson_id, task_id):
 	task_id = _text(task_id, "task_id", 140)
 	_published_lesson(lesson_id)
 	task = _task_row(lesson_id, task_id, ["task_type", "spec"])
+	from codelab.challenges import CHALLENGE_TYPES, challenge_of, student_stat
+
+	if task.task_type in CHALLENGE_TYPES:
+		challenge_spec = loads(task.spec, {})
+		if challenge_of(challenge_spec) is not None:
+			return student_stat(user, lesson_id, task_id, challenge_spec)
 	spec = loads(task.spec, {}) if task.task_type == "robot_grid" else {}
 	if not isinstance(spec, dict) or spec.get("leaderboard") is not True:
 		return {"available": False}
@@ -570,6 +603,81 @@ def get_task_stat(lesson_id, task_id):
 		frappe.get_all("Lab Task Progress", filters={**key, "student": ["in", peers]}, pluck="best_metric") if peers else []
 	)
 	return {"available": True, "in_class": True, "metric": "steps", **class_stat(mine or None, others)}
+
+
+def _challenge_spec(lesson_id: str, task_id: str) -> dict:
+	"""The full spec of a challenge task (a teacher or an admin asks), or a 404."""
+	from codelab.challenges import CHALLENGE_TYPES, challenge_of
+
+	task = _task_row(lesson_id, task_id, ["task_type", "spec"])
+	spec = loads(task.spec, {}) if task.task_type in CHALLENGE_TYPES else {}
+	if challenge_of(spec) is None:
+		frappe.throw(_("This task is not a challenge."), frappe.DoesNotExistError)
+	return spec
+
+
+@frappe.whitelist(allow_guest=True)
+def list_challenges():
+	"""Every challenge in the published lessons (teachers and admins)."""
+	from codelab.challenges import challenge_tasks
+
+	_require_teacher()
+	return challenge_tasks()
+
+
+@frappe.whitelist(allow_guest=True)
+def get_challenge_board(class_name, lesson_id, task_id):
+	"""A class's leaderboard for one challenge, WITH names (teachers of that class, and admins), and its settings."""
+	from codelab.challenges import teacher_board
+
+	user = _require_teacher()
+	cls = _own_class(user, class_name)
+	lesson_id = _text(lesson_id, "lesson_id", 140)
+	task_id = _text(task_id, "task_id", 140)
+	_published_lesson(lesson_id)
+	return teacher_board(cls.name, lesson_id, task_id, _challenge_spec(lesson_id, task_id))
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def set_challenge_board(class_name, lesson_id, task_id, hidden=None, window_start_ms=None, window_end_ms=None, clear_window=0, reset=0):
+	"""Hide or show the class numbers of a challenge, set a challenge day (a window of time in which attempts count; the times are
+	milliseconds since the epoch, like the timed tests), clear it, or reset the leaderboard (attempts before now stop counting;
+	nothing is deleted)."""
+	from codelab.assess import clock
+	from codelab.challenges import update_setting
+
+	user = _require_teacher()
+	cls = _own_class(user, class_name)
+	lesson_id = _text(lesson_id, "lesson_id", 140)
+	task_id = _text(task_id, "task_id", 140)
+	_published_lesson(lesson_id)
+	_challenge_spec(lesson_id, task_id)
+	flag = lambda v: str(v).lower() in ("1", "true", "yes")  # noqa: E731
+	times = {}
+	for name, value in (("window_start", window_start_ms), ("window_end", window_end_ms)):
+		if value in (None, ""):
+			continue
+		try:
+			times[name] = clock.from_ms(_int(value, name))
+		except (ValueError, OverflowError, OSError):
+			raise InvalidAttempt(_("{0} must be a date and time.").format(name)) from None
+	if len(times) == 2 and times["window_end"] <= times["window_start"]:
+		raise InvalidAttempt(_("The challenge window must end after it starts."))
+	update_setting(
+		cls.name, lesson_id, task_id,
+		hidden=None if hidden is None else flag(hidden),
+		window_start=times.get("window_start"),
+		window_end=times.get("window_end"),
+		clear_window=flag(clear_window),
+		reset=flag(reset),
+	)
+	return teacher_board_after(cls.name, lesson_id, task_id)
+
+
+def teacher_board_after(class_name: str, lesson_id: str, task_id: str) -> dict:
+	from codelab.challenges import teacher_board
+
+	return teacher_board(class_name, lesson_id, task_id, _challenge_spec(lesson_id, task_id))
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])

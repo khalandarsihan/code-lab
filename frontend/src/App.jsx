@@ -21,6 +21,7 @@ const TestBuilderPage = lazy(() => import('./teacher/TestBuilderPage.jsx'))
 const TestResultsPage = lazy(() => import('./teacher/TestResultsPage.jsx'))
 const TestPreviewPage = lazy(() => import('./teacher/TestPreviewPage.jsx'))
 const HeatmapPage = lazy(() => import('./teacher/HeatmapPage.jsx'))
+const ChallengesPage = lazy(() => import('./teacher/ChallengesPage.jsx'))
 const TestSessionPage = lazy(() => import('./tests/TestSessionPage.jsx'))
 
 const loading = (
@@ -54,6 +55,7 @@ export default function App() {
             <Route path="/test/:testId/result" element={<TestResultPage />} />
             <Route path="/teacher" element={<TeacherPage />} />
             <Route path="/teacher/class/:classId/heatmap" element={<HeatmapPage />} />
+            <Route path="/teacher/class/:classId/challenges" element={<ChallengesPage />} />
             <Route path="/teacher/tests" element={<TestsListPage />} />
             <Route path="/teacher/tests/new" element={<TestBuilderPage />} />
             <Route path="/teacher/tests/:testId/edit" element={<TestBuilderPage />} />

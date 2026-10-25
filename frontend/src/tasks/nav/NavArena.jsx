@@ -134,6 +134,17 @@ export default function NavArena({ world, frame, trail = [], failure = null, lab
         </g>
       )}
 
+      {/* the scripted sumo opponent: the same kind of robot, in orange */}
+      {frame.o && world.opponent && (
+        <g transform={`translate(${cx(frame.o[0])} ${cx(frame.o[1])}) rotate(${cx(frame.o[2])})`} className="nav-opponent">
+          <rect x={-world.opponent.radius - 0.6} y={-world.opponent.radius * 0.55} width="2.6" height={world.opponent.radius * 1.1} rx="0.8" fill="#14172b" />
+          <rect x={world.opponent.radius - 2} y={-world.opponent.radius * 0.55} width="2.6" height={world.opponent.radius * 1.1} rx="0.8" fill="#14172b" />
+          <circle r={world.opponent.radius} fill="#c2410c" stroke="#431407" strokeWidth="1.2" />
+          <path d={`M${-world.opponent.radius * 0.7} ${-world.opponent.radius * 0.1}L${world.opponent.radius * 0.7} ${-world.opponent.radius * 0.1}M${-world.opponent.radius * 0.55} ${-world.opponent.radius * 0.5}L${-world.opponent.radius * 0.2} ${-world.opponent.radius * 0.3}M${world.opponent.radius * 0.55} ${-world.opponent.radius * 0.5}L${world.opponent.radius * 0.2} ${-world.opponent.radius * 0.3}`} fill="none" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" />
+          <path d={`M${-world.opponent.radius * 0.45} ${-world.opponent.radius * 0.95}L0 ${-world.opponent.radius * 1.35}L${world.opponent.radius * 0.45} ${-world.opponent.radius * 0.95}Z`} fill="#fde68a" stroke="#431407" strokeWidth="0.8" strokeLinejoin="round" />
+        </g>
+      )}
+
       {/* the robot: drawn pointing up, then turned to its heading */}
       <g transform={`translate(${cx(frame.x)} ${cx(frame.y)}) rotate(${cx(frame.h)})`} className="nav-robot">
         <rect x={-R.radius - 0.6} y={-R.radius * 0.55} width="2.6" height={R.radius * 1.1} rx="0.8" fill="#14172b" />

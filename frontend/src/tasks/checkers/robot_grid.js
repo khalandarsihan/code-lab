@@ -15,9 +15,10 @@ import { runProgram } from './robot/engine.js'
 import { printProgram } from './robot/print.js'
 import { parseText } from './robot/parse.js'
 import { normalizeWorld, validateWorld } from './robot/world.js'
+import { challengeDetails, challengeProblems, publicChallenge, validateChallenge } from './challenge.js'
 import { isObject, isText, onlyKeys, result } from './util.js'
 
-export const FIELDS = ['prompt', 'world', 'hiddenWorlds', 'allowedBlocks', 'mode', 'starter', 'rules', 'leaderboard']
+export const FIELDS = ['prompt', 'world', 'hiddenWorlds', 'allowedBlocks', 'mode', 'starter', 'rules', 'leaderboard', 'challenge']
 export const MODES = ['blocks', 'text', 'both']
 export const FLAG_RULES = ['reachGoal', 'collectAll', 'deliverAll', 'avoidWalls', 'mustUseLoop', 'mustUseConditional', 'mustUseFunction']
 export const NUMBER_RULES = ['maxSteps', 'maxBlocks']
@@ -145,7 +146,15 @@ export function check(spec, answer) {
   }
   if (details.notAllowed.length) total += 1 // using a block the task does not offer counts as one failed check
   details.metrics = { steps: first.metrics.steps, blocks: countStatements(program), loops: first.metrics.loops, loopIterations: first.metrics.loopIterations }
-  const passed = details.rules.every((r) => r.ok) && details.notAllowed.length === 0
+  let passed = details.rules.every((r) => r.ok) && details.notAllowed.length === 0
+  if (spec.challenge) {
+    // A challenge: the goal rules are met AND the measure reaches at least Bronze (the pass mark).
+    const c = challengeDetails(spec.challenge, details.metrics[spec.challenge.metric], passed)
+    details.challenge = c
+    total += 1
+    if (passed && c.stars >= 1) good += 1
+    passed = passed && c.stars >= 1
+  }
   return result(passed, total === 0 ? (passed ? 1 : 0) : good / total, details)
 }
 
@@ -160,6 +169,7 @@ export function publicSpec(spec) {
     rules: clone(spec.rules ?? {}),
     hiddenCount: (spec.hiddenWorlds ?? []).length,
     leaderboard: spec.leaderboard === true,
+    ...(spec.challenge ? { challenge: publicChallenge(spec.challenge) } : {}),
   }
 }
 
@@ -171,6 +181,7 @@ export function validateSpec(spec, solution) {
   if (spec.prompt !== undefined && !isText(spec.prompt)) problems.push('spec.prompt must be text')
   if (spec.mode !== undefined && !MODES.includes(spec.mode)) problems.push(`spec.mode must be one of ${MODES.join(', ')}`)
   if (spec.leaderboard !== undefined && typeof spec.leaderboard !== 'boolean') problems.push('spec.leaderboard must be true or false')
+  if (spec.challenge !== undefined) problems.push(...validateChallenge(spec.challenge, 'robot_grid'))
 
   const worlds = [spec.world, ...(Array.isArray(spec.hiddenWorlds) ? spec.hiddenWorlds : [])]
   if (spec.hiddenWorlds !== undefined && (!Array.isArray(spec.hiddenWorlds) || spec.hiddenWorlds.length > MAX_HIDDEN)) problems.push(`spec.hiddenWorlds must be a list of at most ${MAX_HIDDEN} worlds`)
@@ -221,5 +232,6 @@ export function validateSpec(spec, solution) {
   if (!isObject(solution) || (solution.mode !== 'blocks' && solution.mode !== 'text')) problems.push('the solution must be { mode: "blocks", blocks } or { mode: "text", text }')
   else if ((spec.mode ?? 'blocks') === 'blocks' && solution.mode === 'text' && !convertAnswer(solution, 'blocks')) problems.push('the solution cannot be shown as blocks (it uses something only text can say)')
   else if ((spec.mode ?? 'blocks') === 'text' && solution.mode === 'blocks') problems.push('a "text" task needs a text solution')
+  if (problems.length === 0 && spec.challenge) problems.push(...challengeProblems(spec.challenge, check(spec, solution).details, true))
   return problems
 }

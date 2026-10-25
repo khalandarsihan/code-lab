@@ -6,6 +6,7 @@
 // dynamics beyond a speed limit and an acceleration limit, no inertia in collisions, and sensors that are idealised
 // (a distance sensor is one ray; a reflectance sensor looks at one small spot of the floor).
 import { DEG, clamp, closestOnRect, closestOnSegment, dirOf, distanceToPolyline, makeRandom, rayCircle, raySegment, rectEdges, wrap360 } from './geometry.js'
+import { decide } from './opponents.js'
 import { distanceMounts, floorSpot, lineMounts, rayOf } from './layout.js'
 import { DT, ambientAt, normalizeNavWorld } from './world.js'
 
@@ -51,6 +52,8 @@ export function createSim(worldInput) {
     pushed: false,
     bodies: world.targets.map((tg, i) => ({ id: `target${i + 1}`, kind: 'target', x: tg.x, y: tg.y, r: tg.r })),
     outOfRing: false,
+    oppOut: false, // the scripted opponent has left the ring
+    opp: world.opponent ? { x: world.opponent.start.x, y: world.opponent.start.y, heading: world.opponent.start.heading, vl: 0, vr: 0, r: world.opponent.radius } : null,
     goalAt: null,
     goalId: null,
     // metrics
@@ -96,6 +99,7 @@ export function createSim(worldInput) {
     for (const w of obstacleEdges) best = Math.min(best, raySegment(ox, oy, dx, dy, w.x1, w.y1, w.x2, w.y2))
     for (const c of circles) best = Math.min(best, rayCircle(ox, oy, dx, dy, c.x, c.y, c.r))
     for (const b of s.bodies) best = Math.min(best, rayCircle(ox, oy, dx, dy, b.x, b.y, b.r))
+    if (s.opp) best = Math.min(best, rayCircle(ox, oy, dx, dy, s.opp.x, s.opp.y, s.opp.r))
     return best
   }
   const noisy = (value, sd) => (rng && sd > 0 ? value + rng.gauss() * sd : value)
@@ -219,6 +223,52 @@ export function createSim(worldInput) {
     s.cmdR = r
     s.ideal = ideal
   }
+  // ---- the scripted sumo opponent ------------------------------------------------------------------------------------
+  // It drives like the student's robot (same wheels, same limits). Where the two touch, the SIMPLIFIED PUSH RULE decides:
+  // each robot's push is how fast it is driving INTO the other (along the line between their centres, never negative; a stronger
+  // opponent, `power` above 1, pushes harder for the same speed). The robot
+  // with the bigger push (by at least 1 cm/s) keeps its place and the other is moved back by the whole overlap; with nearly equal
+  // pushes both give way by half. There is no mass, grip or spin: the same inputs always give the same match.
+  function stepOpponent() {
+    const o = s.opp
+    const spec = world.opponent
+    const [l, r] = decide(spec.strategy, { me: o, foe: s, ring: world.ring, t: s.t, speed: spec.speed })
+    const cl = (clamp(l, -100, 100) / 100) * R.maxSpeed
+    const cr = (clamp(r, -100, 100) / 100) * R.maxSpeed
+    const da = R.maxAccel * DT
+    o.vl += clamp(cl - o.vl, -da, da)
+    o.vr += clamp(cr - o.vr, -da, da)
+    const v = (o.vl + o.vr) / 2
+    const omega = ((o.vl - o.vr) / R.wheelBase) / DEG
+    const [dx, dy] = dirOf(o.heading + (omega * DT) / 2)
+    o.x += v * DT * dx
+    o.y += v * DT * dy
+    o.heading += omega * DT
+    const d = Math.hypot(o.x - s.x, o.y - s.y)
+    const touch = o.r + R.radius
+    if (d >= touch) return
+    const nx = d === 0 ? 1 : (o.x - s.x) / d // from the student's robot to the opponent
+    const ny = d === 0 ? 0 : (o.y - s.y) / d
+    const [sx, sy] = dirOf(s.heading)
+    const [ox, oy] = dirOf(o.heading)
+    const mine = Math.max(0, ((s.vl + s.vr) / 2) * (sx * nx + sy * ny))
+    const theirs = world.opponent.power * Math.max(0, ((o.vl + o.vr) / 2) * (-(ox * nx + oy * ny)))
+    const overlap = touch - d
+    if (Math.abs(mine - theirs) < 1) {
+      s.x -= (nx * overlap) / 2
+      s.y -= (ny * overlap) / 2
+      o.x += (nx * overlap) / 2
+      o.y += (ny * overlap) / 2
+    } else if (mine > theirs) {
+      o.x += nx * overlap
+      o.y += ny * overlap
+    } else {
+      s.x -= nx * overlap
+      s.y -= ny * overlap
+    }
+    s.pushed = true
+  }
+
   function step() {
     // wheel speeds follow the commands, at most maxAccel faster per second (move() and turn() set them directly)
     if (s.ideal) {
@@ -242,6 +292,7 @@ export function createSim(worldInput) {
 
     const hitStatic = resolveStatics()
     moveBodies()
+    if (s.opp) stepOpponent()
     if (hitStatic) {
       if (s.contactLeft === 0) {
         s.bumps.push({ t: s.t + DT, x: s.x, y: s.y })
@@ -276,10 +327,11 @@ export function createSim(worldInput) {
       }
     }
     if (world.ring && Math.hypot(s.x - world.ring.cx, s.y - world.ring.cy) > world.ring.r) s.outOfRing = true
+    if (s.opp && world.ring && Math.hypot(s.opp.x - world.ring.cx, s.opp.y - world.ring.cy) > world.ring.r) s.oppOut = true
 
     // "stuck": the wheels have been asked to move for a while but the robot has not got anywhere AND it is pressed against
-    // something (a robot that dithers back and forth in free space, like an on/off controller holding a distance, is not stuck)
-    if (s.contactLeft > 0 || s.pushed) s.touched = true
+    // something solid (a robot that dithers back and forth in free space, or pushes against another robot in a sumo stand-off, is not stuck)
+    if (s.contactLeft > 0) s.touched = true
     const reanchor = () => { s.stuckAnchor = { t: s.t, x: s.x, y: s.y, heading: s.heading }; s.touched = false }
     const asked = Math.abs(s.cmdL) > 1 || Math.abs(s.cmdR) > 1
     if (!asked) reanchor()
@@ -297,6 +349,7 @@ export function createSim(worldInput) {
     peek,
     ambientAt: (time) => ambientAt(world.light, time),
     lastLightChange,
+    get hasOpponent() { return Boolean(s.opp) },
     setLamp: (level) => { s.lamp = clamp(level, 0, 100) },
     zoneIds: () => world.zones.filter((z) => inZone(z, s.x, s.y)).map((z) => z.id),
     inGoal: () => goals.some((z) => inZone(z, s.x, s.y)),

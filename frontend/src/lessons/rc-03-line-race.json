@@ -1,0 +1,644 @@
+{
+  "id": "rc-03-line-race",
+  "track": "Robot Challenges",
+  "course": "robot-challenges",
+  "runtime": "activity",
+  "title": "Line race",
+  "grade": 8,
+  "story": "Tali the rover is entered in the **line race**. Every robot follows the same painted track and the clock decides who is fastest. But a lap only counts if the robot **stays on the line**: no cutting corners. Faster means a better score, so the game is to be as fast as you can while still steering well.",
+  "skills": [
+    "control",
+    "optimisation",
+    "testing"
+  ],
+  "learning_objectives": [
+    "Trade speed against accuracy",
+    "Use proportional control at a high speed",
+    "Slow down in corners",
+    "Test on tracks you cannot see"
+  ],
+  "tasks": [
+    {
+      "id": "what-makes-it-fast",
+      "type": "mcq",
+      "instruction": "The idea: the fastest lap is limited by the robot's top speed. A robot cannot go faster than full speed, so a good lap is one that is **at full speed almost all the time** and still on the line.",
+      "hints": [
+        "Read each answer slowly.",
+        "Cross out the answers that cannot be right."
+      ],
+      "spec": {
+        "question": "Which program makes the fastest valid lap on a gentle track?",
+        "options": [
+          "One that always goes at half speed so it never leaves the line",
+          "One that steers smoothly and drives at full speed",
+          "One that switches between full speed forwards and backwards",
+          "One that waits at every corner"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "Full speed with smooth steering uses all the speed the robot has and stays on the line."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "first-lap",
+      "type": "robot_nav",
+      "instruction": "The challenge: **fastest valid lap**. The starter is steady but slow: it crawls at 40. Make it fast. Remember the lap is only valid when the robot stays within 2.5 cm of the line, and the program also has to race on two hidden tracks.",
+      "hints": [
+        "A bigger base speed gives a faster lap: try 100.",
+        "If it leaves the line, make the gain bigger, or slow down only when the error is big."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Race to the flag along the line. Stay on the line (never more than 2.5 cm from it). The clock decides the stars.",
+        "world": {
+          "width": 360,
+          "height": 160,
+          "start": {
+            "x": 10,
+            "y": 40,
+            "heading": 90
+          },
+          "robot": {
+            "sensors": {
+              "line": [
+                "left",
+                "right"
+              ]
+            }
+          },
+          "lines": [
+            {
+              "points": [
+                [
+                  10,
+                  40
+                ],
+                [
+                  80,
+                  40
+                ],
+                [
+                  120,
+                  110
+                ],
+                [
+                  180,
+                  110
+                ],
+                [
+                  215,
+                  50
+                ],
+                [
+                  270,
+                  50
+                ],
+                [
+                  300,
+                  120
+                ],
+                [
+                  355,
+                  120
+                ]
+              ],
+              "width": 3,
+              "track": true
+            }
+          ],
+          "zones": [
+            {
+              "id": "goal",
+              "kind": "goal",
+              "shape": "rect",
+              "x": 322,
+              "y": 0,
+              "w": 38,
+              "h": 160
+            }
+          ],
+          "maxTime": 40
+        },
+        "hiddenWorlds": [
+          {
+            "width": 360,
+            "height": 160,
+            "start": {
+              "x": 10,
+              "y": 120,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "line": [
+                  "left",
+                  "right"
+                ]
+              }
+            },
+            "lines": [
+              {
+                "points": [
+                  [
+                    10,
+                    120
+                  ],
+                  [
+                    80,
+                    120
+                  ],
+                  [
+                    120,
+                    60
+                  ],
+                  [
+                    170,
+                    60
+                  ],
+                  [
+                    210,
+                    120
+                  ],
+                  [
+                    260,
+                    120
+                  ],
+                  [
+                    300,
+                    50
+                  ],
+                  [
+                    355,
+                    50
+                  ]
+                ],
+                "width": 3,
+                "track": true
+              }
+            ],
+            "zones": [
+              {
+                "id": "goal",
+                "kind": "goal",
+                "shape": "rect",
+                "x": 322,
+                "y": 0,
+                "w": 38,
+                "h": 160
+              }
+            ],
+            "maxTime": 40
+          },
+          {
+            "width": 360,
+            "height": 160,
+            "start": {
+              "x": 10,
+              "y": 80,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "line": [
+                  "left",
+                  "right"
+                ]
+              }
+            },
+            "lines": [
+              {
+                "points": [
+                  [
+                    10,
+                    80
+                  ],
+                  [
+                    90,
+                    80
+                  ],
+                  [
+                    135,
+                    35
+                  ],
+                  [
+                    195,
+                    35
+                  ],
+                  [
+                    240,
+                    115
+                  ],
+                  [
+                    300,
+                    115
+                  ],
+                  [
+                    330,
+                    80
+                  ],
+                  [
+                    355,
+                    80
+                  ]
+                ],
+                "width": 3,
+                "track": true
+              }
+            ],
+            "zones": [
+              {
+                "id": "goal",
+                "kind": "goal",
+                "shape": "rect",
+                "x": 322,
+                "y": 0,
+                "w": 38,
+                "h": 160
+              }
+            ],
+            "maxTime": 40
+          }
+        ],
+        "graph": [
+          "line_left",
+          "line_right",
+          "vl",
+          "vr"
+        ],
+        "allowedBlocks": [
+          "forever",
+          "set",
+          "var",
+          "number",
+          "arith",
+          "set_speed",
+          "line_left",
+          "line_right",
+          "clamp",
+          "abs",
+          "if_else",
+          "compare",
+          "min_max"
+        ],
+        "starter": {
+          "text": "while True:\n    error = line_left() - line_right()\n    set_speed(40 + 0.8 * error, 40 - 0.8 * error)\n"
+        },
+        "rules": {
+          "reachGoal": true,
+          "noCollisions": true,
+          "maxLineErrorPeak": 2.5
+        },
+        "challenge": {
+          "metric": "time",
+          "tiers": {
+            "bronze": 29.5,
+            "silver": 20.5,
+            "gold": 16.4
+          }
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while True:\n    error = line_left() - line_right()\n    set_speed(100 + 0.8 * error, 100 - 0.8 * error)\n"
+      }
+    },
+    {
+      "id": "fast-and-steady",
+      "type": "match",
+      "instruction": "The idea: a fast robot needs a steady controller.",
+      "hints": [
+        "Start with the pair you are surest of.",
+        "Each item on the left has exactly one partner."
+      ],
+      "spec": {
+        "prompt": "Match each problem with the fix.",
+        "pairs": [
+          {
+            "left": "The robot swings left and right more and more",
+            "right": "make the gain smaller"
+          },
+          {
+            "left": "The robot cannot keep up with the corners",
+            "right": "make the gain bigger or slow down"
+          },
+          {
+            "left": "The lap is valid but slow",
+            "right": "raise the base speed"
+          },
+          {
+            "left": "The robot leaves the line at a sharp corner",
+            "right": "slow down when the error is big"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "make the gain smaller",
+          "1": "make the gain bigger or slow down",
+          "2": "raise the base speed",
+          "3": "slow down when the error is big"
+        }
+      }
+    },
+    {
+      "id": "sharp-corners",
+      "type": "robot_nav",
+      "instruction": "The challenge: **sharp corners**, a stricter line (1.5 cm), and still fastest. A robot that is always at one speed has to choose: slow enough for the corners, or fast and off the line. A smarter program slows down only **when the error is big**: `speed = 100 - 0.5 * abs(error)`.",
+      "hints": [
+        "`abs(x)` is x without its sign: the size of the error.",
+        "Use the speed you worked out in both wheels, plus and minus the correction."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "A track with sharper corners. Stay within 1.5 cm of the line and be quick.",
+        "world": {
+          "width": 360,
+          "height": 160,
+          "start": {
+            "x": 10,
+            "y": 120,
+            "heading": 90
+          },
+          "robot": {
+            "sensors": {
+              "line": [
+                "left",
+                "right"
+              ]
+            }
+          },
+          "lines": [
+            {
+              "points": [
+                [
+                  10,
+                  120
+                ],
+                [
+                  80,
+                  120
+                ],
+                [
+                  120,
+                  60
+                ],
+                [
+                  170,
+                  60
+                ],
+                [
+                  210,
+                  120
+                ],
+                [
+                  260,
+                  120
+                ],
+                [
+                  300,
+                  50
+                ],
+                [
+                  355,
+                  50
+                ]
+              ],
+              "width": 3,
+              "track": true
+            }
+          ],
+          "zones": [
+            {
+              "id": "goal",
+              "kind": "goal",
+              "shape": "rect",
+              "x": 322,
+              "y": 0,
+              "w": 38,
+              "h": 160
+            }
+          ],
+          "maxTime": 40
+        },
+        "hiddenWorlds": [
+          {
+            "width": 360,
+            "height": 160,
+            "start": {
+              "x": 10,
+              "y": 90,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "line": [
+                  "left",
+                  "right"
+                ]
+              }
+            },
+            "lines": [
+              {
+                "points": [
+                  [
+                    10,
+                    90
+                  ],
+                  [
+                    60,
+                    90
+                  ],
+                  [
+                    100,
+                    30
+                  ],
+                  [
+                    150,
+                    30
+                  ],
+                  [
+                    180,
+                    100
+                  ],
+                  [
+                    240,
+                    100
+                  ],
+                  [
+                    275,
+                    40
+                  ],
+                  [
+                    355,
+                    40
+                  ]
+                ],
+                "width": 3,
+                "track": true
+              }
+            ],
+            "zones": [
+              {
+                "id": "goal",
+                "kind": "goal",
+                "shape": "rect",
+                "x": 322,
+                "y": 0,
+                "w": 38,
+                "h": 160
+              }
+            ],
+            "maxTime": 40
+          },
+          {
+            "width": 360,
+            "height": 160,
+            "start": {
+              "x": 10,
+              "y": 40,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "line": [
+                  "left",
+                  "right"
+                ]
+              }
+            },
+            "lines": [
+              {
+                "points": [
+                  [
+                    10,
+                    40
+                  ],
+                  [
+                    80,
+                    40
+                  ],
+                  [
+                    120,
+                    110
+                  ],
+                  [
+                    180,
+                    110
+                  ],
+                  [
+                    215,
+                    50
+                  ],
+                  [
+                    270,
+                    50
+                  ],
+                  [
+                    300,
+                    120
+                  ],
+                  [
+                    355,
+                    120
+                  ]
+                ],
+                "width": 3,
+                "track": true
+              }
+            ],
+            "zones": [
+              {
+                "id": "goal",
+                "kind": "goal",
+                "shape": "rect",
+                "x": 322,
+                "y": 0,
+                "w": 38,
+                "h": 160
+              }
+            ],
+            "maxTime": 40
+          }
+        ],
+        "graph": [
+          "line_left",
+          "line_right",
+          "vl",
+          "vr"
+        ],
+        "allowedBlocks": [
+          "forever",
+          "set",
+          "var",
+          "number",
+          "arith",
+          "set_speed",
+          "line_left",
+          "line_right",
+          "clamp",
+          "abs",
+          "if_else",
+          "compare",
+          "min_max"
+        ],
+        "starter": {
+          "text": "while True:\n    error = line_left() - line_right()\n    set_speed(50 + 0.8 * error, 50 - 0.8 * error)\n"
+        },
+        "rules": {
+          "reachGoal": true,
+          "noCollisions": true,
+          "maxLineErrorPeak": 1.5
+        },
+        "challenge": {
+          "metric": "time",
+          "tiers": {
+            "bronze": 28,
+            "silver": 19.5,
+            "gold": 15.5
+          }
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while True:\n    error = line_left() - line_right()\n    speed = 100 - 0.5 * abs(error)\n    set_speed(speed + 0.8 * error, speed - 0.8 * error)\n"
+      }
+    },
+    {
+      "id": "read-the-graph",
+      "type": "mcq",
+      "instruction": "The idea: the graph of the wheel speeds shows what your robot did.",
+      "hints": [
+        "Read each answer slowly.",
+        "Cross out the answers that cannot be right."
+      ],
+      "spec": {
+        "question": "On the graph the wheel speeds are always at 100 on the straights but dip in the corners. What does that tell you?",
+        "options": [
+          "The robot is slowing down for the corners",
+          "The robot is broken",
+          "The line sensors do not work",
+          "The robot is going backwards"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A dip in both wheel speeds means the robot is slowing down: exactly what a good racing program does in a corner."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "سباق الخط",
+    "story": "تشارك تالي في **سباق الخط**. كل الروبوتات تتبع المسار المرسوم نفسه والساعة تقرّر الأسرع. لكن الدورة لا تُحسب إلا إذا بقي الروبوت **على الخط**: لا اختصار للزوايا. السرعة الأكبر درجة أفضل، فاللعبة أن تكون سريعًا قدر الإمكان مع حسن التوجيه."
+  }
+}

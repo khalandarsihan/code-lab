@@ -28,6 +28,7 @@ export const WORKSPACES = {
   passwordmeter: PasswordMeterWorkspace,
   robot_grid: RobotGridWorkspace,
   robot_nav: RobotNavWorkspace,
+  robot_sumo: RobotNavWorkspace,
   circuit: CircuitWorkspace,
 }
 

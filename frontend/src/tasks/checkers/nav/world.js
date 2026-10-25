@@ -17,6 +17,7 @@
 //     "maxTime": 30,                                   simulated seconds before the run times out
 //     "onCollision": "stop"                            "stop": the robot stops and goes on (a bump is counted); "end": the run ends (crashed)
 //     "noise": { "seed": 7, "distance": 0.5, "line": 1, "light": 1 }    only when a task asks for it
+//     "opponent": { "strategy": "charger", "start": { "x": 80, "y": 50, "heading": 270 }, "speed": 75, "power": 1.2 }    sumo: a scripted second robot (ring arenas)
 //   }
 //
 // `normalizeNavWorld` accepts this and returns one canonical shape with every default filled in.
@@ -30,6 +31,7 @@ export const DISTANCE_SENSORS = ['front', 'left', 'right']
 export const LINE_SENSORS = ['left', 'center', 'right']
 export const ZONE_KINDS = ['start', 'goal', 'zone']
 export const COLLISION_MODES = ['stop', 'end']
+export const OPPONENTS = ['idle', 'sparring', 'spinner', 'charger', 'edge']
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const num = (v) => typeof v === 'number' && Number.isFinite(v)
@@ -119,7 +121,19 @@ export function validateNavWorld(raw) {
     if (!isObj(raw.noise)) problems.push('world.noise must be an object')
     else for (const [k, v] of Object.entries(raw.noise)) if (!['seed', 'distance', 'line', 'light'].includes(k) || !num(v) || v < 0) problems.push('world.noise: seed, distance, line and light must be numbers from 0')
   }
-  if (raw.opponent !== undefined && !isObj(raw.opponent)) problems.push('world.opponent must be an object')
+  if (raw.opponent !== undefined) {
+    const o = raw.opponent
+    if (!isObj(o)) problems.push('world.opponent must be an object')
+    else {
+      for (const key of Object.keys(o)) if (!['strategy', 'start', 'speed', 'radius', 'power'].includes(key)) problems.push(`world.opponent: unknown field "${key}"`)
+      if (!OPPONENTS.includes(o.strategy)) problems.push(`world.opponent.strategy must be one of ${OPPONENTS.join(', ')}`)
+      if (!isObj(o.start) || !num(o.start.x) || !num(o.start.y) || !num(o.start.heading ?? 0)) problems.push('world.opponent.start needs x, y and heading')
+      if (o.speed !== undefined && !(num(o.speed) && o.speed >= 10 && o.speed <= 100)) problems.push('world.opponent.speed must be from 10 to 100')
+      if (o.power !== undefined && !(num(o.power) && o.power >= 0.5 && o.power <= 2)) problems.push('world.opponent.power must be from 0.5 to 2')
+      if (o.radius !== undefined && !(num(o.radius) && o.radius >= 3 && o.radius <= 15)) problems.push('world.opponent.radius must be from 3 to 15')
+      if (!ring) problems.push('world.opponent needs a round arena (arena: { shape: "ring", r })')
+    }
+  }
   return problems
 }
 
@@ -172,7 +186,7 @@ export function normalizeNavWorld(raw) {
     maxTime: raw.maxTime ?? DEFAULT_TIME,
     onCollision: raw.onCollision ?? 'stop',
     noise: raw.noise ? { seed: raw.noise.seed ?? 1, distance: raw.noise.distance ?? 0, line: raw.noise.line ?? 0, light: raw.noise.light ?? 0 } : null,
-    opponent: raw.opponent ? JSON.parse(JSON.stringify(raw.opponent)) : null,
+    opponent: raw.opponent ? { strategy: raw.opponent.strategy, start: { x: raw.opponent.start.x, y: raw.opponent.start.y, heading: raw.opponent.start.heading ?? 0 }, speed: raw.opponent.speed, radius: raw.opponent.radius ?? 6, power: raw.opponent.power ?? 1 } : null,
   }
 }
 

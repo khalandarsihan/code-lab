@@ -60,10 +60,11 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [Permissions](#permissions)
 * [API reference](#api-reference)
 * [Importing lessons](#importing-lessons)
-* [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (thirteen task types, how they are checked, examples)
+* [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (fourteen task types, how they are checked, examples)
 * [Literacy courses: Computer Basics and Cyber Safety](#literacy-courses-computer-basics-and-cyber-safety) (outlines, teacher guidance, project ideas)
 * [Robotics: Robot Grid World and Circuits and Electronics Basics](#robotics-robot-grid-world-and-circuits-and-electronics-basics) (block coding, the robot program model, the circuit model and its limits, the two task types, how to author them, course outlines, a teacher guide for real kit, deploy steps, licences)
 * [Robot navigation: the continuous engine and the `robot_nav` task](#robot-navigation-the-continuous-engine-and-the-robot_nav-task) (units, sensors, the language, limits, rules, authoring)
+* [Robot challenges, sumo and leaderboards](#robot-challenges-sumo-and-leaderboards) (tiers and stars, the class leaderboard and its privacy, the sumo push rule, the course)
 * [Demo data](#demo-data)
 * [Developing](#developing)
 * [Tests and CI](#tests-and-ci)
@@ -1066,7 +1067,7 @@ so a test marked on the server uses exactly the logic the student saw.
   existing code answers are untouched. Teachers see it put into words (in an attempt, the heatmap click-through, a student's
   panel, and the student's own result after release).
 
-### The thirteen types
+### The fourteen types
 
 Positions in `correct`/`order` count from 0. Text that appears in an answer (match, sort, blanks) must be unique within its task.
 
@@ -1084,6 +1085,7 @@ Positions in `correct`/`order` count from 0. Text that appears in an answer (mat
 | `passwordmeter` | `prompt?`, `minLength` (8-32, default 12), `required[]` (rules: `length`, `lower`, `upper`, `digit`, `symbol`, `notCommon`, `noRepeat`, `noPersonal`), `avoid[]` (words the password must not contain) | `{ "rules": { "length": true, ... }, "passed": true }` | every required rule is met |
 | `robot_grid` | `world`, `hiddenWorlds?` (kept on the server), `allowedBlocks?`, `mode` (`blocks`/`text`/`both`), `starter?`, `rules {reachGoal, collectAll, deliverAll, avoidWalls, maxSteps, maxBlocks, mustUseLoop, mustUseConditional, mustUseFunction}`, `leaderboard?` | `{ "mode": "blocks", "blocks": <Blockly JSON> }` or `{ "mode": "text", "text": "..." }` | the program, run on the world and on every hidden world, meets every rule. See [Robotics](#robotics-robot-grid-world-and-circuits-and-electronics-basics) |
 | `robot_nav` | `world` (a continuous arena: walls, obstacles, painted lines, zones, a light field, the robot's sensors), `hiddenWorlds?` (kept on the server), `allowedBlocks?`, `mode`, `starter?`, `graph?`, `rules {reachGoal, finishWithin, maxLineError, maxLineErrorPeak, noCollisions, maxCollisions, stopGap, endInZone, finalHeading, minDistance, maxDistance, lampRule, programEnds, maxBlocks, mustUseLoop, mustUseConditional, mustUseFunction, mustUseProportional, mustUseSensors}` | `{ "mode": "blocks", "blocks": <Blockly JSON> }` or `{ "mode": "text", "text": "..." }` | the program, run on the world and on every hidden world, meets every rule. See [Robot navigation](#robot-navigation-the-continuous-engine-and-the-robot_nav-task) |
+| `robot_sumo` | `world` (a round ring with the student's robot, sensors and a painted edge, plus the **sparring partner** students practise against), `opponents` (kept on the server: the scripted opponents of the real matches), `beat` (how many of them to beat), `allowedBlocks?`, `mode`, `starter?`, `rules {maxBlocks, mustUseLoop, mustUseConditional, mustUseFunction, mustUseSensors}`, `challenge?` | the same as `robot_nav` | the program beats at least `beat` of the opponents. See [Robot challenges and sumo](#robot-challenges-sumo-and-leaderboards) |
 | `circuit` | `parts` (most of each), `fixed?`, `starter?`, `batteryVolts?`, `resistorOhms?`, `states` (a table of situations with what must be true), `rules?` | `{ "parts": [...], "wires": [...], "inputs": {...} }` | the circuit, solved again for every row of the table, behaves as required, with no short circuit and nothing burned out |
 
 * **`mcq`** shuffles its options for each visit; the answer holds positions in `options`, so the order shown does not matter.
@@ -1704,6 +1706,125 @@ Each example below is checked by a unit test (`tests/unit/readmeExamples.test.mj
 }
 ```
 
+**Robot sumo (`robot_sumo`)**
+
+<!-- task-example:robot_sumo -->
+```json
+{
+  "spec": {
+    "prompt": "Push every opponent out of the ring. Stay in it yourself.",
+    "world": {
+      "name": "Ring",
+      "arena": {
+        "shape": "ring",
+        "r": 60
+      },
+      "start": {
+        "x": 25,
+        "y": 60,
+        "heading": 90
+      },
+      "robot": {
+        "lineAhead": 2,
+        "sensors": {
+          "distance": [
+            "front",
+            "left",
+            "right"
+          ],
+          "line": [
+            "left",
+            "right"
+          ]
+        }
+      },
+      "lines": [
+        {
+          "circle": {
+            "x": 60,
+            "y": 60,
+            "r": 58.5
+          },
+          "width": 3
+        }
+      ],
+      "opponent": {
+        "strategy": "sparring",
+        "start": {
+          "x": 90,
+          "y": 60,
+          "heading": 270
+        }
+      },
+      "maxTime": 20
+    },
+    "opponents": [
+      {
+        "strategy": "idle",
+        "start": {
+          "x": 60,
+          "y": 95,
+          "heading": 0
+        }
+      },
+      {
+        "strategy": "idle",
+        "start": {
+          "x": 60,
+          "y": 25,
+          "heading": 180
+        }
+      },
+      {
+        "strategy": "sparring",
+        "start": {
+          "x": 95,
+          "y": 60,
+          "heading": 270
+        }
+      }
+    ],
+    "beat": 3,
+    "allowedBlocks": [
+      "forever",
+      "if_else",
+      "if",
+      "drive",
+      "turn",
+      "move",
+      "wait",
+      "stop",
+      "distance",
+      "line_left",
+      "line_right",
+      "compare",
+      "and_or",
+      "not",
+      "number"
+    ],
+    "mode": "both",
+    "starter": {
+      "text": "drive(100)\nwait(10)\n"
+    },
+    "rules": {
+      "mustUseConditional": true
+    },
+    "challenge": {
+      "metric": "totalTime",
+      "tiers": {
+        "bronze": 40,
+        "silver": 28,
+        "gold": 20
+      }
+    }
+  },
+  "solution": {
+    "mode": "text",
+    "text": "while True:\n    if line_left() < 50 or line_right() < 50:\n        move(-12)\n        turn(150)\n    elif distance() < 80:\n        drive(100)\n        wait(0.25)\n    else:\n        turn(25)\n"
+  }
+}
+```
+
 **Circuit (`circuit`)**
 
 <!-- task-example:circuit -->
@@ -2287,7 +2408,7 @@ if / elif / else      while cond:      while True:      for _ in range(n):      
 | `hiddenWorlds` | Up to 5 more worlds the program must also solve (a different line shape, another wall distance). **Kept on the server**: a student's page gets only how many there are. |
 | `allowedBlocks`, `mode`, `starter`, `prompt` | As for `robot_grid`. Block names: `set_speed drive move turn stop wait lamp forever repeat repeat_until if if_else define call distance distance_left distance_right line_left line_center line_right bumper light heading time set var number bool compare arith not and_or clamp abs min_max`. |
 | `graph` | The readings the Graph tab starts with (up to 6 of `distance distance_left distance_right line_left line_center line_right light vl vr cl cr heading`). |
-| `rules` | The goals; at least one about the robot. **In every world:** `reachGoal`, `finishWithin` (seconds), `maxLineError` (mean cm), `maxLineErrorPeak` (cm), `noCollisions`, `maxCollisions`, `stopGap {min?, max}` (cm from the wall ahead when the run ends), `endInZone` (zone id), `finalHeading {deg, tol}`, `minDistance`, `maxDistance`, `programEnds`, `lampRule {dark, bright, delay}`. **About the program:** `maxBlocks`, `mustUseLoop`, `mustUseConditional`, `mustUseFunction`, `mustUseProportional` (a sensor reading multiplied by something), `mustUseSensors` (readings that must appear). |
+| `rules` | The goals; at least one about the robot. **In every world:** `reachGoal`, `finishWithin` (seconds), `maxLineError` (mean cm), `maxLineErrorPeak` (cm), `noCollisions`, `maxCollisions`, `maxCommandChanges` (how often the wheel commands change), `stopGap {min?, max}` (cm from the wall ahead when the run ends), `endInZone` (zone id), `finalHeading {deg, tol}`, `minDistance`, `maxDistance`, `programEnds`, `lampRule {dark, bright, delay}`. **About the program:** `maxBlocks`, `mustUseLoop`, `mustUseConditional`, `mustUseFunction`, `mustUseProportional` (a sensor reading multiplied by something), `mustUseSensors` (readings that must appear). |
 | `challenge` | Tiers and scoring for the *Robot Challenges* course (see below). Never sent to a student. |
 
 **How it is checked.** Exactly like `robot_grid`: compile, check the allowed blocks, run on the visible world **and every hidden world**, judge each rule on each world; program rules once. A robot that never moves cannot pass a line-error rule by having zero error (it must travel more than 5 cm). The reply carries per-world pass/fail and **how** a hidden world failed (`crashed`, `timeout`...), never where; for the visible world it adds the numbers (`time`, `distance`, `lineErrorMean`, `collisions`, `frontGap`) and where it went wrong.
@@ -2354,6 +2475,76 @@ A real kit needs a small chassis with two geared motors, a motor driver, a micro
 * Obstacles should be soft or light (cardboard boxes). Do not use a robot against people or animals; it has no way to know they are there.
 * Distance sensors that use infrared or ultrasound are safe at the power of school kits; lasers are not part of these activities and should not be used.
 * The simulation is **simpler than real life** on purpose: there is no slipping, no battery drain, no motor noise, no sensor delay, and its sensor beam is a perfect thin ray. Students should expect to tune a real robot again (speeds, thresholds, gains). Talk about *why* the numbers change, because that is the point.
+
+## Robot challenges, sumo and leaderboards
+
+A **challenge** is a task where a program that works is only the start: the student *improves* it against a score. It adds one field, `challenge`, to a `robot_grid`, `robot_nav` or `robot_sumo` task, next to its goal rules:
+
+```json
+"challenge": { "metric": "time", "better": "lower", "tiers": { "bronze": 29.5, "silver": 20.5, "gold": 16.4 } }
+```
+
+| | |
+| --- | --- |
+| `metric` | `robot_grid`: `steps`, `blocks`. `robot_nav`: `time` (seconds), `blocks`, `distance` (cm). `robot_sumo`: `totalTime` (seconds, all the matches added up), `blocks`. A score must be a number above zero, because a class leaderboard compares them: "number of bumps" is a goal rule (`noCollisions`), not a score. |
+| `better` | `"lower"` (default) or `"higher"`. |
+| `tiers` | `bronze`, `silver`, `gold`, getting harder in that order. **Bronze is the pass mark**: a program that meets every goal rule but misses Bronze does not pass. The tiers give **1, 2 and 3 stars**. |
+
+* **Students are never given the tiers before the goal rules are met.** The public spec has the metric and the direction only (`codelab/taskspec.py`, mirrored in JavaScript and compared in a test). After a check that meets every goal rule the page shows the three marks, so there is something to aim for; a check that does not meet them shows the score and nothing else (a test checks this).
+* **Authoring checks** (`npm run verify-lessons`): the metric fits the type, the tiers are in order, and the **canonical solution earns Gold** (with at least 2% room when the score is a decimal), so every tier can be earned. `challenge`'s Gold is "as good as the reference solution": a student can match it, not only approach it.
+* **Stars and best scores are stored by the server, from the marker.** When a passing answer is saved (`save_attempt`), the server asks the marker to check it again and writes `score` and `stars` on the attempt (`Lab Task Attempt.score`, `.stars`, written once, never edited), and keeps the best on the progress row (`Lab Task Progress.best_score`, `.stars`). The browser's numbers are never used. If the marker is unreachable the attempt is saved as before with no score (nothing is guessed).
+
+### The class leaderboard (and its privacy)
+
+* The leaderboard is **worked out from the attempts every time**, so a teacher can hide it, reset it or run a challenge day without deleting anything.
+* **A student sees numbers only:** their own best, the class best, their **rank** ("number 2 of 4") and the **percentage** of the class they beat. No names, no ids, and nothing until **at least three people** in the class have a score (`codelab/leaderboard.py`, `challenge_stat`, with a JavaScript twin tested on the same cases). A student in no class sees a note. A test searches every student-facing response for other students' names and addresses.
+* **A teacher sees names** in *Teacher → a class → Challenges*: ranks, scores and stars of the students of that class (teachers of other classes get "not found"). From there they can:
+  * **hide** the class numbers from students (students then see "your teacher has hidden the class numbers");
+  * **reset** the leaderboard: attempts before now stop counting for that class. Nothing is deleted, and a student's own best of all time stays on their progress row;
+  * set a **challenge day**: a window of time in which passing attempts count for the class board. It uses the same clock and the same local-time inputs as the timed tests (milliseconds since the epoch, shown in the browser's own time zone) but not the test machinery itself: a challenge day needs no timer, no answers and no marking, only a window. Students can still practise at other times; those attempts count for their own stars and best.
+* The per-class settings are one row per (class, lesson, task) in the new DocType **Lab Challenge Setting**. New API: `list_challenges`, `get_challenge_board(class_name, lesson_id, task_id)` and `set_challenge_board(...)` for teachers; `get_task_stat` now also serves challenges.
+* The local demo has no classes: it compares with six made-up classmates (and says so) and has no teacher board.
+
+### The sumo variant (`robot_sumo`) and its push rule
+
+Two robots stand in a **round ring** (`arena: { shape: "ring", r }`). Whoever's middle crosses the edge has lost; if both leave in the same moment, or nobody leaves before the time limit, it is a draw. The student's robot has distance sensors, line sensors (the ring's edge is painted dark with `lines: [{ circle: ... }]`) and the bumper. The opponent is a **scripted** robot with the same wheels and the same limits.
+
+**The push rule (simplified and deterministic).** Where the two robots touch, each one's *push* is how fast it is driving **into** the other, measured along the line between their centres (never below zero). A robot with a bigger push (by at least 1 cm/s) keeps its place and the other is moved back by the whole overlap. With nearly equal pushes both give way by half. An opponent can have a `power` from 0.5 to 2 that multiplies its push (a heavier robot). There is **no mass, no friction, no spin and no slipping**: it is a rule, not physics. A head-on charge at full speed beats any opponent slower than full speed, and a robot hit from the side is not pushing back at all.
+
+**The opponents** (`nav/opponents.js`, pure functions of where both robots are and the time; they know the student's exact position and use no sensors, no memory and no randomness):
+
+| Strategy | What it does |
+| --- | --- |
+| `idle` | stands still |
+| `sparring` | a slow, gentle pusher (for practice) |
+| `spinner` | spins on the spot for 2.5 s, then lunges forward for 1 s in whatever direction it faces |
+| `charger` | turns to face the student's robot and drives straight at it |
+| `edge` | keeps away from the edge, charges only when the student's robot comes close, otherwise circles slowly |
+
+**What a student never gets.** The spec's `opponents` (which strategy, where it starts, how fast, how strong) are kept on the server. The page gets the practice world (with a **sparring partner**), `opponentCount` and `beat` ("beat at least 3 of the 4 opponents"). A failed check says how each match ended ("Opponent 2: you lost") and **never who it was**; once the task is passed the matches are named ("Opponent 2: spinner"). A test checks both. The *code* of the strategies is part of the shared engine (a student who reads the source can read it): what is secret is which opponents a task uses and where they start.
+
+**Authoring a sumo task.** Draw the ring and the student's robot as for `robot_nav`; set `world.opponent` to a sparring partner; list the real `opponents` and `beat`; write the canonical solution; run `npm run verify-lessons`. A match is a chaotic little system (a robot that turns a hair earlier meets the opponent somewhere else), so the check is: the solution beats enough opponents from the nominal start **and from at least 4 of 6 slightly different starts**. Tune opponents with a search over a few programs rather than by hand (the course was tuned that way).
+
+### The course: Robot Challenges (`robot-challenges`, Grades 6-12)
+
+Category *Robotics*, 5 lessons, 27 tasks, about 8 hours. Bronze, Silver and Gold marks are one to three stars. Arabic titles and stories are marked for review in `docs/translation-review.md`.
+
+| Lesson | Challenges | Score |
+| --- | --- | --- |
+| 1 Maze escape | the shortest way out of a maze (grid); the fewest blocks on a staircase; **one program for every maze** (hidden mazes, a wall-follower) | steps, blocks, blocks |
+| 2 Delivery run | pick up and deliver; there and back inside a step budget; two parcels carried one at a time (the reference routes come from a breadth-first planner) | steps |
+| 3 Line race | fastest **valid** lap (never more than 2.5 cm off the line, hidden tracks); sharp corners with a 1.5 cm limit | time |
+| 4 Obstacle course | no bumps, shortest time, on layouts the student cannot see | time |
+| 5 Sumo-bots | warm-up against standing opponents; four tactics; the championship | total time of the matches |
+
+### Deploying challenges and sumo
+
+```bash
+bench --site <site> migrate                  # new fields on attempts and progress, the new DocType Lab Challenge Setting, the new task types
+bench --site <site> codelab-import-lessons   # the two new courses
+# rebuild the marker image (the sumo opponents and the challenge checks are part of the shared checker folder), restart it, then
+bench restart
+```
 
 ## Connecting to Frappe
 

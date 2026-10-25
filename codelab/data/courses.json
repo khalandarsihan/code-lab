@@ -209,5 +209,35 @@
       "Write programs that work in places you cannot see",
       "Say how to try robot ideas on a real kit safely"
     ]
+  },
+  {
+    "slug": "robot-challenges",
+    "title": "Robot Challenges",
+    "description": "Improve your programs against a score. Escape mazes with the fewest steps or blocks, plan delivery runs, race along a line, cross an obstacle course without a bump, and face scripted opponents in sumo. Every challenge has Bronze, Silver and Gold marks worth one to three stars.",
+    "grade_band": "Grades 6-12",
+    "category": "Robotics",
+    "icon": "box",
+    "accent_color": "orange",
+    "estimated_hours": 8,
+    "sequence": 9,
+    "tracks": [
+      "robot-challenges"
+    ],
+    "ar": {
+      "title": "تحديات الروبوت",
+      "description": "حسّن برامجك أمام درجة. اهرب من المتاهات بأقل عدد من الخطوات أو الكتل، وخطّط جولات التوصيل، وتسابق على خط، واعبر مضمار عوائق دون اصطدام، وواجه خصومًا مبرمجين في السومو. لكل تحدٍّ علامات برونزية وفضية وذهبية بقيمة نجمة إلى ثلاث نجوم."
+    },
+    "curriculum_tags": [
+      "Topics related to CBSE middle and secondary school coding and computational thinking",
+      "Topics related to Cambridge IGCSE Computer Science (algorithm design, testing and improving programs)"
+    ],
+    "learning_objectives": [
+      "Improve a working program against a score (steps, blocks, time, bumps)",
+      "Plan a route and count its steps",
+      "Use loops and sensors to make a program shorter and more general",
+      "Trade speed against accuracy in a line race",
+      "Avoid obstacles without bumping and as fast as possible",
+      "Test a program against opponents and layouts you cannot see"
+    ]
   }
 ]

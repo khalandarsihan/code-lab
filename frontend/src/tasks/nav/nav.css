@@ -68,8 +68,21 @@
   .nav-ws { grid-template-columns: minmax(22rem, 1.1fr) minmax(0, 1fr); grid-template-areas: 'prompt editor' 'arena editor' 'side editor'; }
   .nav-ws > .nav-editor { min-height: 38rem; align-self: stretch; }
 }
-.task-workspace[data-task-type='robot_nav'] { container-type: inline-size; }
+.task-workspace[data-task-type='robot_nav'], .task-workspace[data-task-type='robot_sumo'] { container-type: inline-size; }
 @media (max-width: 480px) {
   .nav-bar { grid-template-columns: 1fr 3.6rem; }
   .nav-bar-track { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* challenges: the stars, the tiers and the class numbers */
+.ch-panel { border: 2px solid var(--ds-border-strong, #b9c1dc); border-radius: 12px; padding: 0.6rem 1rem; background: var(--ds-surface, #fff); display: grid; gap: 0.3rem; }
+.ch-panel h3 { margin: 0; }
+.ch-panel p { margin: 0; }
+.ch-measure { font-weight: 600; }
+.ch-score { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; font-weight: 700; font-size: 1.05rem; }
+.ch-stars { display: inline-flex; gap: 0.15rem; color: var(--ds-warning, #b45309); }
+.ch-stars .is-empty { color: var(--ds-border-strong, #b9c1dc); }
+.ch-tiers { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; font-size: 0.9rem; }
+.ch-tiers li.is-met { font-weight: 700; color: var(--ds-success-ink, #14532d); }
+.ch-next { font-weight: 600; }
+.ch-next.is-gold { color: var(--ds-success-ink, #14532d); }

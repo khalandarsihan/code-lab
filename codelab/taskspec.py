@@ -13,7 +13,7 @@ import re
 import unicodedata
 
 CODE = "code"
-TASK_TYPES = ("mcq", "match", "sort", "hotspot", "scenario", "typing", "fileexplorer", "spreadsheet", "fillblanks", "passwordmeter", "robot_grid", "robot_nav", "circuit")
+TASK_TYPES = ("mcq", "match", "sort", "hotspot", "scenario", "typing", "fileexplorer", "spreadsheet", "fillblanks", "passwordmeter", "robot_grid", "robot_nav", "robot_sumo", "circuit")
 BLANK = re.compile(r"\{blank:([A-Za-z0-9-]+)\}")
 
 
@@ -111,6 +111,14 @@ def _passwordmeter(spec):
 	}
 
 
+def _challenge_part(spec):
+	"""A challenge task tells the page what is measured and which way is better, never the tiers."""
+	challenge = spec.get("challenge")
+	if not isinstance(challenge, dict) or not isinstance(challenge.get("metric"), str):
+		return {}
+	return {"challenge": {"metric": challenge["metric"], "better": challenge.get("better") or "lower"}}
+
+
 def _robot_grid(spec):
 	"""The world the student can see, the blocks on offer, the starter program and the goal rules (their checklist).
 	The hidden worlds are never sent: only how many there are. The solution is not part of the spec."""
@@ -123,6 +131,7 @@ def _robot_grid(spec):
 		"rules": copy.deepcopy(spec.get("rules") or {}),
 		"hiddenCount": len(spec.get("hiddenWorlds") or []),
 		"leaderboard": spec.get("leaderboard") is True,
+		**_challenge_part(spec),
 	}
 
 
@@ -138,7 +147,27 @@ def _robot_nav(spec):
 		"graph": copy.deepcopy(spec.get("graph") or []),
 		"rules": copy.deepcopy(spec.get("rules") or {}),
 		"hiddenCount": len(spec.get("hiddenWorlds") or []),
+		**_challenge_part(spec),
 	}
+
+
+def _robot_sumo(spec):
+	"""The practice world (with its sparring partner), how many opponents there are and how many must be beaten. Which opponents they
+	are, where they start and how they play is never sent; nor are the challenge tiers or the solution."""
+	out = {
+		"prompt": spec.get("prompt") or "",
+		"world": copy.deepcopy(spec["world"]),
+		"allowedBlocks": copy.deepcopy(spec.get("allowedBlocks") or []),
+		"mode": spec.get("mode") or "blocks",
+		"starter": copy.deepcopy(spec.get("starter") or {}),
+		"graph": copy.deepcopy(spec.get("graph") or []),
+		"rules": copy.deepcopy(spec.get("rules") or {}),
+		"opponentCount": len(spec["opponents"]),
+		"beat": spec["beat"],
+	}
+	if spec.get("challenge"):
+		out["challenge"] = {"metric": spec["challenge"]["metric"], "better": spec["challenge"].get("better") or "lower"}
+	return out
 
 
 # The values a circuit task offers when it does not say (keep in step with BATTERY_VOLTS and RESISTOR_OHMS in
@@ -174,6 +203,7 @@ _PUBLIC = {
 	"passwordmeter": _passwordmeter,
 	"robot_grid": _robot_grid,
 	"robot_nav": _robot_nav,
+	"robot_sumo": _robot_sumo,
 	"circuit": _circuit,
 }
 

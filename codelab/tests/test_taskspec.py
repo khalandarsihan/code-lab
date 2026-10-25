@@ -101,7 +101,7 @@ class TestPublicSpec(unittest.TestCase):
 			"hiddenWorlds": [{"width": 333, "height": 100, "start": {"x": 10, "y": 50, "heading": 90}}],
 			"allowedBlocks": ["drive"],
 			"rules": {"stopGap": {"max": 25}},
-			"challenge": {"tiers": {"gold": {"metric": "time", "max": 7.77}}},
+			"challenge": {"metric": "time", "better": "lower", "tiers": {"bronze": 9.11, "silver": 8.22, "gold": 7.77}},
 			"opponents": [{"strategy": "charger"}],
 		}
 		pub = public_spec("robot_nav", spec)
@@ -109,8 +109,9 @@ class TestPublicSpec(unittest.TestCase):
 		self.assertEqual(pub["mode"], "blocks")
 		self.assertEqual(pub["graph"], [])
 		self.assertEqual(pub["rules"], {"stopGap": {"max": 25}})
+		self.assertEqual(pub["challenge"], {"metric": "time", "better": "lower"})
 		text = json.dumps(pub)
-		for secret in ("hiddenWorlds", "333", "challenge", "tiers", "gold", "7.77", "opponents", "charger"):
+		for secret in ("hiddenWorlds", "333", "tiers", "bronze", "silver", "gold", "7.77", "8.22", "9.11", "opponents", "charger"):
 			self.assertNotIn(secret, text)
 
 	def test_circuit_sends_the_parts_and_the_situations_but_never_what_must_be_true(self):
