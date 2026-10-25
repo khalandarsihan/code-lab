@@ -5,7 +5,7 @@ const executablePath = process.env.PW_CHROMIUM_PATH || undefined
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: '**/tests-e2e.spec.js',
+  testMatch: '**/tests-e2e*.spec.js',
   timeout: 120_000,
   workers: 1,
   reporter: [['list']],

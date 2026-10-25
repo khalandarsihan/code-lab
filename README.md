@@ -1531,6 +1531,40 @@ Each example below is checked by a unit test (`tests/unit/readmeExamples.test.mj
 }
 ```
 
+#### Screenshots of each task type
+
+Taken from the local demo after the task was done and **Check** pressed (`npm run screenshots:tasks`; the hotspot is half done so its "Why?" list shows).
+
+| | |
+| --- | --- |
+| Quiz (`mcq`) ![mcq](docs/screenshots/task-mcq.png) | Matching (`match`) ![match](docs/screenshots/task-match.png) |
+| Sorting into buckets (`sort`) ![sort buckets](docs/screenshots/task-sort-buckets.png) | Sorting into order (`sort`) ![sort order](docs/screenshots/task-sort-order.png) |
+| Spot the warning signs (`hotspot`) ![hotspot](docs/screenshots/task-hotspot.png) | Story (`scenario`) ![scenario](docs/screenshots/task-scenario.png) |
+| Typing (`typing`) ![typing](docs/screenshots/task-typing.png) | File explorer (`fileexplorer`) ![file explorer](docs/screenshots/task-fileexplorer.png) |
+| Spreadsheet (`spreadsheet`) ![spreadsheet](docs/screenshots/task-spreadsheet.png) | Fill the blanks (`fillblanks`) ![fill the blanks](docs/screenshots/task-fillblanks.png) |
+| Password practice (`passwordmeter`) ![password meter](docs/screenshots/task-passwordmeter.png) | The same matching task in Arabic, right to left ![match, Arabic](docs/screenshots/task-match-ar.png) |
+
+#### Deploying activities and the two courses
+
+```bash
+cd ~/frappe-bench/apps/codelab && git pull
+cd frontend && npm ci && npm run build:frappe && cd ../../..      # also copies the lesson JSON for the importer
+bench --site <site> migrate                                       # new fields (Lab Task type/spec, lesson notes, tags, objectives), the "activity" runtime, new course categories, patch set_default_task_type
+bench --site <site> codelab-import-lessons                        # loads the 13 new lessons and the two courses; safe to repeat, never touches progress
+docker build -f marker/Dockerfile -t codelab-marker .             # REBUILD the marker image: it must contain frontend/src/tasks/checkers (MARKER_TASKS_DIR)
+# restart the marker with the new image, then: bench restart
+```
+
+The marker must be running for activities to be **checked** in Frappe mode and for activities in timed tests to be **marked** (see [the marker](#timed-tests-marking-and-the-class-heatmap)).
+Existing lessons, attempts, progress and test answers keep working unchanged: every old task is a `code` task and every stored answer is read as before.
+
+#### Known limits of activities
+
+* Without the marker, Frappe-mode **Check** on an activity says the marking service is needed (nothing is guessed); the local demo needs no marker.
+* Practice results are still reported by the page (a student could send "passed"); in a **test** the marker re-checks the stored answer. The typing speed and the password rule results are measured or worked out in the page and trusted.
+* Arabic covers titles, stories, instructions and hints (marked for review); the **contents** of activities (options, passages, story text, file names) are English. Learning objectives and curriculum tags are English.
+* The Python test suite and the real-stack Playwright tests (`npm run test:e2e:tests`, including the new activity test) need a bench, a worker and the marker; the mock-site tests (`npm run test:app`) and everything else run anywhere.
+
 ### How to author a lesson with activities
 
 1. Create `frontend/src/lessons/<name>.json` with `"runtime": "activity"` (or add activities to a code lesson) and, for a new course, a `course` slug.

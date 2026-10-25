@@ -161,7 +161,7 @@ class TestGetCourses(CoursesTestCase):
 		expected = {
 			"slug", "title", "description", "grade_band", "category", "icon", "accent_color", "estimated_hours",
 			"sequence", "lesson_count", "completed_lessons", "task_count", "completed_tasks", "percent", "status",
-			"next_lesson_id",
+			"next_lesson_id", "curriculum_tags", "learning_objectives",
 		}  # fmt: skip
 		self.assertEqual(set(course), expected)
 		self.assertEqual((course["lesson_count"], course["task_count"]), (2, 4))  # the draft lesson is not counted
