@@ -3014,6 +3014,26 @@ The student writes a control program, watches the machine run it, and has to mee
 
 **Flowcharts.** There is **no flowchart task type**. A `mcq`, `sort` or `fillblanks` task may carry a `figure`: `{ "type": "flowchart", "title", "nodes": [{ "id", "type": "start|end|process|input|decision", "text" or "missing": "A" }], "edges": [{ "from", "to", "label" }] }`. A read-only SVG renderer (`tasks/FlowchartView.jsx`) lays it out automatically (the main line down the left, a decision's second edge to the right, a loop round the right-hand side) and offers the same chart as a numbered **text alternative**. A box with `missing` is drawn dashed with a "?" and its tag; it has **no text in the spec**, so the answer (kept in the fillblanks `blanks`) cannot leak. "Read and complete a flowchart" is therefore a `fillblanks` task ("Box A is: ...") or a `sort` task (put the steps of the chart in order) over a flowchart.
 
+## The machine-learning engine (`checkers/ml/`)
+
+A small set of **in-house, deterministic machine-learning pieces for teaching**, used by the AI tasks and the course *AI Awareness*. It lives in the shared checker folder (next to `robot/`, `nav/` and `auto/`), so the browser, `npm run verify-lessons` and the marker run **one** copy of the code. No dependency was added.
+
+> **Small educational models, not production machine learning.** Datasets are a few hundred rows at most, invented for the lessons (fruit, shapes, cricket, school items, made-up chat messages). Nothing is trained on real data, nothing is fast or scalable on purpose, and the models are the simplest honest versions (k-nearest-neighbours, a greedy Gini tree, TF-IDF with cosine similarity). There are no live AI calls, no network, no webcam or microphone, and no images of real people anywhere.
+
+| File | What it does |
+| --- | --- |
+| `ml/rng.js` | seeded random numbers (`makeRng(seed)`: mulberry32, `.int(n)`, `.shuffle(list)`); nothing in the engine calls `Math.random` |
+| `ml/dataset.js` | the dataset JSON format, `validateDataset`, `rowsOf(ds, split)` and `publicDataset(ds, keep)` (the student's view: the `hidden_test` split is never included) |
+| `ml/knn.js` | `fitKnn` / `predictKnn`: k, `euclidean` or `manhattan` distance, scaling `none` / `minmax` / `zscore`; returns the nearest examples so a page can show *why* |
+| `ml/tree.js` | `predictTree` (evaluates a tree a student built), `validateTree`, `measureTree`, and `learnTree` (the automatic Gini learner with a depth limit, used only to compare and to check lessons) |
+| `ml/text.js` | `matchRules` (keyword rules a person writes) and `fitIntents` / `predictIntent` (TF-IDF plus cosine similarity). Words are lower-cased and split at anything that is not a letter, digit or combining mark, so English and Arabic text need no special handling |
+| `ml/metrics.js` | `accuracy`, `perClassAccuracy`, `confusionMatrix`, `misclassified`, `evaluate`, and `splitIds` (a deterministic, optionally stratified train/test split) |
+| `ml/limits.js` | the bounds every function enforces, and `MlError` |
+
+**Guarantees.** The same input and seed always give the same result. Input sizes are bounded (`LIMITS`: 400 rows, 10 features, 8 classes, 15 neighbours, 6 questions in a row, 63 tree nodes, 8 intents, 120 phrases of 120 characters, 40 rules); anything larger throws `MlError`, which a task checker turns into a failed answer. Ties are always settled the same way (documented at the top of each file). A test reads the source and fails if it uses `Math.random`, `fetch`, `eval`, `Function`, a dynamic `import` or a clock.
+
+**The dataset format.** `features` (numeric with optional `min`/`max`, or categorical with `values`), `labels` (`{ id, name }`, in the order that breaks ties), `rows` (`{ id, x, y, show? }`, where `show` is `{ shape, colour, size 1-5, caption }` for the page to draw) and `splits` (any names; `train`, `test` and `hidden_test` are used by the tasks). A row may be in only one split, so what a student trains on is never what is tested. See `ml/dataset.js` for the full rules.
+
 ## Smart Systems and Automation (`smart-systems`, Grades 9-11)
 
 A practical course in the category **Robotics** built on the [automation engine](#the-automation-engine-checkersauto): students read and complete flowcharts, trace programs, then write control programs for a lamp, a fan, a traffic junction, a greenhouse, a door, an alarm and an irrigation system, watching each run on a simulated machine with gauges and a graph. Six lessons of 5 to 6 tasks (32 in all) mix `automation` and `trace_table` with `mcq`, `match`, `sort` and `fillblanks`. Every environment is invented (a "Warm workshop", a "Smart greenhouse") and has English and Arabic names for its sensors and machines. The course appears in the grade dropdown for Grades 9, 10 and 11, under the *Robotics* chip, and in the test builder's course picker.
