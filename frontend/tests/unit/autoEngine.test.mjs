@@ -353,3 +353,13 @@ test('the engine folder contains no eval, no Function constructor and no Math.ra
     assert.doesNotMatch(src, /\beval\s*\(|new\s+Function\b|\bFunction\s*\(|Math\.random|Date\.now|dangerouslySetInnerHTML/, f)
   }
 })
+
+test('the clock: a short run is a stopwatch (mm:ss), a long run shows the time of day', async () => {
+  const { clockText, isShortRun } = await import('../../src/tasks/checkers/auto/index.js')
+  const short = normalizeEnv(base({ dt: 1, duration: 120 }))
+  assert.equal(isShortRun(short), true)
+  assert.equal(clockText(short, 75), '01:15')
+  const day = normalizeEnv(base({ dt: 60, duration: 86400, start: 6 * 3600 }))
+  assert.equal(isShortRun(day), false)
+  assert.equal(clockText(day, 8 * 3600 + 10 * 60), '14:10')
+})

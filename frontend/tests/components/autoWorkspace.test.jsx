@@ -14,7 +14,7 @@ const SOLVED = { mode: 'text', text: solution.text }
 describe('automation', () => {
   it('shows the machine, the gauges, the machines in words and the goals, but nothing about the hidden situations', () => {
     const { container } = render(<Host type="automation" spec={spec} initial={{ mode: 'text', text: '' }} />)
-    expect(screen.getByRole('timer', { name: 'Time of day in the run' })).toBeTruthy()
+    expect(screen.getByRole('timer', { name: 'Time since the start of the run' })).toBeTruthy() // a one-hour run shows a stopwatch
     expect(screen.getByRole('meter', { name: 'temperature' })).toBeTruthy()
     expect(screen.getByRole('list', { name: 'The machines and what they are doing' })).toBeTruthy()
     expect(screen.getByText(/Keep the temperature between 20 and 26 °C for at least 80 percent of the time/)).toBeTruthy()
@@ -55,7 +55,7 @@ describe('automation', () => {
     await user.click(screen.getByRole('button', { name: '8×' }))
     await user.click(screen.getByRole('button', { name: 'Run' }))
     expect(await screen.findByText(/The temperature was in its safe range \d+ percent of the time/, {}, { timeout: 9000 })).toBeTruthy()
-    expect(screen.getByText(/The temperature dropped below 20 °C at 00:0\d/)).toBeTruthy()
+    expect(screen.getByText(/The temperature started below 20 °C\./)).toBeTruthy()
     expect(screen.getByRole('slider', { name: /Replay/ })).toBeTruthy()
     expect(answerOf(screen).metrics.end).toBe('complete')
     await user.click(screen.getByRole('button', { name: 'CHECK' }))

@@ -6,7 +6,7 @@ import { parseText } from './parse.js'
 
 export * from './ast.js'
 export { compileBlocks } from './compile.js'
-export { EnvError, MAX_TICKS, clockText, hourOf, normalizeEnv, validateEnv } from './env.js'
+export { EnvError, MAX_TICKS, clockText, hourOf, isShortRun, normalizeEnv, validateEnv } from './env.js'
 export { LIMITS, checkNames, idleRun, runProgram } from './engine.js'
 export { GOAL_RULES, judgeGoal, validateGoal, violationSeconds } from './goals.js'
 export { parseText } from './parse.js'

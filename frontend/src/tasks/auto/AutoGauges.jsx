@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { clockText, hourOf } from '../checkers/auto/env.js'
-import { actLabel, labelOf, num, unitOf, varLabel } from './describe.js'
+import { clockText, hourOf, isShortRun } from '../checkers/auto/env.js'
+import { labelOf, num, varLabel } from './describe.js'
 
 const pct = (v, def) => Math.max(0, Math.min(100, ((v - def.min) / (def.max - def.min)) * 100))
 
@@ -30,13 +30,14 @@ function Gauge({ name, env, value, lang }) {
 /** The clock of the run, with day and night: a sun or a moon and the time. */
 export function AutoClock({ env, t: seconds }) {
   const { t } = useTranslation()
+  const short = isShortRun(env)
   const hour = hourOf(env, seconds)
   const day = hour >= 6 && hour < 18
   return (
-    <div className="auto-clock" role="timer" aria-label={t('auto.clock.label')}>
-      <span aria-hidden="true" className="auto-clock-icon">{day ? '☀' : '☾'}</span>
+    <div className="auto-clock" role="timer" aria-label={t(short ? 'auto.clock.labelShort' : 'auto.clock.label')}>
+      <span aria-hidden="true" className="auto-clock-icon">{short ? '⏱' : day ? '☀' : '☾'}</span>
       <span className="auto-clock-time" dir="ltr">{clockText(env, seconds)}</span>
-      <span className="auto-clock-word">{t(day ? 'auto.clock.day' : 'auto.clock.night')}</span>
+      <span className="auto-clock-word">{short ? t('auto.clock.minutes') : t(day ? 'auto.clock.day' : 'auto.clock.night')}</span>
     </div>
   )
 }
@@ -61,9 +62,7 @@ export default function AutoGauges({ env, state, names, lang }) {
           )
         })}
       </ul>
-      {env.resourceNames.length > 0 && null}
     </div>
   )
 }
 
-export { actLabel, unitOf }

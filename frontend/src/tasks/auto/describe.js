@@ -88,15 +88,22 @@ export function explainRun(run, lang = 'en') {
   if (run.outcome.end === 'error') out.push({ key: 'auto.explain.error', values: { message: run.outcome.message } })
   for (const name of env.keyVars) {
     const safe = env.vars[name].safe
-    if (!safe) continue
     const vi = env.varIndex[name]
     const n = run.outcome.end === 'complete' ? env.ticks : run.metrics.ticks
+    if (!safe) {
+      // no safe band to talk about: say how far the variable went
+      let lo = Infinity
+      let hi = -Infinity
+      for (let k = 0; k < n; k++) { lo = Math.min(lo, series.v[vi][k]); hi = Math.max(hi, series.v[vi][k]) }
+      if (n > 0) out.push({ key: 'auto.explain.range', values: { thing: varLabel(env, name, lang), lo: num(lo), hi: num(hi), unit: unitOf(env, name) } })
+      continue
+    }
     let first = -1
     let inside = 0
     for (let k = 0; k < n; k++) {
       const x = series.v[vi][k]
       if (x >= safe[0] && x <= safe[1]) inside++
-      else if (first < 0 && k > 0) first = k
+      else if (first < 0) first = k
     }
     const thing = varLabel(env, name, lang)
     const unit = unitOf(env, name)
@@ -107,7 +114,8 @@ export function explainRun(run, lang = 'en') {
       const allOff = helps.length > 0 && helps.every((h) => !actAt(env, series, h, first).on)
       const someOn = helps.some((h) => actAt(env, series, h, first).on)
       out.push({
-        key: `auto.explain.${x < safe[0] ? 'below' : 'above'}${allOff ? 'Off' : someOn ? 'On' : ''}`,
+        // a variable that starts outside its safe range did not "drop" or "rise": it started there
+        key: first === 0 ? `auto.explain.${x < safe[0] ? 'startsBelow' : 'startsAbove'}` : `auto.explain.${x < safe[0] ? 'below' : 'above'}${allOff ? 'Off' : someOn ? 'On' : ''}`,
         values: { thing, limit: x < safe[0] ? safe[0] : safe[1], unit, time: clockText(env, series.t[first]), machine: helps.length ? actLabel(env, helps[0], lang) : '' },
       })
       out.push({ key: 'auto.explain.share', values: { thing, percent: Math.round((100 * inside) / Math.max(1, n)) } })

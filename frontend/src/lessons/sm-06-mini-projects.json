@@ -18,8 +18,8 @@
     "Save a resource by reacting to a sensor instead of a timer"
   ],
   "curriculum_tags": [
-    "Topics related to Cambridge IGCSE Computer Science (automated and emerging technologies: sensors, microprocessors and actuators), at a basic level",
-    "Topics related to CBSE secondary computer applications (algorithms, flowcharts and control programs)"
+    "Topics related to automated systems and sensors in IGCSE Computer Science",
+    "Topics related to CBSE secondary computer applications"
   ],
   "tasks": [
     {
@@ -239,7 +239,9 @@
             "rule": "endsInRange",
             "var": "door_pos",
             "min": -1,
-            "max": 5
+            "max": 5,
+            "label": "At the end of the run the door is closed.",
+            "ar": "في نهاية التشغيل يكون الباب مغلقًا."
           },
           {
             "rule": "maxSwitches",

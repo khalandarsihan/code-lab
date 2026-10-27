@@ -1348,7 +1348,9 @@
       "robot_grid": "برنامج الروبوت",
       "robot_nav": "تنقّل الروبوت",
       "robot_sumo": "سومو الروبوتات",
-      "circuit": "دارة كهربائية"
+      "circuit": "دارة كهربائية",
+      "automation": "برنامج تحكّم",
+      "trace_table": "جدول تتبّع"
     },
     "password": {
       "privacy": "هذا للتدريب فقط. لا تكتب كلمة مرور تستخدمها فعلاً. ما تكتبه يبقى في هذه الصفحة: لا يُحفظ ولا يُرسل إلى أي مكان.",
@@ -2107,7 +2109,12 @@
       "backIn": "{{time}}: عاد {{thing}} إلى نطاقه الآمن.",
       "below": "{{time}}: انخفض {{thing}} عن {{limit}} {{unit}}.",
       "above": "{{time}}: ارتفع {{thing}} فوق {{limit}} {{unit}}.",
-      "more_other": "وحدث {{count}} من الأمور الأخرى."
+      "more_zero": "ولم يحدث شيء آخر.",
+      "more_one": "وحدث أمر آخر واحد.",
+      "more_two": "وحدث أمران آخران.",
+      "more_few": "وحدثت {{count}} أمور أخرى.",
+      "more_many": "وحدث {{count}} أمرًا آخر.",
+      "more_other": "وحدث {{count}} أمرًا آخر."
     },
     "explain": {
       "title": "ماذا حدث",
@@ -2120,6 +2127,14 @@
       "aboveOn": "ارتفع {{thing}} فوق {{limit}} {{unit}} عند {{time}} مع أن {{machine}} كان يعمل.",
       "stayed": "بقي {{thing}} في نطاقه الآمن طوال الوقت.",
       "share": "كان {{thing}} في نطاقه الآمن {{percent}} بالمئة من الوقت.",
+      "startsBelow": "بدأ {{thing}} أقل من {{limit}} {{unit}}.",
+      "startsAbove": "بدأ {{thing}} أعلى من {{limit}} {{unit}}.",
+      "range": "تراوح {{thing}} بين {{lo}} و{{hi}} {{unit}}.",
+      "flicker_zero": "تبدّل {{machine}} ولا مرة. كثرة التشغيل والإيقاف تُتلف الآلات الحقيقية.",
+      "flicker_one": "تبدّل {{machine}} مرة واحدة. كثرة التشغيل والإيقاف تُتلف الآلات الحقيقية.",
+      "flicker_two": "تبدّل {{machine}} مرتين. كثرة التشغيل والإيقاف تُتلف الآلات الحقيقية.",
+      "flicker_few": "تبدّل {{machine}} {{count}} مرات. كثرة التشغيل والإيقاف تُتلف الآلات الحقيقية.",
+      "flicker_many": "تبدّل {{machine}} {{count}} مرة. كثرة التشغيل والإيقاف تُتلف الآلات الحقيقية.",
       "flicker_other": "تبدّل {{machine}} {{count}} مرة. كثرة التشغيل والإيقاف تُتلف الآلات الحقيقية."
     },
     "gauge": {
@@ -2135,7 +2150,9 @@
     "clock": {
       "label": "وقت اليوم في التشغيل",
       "day": "نهار",
-      "night": "ليل"
+      "night": "ليل",
+      "labelShort": "الوقت منذ بداية التشغيل",
+      "minutes": "دقيقة : ثانية"
     },
     "machines": {
       "label": "الآلات وما تفعله",
@@ -2150,7 +2167,12 @@
       "empty": "شغّل البرنامج لترى الرسم البياني."
     },
     "goals": {
-      "hidden_other": "يجب أن يعمل برنامجك أيضًا في {{count}} من المواقف الأخرى التي لا تراها (طقس آخر أو حظ آخر)."
+      "hidden_zero": "يجب أن يعمل برنامجك أيضًا في مواقف أخرى لا تراها.",
+      "hidden_one": "يجب أن يعمل برنامجك أيضًا في موقف آخر واحد لا تراه (طقس آخر أو حظ آخر).",
+      "hidden_two": "يجب أن يعمل برنامجك أيضًا في موقفين آخرين لا تراهما (طقس آخر أو حظ آخر).",
+      "hidden_few": "يجب أن يعمل برنامجك أيضًا في {{count}} مواقف أخرى لا تراها (طقس آخر أو حظ آخر).",
+      "hidden_many": "يجب أن يعمل برنامجك أيضًا في {{count}} موقفًا آخر لا تراها (طقس آخر أو حظ آخر).",
+      "hidden_other": "يجب أن يعمل برنامجك أيضًا في {{count}} موقفًا آخر لا تراها (طقس آخر أو حظ آخر)."
     },
     "feedback": {
       "hiddenScenario": "الموقف المخفي {{number}}",
@@ -2187,20 +2209,50 @@
       "minValue": "لا ينخفض {{thing}} عن {{value}} {{unit}} أبدًا.",
       "maxOvershoot": "قد يرتفع {{thing}} على الأكثر {{value}} {{unit}} فوق {{above}}.",
       "endsInRange": "في النهاية يكون {{thing}} بين {{min}} و{{max}} {{unit}}.",
-      "maxStarts_other": "يبدأ {{machine}} على الأكثر {{count}} مرة.",
-      "maxSwitches_other": "يتغيّر {{machine}} على الأكثر {{count}} مرة (دون وميض).",
-      "maxSwitchesAll_other": "تتغيّر الآلات كلها معًا على الأكثر {{count}} مرة (دون وميض).",
       "maxResource": "استخدم على الأكثر {{value}} وحدة من {{resource}}.",
       "never": "أبدًا: {{what}}.",
-      "neverFor_other": "أبدًا لأكثر من {{count}} ثانية: {{what}}.",
-      "respondsWithin_other": "بعد «{{event}}» يكون {{machine}} {{state}} خلال {{count}} ثانية.",
-      "maxBlocks_other": "استخدم على الأكثر {{count}} كتلة.",
       "mustUseLoop": "استخدم حلقة.",
       "mustUseConditional": "استخدم «إذا».",
       "mustUseFunction": "عرّف دالة واستخدمها.",
       "mustUseTimer": "استخدم مؤقتًا (كل أو انتظر).",
       "mustUseVariable": "استخدم متغيّرًا لتتذكّر شيئًا.",
-      "mustUseSensors": "اقرأ: {{names}}."
+      "mustUseSensors": "اقرأ: {{names}}.",
+      "maxStarts_zero": "لا يبدأ {{machine}} أبدًا.",
+      "maxStarts_one": "يبدأ {{machine}} على الأكثر مرة واحدة.",
+      "maxStarts_two": "يبدأ {{machine}} على الأكثر مرتين.",
+      "maxStarts_few": "يبدأ {{machine}} على الأكثر {{count}} مرات.",
+      "maxStarts_many": "يبدأ {{machine}} على الأكثر {{count}} مرة.",
+      "maxStarts_other": "يبدأ {{machine}} على الأكثر {{count}} مرة.",
+      "maxSwitches_zero": "لا يتغيّر {{machine}} أبدًا (دون وميض).",
+      "maxSwitches_one": "يتغيّر {{machine}} على الأكثر مرة واحدة (دون وميض).",
+      "maxSwitches_two": "يتغيّر {{machine}} على الأكثر مرتين (دون وميض).",
+      "maxSwitches_few": "يتغيّر {{machine}} على الأكثر {{count}} مرات (دون وميض).",
+      "maxSwitches_many": "يتغيّر {{machine}} على الأكثر {{count}} مرة (دون وميض).",
+      "maxSwitches_other": "يتغيّر {{machine}} على الأكثر {{count}} مرة (دون وميض).",
+      "maxSwitchesAll_zero": "لا تتغيّر الآلات أبدًا (دون وميض).",
+      "maxSwitchesAll_one": "تتغيّر الآلات كلها معًا على الأكثر مرة واحدة (دون وميض).",
+      "maxSwitchesAll_two": "تتغيّر الآلات كلها معًا على الأكثر مرتين (دون وميض).",
+      "maxSwitchesAll_few": "تتغيّر الآلات كلها معًا على الأكثر {{count}} مرات (دون وميض).",
+      "maxSwitchesAll_many": "تتغيّر الآلات كلها معًا على الأكثر {{count}} مرة (دون وميض).",
+      "maxSwitchesAll_other": "تتغيّر الآلات كلها معًا على الأكثر {{count}} مرة (دون وميض).",
+      "neverFor_zero": "أبدًا لأكثر من صفر ثانية: {{what}}.",
+      "neverFor_one": "أبدًا لأكثر من ثانية واحدة: {{what}}.",
+      "neverFor_two": "أبدًا لأكثر من ثانيتين: {{what}}.",
+      "neverFor_few": "أبدًا لأكثر من {{count}} ثوانٍ: {{what}}.",
+      "neverFor_many": "أبدًا لأكثر من {{count}} ثانية: {{what}}.",
+      "neverFor_other": "أبدًا لأكثر من {{count}} ثانية: {{what}}.",
+      "respondsWithin_zero": "بعد «{{event}}» يكون {{machine}} {{state}} خلال صفر ثانية.",
+      "respondsWithin_one": "بعد «{{event}}» يكون {{machine}} {{state}} خلال ثانية واحدة.",
+      "respondsWithin_two": "بعد «{{event}}» يكون {{machine}} {{state}} خلال ثانيتين.",
+      "respondsWithin_few": "بعد «{{event}}» يكون {{machine}} {{state}} خلال {{count}} ثوانٍ.",
+      "respondsWithin_many": "بعد «{{event}}» يكون {{machine}} {{state}} خلال {{count}} ثانية.",
+      "respondsWithin_other": "بعد «{{event}}» يكون {{machine}} {{state}} خلال {{count}} ثانية.",
+      "maxBlocks_zero": "لا تستخدم أي كتلة.",
+      "maxBlocks_one": "استخدم على الأكثر كتلة واحدة.",
+      "maxBlocks_two": "استخدم على الأكثر كتلتين.",
+      "maxBlocks_few": "استخدم على الأكثر {{count}} كتل.",
+      "maxBlocks_many": "استخدم على الأكثر {{count}} كتلة.",
+      "maxBlocks_other": "استخدم على الأكثر {{count}} كتلة."
     },
     "error": {
       "unknown_sensor": "السطر {{line}}: لا يوجد مستشعر اسمه «{{word}}». المستشعرات هنا {{list}}. {{guess}}",
@@ -2230,7 +2282,12 @@
     "cell": "الخطوة {{step}}، بعد السطر {{line}}: قيمة {{variable}}",
     "blankHint": "أرقام مثل 5 أو 2.5. للقيم نعم/لا اكتب True أو False.",
     "allRight": "كل الخانات صحيحة. أحسنت!",
-    "someWrong_other": "{{count}} من الخانات ليست صحيحة بعد. انظر إلى أسطر البرنامج مرة أخرى وحاول ثانية."
+    "someWrong_zero": "كل الخانات صحيحة.",
+    "someWrong_one": "خانة واحدة ليست صحيحة بعد. انظر إلى أسطر البرنامج مرة أخرى وحاول ثانية.",
+    "someWrong_two": "خانتان ليستا صحيحتين بعد. انظر إلى أسطر البرنامج مرة أخرى وحاول ثانية.",
+    "someWrong_few": "{{count}} خانات ليست صحيحة بعد. انظر إلى أسطر البرنامج مرة أخرى وحاول ثانية.",
+    "someWrong_many": "{{count}} خانة ليست صحيحة بعد. انظر إلى أسطر البرنامج مرة أخرى وحاول ثانية.",
+    "someWrong_other": "{{count}} خانة ليست صحيحة بعد. انظر إلى أسطر البرنامج مرة أخرى وحاول ثانية."
   },
   "flowchart": {
     "title": "مخطط انسيابي",

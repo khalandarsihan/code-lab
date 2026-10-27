@@ -259,8 +259,8 @@
       "description": "أين تساعد الروبوتات اليوم، وكيف نحمي الناس من حولها، وكيف يتغيّر العمل، ومن المسؤول عندما تخطئ الأنظمة الآلية، وكيف يمكن للروبوتات أن تفعل الخير. نقاشات هادئة ومتوازنة بأمثلة مُختلقة ودون حاجة إلى البرمجة."
     },
     "curriculum_tags": [
-      "Topics related to the impact of automation and robotics on society, in lower-secondary computing",
-      "Topics related to Cambridge IGCSE Computer Science (automated and emerging technologies; ethical and social impact of computing), at a far more basic level"
+      "Topics related to the social impact of automation and robotics",
+      "Topics related to ethics and automation in IGCSE Computer Science"
     ],
     "learning_objectives": [
       "Name places where robots help people today and say what makes a machine a robot",
@@ -288,9 +288,9 @@
       "description": "كيف تستشعر الآلات وتقرّر وتتصرّف. اقرأ المخططات الانسيابية وأكملها، وتتبّع البرامج، ثم اكتب برامج تحكّم لمصباح ومروحة وتقاطع مروري وبيت زجاجي ذكي وباب آلي وجهاز إنذار ونظام ري. شاهد كل تشغيل على آلة محاكاة مع رسوم بيانية ومواقف مخفية لاختبار برنامجك."
     },
     "curriculum_tags": [
-      "Topics related to Cambridge IGCSE Computer Science (automated and emerging technologies: sensors, microprocessors and actuators), at a basic level",
-      "Topics related to Cambridge IGCSE Computer Science (algorithm design: flowcharts, pseudocode and trace tables), at a basic level",
-      "Topics related to CBSE secondary computer applications (algorithms, flowcharts and control programs)"
+      "Topics related to automated systems and sensors in IGCSE Computer Science",
+      "Topics related to flowcharts and trace tables in IGCSE Computer Science",
+      "Topics related to CBSE secondary computer applications"
     ],
     "learning_objectives": [
       "Name the input, process and output parts of a smart system and tell a sensor from an actuator",

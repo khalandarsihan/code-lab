@@ -176,8 +176,15 @@ export function normalizeEnv(input, extraEvents = []) {
   return env
 }
 
-/** Seconds -> "14:10" on the clock of the run. */
+/** A run of two hours or less shows a stopwatch (minutes and seconds); a longer one shows the time of day with day and night. */
+export const isShortRun = (env) => env.duration <= 7200
+
+/** Seconds -> "14:10" on the clock of the run (or "02:35", minutes and seconds, for a short run). */
 export function clockText(env, t) {
+  if (isShortRun(env)) {
+    const secs = Math.floor(t + 1e-6)
+    return `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`
+  }
   const total = Math.floor(env.start + t + 1e-6)
   const h = Math.floor(total / 3600) % 24
   const m = Math.floor((total % 3600) / 60)

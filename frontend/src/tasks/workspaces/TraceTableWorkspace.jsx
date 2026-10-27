@@ -71,7 +71,7 @@ export default function TraceTableWorkspace({ spec, answer, onChange, feedback }
                   const v = verdict(key)
                   const filled = String(cells[key] ?? '').trim() !== ''
                   return (
-                    <td key={c} className={v === undefined ? '' : v ? 'is-ok' : 'is-bad'}>
+                    <td key={c} className={v === undefined ? '' : v ? (filled ? 'is-ok' : '') : 'is-bad'}>
                       <input
                         ref={(el) => { refs.current[key] = el }}
                         id={`${uid}-${key}`}

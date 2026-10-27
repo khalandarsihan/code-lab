@@ -1227,7 +1227,9 @@
       "robot_grid": "Robot program",
       "robot_nav": "Robot navigation",
       "robot_sumo": "Robot sumo",
-      "circuit": "Circuit"
+      "circuit": "Circuit",
+      "automation": "Control program",
+      "trace_table": "Trace table"
     },
     "password": {
       "privacy": "This is only practice. Do NOT type a password you really use. What you type stays on this page: it is not saved and not sent anywhere.",
@@ -1989,7 +1991,10 @@
       "stayed": "The {{thing}} stayed in its safe range the whole time.",
       "share": "The {{thing}} was in its safe range {{percent}} percent of the time.",
       "flicker_one": "The {{machine}} switched {{count}} time. Switching on and off a lot wears out real machines.",
-      "flicker_other": "The {{machine}} switched {{count}} times. Switching on and off a lot wears out real machines."
+      "flicker_other": "The {{machine}} switched {{count}} times. Switching on and off a lot wears out real machines.",
+      "startsBelow": "The {{thing}} started below {{limit}} {{unit}}.",
+      "startsAbove": "The {{thing}} started above {{limit}} {{unit}}.",
+      "range": "The {{thing}} went from {{lo}} to {{hi}} {{unit}}."
     },
     "gauge": {
       "low": "{{value}} {{unit}}, below the safe range of {{lo}} to {{hi}}",
@@ -2004,7 +2009,9 @@
     "clock": {
       "label": "Time of day in the run",
       "day": "day",
-      "night": "night"
+      "night": "night",
+      "labelShort": "Time since the start of the run",
+      "minutes": "min : sec"
     },
     "machines": {
       "label": "The machines and what they are doing",

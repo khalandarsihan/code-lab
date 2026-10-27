@@ -89,9 +89,36 @@ for (const f of readdirSync(join(root, 'frontend/src/lessons')).filter((x) => x.
 }
 lines.push('')
 
+lines.push('## 5. Arabic names and labels inside task specs (machines, variables, sensors, goals)')
+lines.push('')
+lines.push('Source: `frontend/src/lessons/*.json`, the `ar` text next to a `label` or `name` inside an automation task (the names of the variables, sensors and machines of an environment, and the custom goal sentences). These are drafted by the developer like everything else here.')
+lines.push('')
+lines.push('| Where | English | Arabic (needs review) |')
+lines.push('| --- | --- | --- |')
+function* labelled(node, path = '') {
+  if (Array.isArray(node)) { for (const [i, v] of node.entries()) yield* labelled(v, `${path}[${i}]`); return }
+  if (!node || typeof node !== 'object') return
+  if (typeof node.ar === 'string') yield [path, node.label ?? node.name ?? '', node.ar]
+  for (const [k, v] of Object.entries(node)) yield* labelled(v, path ? `${path}.${k}` : k)
+}
+const seen = new Set()
+for (const f of readdirSync(join(root, 'frontend/src/lessons')).filter((x) => x.endsWith('.json')).sort()) {
+  const l = read(`frontend/src/lessons/${f}`)
+  for (const task of l.tasks ?? []) {
+    if (task.type !== 'automation') continue
+    for (const [path, english, ar] of labelled(task.spec)) {
+      const key = `${english}|${ar}`
+      if (seen.has(key)) continue // the same machine name appears in many tasks: listed once
+      seen.add(key)
+      lines.push(`| \`${l.id}/${task.id}\` (${path}) | ${esc(english)} | ${esc(ar)} |`)
+    }
+  }
+}
+lines.push('')
+
 lines.push('## Terms to agree on')
 lines.push('')
-lines.push('These words recur throughout; a reviewer should settle them once: *test / اختبار*, *task / مهمة*, *lesson / درس*, *course / دورة*, *class / صف* (a school class), *check / فحص* (pressing Check), *hint / تلميح*, *flag for review / علّم للمراجعة*, *heatmap / خريطة الإنجاز*, *stuck / متعثّر*, *submit / تسليم*. The robotics courses add: *robot / روبوت*, *block / كتلة*, *program / برنامج*, *loop / حلقة تكرار*, *function / دالة*, *bug / علّة (خطأ برمجي)*, *circuit / دارة*, *battery / بطارية*, *resistor / مقاومة*, *LED / ثنائي ضوئي*, *series / توالٍ*, *parallel / توازٍ*, *sensor / مستشعر*. The navigation course adds: *rover / مركبة استكشاف*, *distance sensor / مستشعر المسافة*, *line sensor / مستشعر الخط*, *bumper / المصدّ*, *on/off control / التحكّم بالتشغيل والإيقاف*, *proportional control / التحكّم التناسبي*, *error / الخطأ*, *gain / معامل التكبير (الكسب)*, *dead band / نطاق ميّت*, *feedback / التغذية الراجعة*, *heading / الاتجاه*. Blockly\'s own interface texts come from the package and were not drafted here.')
+lines.push('These words recur throughout; a reviewer should settle them once: *test / اختبار*, *task / مهمة*, *lesson / درس*, *course / دورة*, *class / صف* (a school class), *check / فحص* (pressing Check), *hint / تلميح*, *flag for review / علّم للمراجعة*, *heatmap / خريطة الإنجاز*, *stuck / متعثّر*, *submit / تسليم*. The robotics courses add: *robot / روبوت*, *block / كتلة*, *program / برنامج*, *loop / حلقة تكرار*, *function / دالة*, *bug / علّة (خطأ برمجي)*, *circuit / دارة*, *battery / بطارية*, *resistor / مقاومة*, *LED / ثنائي ضوئي*, *series / توالٍ*, *parallel / توازٍ*, *sensor / مستشعر*. The navigation course adds: *rover / مركبة استكشاف*, *distance sensor / مستشعر المسافة*, *line sensor / مستشعر الخط*, *bumper / المصدّ*, *on/off control / التحكّم بالتشغيل والإيقاف*, *proportional control / التحكّم التناسبي*, *error / الخطأ*, *gain / معامل التكبير (الكسب)*, *dead band / نطاق ميّت*, *feedback / التغذية الراجعة*, *heading / الاتجاه*. Robotics and Society adds: *automation / الأتمتة*, *responsibility / المسؤولية*, *privacy / الخصوصية*, *fairness / العدالة*, *hazard / خطر*, *stop button / زر الإيقاف*. Smart Systems adds: *sensor / مستشعر*, *actuator / مشغّل*, *controller / متحكّم*, *input, process, output / إدخال، معالجة، إخراج*, *flowchart / مخطط انسيابي*, *trace table / جدول التتبّع*, *threshold / عتبة*, *hysteresis / تخلّف*, *flicker / وميض*, *timer / مؤقت*, *variable / متغيّر*, *scenario (hidden situation) / موقف (مخفي)*, *safe range / نطاق آمن*. Blockly\'s own interface texts come from the package and were not drafted here.')
 lines.push('')
 lines.push('Numbers and dates use Western digits (0-9) by design (they match code and SQL output); see `frontend/src/i18n/format.js` to change that.')
 lines.push('')

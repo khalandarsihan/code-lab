@@ -17,7 +17,7 @@
     "Explain why a program must work in situations it was not tested on"
   ],
   "curriculum_tags": [
-    "Topics related to Cambridge IGCSE Computer Science (automated and emerging technologies: sensors, microprocessors and actuators), at a basic level"
+    "Topics related to automated systems and sensors in IGCSE Computer Science"
   ],
   "tasks": [
     {
@@ -132,10 +132,6 @@
               "max": 160,
               "init": 0,
               "unit": "%",
-              "safe": [
-                40,
-                160
-              ],
               "label": "light on the plants",
               "ar": "الضوء على النباتات"
             },
@@ -474,10 +470,6 @@
               "max": 160,
               "init": 0,
               "unit": "%",
-              "safe": [
-                40,
-                160
-              ],
               "label": "light on the plants",
               "ar": "الضوء على النباتات"
             },
@@ -798,10 +790,6 @@
               "max": 160,
               "init": 0,
               "unit": "%",
-              "safe": [
-                40,
-                160
-              ],
               "label": "light on the plants",
               "ar": "الضوء على النباتات"
             },

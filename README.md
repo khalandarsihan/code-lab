@@ -44,6 +44,8 @@ students. Teachers can also schedule **timed tests** that are marked on the serv
 
 Two Robotics courses (Robot Grid World, Circuits and Electronics Basics) with block coding, a robot simulator and a circuit simulator are described in [Robotics](#robotics-robot-grid-world-and-circuits-and-electronics-basics), with their own screenshots.
 
+Two more Robotics courses join them: **[Robotics and Society](#robotics-and-society-robotics-society-grades-6-12-theory)** (Grades 6-12, theory: where robots help, safety, jobs, fairness and responsibility, robots for good) and **[Smart Systems and Automation](#smart-systems-and-automation-smart-systems-grades-9-11)** (Grades 9-11, practical: flowcharts, trace tables and control programs for a lamp, a fan, a traffic junction, a greenhouse, a door, an alarm and an irrigation system, built on the [automation engine](#the-automation-engine-checkersauto)). The Robotics category now holds six courses; with the other courses the catalogue has eleven. Screenshots of each new workspace are at the end of the [Smart Systems section](#screenshots-job-6).
+
 The first five screenshots are made with demo data from the mock site: `cd frontend && PW_CHROMIUM_PATH=… npm run screenshots`. The `courses-*.png` ones are written by `frontend/tests/catalogue-layout.spec.js` (`npm run test:app`), which also checks the cards per row at 1440, 1024, 768 and 360 px.
 The test, results, heatmap and Arabic ones (`docs/screenshots/*-en.png` and `*-ar.png`) come from a real Frappe site with the
 marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of that file lists the variables).
@@ -61,7 +63,7 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [Permissions](#permissions)
 * [API reference](#api-reference)
 * [Importing lessons](#importing-lessons)
-* [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (fourteen task types, how they are checked, examples)
+* [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (sixteen task types, how they are checked, examples)
 * [Literacy courses: Computer Basics and Cyber Safety](#literacy-courses-computer-basics-and-cyber-safety) (outlines, teacher guidance, project ideas)
 * [Robotics: Robot Grid World and Circuits and Electronics Basics](#robotics-robot-grid-world-and-circuits-and-electronics-basics) (block coding, the robot program model, the circuit model and its limits, the two task types, how to author them, course outlines, a teacher guide for real kit, deploy steps, licences)
 * [Robot navigation: the continuous engine and the `robot_nav` task](#robot-navigation-the-continuous-engine-and-the-robot_nav-task) (units, sensors, the language, limits, rules, authoring)
@@ -703,6 +705,20 @@ without it a random one is printed).
 | Robot and circuit workspaces in a real browser (drag, keyboard only, terminals, lists, every robotics lesson task by task) | `npm run test:smoke` (`tests/robot.spec.js`, `tests/circuit.spec.js`, `tests/activities.spec.js`) | Chromium |
 | Robot and circuit tasks in a real timed test (written, **not run** without a bench) | `npm run test:e2e:tests` (`tests/tests-e2e-robotics.spec.js`) | a running bench, as above |
 | Robotics on a Frappe site: import, what students are sent, the marker calls, the class leaderboard (written, **not run** without a bench) | `bench --site <site> run-tests --app codelab --module codelab.tests.test_robotics` | a bench |
+
+Added with Job 6 (the automation engine, `automation` and `trace_table`, the two new courses):
+
+| What | Command | Needs |
+| --- | --- | --- |
+| Automation engine: hand-calculated state updates (heating, drift, evaporation, day/night, daylight and clouds, sums, level and choice machines, a pump that needs water), events, seeded arrivals and noise (determinism), sensors and machines, text and blocks give one AST, friendly errors, timers, hysteresis, termination against adversarial programs and random token soup, every goal rule | `npm run test:unit` (`tests/unit/autoEngine.test.mjs`) | Node |
+| The two new task types and flowcharts in the shared fixtures (valid spec, solution passes, hostile answers fail, nothing secret in the public spec), the README examples, the new courses (grade dropdown, Robotics chip, task counts, tags) | `npm run test:unit` (`taskCheckers`, `readmeExamples`, `newCourses`) | Node |
+| The automation, trace-table and flowchart components, the automation blocks in a real Blockly workspace, the teacher's replay | `npm run test:components` (`autoWorkspace.test.jsx`, `autoBlocks.test.jsx`) | Node (jsdom) |
+| Every Smart Systems lesson task by task, one automation task and one trace table by clicking and typing, the greenhouse run end to end, a typo in a machine name | `npm run test:smoke` (`tests/activities.spec.js`, `tests/automation.spec.js`) | Chromium |
+| Frappe mode against the mock site: the demo student opens each new course from the grade dropdown and finishes a task in each; axe checks of the new screens in light, dark and Arabic | `npm run test:app` (`tests/new-courses-e2e.spec.js`, `tests/a11y-job6.spec.js`) | Chromium |
+| The marker marks both new task types in the sandbox: the hidden-scenario rule (nothing hidden, no threshold, no solution in the reply), hostile and endless programs, every reference solution of the new lessons | `cd marker && npm test` (`test/automation.test.mjs`) | Node |
+| Trace table solutions are the computed tables | `npm run trace-solutions -- --check` | Node |
+| The new courses on a Frappe site: import (idempotent, existing progress untouched), what students are sent, the marker calls, timed tests (written, **not run** without a bench) | `bench --site <site> run-tests --app codelab --module codelab.tests.test_smart_systems` | a bench (the last class also needs the marker) |
+| A timed test with an automation task and a trace-table task, end to end (written, **not run** without a bench) | `npm run test:e2e:tests` (`tests/tests-e2e-automation.spec.js`) | a running bench, as above |
 
 Added with tests, marking, the heatmap and Arabic:
 
@@ -2879,6 +2895,22 @@ The simulation hides things real kit does not: wiring, power, noisy and slow sen
 
 **Safety notes.** The simulation's numbers (heating rates, how fast soil dries, how fast cars arrive) are **teaching numbers, not measurements**: real heaters, pumps and sensors differ, so use datasheets for real values. Do not use mains-powered heaters, lamps, pumps or relays with students. Do not use coin (button) cells with young children (a swallowing hazard), lithium or rechargeable packs, or anything that gets hot enough to burn. Water and electricity do not mix: set up any water demonstration so a spill cannot reach a connection. A door model that closes must be small and weak enough that it cannot trap a finger. Tell students that **a real safety stop is designed and tested by professionals with more than one sensor**, and that their simulated door is a lesson in ideas, not a product.
 
+### Screenshots (Job 6)
+
+Taken from the local demo build after the student has loaded the lesson's solution and run it (`cd frontend && PW_CHROMIUM_PATH=… npm run screenshots:automation`; add screen names to take only those).
+
+| Screen | Light | Dark | Arabic (right to left) |
+| --- | --- | --- | --- |
+| Robotics and Society, course page | ![Robotics and Society, course page, light](docs/screenshots/job6-course-robotics-society-light.png) | ![Robotics and Society, course page, dark](docs/screenshots/job6-course-robotics-society-dark.png) | ![Robotics and Society, course page, Arabic](docs/screenshots/job6-course-robotics-society-ar.png) |
+| Smart Systems and Automation, course page | ![Smart Systems and Automation, course page, light](docs/screenshots/job6-course-smart-systems-light.png) | ![Smart Systems and Automation, course page, dark](docs/screenshots/job6-course-smart-systems-dark.png) | ![Smart Systems and Automation, course page, Arabic](docs/screenshots/job6-course-smart-systems-ar.png) |
+| Pretend workshop (hotspot): find the hazards | ![Pretend workshop (hotspot): find the hazards, light](docs/screenshots/job6-workshop-light.png) | ![Pretend workshop (hotspot): find the hazards, dark](docs/screenshots/job6-workshop-dark.png) | ![Pretend workshop (hotspot): find the hazards, Arabic](docs/screenshots/job6-workshop-ar.png) |
+| A flowchart with hidden boxes (fill in) and its text alternative | ![A flowchart with hidden boxes (fill in) and its text alternative, light](docs/screenshots/job6-flowchart-light.png) | ![A flowchart with hidden boxes (fill in) and its text alternative, dark](docs/screenshots/job6-flowchart-dark.png) | ![A flowchart with hidden boxes (fill in) and its text alternative, Arabic](docs/screenshots/job6-flowchart-ar.png) |
+| A trace table with per-cell marks | ![A trace table with per-cell marks, light](docs/screenshots/job6-trace-light.png) | ![A trace table with per-cell marks, dark](docs/screenshots/job6-trace-dark.png) | ![A trace table with per-cell marks, Arabic](docs/screenshots/job6-trace-ar.png) |
+| Smart greenhouse (automation): machine, gauges, clock, goals | ![Smart greenhouse (automation): machine, gauges, clock, goals, light](docs/screenshots/job6-greenhouse-light.png) | ![Smart greenhouse (automation): machine, gauges, clock, goals, dark](docs/screenshots/job6-greenhouse-dark.png) | ![Smart greenhouse (automation): machine, gauges, clock, goals, Arabic](docs/screenshots/job6-greenhouse-ar.png) |
+| Traffic junction | ![Traffic junction, light](docs/screenshots/job6-junction-light.png) | ![Traffic junction, dark](docs/screenshots/job6-junction-dark.png) | ![Traffic junction, Arabic](docs/screenshots/job6-junction-ar.png) |
+| Automatic door with a safety stop | ![Automatic door with a safety stop, light](docs/screenshots/job6-door-light.png) | ![Automatic door with a safety stop, dark](docs/screenshots/job6-door-dark.png) | ![Automatic door with a safety stop, Arabic](docs/screenshots/job6-door-ar.png) |
+| Burglar alarm | ![Burglar alarm, light](docs/screenshots/job6-alarm-light.png) | ![Burglar alarm, dark](docs/screenshots/job6-alarm-dark.png) | ![Burglar alarm, Arabic](docs/screenshots/job6-alarm-ar.png) |
+
 ### Deploying the new courses and task types
 
 1. **Pull the new code**, then `bench --site <site> migrate`: the two new task types are new choices on *Lab Task*.
@@ -3061,6 +3093,21 @@ the last four do nothing useful (`revealSolution` returns the solution from the 
 * **Some text stays in English** in an Arabic page: the checker's wording of what a circuit situation expected, the rarer robot parse messages, and Blockly's own interface text if the package has no translation for it.
 * **The leaderboard needs three results** in the class before it shows anything. It compares a student's best with the current members of their class(es); it is not a ranking of students and never shows a name.
 * **Curriculum tags and the teacher guide for real kit are drafts** for a teacher to review.
+
+### Automation, trace tables, flowcharts and the two Job 6 courses: known limits and trade-offs
+
+* **A toy, not engineering.** Heating, cooling, evaporation, daylight, traffic and the pump are straight-line, fixed-share or half-sine models with numbers chosen to make an idea visible. **The realism of the simulated physics was not checked** against real equipment, and a teacher should treat every number in the lessons (28 degrees, 220 litres, 0.5 cars a second) as invented. Only the arithmetic was checked, by hand-calculated tests (a heater adding `0.02 x 30 = 0.6` degrees a tick, a cooling gap closing 1% a tick, a half sine at 09:00).
+* **Explicit Euler with a fixed tick.** A coarse `dt` (30 s for a greenhouse day) hides what happens inside a tick, and a controller reads the state at the start of a tick. The engine is deterministic, but a program that is fine at one `dt` may behave differently at another; authors choose `dt` to suit the lesson.
+* **"Hidden situations" test generality, not correctness.** They are other weather, seeds and timings an author chose; they do not prove that a program is right for every situation. Thresholds the visible task shows are the visible scenario's; a hidden scenario can change a goal's threshold through its `id`, and that stays on the server. In the local demo the lesson files are in the browser, so a student who reads the page source can find them (the Frappe build contains none; `npm run check-no-solutions` checks).
+* **Practice runs in the browser and are trusted; marks are not.** The page runs the same engine for practice, but Check and every timed test re-run the answer on the marker with all hidden scenarios. A run costs about 0.1 to 0.2 s on a laptop for the greenhouse task (4 scenarios of 2,880 ticks). Without the marker, Frappe mode cannot check these tasks.
+* **Limits of the language.** Numbers and yes/no values only (no text values, lists or user-defined parameters), names of sensors and machines in quotes, at most 4,000 operations a tick and 20,000 ticks a run. `%` and `//` round down like Python. Division by zero gives 0 with a note in a control program, but is an authoring error in a trace table.
+* **Trace tables** cover only assignments, `if`, `for ... in range(...)` and `while`, at most 30 steps and 6 columns. A step is one assignment; this is one reasonable convention, and a textbook may count steps differently.
+* **Flowcharts** are laid out automatically for charts of up to 14 boxes; the layout is simple (a main line, a branch to the right, loops round the right-hand side) and will not suit every chart. The text alternative is a numbered list in reading order.
+* **The pictures** are original SVG drawings that follow a naming convention (`heater`, `fan`, `pump`, `lamp`, `ns_light`, `door_motor`, `siren` ...); an environment that uses other names still runs and still shows its gauges and graph, but the scene leaves those parts out.
+* **Accessibility.** Every control is a button or has a keyboard shortcut, every machine is named in words, key events are announced in an `aria-live` region, and motion stops with `prefers-reduced-motion`. **Not verified:** screen readers (NVDA, JAWS, VoiceOver, TalkBack), touch screens, Firefox and Safari. The graph has a text summary but no data table.
+* **Arabic.** Titles, stories, the names of the machines in the environments and the interface are a developer's draft (`docs/translation-review.md`). Every task of the two new courses has an Arabic instruction, but **the contents of the activities (options, items, passages, flowchart boxes) and the hints of many tasks stay in English**, as in the other activity courses. Common error messages are translated; the rest name the line in English.
+* **Not run here:** the Python tests that need a Frappe site (`codelab/tests/test_smart_systems.py`), the migration of the two new task type choices, and the Playwright test that puts the two new task types into a **timed test** against a real site and marker (`tests/tests-e2e-automation.spec.js`). Run them on a bench before relying on timed tests with these types. The CI changes have not been seen running on GitHub.
+* **A pre-existing failing test.** `tests/activities.spec.js` ("the courses page lists the new course and it opens") still looks for a "Grades 4-6" band heading that the course catalogue no longer has (it was left behind when the catalogue became one grid with a grade dropdown). It fails with or without the Job 6 work and was not changed.
 
 ## Appendix: teacher project ideas
 

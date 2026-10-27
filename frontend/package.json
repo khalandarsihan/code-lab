@@ -30,6 +30,7 @@
     "test:e2e:tests": "playwright test -c playwright.tests.config.js",
     "screenshots:tasks": "node scripts/screenshots-tasks.mjs",
     "screenshots:robotics": "node scripts/screenshots-robotics.mjs",
+    "screenshots:automation": "node scripts/screenshots-automation.mjs",
     "screenshots:polish": "node scripts/screenshots-polish.mjs"
   },
   "dependencies": {
