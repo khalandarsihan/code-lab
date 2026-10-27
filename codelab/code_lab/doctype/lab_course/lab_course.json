@@ -19,7 +19,11 @@
   "description",
   "curriculum_tags",
   "learning_objectives",
-  "translations"
+  "translations",
+  "section_certificate",
+  "certificate_enabled",
+  "final_test",
+  "certificate_pass_percentage"
  ],
  "fields": [
   {
@@ -128,11 +132,38 @@
    "fieldtype": "Code",
    "label": "Translations",
    "options": "JSON"
+  },
+  {
+   "fieldname": "section_certificate",
+   "fieldtype": "Section Break",
+   "label": "Certificate"
+  },
+  {
+   "default": "0",
+   "description": "Students who pass every task and the final test get a Draft certificate for an administrator to approve.",
+   "fieldname": "certificate_enabled",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Issue Certificates"
+  },
+  {
+   "description": "The test whose marked score decides the certificate. Must be a test of this course.",
+   "fieldname": "final_test",
+   "fieldtype": "Link",
+   "label": "Final Test",
+   "options": "Lab Test"
+  },
+  {
+   "default": "50",
+   "description": "The final test must reach at least this percentage.",
+   "fieldname": "certificate_pass_percentage",
+   "fieldtype": "Percent",
+   "label": "Certificate Pass Percentage"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-10-25 12:00:00.000000",
+ "modified": "2026-10-27 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Code Lab",
  "name": "Lab Course",

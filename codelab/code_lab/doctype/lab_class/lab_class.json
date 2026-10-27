@@ -9,6 +9,7 @@
   "grade",
   "academic_year",
   "teacher",
+  "issuing_organisation",
   "section_options",
   "rewards_enabled",
   "sound_allowed",
@@ -48,6 +49,14 @@
    "reqd": 1
   },
   {
+   "description": "Who issues this class's certificates (its logo, signatory and colours). Needed before a Draft certificate can be made.",
+   "fieldname": "issuing_organisation",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Issuing Organisation",
+   "options": "Lab Organisation"
+  },
+  {
    "fieldname": "section_options",
    "fieldtype": "Section Break",
    "label": "Rewards and sound"
@@ -80,7 +89,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-10-24 12:00:00.000000",
+ "modified": "2026-10-27 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Code Lab",
  "name": "Lab Class",

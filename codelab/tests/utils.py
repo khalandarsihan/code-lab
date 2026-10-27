@@ -285,3 +285,78 @@ def item_names(test):
 def reset_save_rate_limit():
 	"""The autosave limiter counts per user in a 10 second window; tests that save a lot start from zero."""
 	frappe.cache().delete_keys("codelab:answer-save")
+
+
+# ---------------------------------------------------------------------------
+# certificates
+# ---------------------------------------------------------------------------
+TEST_SIGNING_KEY = "unit-test-signing-key-" + "k" * 16
+
+
+def set_signing_key(key=TEST_SIGNING_KEY):
+	"""Give the site a certificate signing key for the rest of the test (frappe.conf is reset between requests)."""
+	frappe.conf.codelab_certificate_key = key
+
+
+def make_organisation(title="Test Academy", **extra):
+	"""A plain organisation (no logo: the renderer then prints the title) that tests can issue certificates from."""
+	if frappe.db.exists("Lab Organisation", {"title": title}):
+		return frappe.db.get_value("Lab Organisation", {"title": title}, "name")
+	values = {
+		"doctype": "Lab Organisation",
+		"title": title,
+		"short_name": title,
+		"accent_primary": "#7B27C4",
+		"accent_secondary": "#20293A",
+		"signatory_name": "Test Signatory",
+		"signatory_title": "Lead Instructor",
+		"footer_text": "Learning platform by Hira Computing Systems",
+		"tagline_line_2": "A unit of Mahad Al-Ithqaan Educational Trust",
+	}
+	values.update(extra)
+	return frappe.get_doc(values).insert(ignore_permissions=True).name
+
+
+def complete_course(student, lesson_ids, status="Completed"):
+	"""Progress rows marking every task of the lessons as passed by the student."""
+	for lesson in lesson_ids:
+		for task_id in frappe.get_all("Lab Task", filters={"parent": lesson, "parenttype": "Lab Lesson"}, pluck="task_id"):
+			frappe.get_doc(
+				{
+					"doctype": "Lab Task Progress",
+					"student": student,
+					"lesson": lesson,
+					"task_id": task_id,
+					"status": status,
+					"attempts": 1,
+					"first_passed_on": frappe.utils.now_datetime() if status == "Completed" else None,
+				}
+			).insert(ignore_permissions=True)
+
+
+def final_test_items(marks_total=20):
+	"""A test of `marks_total` one-mark multiple-choice questions (answer 1 is right): marked on submit, no marker needed."""
+	return [
+		{
+			"item_type": "Multiple choice",
+			"marks": 1,
+			"question": f"Question {i}?",
+			"options": json.dumps(["No", "Yes", "Maybe"]),
+			"correct_option": 1,
+			"explanation": "",
+		}
+		for i in range(1, marks_total + 1)
+	]
+
+
+def take_final_test(student, test, correct):
+	"""The student answers the first `correct` questions right and the rest wrong, then submits. Returns the attempt name."""
+	from codelab import api
+
+	ids = item_names(test)
+	with as_user(student):
+		attempt = api.start_test(test.name)["attempt"]
+		for sequence, item in ids.items():
+			api.save_answer(attempt, item, "1" if sequence <= correct else "0")
+		api.submit_test(attempt)
+	return attempt

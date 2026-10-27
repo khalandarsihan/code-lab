@@ -72,6 +72,7 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [The automation engine](#the-automation-engine-checkersauto) (environments, the tick, the program language, guarantees, goal rules), [the `automation` task type](#the-automation-task-type) and [`trace_table` and flowcharts](#the-trace_table-task-type-and-flowcharts)
 * [Smart Systems and Automation](#smart-systems-and-automation-smart-systems-grades-9-11) (the course outline, a teacher guide for real kit, deploy steps)
 * [Themes, motion, sound, Bit and rewards](#themes-motion-sound-bit-and-rewards) (dark mode, reduced motion, sound, stars / badges / levels, bundle sizes)
+* [Certificates of completion](#certificates-of-completion) (the model, eligibility, IDs and the signing key)
 * [Demo data](#demo-data)
 * [Developing](#developing)
 * [Tests and CI](#tests-and-ci)
@@ -656,6 +657,54 @@ bench --site <site> codelab-import-lessons --path /some/folder/of/lesson/json
   which `npm run build:frappe` (or `npm run copy-lessons`) fills from the same files. It is deliberately not under
   `public/`, because lessons contain the solutions.
 * After changing a lesson JSON: `npm run verify-lessons`, then redeploy and run the import again.
+
+## Certificates of completion
+
+A student who finishes a course and passes its **final test** gets a **Draft** certificate; an administrator approves it, and the
+student can then download it as a PDF or PNG. Anyone can check a certificate's ID on a public verification page.
+
+### The model
+
+| DocType | What it is |
+| --- | --- |
+| **Lab Organisation** | Who issues certificates: title, logo, two tagline lines, two accent colours, signatory (name, title, signature image), footer text, optional ID prefix. Two are created for you (see below). |
+| **Lab Certificate Settings** (single) | `verify_base_url`, the Distinction and Merit percentages (default 85 and 70), the ID prefix (default `CL`) and the email subject and body. |
+| **Lab Certificate** | One per student and course (the database enforces it). Copies the student's full name, the class, the grade ("Grade 6"), the organisation and the result **at the time of issue**. Has a status (Draft, Approved, Revoked), a revision, the files, and Frappe's version history as the audit trail. |
+
+* **Lab Class** has *Issuing Organisation*. **Lab Course** has *Issue Certificates*, *Final Test* (a Lab Test of that course) and *Certificate Pass Percentage* (default 50).
+  Existing classes and courses are not changed: nothing is issued until an admin sets these.
+* **Seeded organisations.** `bench migrate` (the `seed_certificate_organisations` patch) and a fresh install create *TechEthica Islamic Tech Academy* and
+  *Afwan English Medium School* from the files in `codelab/public/certificates/brand/` (logos, and the signature of Khalandar Sihan as a transparent PNG), with
+  File records. An organisation that already exists is never touched, so edits in the desk stay.
+* **Roles.** `Code Lab Certificate Manager` (created like the other roles, no desk access) and System Manager may approve, revoke, reissue and download in bulk.
+  A teacher can read, never change, the certificates of their own classes, Drafts included. A student sees only their own *Approved* certificates.
+
+### Eligibility (always worked out on the server)
+
+A student is eligible for a course when **all** of these hold:
+
+1. the course has *Issue Certificates* on and a *Final Test*;
+2. every task of the course's published lessons is passed;
+3. the student has an attempt at the final test that is **Marked**, scored by its final score (a teacher's override counts);
+4. that percentage is at least the course's *Certificate Pass Percentage* (inclusive; marks are compared as exact fractions, never as floats);
+5. the student is in a class that has an *Issuing Organisation*.
+
+The **band** is *Distinction* from the Distinction percentage, *Merit* from the Merit percentage, otherwise *Pass* (both thresholds are inclusive).
+A Draft is created automatically when a marked attempt is saved or a teacher overrides a score, and again by an **hourly catch-up job**
+(`codelab.certificates.service.catch_up`, needs the scheduler) for everything else: a task finished after the test, a missing key, a restore. It is never
+duplicated. While a certificate is a Draft its result follows the attempt; once it is **Approved or Revoked** its marks cannot change except through
+*reissue*. If the class has no organisation, or the signing key is missing, no Draft is made and the eligibility report says why.
+
+### Certificate IDs and the signing key
+
+IDs look like `CL-2026-000123-K7QM`: prefix, year, a 6-digit sequence (restarting each year) and **4 check characters from an HMAC** of the first three parts. Forged or mistyped IDs are
+rejected before the database is touched. The key is a secret that is **not in the repository**; put it in `sites/common_site_config.json` or the site's `site_config.json`:
+
+```bash
+bench --site <site> set-config codelab_certificate_key "$(openssl rand -base64 36)"   # at least 16 characters; keep a copy with your backups
+```
+
+Without a key no certificate can be issued (admin page and eligibility report show a warning). **Never change the key afterwards**: every ID already issued would stop verifying. Back it up with the site.
 
 ## Demo data
 

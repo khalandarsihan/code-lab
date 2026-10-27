@@ -2,7 +2,7 @@
 
 import frappe
 
-from codelab.install import STUDENT_ROLE, TEACHER_ROLE
+from codelab.install import CERTIFICATE_MANAGER_ROLE, STUDENT_ROLE, TEACHER_ROLE
 
 ADMIN_ROLE = "System Manager"
 
@@ -24,13 +24,19 @@ def is_student(user=None):
 	return STUDENT_ROLE in frappe.get_roles(_user(user))
 
 
+def is_certificate_manager(user=None):
+	"""May approve, revoke and reissue certificates: a Certificate Manager, or an admin (System Manager)."""
+	user = _user(user)
+	return is_admin(user) or CERTIFICATE_MANAGER_ROLE in frappe.get_roles(user)
+
+
 def has_codelab_access(user=None):
-	"""True for admins, teachers and students. Anyone else (and Guest) may not use Code Lab."""
+	"""True for admins, teachers, students and certificate managers. Anyone else (and Guest) may not use Code Lab."""
 	user = _user(user)
 	if user == "Guest":
 		return False
 	roles = set(frappe.get_roles(user))
-	return bool(roles & {ADMIN_ROLE, TEACHER_ROLE, STUDENT_ROLE}) or user == "Administrator"
+	return bool(roles & {ADMIN_ROLE, TEACHER_ROLE, STUDENT_ROLE, CERTIFICATE_MANAGER_ROLE}) or user == "Administrator"
 
 
 # ---------------------------------------------------------------------------
@@ -153,6 +159,37 @@ def has_test_attempt_permission(doc, ptype=None, user=None, debug=False):
 		is_teacher(user)
 		and ptype in (None, "read", "select", "report", "export", "print")
 		and frappe.db.get_value("Lab Test", doc.get("test"), "teacher") == user
+	):
+		return None
+	return False
+
+
+# ---------------------------------------------------------------------------
+# Certificates: managers and admins reach all of them; a teacher reads (never edits) the certificates of their own
+# classes, Drafts included; a student has no access through the DocType layer (the API hands them their own
+# Approved certificates only).
+# ---------------------------------------------------------------------------
+def certificate_query_conditions(user=None):
+	user = _user(user)
+	if is_certificate_manager(user):
+		return ""
+	if is_teacher(user):
+		return (
+			"`tabLab Certificate`.lab_class in "
+			f"(select c.name from `tabLab Class` c where c.teacher = {frappe.db.escape(user)})"
+		)
+	return "1=0"
+
+
+def has_certificate_permission(doc, ptype=None, user=None, debug=False):
+	user = _user(user)
+	if is_certificate_manager(user):
+		return None
+	if (
+		is_teacher(user)
+		and ptype in (None, "read", "select", "report", "export", "print")
+		and doc.get("lab_class")
+		and frappe.db.get_value("Lab Class", doc.get("lab_class"), "teacher") == user
 	):
 		return None
 	return False

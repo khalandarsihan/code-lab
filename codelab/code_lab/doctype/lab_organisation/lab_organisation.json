@@ -1,0 +1,167 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-10-27 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "short_name",
+  "id_prefix",
+  "section_look",
+  "logo",
+  "tagline_line_1",
+  "tagline_line_2",
+  "column_colours",
+  "accent_primary",
+  "accent_secondary",
+  "footer_text",
+  "section_signatory",
+  "signatory_name",
+  "signatory_title",
+  "signature_image"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "short_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Short Name",
+   "description": "Printed under the signature, for example the school's name."
+  },
+  {
+   "fieldname": "id_prefix",
+   "fieldtype": "Data",
+   "label": "Certificate ID Prefix",
+   "description": "2 to 4 capital letters. Empty = the prefix in Lab Certificate Settings."
+  },
+  {
+   "fieldname": "section_look",
+   "fieldtype": "Section Break",
+   "label": "Look of the certificate"
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo",
+   "description": "A PNG with a transparent background."
+  },
+  {
+   "fieldname": "tagline_line_1",
+   "fieldtype": "Data",
+   "label": "Tagline Line 1",
+   "description": "Under the logo, in the primary colour. Leave empty when the logo already carries the name."
+  },
+  {
+   "fieldname": "tagline_line_2",
+   "fieldtype": "Data",
+   "label": "Tagline Line 2"
+  },
+  {
+   "fieldname": "column_colours",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "accent_primary",
+   "fieldtype": "Data",
+   "label": "Primary Colour",
+   "default": "#7B27C4",
+   "reqd": 1,
+   "description": "Hex, for example #7B27C4."
+  },
+  {
+   "fieldname": "accent_secondary",
+   "fieldtype": "Data",
+   "label": "Secondary Colour",
+   "default": "#20293A",
+   "reqd": 1,
+   "description": "Hex, for example #20293A."
+  },
+  {
+   "fieldname": "footer_text",
+   "fieldtype": "Data",
+   "label": "Footer Text"
+  },
+  {
+   "fieldname": "section_signatory",
+   "fieldtype": "Section Break",
+   "label": "Signatory"
+  },
+  {
+   "fieldname": "signatory_name",
+   "fieldtype": "Data",
+   "label": "Signatory Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "signatory_title",
+   "fieldtype": "Data",
+   "label": "Signatory Title"
+  },
+  {
+   "fieldname": "signature_image",
+   "fieldtype": "Attach Image",
+   "label": "Signature",
+   "description": "A PNG with a transparent background."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-27 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Code Lab",
+ "name": "Lab Organisation",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 0,
+   "export": 1,
+   "print": 0,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 1,
+   "role": "Code Lab Certificate Manager",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "Code Lab Teacher",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title"
+}

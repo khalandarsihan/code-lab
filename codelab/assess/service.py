@@ -422,6 +422,10 @@ def recompute_totals(attempt_name: str) -> frappe._dict:
 		elif attempt.status == rules.MARKED:
 			values["status"] = rules.MARKING  # an answer lost its score (re-marking)
 	frappe.db.set_value("Lab Test Attempt", attempt_name, values, update_modified=False)
+	if values.get("status") == rules.MARKED or attempt.status == rules.MARKED:
+		from codelab.certificates.service import after_attempt_scored
+
+		after_attempt_scored(attempt_name)  # a Draft certificate for a course whose final test this is (never breaks marking)
 	return attempt_row(attempt_name)
 
 

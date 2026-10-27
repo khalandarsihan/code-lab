@@ -31,6 +31,7 @@ permission_query_conditions = {
 	"Lab Class": "codelab.permissions.class_query_conditions",
 	"Lab Test": "codelab.permissions.test_query_conditions",
 	"Lab Test Attempt": "codelab.permissions.test_attempt_query_conditions",
+	"Lab Certificate": "codelab.permissions.certificate_query_conditions",
 }
 
 has_permission = {
@@ -40,6 +41,7 @@ has_permission = {
 	"Lab Class": "codelab.permissions.has_class_permission",
 	"Lab Test": "codelab.permissions.has_test_permission",
 	"Lab Test Attempt": "codelab.permissions.has_test_attempt_permission",
+	"Lab Certificate": "codelab.permissions.has_certificate_permission",
 }
 
 # Once a minute: close attempts whose deadline passed, refresh test statuses, release due results,
@@ -48,4 +50,7 @@ scheduler_events = {
 	"cron": {
 		"* * * * *": ["codelab.assess.scheduler.tick"],
 	},
+	# Draft certificates for students who became eligible while no hook ran (a missing signing key, a task finished after
+	# the final test, a restore from backup). Never duplicates; never touches an Approved certificate.
+	"hourly": ["codelab.certificates.service.catch_up"],
 }
