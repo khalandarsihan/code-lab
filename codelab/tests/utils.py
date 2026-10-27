@@ -360,3 +360,25 @@ def take_final_test(student, test, correct):
 			api.save_answer(attempt, item, "1" if sequence <= correct else "0")
 		api.submit_test(attempt)
 	return attempt
+
+
+_renderer_state = {}
+
+
+def renderer_or_skip(test):
+	"""Skip a test that draws a certificate when Chromium is not installed. CI sets CODELAB_REQUIRE_RENDERER=1, which makes it a failure."""
+	import os
+
+	if "error" not in _renderer_state:
+		try:
+			from codelab.certificates import render
+
+			with render.Renderer():
+				pass
+			_renderer_state["error"] = None
+		except Exception as e:  # noqa: BLE001
+			_renderer_state["error"] = str(e)
+	if _renderer_state["error"]:
+		if os.environ.get("CODELAB_REQUIRE_RENDERER"):
+			test.fail(f"Chromium is required for the render tests: {_renderer_state['error']}")
+		test.skipTest(f"Chromium is not available: {_renderer_state['error'][:100]}")

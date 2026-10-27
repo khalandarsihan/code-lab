@@ -7,7 +7,6 @@ from codelab.certificates import rules
 # What an Approved or Revoked certificate keeps for good. Only `reissue` (which sets the flag below) may change them.
 FROZEN = ("student", "full_name", "course", "lab_class", "grade_label", "organisation", "final_test_attempt", "completion_date",
 	"marks_obtained", "marks_total", "percentage", "band", "certificate_id")  # fmt: skip
-REISSUE_FLAG = "codelab_certificate_reissue"
 
 
 class LabCertificate(Document):
@@ -17,7 +16,7 @@ class LabCertificate(Document):
 		if self.band and self.band not in rules.BANDS:
 			frappe.throw(_("Unknown result band."))
 		before = self.get_doc_before_save()
-		if before and before.status in (rules.APPROVED, rules.REVOKED) and not frappe.flags.get(REISSUE_FLAG):
+		if before and before.status in (rules.APPROVED, rules.REVOKED) and not frappe.flags.get(rules.REISSUE_FLAG):
 			for field in FROZEN:
 				if self.get(field) != before.get(field):
 					frappe.throw(

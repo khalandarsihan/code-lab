@@ -156,6 +156,10 @@ jobs:
           bench --site "$SITE" install-app codelab
           bench --site "$SITE" set-config allow_tests true
 
+      - name: Install Chromium for the certificate renderer (the render tests need it and fail without it)
+        working-directory: /home/runner/frappe-bench
+        run: ./env/bin/playwright install --with-deps chromium
+
       - name: Pure-Python unit tests (progress arithmetic, student CSV reader, public task specs agree with the JavaScript ones)
         run: |
           cd codelab-src
@@ -172,6 +176,7 @@ jobs:
         env:
           CODELAB_TEST_MARKER_URL: http://127.0.0.1:8710
           CODELAB_TEST_MARKER_SECRET: ci-integration-secret-0123456789
+          CODELAB_REQUIRE_RENDERER: "1"
         run: bench --site "$SITE" run-tests --app codelab
 
       - name: The migration patches can be run again on a finished site (they change nothing)

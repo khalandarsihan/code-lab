@@ -1,0 +1,10 @@
+[
+  { "name": "playwright", "version": "1.64.1", "license": "Apache-2.0", "usedBy": "certificates (renderer)", "kind": "Python package", "note": "Drives headless Chromium to turn the certificate page into a PDF and a PNG." },
+  { "name": "pyee", "version": "13.0.1", "license": "MIT", "usedBy": "certificates (renderer)", "kind": "Python package", "note": "Required by playwright." },
+  { "name": "greenlet", "version": "3.5.6", "license": "MIT AND PSF-2.0", "usedBy": "certificates (renderer)", "kind": "Python package", "note": "Required by playwright." },
+  { "name": "segno", "version": "1.6.6", "license": "BSD-3-Clause", "usedBy": "certificates (QR code)", "kind": "Python package", "note": "Makes the QR code as SVG." },
+  { "name": "pypdf", "version": "6.19.0", "license": "BSD-3-Clause", "usedBy": "tests only", "kind": "Python package", "note": "Already a Frappe dependency; the render tests read the PDF text with it." },
+  { "name": "@fontsource/cormorant-garamond", "version": "5.3.0", "license": "OFL-1.1", "usedBy": "certificates (fonts)", "kind": "Font files", "note": "Latin and Latin-extended, bold and semi-bold italic, copied into codelab/certificates/fonts/. Shipped locally; nothing is requested from a CDN." },
+  { "name": "@fontsource/inter", "version": "5.3.0", "license": "OFL-1.1", "usedBy": "certificates (fonts)", "kind": "Font files", "note": "Latin and Latin-extended, regular and semi-bold, copied into codelab/certificates/fonts/." },
+  { "name": "@fontsource/ibm-plex-sans-arabic", "version": "5.3.0", "license": "OFL-1.1", "usedBy": "certificates (fonts)", "kind": "Font files", "note": "Arabic script, regular and bold: the fallback that draws a student name written in Arabic. The same package is already used by the app." }
+]

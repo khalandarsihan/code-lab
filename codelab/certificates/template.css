@@ -1,0 +1,75 @@
+/* The certificate. One page, 1123 x 794 CSS px at 96 dpi (A4 landscape, 297 x 210 mm). Colours come from --primary / --secondary.
+   The same stylesheet draws the PDF (print media, sized in mm) and the PNG (screen media, sized in px). */
+:root {
+	--cream: #FBF8F1;
+	--text: #1F2A27;
+	--muted: #55584F;
+	--rule: #D9D2BF;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+@page { size: 297mm 210mm; margin: 0; }
+html, body { background: var(--cream); width: 100%; height: 100%; overflow: hidden; }
+body {
+	font-family: "CL Inter", "CL Arabic", sans-serif;
+	color: var(--text);
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
+	text-rendering: geometricPrecision;
+}
+.page { position: relative; background: var(--cream); overflow: hidden; page-break-after: avoid; page-break-inside: avoid; }
+@media screen { .page { width: 1123px; height: 794px; } html, body { width: 1123px; height: 794px; } }
+@media print { .page { width: 297mm; height: 210mm; } html, body { width: 297mm; height: 210mm; } }
+
+.border-outer { position: absolute; inset: 26px; border: 3px solid var(--primary); }
+.border-inner { position: absolute; inset: 38px; border: 1px solid var(--secondary); }
+.corner { position: absolute; width: 56px; height: 56px; }
+.corner.tl { top: 46px; left: 46px; }
+.corner.tr { top: 46px; right: 46px; }
+.corner.bl { bottom: 46px; left: 46px; }
+.corner.br { bottom: 46px; right: 46px; }
+
+.content {
+	position: absolute; inset: 58px 80px;
+	display: flex; flex-direction: column; align-items: center; gap: 8px;
+	text-align: center;
+}
+.logo { display: block; width: auto; object-fit: contain; }
+.org-line1 { margin-top: 0; font-size: 14px; font-weight: 600; letter-spacing: 3px; color: var(--primary); line-height: 1.2; }
+.org-line2 { margin-top: 2px; font-size: 12px; letter-spacing: 1px; color: var(--muted); line-height: 1.2; }
+.title { font-family: "CL Cormorant", "CL Arabic", serif; font-weight: 700; font-size: 54px; line-height: 1.05; color: var(--primary); }
+.divider { display: flex; align-items: center; gap: 12px; height: 18px; }
+.divider .line { width: 90px; height: 1px; background: var(--secondary); }
+.divider svg { width: 18px; height: 18px; display: block; }
+.caps { font-size: 14px; letter-spacing: 2px; color: var(--muted); line-height: 1.2; text-transform: none; }
+.name-wrap { width: 100%; display: flex; justify-content: center; }
+.name {
+	display: inline-block; white-space: nowrap; max-width: 100%;
+	font-family: "CL Cormorant", "CL Arabic", serif; font-style: italic; font-weight: 600; font-size: 62px; line-height: 1.1;
+	padding: 0 24px; border-bottom: 1px solid var(--secondary);
+}
+.course { display: inline-block; white-space: nowrap; max-width: 100%; font-family: "CL Cormorant", "CL Arabic", serif; font-weight: 700; font-size: 38px; line-height: 1.1; color: var(--primary); }
+.course-sub { font-size: 13px; color: var(--muted); line-height: 1.2; }
+
+.info { display: flex; justify-content: center; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-top: 4px; }
+.info .cell { padding: 9px 0; display: flex; flex-direction: column; align-items: center; gap: 3px; border-left: 1px solid var(--rule); }
+.info .cell:first-child { border-left: 0; }
+.info .w1 { width: 190px; } .info .w2 { width: 220px; }
+.label { font-size: 11px; letter-spacing: 2px; color: var(--muted); line-height: 1.2; }
+.value { font-size: 20px; font-weight: 600; line-height: 1.2; }
+.value.result { color: var(--primary); }
+
+.bottom { margin-top: auto; margin-bottom: 26px; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; }
+.sign { width: 300px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.sign img { display: block; height: 62px; width: auto; margin-bottom: -10px; position: relative; }
+.sign .rule { width: 220px; height: 1px; background: var(--text); margin-bottom: 5px; }
+.sign .name-line { font-size: 13px; font-weight: 600; line-height: 1.25; }
+.sign .small { font-size: 12px; line-height: 1.25; }
+.sign .org { font-size: 12px; line-height: 1.25; color: var(--muted); }
+.seal { width: 104px; height: 104px; display: block; }
+.verify { width: 300px; display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 3px; }
+.verify .id { font-size: 14px; font-weight: 600; letter-spacing: 1px; line-height: 1.2; }
+.verify .scan { font-size: 11px; color: var(--muted); line-height: 1.2; }
+.verify .qr { width: 78px; height: 78px; display: block; margin-top: 2px; }
+.verify .qr svg { width: 78px; height: 78px; display: block; shape-rendering: crispEdges; }
+.footer { font-size: 12px; color: var(--muted); line-height: 1.2; margin-top: 2px; }
+.specimen { position: absolute; left: 108px; bottom: 42px; font-size: 10px; color: var(--muted); letter-spacing: 0.5px; z-index: 5; }

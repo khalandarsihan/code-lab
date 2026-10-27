@@ -17,7 +17,8 @@ const EXCEPTIONS = {
   'MIT-0': 'MIT with the attribution requirement removed: strictly more permissive than MIT (two small build-time CSS helpers that jsdom needs in the marker).',
   'BlueOak-1.0.0': 'A permissive, OSI-approved licence in the same family as MIT/ISC (lru-cache, used by jsdom in the marker).',
   'CC0-1.0': 'A public-domain dedication for DATA (mdn-data, used by jsdom in the marker). No obligations.',
-  'OFL-1.1': 'SIL Open Font License: lets the fonts be bundled and redistributed; its restrictions (no selling the font on its own, rename modified versions) do not touch an app that only uses them. Used for the Inter and IBM Plex Sans Arabic fonts that were already in the app.',
+  'OFL-1.1': 'SIL Open Font License: lets the fonts be bundled and redistributed; its restrictions (no selling the font on its own, rename modified versions) do not touch an app that only uses them. Used for the Inter and IBM Plex Sans Arabic fonts that were already in the app, and for Cormorant Garamond, Inter and IBM Plex Sans Arabic in the certificate renderer.',
+  'PSF-2.0': 'The Python Software Foundation licence: a permissive licence in the same family as BSD (greenlet, which Playwright for Python requires; greenlet is MIT AND PSF-2.0).',
 }
 
 const SOURCES = [
@@ -83,6 +84,14 @@ for (const row of list) {
   if (!verdict.ok) bad.push(row)
 }
 
+// The server side: Python packages and font files, listed in docs/python-dependencies.json (there is no lock file to read them from).
+const serverRows = JSON.parse(readFileSync(join(root, 'docs', 'python-dependencies.json'), 'utf8'))
+for (const row of serverRows) {
+  const verdict = judge(row.license, true)
+  row.how = verdict.how
+  if (!verdict.ok) bad.push(row)
+}
+
 const lines = [
   '# Third-party licences',
   '',
@@ -99,6 +108,18 @@ const lines = [
   '| --- | --- | --- | --- | --- |',
   ...list.map((r) => `| ${r.name} | ${r.version} | ${r.license || '(none)'} | ${[...r.used].join(', ')} | ${r.how === 'exception' ? 'reviewed exception (see below)' : ''} |`),
   '',
+  '## Server side: certificates (Python packages and fonts)',
+  '',
+  'The certificate renderer runs on the Frappe server. These are listed by hand in `docs/python-dependencies.json` (checked against the same allowed list by `npm run licences`).',
+  '',
+  '| Package | Version | Licence | Kind | Used by | Note |',
+  '| --- | --- | --- | --- | --- | --- |',
+  ...serverRows.map((r) => `| ${r.name} | ${r.version} | ${r.license} | ${r.kind} | ${r.usedBy} | ${r.note}${r.how === 'exception' ? ' (reviewed exception, see below)' : ''} |`),
+  '',
+  '**Chromium** is also needed on the server (`playwright install --with-deps chromium`). It is a separate browser program that the renderer starts for each batch of certificates; it is not a Python package and is not linked into the app. It is made of many components under various open-source licences (Chromium itself is BSD-3-Clause), so it is not in the table; install it only from Playwright\'s own download or your operating system\'s package.',
+  '',
+  '**Why not WeasyPrint?** WeasyPrint (BSD-3-Clause) would have been the first choice, but it depends on `Pyphen`, which is licensed GPL 2+ / LGPL 2.1+ / MPL 1.1 (and its dictionaries GPL / LGPL / MPL). None of those is on the allowed list, so Playwright (Apache-2.0) is used instead.',
+  '',
   '## Reviewed exceptions',
   '',
   'These licences are not on the allowed list. They were read and accepted for the reason given; **a person responsible for the project should confirm each one**.',
@@ -109,7 +130,7 @@ const lines = [
   '',
   '* **Blockly** (`blockly`, Apache-2.0) is the block-coding editor. Its Arabic and English interface texts come from the package itself. Its `jsdom` peer dependency is only used when Blockly runs under Node (the front end tests); the browser build never loads it.',
   '* **Pyodide** (MPL-2.0) is used unmodified; it brings its own copy of the Python standard library.',
-  '* The Python side (the Frappe app) has no dependencies of its own (`dependencies = []` in `pyproject.toml`); it needs Frappe, which is licensed separately (MIT).',
+  '* The Python side (the Frappe app) needs Frappe, which is licensed separately (MIT), and the packages in the server table above (`playwright` and `segno` in `pyproject.toml`).',
   '',
 ]
 const text = lines.join('\n')

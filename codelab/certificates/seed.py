@@ -1,43 +1,12 @@
-"""The two organisations that issue certificates, created from the brand files in public/certificates/brand.
+"""The two organisations that issue certificates, created from codelab.certificates.brand and the files in public/certificates/brand.
 
 Safe to run any number of times: an organisation that already exists (matched by title) is never touched, so what an
 admin edited in the desk stays edited.
 """
 
-from pathlib import Path
-
 import frappe
 
-BRAND_DIR = Path(__file__).resolve().parent.parent / "public" / "certificates" / "brand"
-FOOTER = "Learning platform by Hira Computing Systems"
-TRUST_LINE = "A unit of Mahad Al-Ithqaan Educational Trust"
-
-ORGANISATIONS = (
-	{
-		"title": "TechEthica Islamic Tech Academy",
-		"short_name": "TechEthica Islamic Tech Academy",
-		"logo": "techethica-logo.png",
-		"tagline_line_1": "TECHETHICA ISLAMIC TECH ACADEMY",
-		"tagline_line_2": TRUST_LINE,
-		"accent_primary": "#7B27C4",
-		"accent_secondary": "#20293A",
-	},
-	{
-		"title": "Afwan English Medium School",
-		"short_name": "Afwan English Medium School",
-		"logo": "afwan-logo.png",
-		"tagline_line_1": "",  # the logo already carries the school's name
-		"tagline_line_2": TRUST_LINE,
-		"accent_primary": "#5A4E93",
-		"accent_secondary": "#EAB12B",
-	},
-)
-SIGNATORY = {
-	"signatory_name": "Khalandar Sihan",
-	"signatory_title": "Lead Instructor & Program Coordinator",
-	"footer_text": FOOTER,
-}
-SIGNATURE_FILE = "signature.png"
+from codelab.certificates.brand import BRAND_DIR, ORGANISATIONS, SIGNATORY, SIGNATURE_FILE
 
 
 def _attach(file_name: str, doctype: str, name: str, fieldname: str) -> str:

@@ -706,6 +706,26 @@ bench --site <site> set-config codelab_certificate_key "$(openssl rand -base64 3
 
 Without a key no certificate can be issued (admin page and eligibility report show a warning). **Never change the key afterwards**: every ID already issued would stop verifying. Back it up with the site.
 
+### Drawing the certificate (PDF and PNG)
+
+One HTML/CSS template (`codelab/certificates/template.css` and `render.py`) is drawn by **headless Chromium through Playwright** into an **A4 landscape PDF**
+(297 x 210 mm, one page, text kept as real text) and a **PNG** (2480 x 1753 px, about 300 dpi). Both come from the same page, laid out at 1123 x 794 CSS px.
+
+| TechEthica Islamic Tech Academy | Afwan English Medium School |
+| --- | --- |
+| ![Specimen, TechEthica](docs/screenshots/certificate-specimen-techethica.png) | ![Specimen, Afwan](docs/screenshots/certificate-specimen-afwan.png) |
+
+The small *Specimen layout · sample data* label (bottom left) is only on these samples; real certificates never carry it. Remake them with
+`python -m codelab.certificates.specimen docs/screenshots` (no database needed, brand files and made-up data).
+
+* **Why Chromium, not WeasyPrint.** WeasyPrint was the first choice, but it hard-depends on Pyphen (GPL / LGPL / MPL 1.1), which this project's licence rule does not allow. Playwright is Apache-2.0
+  (see [docs/third-party-licences.md](docs/third-party-licences.md)). Chromium draws the flexbox layout, SVG and transparent PNGs exactly as designed.
+* **Fonts** are shipped in `codelab/certificates/fonts/` (SIL Open Font Licence, taken from the `@fontsource` packages): Cormorant Garamond (title, name, course), Inter (everything else) and IBM Plex Sans Arabic as the fallback for a student name written in Arabic script.
+  They are embedded in the page as data, so **nothing is requested from the network while drawing** (the renderer refuses any other request, and a test checks that none was made).
+* **Escaping and fitting.** Every dynamic text is HTML-escaped; a name is never inserted as markup. A long name (62 px) or course title (38 px) shrinks in steps of 2 px to 34 px / 28 px, then wraps to two lines (and only if two lines do not fit, shrinks further), so it never leaves the borders.
+* **Files.** The PDF and PNG are stored as **private** Frappe Files attached to the certificate. They are served only by the API after a permission check, never from a guessable URL, and are drawn again on *reissue* (same ID, revision + 1).
+* **The certificate is English only.** The only non-English thing it can hold is a student's name in Arabic script.
+
 ## Demo data
 
 ```bash

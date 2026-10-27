@@ -289,3 +289,269 @@ def catch_up() -> int:
 			except Exception:
 				frappe.log_error(title="Code Lab: certificate catch-up failed for one student")
 	return made
+
+
+# ---------------------------------------------------------------------------
+# drawing and storing the files
+# ---------------------------------------------------------------------------
+MIME_BY_EXTENSION = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp"}
+
+
+def read_attached_image(file_url: str | None) -> tuple[bytes, str] | None:
+	"""(bytes, mime) of an image attached to an organisation, or None when it is not set or cannot be read."""
+	if not file_url:
+		return None
+	import mimetypes
+
+	try:
+		name = frappe.db.get_value("File", {"file_url": file_url}, "name")
+		content = frappe.get_doc("File", name).get_content() if name else None
+	except Exception:
+		content = None
+	if isinstance(content, str):
+		content = content.encode("latin-1", "ignore")
+	if not content:
+		return None
+	mime = mimetypes.guess_type(file_url)[0] or MIME_BY_EXTENSION.get(file_url[file_url.rfind(".") :].lower(), "image/png")
+	return content, mime
+
+
+def organisation_for_render(organisation: str):
+	from codelab.certificates import render
+
+	org = frappe.get_doc("Lab Organisation", organisation)
+	logo = read_attached_image(org.logo)
+	signature = read_attached_image(org.signature_image)
+	return render.Organisation(
+		title=org.title,
+		short_name=org.short_name or "",
+		accent_primary=org.accent_primary,
+		accent_secondary=org.accent_secondary,
+		tagline_line_1=org.tagline_line_1 or "",
+		tagline_line_2=org.tagline_line_2 or "",
+		signatory_name=org.signatory_name or "",
+		signatory_title=org.signatory_title or "",
+		footer_text=org.footer_text or "",
+		logo=logo[0] if logo else None,
+		logo_mime=logo[1] if logo else "image/png",
+		signature=signature[0] if signature else None,
+		signature_mime=signature[1] if signature else "image/png",
+	)
+
+
+def certificate_for_render(doc):
+	"""The values printed on a certificate, from the stored certificate (never from the live student or course names)."""
+	from codelab.certificates import render
+
+	course = frappe.db.get_value("Lab Course", doc.course, ["title", "category"], as_dict=True)  # English only: no translations
+	return render.CertificateData(
+		full_name=doc.full_name,
+		course_title=course.title,
+		course_category=course.category,
+		grade_label=doc.grade_label or "",
+		completion_date=getdate(doc.completion_date),
+		marks_obtained=doc.marks_obtained,
+		marks_total=doc.marks_total,
+		percentage=doc.percentage,
+		band=doc.band,
+		certificate_id=doc.certificate_id,
+		verify_url=verify_url(doc.certificate_id),
+		organisation=organisation_for_render(doc.organisation),
+	)
+
+
+def new_renderer():
+	from codelab.certificates import render
+
+	return render.Renderer(frappe.conf.get("codelab_chromium_path"))
+
+
+def _store(content: bytes, file_name: str, doc) -> str:
+	"""A PRIVATE File attached to the certificate; returns its name."""
+	file = frappe.get_doc(
+		{
+			"doctype": "File",
+			"file_name": file_name,
+			"content": content,
+			"is_private": 1,
+			"attached_to_doctype": "Lab Certificate",
+			"attached_to_name": doc.name,
+		}
+	).insert(ignore_permissions=True)
+	return file.name
+
+
+def generate_files(doc, renderer=None) -> None:
+	"""Draw the certificate and store the PDF and PNG as private files, replacing the earlier ones (a reissue)."""
+	if renderer is None:
+		with new_renderer() as r:
+			return generate_files(doc, r)
+	rendered = renderer.render(certificate_for_render(doc))
+	old = [f for f in (doc.pdf_file, doc.png_file) if f]
+	stem = f"certificate-{doc.certificate_id}-r{doc.revision}"
+	pdf_name = _store(rendered.pdf, f"{stem}.pdf", doc)
+	png_name = _store(rendered.png, f"{stem}.png", doc)
+	frappe.db.set_value("Lab Certificate", doc.name, {"pdf_file": pdf_name, "png_file": png_name}, update_modified=False)
+	doc.pdf_file, doc.png_file = pdf_name, png_name
+	for name in old:
+		if frappe.db.exists("File", name):
+			frappe.delete_doc("File", name, ignore_permissions=True, force=True)
+
+
+# ---------------------------------------------------------------------------
+# approve, revoke, reissue, email
+# ---------------------------------------------------------------------------
+class CertificateError(frappe.ValidationError):
+	"""A certificate cannot be changed that way (wrong status, no longer eligible, ...). HTTP 409."""
+
+	http_status_code = 409
+
+
+MAX_REASON_CHARS = 500
+
+
+def _refresh_from_current(doc, ev: frappe._dict) -> None:
+	"""Copy the current name, class, grade, organisation and result onto the certificate (a Draft being approved, or a reissue)."""
+	doc.full_name = frappe.db.get_value("User", doc.student, "full_name") or doc.student
+	doc.lab_class = ev.lab_class
+	doc.grade_label = grade_label(ev.lab_class)
+	doc.organisation = ev.organisation
+	for field, value in _result_values(ev).items():
+		doc.set(field, value)
+
+
+def approve(names: list[str], user: str, renderer=None, email: bool = False) -> dict:
+	"""Approve Draft certificates: re-check eligibility now, draw the files, mark them Approved.
+
+	Returns {"approved": [names], "failed": [{"name", "reason"}], "emailed": [names]}. One certificate failing does not stop the others."""
+	if renderer is None:
+		with new_renderer() as r:
+			return approve(names, user, r, email)
+	result = {"approved": [], "failed": [], "emailed": []}
+	for name in dict.fromkeys(names):
+		frappe.db.savepoint("codelab_certificate_approve")
+		try:
+			doc = frappe.get_doc("Lab Certificate", name)
+			if doc.status != rules.DRAFT:
+				raise CertificateError(_("Only a Draft certificate can be approved."))
+			course = course_row(doc.course)
+			ev = evaluate(course, doc.student) if course else None
+			if not ev or not ev.eligible:
+				raise CertificateError(_("{0} is no longer eligible for this certificate.").format(doc.full_name))
+			_refresh_from_current(doc, ev)
+			doc.status = rules.APPROVED
+			doc.approved_by = user
+			doc.approved_on = now_datetime()
+			doc.save(ignore_permissions=True)
+			generate_files(doc, renderer)
+			result["approved"].append(name)
+		except CertificateError as e:
+			frappe.db.rollback(save_point="codelab_certificate_approve")
+			result["failed"].append({"name": name, "reason": str(e)})
+		except frappe.DoesNotExistError:
+			frappe.db.rollback(save_point="codelab_certificate_approve")
+			result["failed"].append({"name": name, "reason": _("That certificate does not exist.")})
+	if email:
+		for name in result["approved"]:
+			if send_email(name).get("sent"):
+				result["emailed"].append(name)
+	return result
+
+
+def revoke(name: str, reason: str, user: str) -> None:
+	reason = (reason or "").strip()
+	if not reason:
+		raise CertificateError(_("Please give a reason for revoking this certificate."))
+	if len(reason) > MAX_REASON_CHARS:
+		raise CertificateError(_("The reason is too long."))
+	doc = frappe.get_doc("Lab Certificate", name)
+	if doc.status != rules.APPROVED:
+		raise CertificateError(_("Only an approved certificate can be revoked."))
+	doc.status = rules.REVOKED
+	doc.revoked_reason = reason
+	doc.revoked_on = now_datetime()
+	doc.revoked_by = user
+	doc.save(ignore_permissions=True)
+
+
+def reissue(name: str, user: str, renderer=None) -> frappe._dict:
+	"""Draw an Approved certificate again with the current result: the ID stays, the revision goes up by one."""
+	if renderer is None:
+		with new_renderer() as r:
+			return reissue(name, user, r)
+	doc = frappe.get_doc("Lab Certificate", name)
+	if doc.status != rules.APPROVED:
+		raise CertificateError(_("Only an approved certificate can be reissued."))
+	course = course_row(doc.course)
+	ev = evaluate(course, doc.student) if course else None
+	if not ev or not ev.eligible:
+		raise CertificateError(_("{0} is no longer eligible. Revoke the certificate instead.").format(doc.full_name))
+	frappe.db.savepoint("codelab_certificate_reissue")
+	frappe.flags[rules.REISSUE_FLAG] = True
+	try:
+		_refresh_from_current(doc, ev)
+		doc.revision = (doc.revision or 1) + 1
+		doc.save(ignore_permissions=True)
+		generate_files(doc, renderer)
+	except Exception:
+		frappe.db.rollback(save_point="codelab_certificate_reissue")
+		raise
+	finally:
+		frappe.flags[rules.REISSUE_FLAG] = False
+	return frappe._dict(name=doc.name, certificate_id=doc.certificate_id, revision=doc.revision)
+
+
+def render_email(doc) -> tuple[str, str]:
+	"""(subject, html body) from the templates in Lab Certificate Settings. Every value is escaped before it is merged in."""
+	import html
+
+	cfg = settings()
+	organisation = frappe.db.get_value("Lab Organisation", doc.organisation, "title") or ""
+	course = frappe.db.get_value("Lab Course", doc.course, "title") or doc.course
+	context = {
+		"full_name": doc.full_name,
+		"course": course,
+		"band": doc.band,
+		"organisation": organisation,
+		"certificate_id": doc.certificate_id,
+		"verify_url": verify_url(doc.certificate_id),
+	}
+	subject = frappe.render_template(cfg.email_subject, {k: " ".join(str(v).split()) for k, v in context.items()})
+	body = frappe.render_template(cfg.email_body, {k: html.escape(str(v)) for k, v in context.items()})
+	return subject.strip()[:200], body.replace("\n", "<br>\n")
+
+
+def send_email(name: str) -> dict:
+	"""Email an Approved certificate (the PDF attached) to the student. A Draft or Revoked one is never sent."""
+	doc = frappe.get_doc("Lab Certificate", name)
+	if doc.status != rules.APPROVED:
+		raise CertificateError(_("Only an approved certificate can be emailed."))
+	address = (frappe.db.get_value("User", doc.student, "email") or "").strip()
+	if not address or not frappe.utils.validate_email_address(address):
+		return {"sent": False, "skipped": "no email address"}
+	if not doc.pdf_file:
+		raise CertificateError(_("This certificate has no PDF yet."))
+	subject, message = render_email(doc)
+	content = frappe.get_doc("File", doc.pdf_file).get_content()
+	frappe.sendmail(
+		recipients=[address],
+		subject=subject,
+		message=message,
+		attachments=[{"fname": f"Certificate - {doc.certificate_id}.pdf", "fcontent": content}],
+		reference_doctype="Lab Certificate",
+		reference_name=doc.name,
+	)
+	frappe.db.set_value("Lab Certificate", doc.name, "emailed_on", now_datetime(), update_modified=False)
+	return {"sent": True, "to": address}
+
+
+def file_content(doc, fmt: str) -> tuple[str, bytes, str]:
+	"""(file name, bytes, mime) of an approved certificate's PDF or PNG."""
+	field, mime, ext = ("pdf_file", "application/pdf", "pdf") if fmt == "pdf" else ("png_file", "image/png", "png")
+	file_name = doc.get(field)
+	if not file_name or not frappe.db.exists("File", file_name):
+		raise frappe.DoesNotExistError
+	content = frappe.get_doc("File", file_name).get_content()
+	if isinstance(content, str):
+		content = content.encode("latin-1")
+	return f"{doc.full_name} - {frappe.db.get_value('Lab Course', doc.course, 'title')}.{ext}", content, mime

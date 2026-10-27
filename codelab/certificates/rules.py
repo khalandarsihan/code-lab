@@ -31,6 +31,8 @@ NOT_MARKED = "not_marked"
 BELOW_PASS = "below_pass"
 NO_ORGANISATION = "no_organisation"
 
+REISSUE_FLAG = "codelab_certificate_reissue"  # set (frappe.flags) while a reissue may change the frozen fields
+
 MARKED = "Marked"  # Lab Test Attempt.status (see codelab.assess.rules)
 
 
