@@ -87,6 +87,7 @@ function runWebTests(doc, tests) {
     'aspect-ratio': 'auto', 'container-type': 'normal', 'container-name': 'none', 'color-scheme': 'normal',
     'scroll-behavior': 'auto', 'text-transform': 'none', 'white-space': 'normal', 'z-index': 'auto', transform: 'none',
     'border-top-width': '0px', 'border-right-width': '0px', 'border-bottom-width': '0px', 'border-left-width': '0px',
+    'outline-width': '0px', 'outline-style': 'none', 'outline-offset': '0px', 'transform': 'none', 'box-shadow': 'none',
     'border-top-style': 'none', 'border-right-style': 'none', 'border-bottom-style': 'none', 'border-left-style': 'none',
     'margin-top': '0px', 'margin-right': '0px', 'margin-bottom': '0px', 'margin-left': '0px',
     'padding-top': '0px', 'padding-right': '0px', 'padding-bottom': '0px', 'padding-left': '0px',
@@ -468,6 +469,23 @@ function runWebTests(doc, tests) {
       var kind = p.slice(7)
       t = box4(v)
       SIDES.forEach(function (s, i) { put('border-' + s + '-' + kind, t[i]) })
+    } else if (p === 'border-radius') {
+      t = splitTop(v.split('/')[0], ' ')
+      var cr = box4(t.join(' '))
+      put('border-radius', v)
+      ;['top-left', 'top-right', 'bottom-right', 'bottom-left'].forEach(function (c, i) { put('border-' + c + '-radius', cr[i]) })
+    } else if (p === 'list-style') {
+      var lt = 'disc'
+      splitTop(v, ' ').forEach(function (tok) { if (!/^(inside|outside|url\()/i.test(tok)) lt = tok })
+      put('list-style-type', lt)
+    } else if (p === 'outline') {
+      var ow = 'medium', os = 'none', oc = 'currentcolor'
+      splitTop(v, ' ').forEach(function (tok) {
+        if (BORDER_STYLES.indexOf(tok.toLowerCase()) !== -1) os = tok
+        else if (isLen(tok)) ow = tok
+        else oc = tok
+      })
+      put('outline-width', os.toLowerCase() === 'none' ? '0' : ow); put('outline-style', os); put('outline-color', oc)
     } else if (p === 'border' || /^border-(top|right|bottom|left)$/.test(p)) {
       var width = 'medium', style = 'none', color = 'currentcolor'
       splitTop(v, ' ').forEach(function (tok) {
@@ -538,7 +556,10 @@ function runWebTests(doc, tests) {
       if (i === -1) { matchEls.push(el); i = matchEls.length - 1; matchCache[i] = null; computedCache[i] = {} }
       return i
     }
-    function matches(el, sel) { try { return el.matches(sel) } catch (e) { return false } }
+    // :hover, :focus, :focus-visible, :focus-within and :active are only true for the states a test sets up (data-cl-* marks), never for a real pointer.
+    function matches(el, sel) {
+      try { return el.matches(sel.replace(/:(hover|focus-visible|focus-within|focus|active)\b/g, '[data-cl-$1]')) } catch (e) { return false }
+    }
 
     function matched(el) {
       var i = slot(el)
@@ -742,8 +763,10 @@ function runWebTests(doc, tests) {
     return els.every(function (el) {
       var got = String(eng.computed(el, spec.property) == null ? '' : eng.computed(el, spec.property))
       var low = got.toLowerCase()
-      if (spec.value !== undefined && low !== eng.finalize(el, spec.property, String(spec.value)).toLowerCase()) return false
-      if (spec.oneOf !== undefined && !spec.oneOf.some(function (v) { return low === eng.finalize(el, spec.property, String(v)).toLowerCase() })) return false
+      // a custom property is compared as written (var(--space) is "1rem", not 16px)
+      var want = function (v) { return spec.property.indexOf('--') === 0 ? String(v).replace(/\s+/g, ' ').trim().toLowerCase() : eng.finalize(el, spec.property, String(v)).toLowerCase() }
+      if (spec.value !== undefined && low !== want(spec.value)) return false
+      if (spec.oneOf !== undefined && !spec.oneOf.some(function (v) { return low === want(v) })) return false
       if (spec.includes !== undefined && [].concat(spec.includes).some(function (s) { return low.indexOf(String(s).toLowerCase()) === -1 })) return false
       if (spec.pattern !== undefined && !new RegExp(spec.pattern, 'i').test(got)) return false
       if (spec.min !== undefined || spec.max !== undefined) {
@@ -941,6 +964,11 @@ function runWebTests(doc, tests) {
       Array.prototype.forEach.call(doc.querySelectorAll(s.selector), function (el) {
         if (s.checked !== undefined) { var c = el.checked; el.checked = !!s.checked; undo.push(function () { el.checked = c }) }
         if (s.open !== undefined) { var had = el.hasAttribute('open'); if (s.open) el.setAttribute('open', ''); else el.removeAttribute('open'); undo.push(function () { if (had) el.setAttribute('open', ''); else el.removeAttribute('open') }) }
+        if (s.state !== undefined) {
+          var marks = s.state === 'hover' || s.state === 'active' ? [[el, s.state]] : [[el, 'focus'], [el, 'focus-visible']]
+          for (var up = el.parentElement; up; up = up.parentElement) marks.push([up, s.state === 'hover' || s.state === 'active' ? s.state : 'focus-within'])
+          marks.forEach(function (m) { m[0].setAttribute('data-cl-' + m[1], ''); undo.push(function () { m[0].removeAttribute('data-cl-' + m[1]) }) })
+        }
         if (s.value !== undefined) { var val = el.value; el.value = s.value; undo.push(function () { el.value = val }) }
       })
     })

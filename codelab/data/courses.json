@@ -300,5 +300,37 @@
       "Balance keeping a system safe against saving energy and water",
       "Test a program in situations it was not written for"
     ]
+  },
+  {
+    "slug": "web-intermediate",
+    "title": "HTML & CSS Intermediate",
+    "path": "web",
+    "level": "intermediate",
+    "description": "Build a real small-business page: semantic structure, forms that check themselves, tables, accessibility, flexbox, CSS variables, responsive layout and transitions.",
+    "grade_band": "Grades 8-10",
+    "category": "Web",
+    "icon": "layout",
+    "accent_color": "orange",
+    "estimated_hours": 8,
+    "sequence": 12,
+    "ar": {
+      "title": "HTML وCSS - المستوى المتوسط",
+      "description": "ابنِ صفحة لمشروع صغير: بنية دلالية ونماذج تتحقق بنفسها وجداول وإمكانية الوصول وفلكس بوكس ومتغيرات CSS وتصميم متجاوب وانتقالات."
+    },
+    "curriculum_tags": [
+      "Topics related to CBSE secondary computer applications (HTML and web design)",
+      "Topics related to website authoring in Cambridge IGCSE ICT and Computer Science, at an introductory level",
+      "Topics related to web accessibility basics (WCAG) taught in secondary computing"
+    ],
+    "learning_objectives": [
+      "Structure a page with semantic HTML and keep headings in order",
+      "Build forms with labels and built-in validation",
+      "Present data in an accessible table",
+      "Check a page against basic accessibility rules: alt text, labels, headings, landmarks and contrast",
+      "Lay out a page with the box model, positioning and flexbox",
+      "Reuse values with CSS variables",
+      "Make a layout respond to screen width with media queries",
+      "Add small, calm transitions and respect reduced-motion settings"
+    ]
   }
 ]

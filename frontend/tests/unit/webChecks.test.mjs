@@ -183,3 +183,13 @@ test('deterministic: the same page gives the same answer every time', () => {
   const t = { selector: 'p', contrast: 4.5, computed: { property: 'color', value: '#aabbcc' } }
   assert.deepEqual(new Set(Array.from({ length: 5 }, () => one(code, t))).size, 1)
 })
+
+test('setup state: hover, focus and active apply only when set up', () => {
+  const code = { html: '<a class="b" href="#">x</a><div class="w"><button class="c">y</button></div>', css: '.b{color:red;transition:color .3s} .b:hover{color:blue} .c:focus-visible{outline:2px solid green} .c{outline:0}' }
+  assert.equal(one(code, { selector: '.b', computed: { property: 'color', value: 'red' } }), true)
+  assert.equal(one(code, { selector: '.b', setup: [{ selector: '.b', state: 'hover' }], computed: { property: 'color', value: 'blue' } }), true)
+  assert.equal(one(code, { selector: '.b', computed: { property: 'color', value: 'red' } }), true) // undone
+  assert.equal(one(code, { selector: '.c', computed: { property: 'outline-width', value: '0px' } }), true)
+  assert.equal(one(code, { selector: '.c', setup: [{ selector: '.c', state: 'focus' }], computed: { property: 'outline-width', value: '2px' } }), true)
+  assert.equal(one(code, { selector: '.b', computed: [{ property: 'transition-property', value: 'color' }, { property: 'transition-duration', max: 0.5 }] }), true)
+})

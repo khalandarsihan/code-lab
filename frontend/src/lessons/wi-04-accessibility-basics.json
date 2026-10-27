@@ -1,0 +1,206 @@
+{
+  "id": "wi-accessibility",
+  "track": "HTML/CSS",
+  "course": "web-intermediate",
+  "runtime": "web",
+  "title": "Accessibility basics",
+  "ar": {
+    "title": "أساسيات إمكانية الوصول"
+  },
+  "grade": 9,
+  "story": "Some visitors use a screen reader, some navigate with a keyboard only, some have poor eyesight or a bright screen outdoors. An accessible page works for all of them. This page has **six** problems. Fix them one at a time.",
+  "learning_objectives": [
+    "Write useful alt text",
+    "Label every form control and name every button",
+    "Keep headings in order and links meaningful",
+    "Check colour contrast and keyboard focus"
+  ],
+  "starter": {
+    "html": "<div class=\"logo\">Green Hills Bakery</div>\n<img src=\"images/bakery.svg\" width=\"240\">\n<p>Click <a href=\"#menu\">here</a> to see our menu.</p>\n<input placeholder=\"Your email\">\n<button><img src=\"images/school.svg\" width=\"24\"></button>\n<h4>Opening hours</h4>\n<p>Every day, 7am to 6pm.</p>\n",
+    "css": "body {\n   background: #ffffff;\n   color: #9a9a9a;\n   font-size: 18px;\n }\n a {\n   outline: none;\n }\n ",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "alt",
+      "instruction": "Problem 1: the picture has no text alternative, so a screen reader says nothing (or the file name). Add an `alt` that tells what the picture shows, for example \"A round loaf of bread\".",
+      "hints": [
+        "`alt=\"...\"` goes inside the `<img>` tag. Describe what is in the picture; do not write \"image of\".",
+        "Keep it short: a few words."
+      ],
+      "solution": {
+        "html": "<div class=\"logo\">Green Hills Bakery</div>\n<img src=\"images/bakery.svg\" width=\"240\" alt=\"A round loaf of bread on a board\">\n<p>Click <a href=\"#menu\">here</a> to see our menu.</p>\n<input placeholder=\"Your email\">\n<button><img src=\"images/school.svg\" width=\"24\"></button>\n<h4>Opening hours</h4>\n<p>Every day, 7am to 6pm.</p>\n",
+        "css": "body {\n   background: #ffffff;\n   color: #9a9a9a;\n   font-size: 18px;\n }\n a {\n   outline: none;\n }\n ",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The bakery picture has alt text",
+          "selector": "img[src=\"images/bakery.svg\"]",
+          "attribute": {
+            "name": "alt"
+          },
+          "hint": "Add alt=\"...\" to the first picture."
+        }
+      ]
+    },
+    {
+      "id": "link",
+      "instruction": "Problem 2: a link that says \"here\" means nothing when a screen reader lists all the links on a page. Change the link text so it says where it goes (for example \"our menu\"). The sentence can still read well.",
+      "hints": [
+        "A link's words should make sense on their own.",
+        "Use `<a href=\"#menu\">our menu</a>`."
+      ],
+      "solution": {
+        "html": "<div class=\"logo\">Green Hills Bakery</div>\n<img src=\"images/bakery.svg\" width=\"240\" alt=\"A round loaf of bread on a board\">\n<p>See <a href=\"#menu\">our menu</a> for today's bread.</p>\n<input placeholder=\"Your email\">\n<button><img src=\"images/school.svg\" width=\"24\"></button>\n<h4>Opening hours</h4>\n<p>Every day, 7am to 6pm.</p>\n",
+        "css": "body {\n   background: #ffffff;\n   color: #9a9a9a;\n   font-size: 18px;\n }\n a {\n   outline: none;\n }\n ",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The link says where it goes",
+          "selector": "a[href=\"#menu\"]",
+          "a11y": "link-text",
+          "hint": "Change the link text from \"here\" to something meaningful."
+        },
+        {
+          "label": "The link still points to the menu",
+          "selector": "a[href=\"#menu\"]",
+          "hint": "Keep href=\"#menu\"."
+        }
+      ]
+    },
+    {
+      "id": "label",
+      "instruction": "Problem 3: the email box only has a placeholder. A placeholder disappears when you type, and it is not a label. Add `type=\"email\"` and `id=\"email\"` to the input, and a `<label for=\"email\">` before it.",
+      "hints": [
+        "A `<label>` is joined by `for` to the input's `id`.",
+        "`<label for=\"email\">Your email</label>` and `<input id=\"email\" type=\"email\">`."
+      ],
+      "solution": {
+        "html": "<div class=\"logo\">Green Hills Bakery</div>\n<img src=\"images/bakery.svg\" width=\"240\" alt=\"A round loaf of bread on a board\">\n<p>See <a href=\"#menu\">our menu</a> for today's bread.</p>\n<label for=\"email\">Your email</label>\n<input id=\"email\" type=\"email\">\n<button><img src=\"images/school.svg\" width=\"24\"></button>\n<h4>Opening hours</h4>\n<p>Every day, 7am to 6pm.</p>\n",
+        "css": "body {\n   background: #ffffff;\n   color: #9a9a9a;\n   font-size: 18px;\n }\n a {\n   outline: none;\n }\n ",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The input has a label joined to it",
+          "selector": "input",
+          "a11y": "label",
+          "hint": "Add <label for=\"email\"> and id=\"email\"."
+        },
+        {
+          "label": "It is an email input",
+          "selector": "input[type=email]",
+          "hint": "Add type=\"email\"."
+        }
+      ]
+    },
+    {
+      "id": "button",
+      "instruction": "Problem 4: the button holds only a picture, so it has no name. Give the picture an `alt` that says what the button does: for example `alt=\"Subscribe\"`. (Or put text in the button.)",
+      "hints": [
+        "The name of a button comes from its text, or from the `alt` of the picture inside it.",
+        "`<button><img src=\"...\" alt=\"Subscribe\"></button>`"
+      ],
+      "solution": {
+        "html": "<div class=\"logo\">Green Hills Bakery</div>\n<img src=\"images/bakery.svg\" width=\"240\" alt=\"A round loaf of bread on a board\">\n<p>See <a href=\"#menu\">our menu</a> for today's bread.</p>\n<label for=\"email\">Your email</label>\n<input id=\"email\" type=\"email\">\n<button><img src=\"images/school.svg\" width=\"24\" alt=\"Subscribe\"></button>\n<h4>Opening hours</h4>\n<p>Every day, 7am to 6pm.</p>\n",
+        "css": "body {\n   background: #ffffff;\n   color: #9a9a9a;\n   font-size: 18px;\n }\n a {\n   outline: none;\n }\n ",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The button has an accessible name",
+          "selector": "button",
+          "a11y": "button-name",
+          "hint": "Give the picture inside the button an alt, or add text."
+        }
+      ]
+    },
+    {
+      "id": "headings",
+      "instruction": "Problem 5: the headings are in the wrong order and the page has no `<h1>`. Turn the logo `<div>` into an `<h1>`, and change the `<h4>` into an `<h2>` (a heading level is about the outline, not about size; you can change size with CSS).",
+      "hints": [
+        "Exactly one `<h1>`: the page's main title.",
+        "Headings should go down one level at a time: h1, then h2."
+      ],
+      "solution": {
+        "html": "<h1 class=\"logo\">Green Hills Bakery</h1>\n<img src=\"images/bakery.svg\" width=\"240\" alt=\"A round loaf of bread on a board\">\n<p>See <a href=\"#menu\">our menu</a> for today's bread.</p>\n<label for=\"email\">Your email</label>\n<input id=\"email\" type=\"email\">\n<button><img src=\"images/school.svg\" width=\"24\" alt=\"Subscribe\"></button>\n<h2>Opening hours</h2>\n<p>Every day, 7am to 6pm.</p>\n",
+        "css": "body {\n   background: #ffffff;\n   color: #9a9a9a;\n   font-size: 18px;\n }\n a {\n   outline: none;\n }\n ",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is exactly one h1",
+          "selector": "h1",
+          "minCount": 1,
+          "maxCount": 1,
+          "hint": "Make the logo an <h1>."
+        },
+        {
+          "label": "Headings are in order",
+          "selector": "body",
+          "a11y": "heading-order",
+          "hint": "Replace <h4> with <h2>."
+        },
+        {
+          "label": "The opening hours is a heading",
+          "selector": "h2",
+          "textIncludes": "opening",
+          "hint": "Use <h2>Opening hours</h2>."
+        }
+      ]
+    },
+    {
+      "id": "contrast",
+      "instruction": "Problem 6: grey text on white is hard to read. WCAG asks for a contrast ratio of at least **4.5 : 1** for normal text. Change the body `color` to a darker colour so that the contrast is 4.5 or more (try `#333333`). Also, the CSS removed the keyboard focus ring with `outline: none`: delete that rule and write `a:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }` instead.",
+      "hints": [
+        "Darker text on a white background gives more contrast. Black is 21 : 1.",
+        "Keyboard users need to see where they are. `:focus-visible` shows the ring only when needed."
+      ],
+      "solution": {
+        "html": "<h1 class=\"logo\">Green Hills Bakery</h1>\n<img src=\"images/bakery.svg\" width=\"240\" alt=\"A round loaf of bread on a board\">\n<p>See <a href=\"#menu\">our menu</a> for today's bread.</p>\n<label for=\"email\">Your email</label>\n<input id=\"email\" type=\"email\">\n<button><img src=\"images/school.svg\" width=\"24\" alt=\"Subscribe\"></button>\n<h2>Opening hours</h2>\n<p>Every day, 7am to 6pm.</p>\n",
+        "css": "body {\n   background: #ffffff;\n   color: #333333;\n   font-size: 18px;\n }\n a:focus-visible {\n   outline: 3px solid #1a5fb4;\n   outline-offset: 2px;\n }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The text has a contrast of at least 4.5",
+          "selector": "body",
+          "contrast": 4.5,
+          "hint": "Make the body text colour darker."
+        },
+        {
+          "label": "Links show a ring when focused with the keyboard",
+          "selector": "a",
+          "setup": [
+            {
+              "selector": "a",
+              "state": "focus"
+            }
+          ],
+          "computed": [
+            {
+              "property": "outline-style",
+              "value": "solid"
+            },
+            {
+              "property": "outline-width",
+              "min": 2
+            }
+          ],
+          "hint": "Add a:focus-visible with an outline of at least 2px."
+        },
+        {
+          "label": "The focus ring is not switched off elsewhere",
+          "selector": "a",
+          "computed": {
+            "property": "outline-style",
+            "value": "none"
+          },
+          "hint": "Remove the a { outline: none; } rule."
+        }
+      ]
+    }
+  ]
+}

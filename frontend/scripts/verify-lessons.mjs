@@ -47,7 +47,7 @@ function webPageProblems(test) {
   }
   if (test.setup !== undefined) {
     if (!Array.isArray(test.setup) || !test.setup.length) out.push('"setup" must be a list of steps')
-    else for (const s of test.setup) if (!obj(s) || typeof s.selector !== 'string' || !['checked', 'open', 'value'].some((k) => s[k] !== undefined)) out.push('each "setup" step needs a selector and one of checked / open / value')
+    else for (const s of test.setup) if (!obj(s) || typeof s.selector !== 'string' || !['checked', 'open', 'value', 'state'].some((k) => s[k] !== undefined) || (s.state !== undefined && !['hover', 'focus', 'active'].includes(s.state))) out.push('each "setup" step needs a selector and one of checked / open / value / state (hover, focus, active)')
   }
   if (test.computed !== undefined) {
     for (const c of list(test.computed)) {
@@ -313,6 +313,15 @@ for (const { data: l } of lessons) {
       for (const r of failed) problem(`${l.id}/${t.id}`, `solution fails test "${r.label}"${runError ? ` (${runError})` : ''}`)
     } catch (e) {
       problem(`${l.id}/${t.id}`, `checker crashed: ${e.message}`)
+    }
+  }
+
+  // A web task must need new work: the previous task's solution must not already pass every test of this one.
+  if (l.runtime === 'web') {
+    for (const [i, t] of l.tasks.entries()) {
+      if (i === 0 || (t.type && t.type !== 'code') || (l.tasks[i - 1].type && l.tasks[i - 1].type !== 'code')) continue
+      const { results } = await check(asCode(l, l.tasks[i - 1].solution), t.tests, i)
+      if (results.every((r) => r.pass)) problem(`${l.id}/${t.id}`, 'is already passed by the previous task\'s solution (the task asks for nothing new)')
     }
   }
 
