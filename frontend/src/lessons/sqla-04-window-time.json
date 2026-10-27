@@ -9,7 +9,7 @@
     "title": "دوال النوافذ: المجاميع المتراكمة وLAG وLEAD"
   },
   "grade": 10,
-  "story": "Window functions are the tool for questions over time: *the running total so far*, *the change since last month*, *a moving average*. `SUM(x) OVER (ORDER BY month)` adds up row by row. `LAG(x)` reads the **previous** row and `LEAD(x)` the **next** one; at the edge they give `NULL`. A frame such as `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` chooses which rows an aggregate sees.\n\nIn this lesson, *sales* of a month means `SUM(quantity * unit_price)` of the lines of orders whose `status` is not `'cancelled'`, grouped by `strftime('%Y-%m', order_date)`. Each task builds on a CTE you write yourself.\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.",
+  "story": "Window functions are the tool for questions over time: *the running total so far*, *the change since last month*, *a moving average*. `SUM(x) OVER (ORDER BY month)` adds up row by row. `LAG(x)` reads the previous row and `LEAD(x)` the next one; at the edge they give `NULL`. A frame such as `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` chooses which rows an aggregate sees.\n\nIn this lesson, *sales* of a month means `SUM(quantity * unit_price)` of the lines of orders whose `status` is not `'cancelled'`, grouped by `strftime('%Y-%m', order_date)`. Each task builds on a CTE you write yourself.\n\nThis course teaches SQLite, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
@@ -53,7 +53,7 @@
     },
     {
       "id": "running",
-      "instruction": "Add a **running total**: show `month`, `ROUND(sales, 2)` as `sales` and `ROUND(SUM(sales) OVER (ORDER BY month), 2)` as `running`. Keep the `monthly` CTE.",
+      "instruction": "Add a running total: show `month`, `ROUND(sales, 2)` as `sales` and `ROUND(SUM(sales) OVER (ORDER BY month), 2)` as `running`. Keep the `monthly` CTE.",
       "hints": [
         "`SUM(sales) OVER (ORDER BY month)` adds the rows up in month order.",
         "Round after adding: `ROUND(SUM(sales) OVER (ORDER BY month), 2)`."
@@ -93,7 +93,7 @@
     },
     {
       "id": "lag",
-      "instruction": "Show `month`, `ROUND(sales, 2)` as `sales` and the **previous month's sales** (rounded) as `previous`, using `LAG(sales) OVER (ORDER BY month)`. The first month has no previous month: it shows `NULL`.",
+      "instruction": "Show `month`, `ROUND(sales, 2)` as `sales` and the previous month's sales (rounded) as `previous`, using `LAG(sales) OVER (ORDER BY month)`. The first month has no previous month: it shows `NULL`.",
       "hints": [
         "`LAG(sales) OVER (ORDER BY month)` reads the row before.",
         "Round the LAG value: `ROUND(LAG(sales) OVER (ORDER BY month), 2)`."
@@ -132,7 +132,7 @@
     },
     {
       "id": "change",
-      "instruction": "Show `month` and the **change since last month** as `change`: `ROUND(sales - LAG(sales) OVER (ORDER BY month), 2)`. Only for months that have a previous month (the first month is left out). Use a second CTE or a subquery to filter.",
+      "instruction": "Show `month` and the change since last month as `change`: `ROUND(sales - LAG(sales) OVER (ORDER BY month), 2)`. Only for months that have a previous month (the first month is left out). Use a second CTE or a subquery to filter.",
       "hints": [
         "A window function cannot be used in WHERE, so calculate it in a CTE first.",
         "Then filter `WHERE change IS NOT NULL`."
@@ -171,7 +171,7 @@
     },
     {
       "id": "lead",
-      "instruction": "Show `month` and the **next month's sales** (rounded) as `next_sales` with `LEAD`, for all months. The last month shows `NULL`.",
+      "instruction": "Show `month` and the next month's sales (rounded) as `next_sales` with `LEAD`, for all months. The last month shows `NULL`.",
       "hints": [
         "`LEAD(sales) OVER (ORDER BY month)` is the same as LAG but looks forward.",
         "Remember to round it."
@@ -209,7 +209,7 @@
     },
     {
       "id": "moving",
-      "instruction": "Show `month` and a **3-month moving average** of sales (this month and the two before it; fewer at the start) rounded to 2 places as `moving_avg`: `AVG(sales) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)`.",
+      "instruction": "Show `month` and a 3-month moving average of sales (this month and the two before it; fewer at the start) rounded to 2 places as `moving_avg`: `AVG(sales) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)`.",
       "hints": [
         "The frame is written inside OVER after the ORDER BY.",
         "`ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`"

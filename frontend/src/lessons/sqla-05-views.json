@@ -9,7 +9,7 @@
     "title": "العروض (Views)"
   },
   "grade": 11,
-  "story": "A **view** is a saved `SELECT` with a name. You use it like a table, but it stores no data of its own: each time you query it, the database runs the saved `SELECT` on the real tables. Views keep long queries in one place, give everyone the same definition of \"total\", and can **hide columns** (for example, leave out customers' emails).\n\nYour changes in Code Lab are never saved, and **Reset database** removes the views you made.\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\n**MySQL/MariaDB:** `CREATE VIEW` works the same. MySQL also has `CREATE OR REPLACE VIEW`; in SQLite you `DROP VIEW` first. A SQLite view is read-only.",
+  "story": "A view is a saved `SELECT` with a name. You use it like a table, but it stores no data of its own: each time you query it, the database runs the saved `SELECT` on the real tables. Views keep long queries in one place, give everyone the same definition of \"total\", and can hide columns (for example, leave out customers' emails).\n\nYour changes in Code Lab are never saved, and Reset database removes the views you made.\n\nThis course teaches SQLite, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\nMySQL/MariaDB: `CREATE VIEW` works the same. MySQL also has `CREATE OR REPLACE VIEW`; in SQLite you `DROP VIEW` first. A SQLite view is read-only.",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
@@ -72,7 +72,7 @@
     },
     {
       "id": "query",
-      "instruction": "Use the view. Show the `order_id` and `ROUND(total, 2)` as `total` of the **five biggest orders**, biggest first (ties by `order_id`). Use `order_totals`, not `order_items`.",
+      "instruction": "Use the view. Show the `order_id` and `ROUND(total, 2)` as `total` of the five biggest orders, biggest first (ties by `order_id`). Use `order_totals`, not `order_items`.",
       "hints": [
         "Query the view like a table: `FROM order_totals`.",
         "`ORDER BY total DESC, order_id LIMIT 5`"
@@ -144,7 +144,7 @@
     },
     {
       "id": "hide",
-      "instruction": "Create a view `public_customers` that shows the `customer_id`, `name` and `city` of every customer but **not** the email. Then `SELECT * FROM public_customers` so you can see it.",
+      "instruction": "Create a view `public_customers` that shows the `customer_id`, `name` and `city` of every customer but not the email. Then `SELECT * FROM public_customers` so you can see it.",
       "hints": [
         "`CREATE VIEW public_customers AS SELECT customer_id, name, city FROM customers;`",
         "Then a second statement: `SELECT * FROM public_customers;`"
@@ -180,7 +180,7 @@
     },
     {
       "id": "replace",
-      "instruction": "The shop does not count **cancelled** orders as sales. Change `order_totals` so that it leaves out orders whose `status` is `'cancelled'`. SQLite cannot replace a view directly: `DROP VIEW` it first, then create it again (join `orders` to check the status).",
+      "instruction": "The shop does not count cancelled orders as sales. Change `order_totals` so that it leaves out orders whose `status` is `'cancelled'`. SQLite cannot replace a view directly: `DROP VIEW` it first, then create it again (join `orders` to check the status).",
       "hints": [
         "Two statements: `DROP VIEW order_totals;` then `CREATE VIEW order_totals AS ...`",
         "Join `order_items` and `orders` and add `WHERE orders.status <> 'cancelled'`."
@@ -221,7 +221,7 @@
     },
     {
       "id": "joinview",
-      "instruction": "Create a view `customer_spend` with `customer_id`, `name` and the total they spent as `spent` (rounded to 2 places), using `order_totals` (the new version) and joining `orders` and `customers`. Then show the **three biggest spenders**: `name` and `spent`, biggest first, ties by `customer_id`.",
+      "instruction": "Create a view `customer_spend` with `customer_id`, `name` and the total they spent as `spent` (rounded to 2 places), using `order_totals` (the new version) and joining `orders` and `customers`. Then show the three biggest spenders: `name` and `spent`, biggest first, ties by `customer_id`.",
       "hints": [
         "First `CREATE VIEW customer_spend AS ...` (join customers → orders → order_totals).",
         "Then a SELECT from the view with `ORDER BY spent DESC, customer_id LIMIT 3`."

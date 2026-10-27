@@ -71,6 +71,7 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [Robotics and Society](#robotics-and-society-robotics-society-grades-6-12-theory) (five calm, balanced lessons for Grades 6-12, the justification task, a teacher discussion guide)
 * [The automation engine](#the-automation-engine-checkersauto) (environments, the tick, the program language, guarantees, goal rules), [the `automation` task type](#the-automation-task-type) and [`trace_table` and flowcharts](#the-trace_table-task-type-and-flowcharts)
 * [Smart Systems and Automation](#smart-systems-and-automation-smart-systems-grades-9-11) (the course outline, a teacher guide for real kit, deploy steps)
+* [SQL Intermediate and SQL Advanced](#sql-intermediate-and-sql-advanced-job-9c) (topics, new SQL checks, SQLite versus MySQL/MariaDB for teachers, the final project rubric, final tests, deploy steps)
 * [Themes, motion, sound, Bit and rewards](#themes-motion-sound-bit-and-rewards) (dark mode, reduced motion, sound, stars / badges / levels, bundle sizes)
 * [Certificates of completion](#certificates-of-completion) (the model, eligibility, IDs and the signing key)
 * [Demo data](#demo-data)
@@ -1209,6 +1210,8 @@ copy of the lesson's database, after the earlier tasks' `solution`s have been re
 | Key | Passes when |
 | --- | --- |
 | `tables`, `views`, `triggers` | Each of these exists |
+| `lacksColumns` | `{ "loans": ["member_name"] }`: the table must **not** have these columns (design tasks: a fact stored in the wrong table) |
+| `defaults` | `{ "notices": ["priority"] }`: these columns have a `DEFAULT` |
 | `columns` | `{ "pupil": ["id", "name"] }`: the table has at least these columns |
 | `types` | `{ "pupil": { "age": "integer" } }`: the declared type contains this word |
 | `primaryKey` | `{ "enrolments": ["student_id", "class_id"] }`: exactly this primary key (order ignored) |
@@ -3548,6 +3551,87 @@ the last four do nothing useful (`revealSolution` returns the solution from the 
 * **Arabic.** Titles, stories, the names of the machines in the environments and the interface are a developer's draft (`docs/translation-review.md`). Every task of the two new courses has an Arabic instruction, but **the contents of the activities (options, items, passages, flowchart boxes) and the hints of many tasks stay in English**, as in the other activity courses. Common error messages are translated; the rest name the line in English.
 * **Not run here:** the Python tests that need a Frappe site (`codelab/tests/test_smart_systems.py`), the migration of the two new task type choices, and the Playwright test that puts the two new task types into a **timed test** against a real site and marker (`tests/tests-e2e-automation.spec.js`). Run them on a bench before relying on timed tests with these types. The CI changes have not been seen running on GitHub.
 * **A pre-existing failing test.** `tests/activities.spec.js` ("the courses page lists the new course and it opens") still looks for a "Grades 4-6" band heading that the course catalogue no longer has (it was left behind when the catalogue became one grid with a grade dropdown). It fails with or without the Job 6 work and was not changed.
+
+## SQL Intermediate and SQL Advanced (Job 9c)
+
+Two courses that continue **SQL Fundamentals** (`sql-fundamentals`, Beginner, not changed). Both are `runtime: "sql"` lessons run in the browser by sql.js and re-marked by the marker with the same `sqlEngine.js`; nothing needs the network. The gap analysis that led to the topics is in [`docs/sql-gap-audit.md`](docs/sql-gap-audit.md).
+
+| | SQL Intermediate | SQL Advanced |
+| --- | --- | --- |
+| Slug, track | `sql-intermediate`, "SQL Intermediate" | `sql-advanced`, "SQL Advanced" |
+| Grades, hours | 9-11, about 8 | 10-12, about 9 |
+| Learning path | `"path": "sql"`, `"level": "intermediate"` | `"path": "sql"`, `"level": "advanced"` |
+| Lessons, tasks | 10 lessons, 60 tasks (`sqli-01` to `sqli-10`) | 10 lessons, 59 tasks (`sqla-01` to `sqla-10`) |
+| Databases | `campus`, `shop` | `shop`, `family`, `campus`, `blank` |
+
+* **Intermediate:** joins (`INNER`, `LEFT`), `GROUP BY`/`HAVING`/aggregates, subqueries, `NULL`/`COALESCE`/`CASE`, string and date functions, safe `INSERT`/`UPDATE`/`DELETE` (with a "look first" preview and a predict-the-rows task), tables with keys and constraints, `UNION`/`INTERSECT`/`EXCEPT`, and a mini-project of **four checkpoints** in two lessons (attendance, results, clean-up, a report table).
+* **Advanced:** CTEs, recursive CTEs (a family tree, a category tree) with runaway protection, window functions (numbering, ranking, partitions, running totals, `LAG`/`LEAD`, moving averages), views, indexes with `EXPLAIN QUERY PLAN`, transactions, triggers, normalisation (1NF to 3NF) with two design tasks and a flat-table split, and a **final project in four checkpoints with a rubric** (below).
+* **Kinds of task:** write a query or statement; **debug** (a broken query is shown in the task text and the student fixes it); **predict the number** (a typed answer, a `fillblanks` task shown as code, e.g. "how many rows does this INNER JOIN give?"); and multiple choice. These quiz tasks sit inside the SQL lesson (a lesson may mix code and quiz tasks; replays of earlier tasks skip anything that is not SQL). Starters and hints never give the answer.
+* **The path fields.** `path` and `level` are two optional fields on a course in `data/courses.json`. They are **not** part of the Frappe `Lab Course` DocType in this branch (`ensure_course` stores them only if the DocType has the fields) and the Beginner course does not carry them yet: the learning-path structure belongs to the Python (9a) and HTML/CSS (9b) jobs. When that structure is merged, give `sql-fundamentals` `"path": "sql", "level": "beginner"` and check that the catalogue groups the three.
+
+### New SQL checks (Stage 2)
+
+See the [SQL test schema](#test-schema---sql-runtime-sql) above: a list of `afterQuery`s, `schemaHas` (tables, columns, types, keys, `NOT NULL`, `UNIQUE`, foreign keys, indexes, views, triggers, `CHECK`, `DEFAULT`, forbidden columns, design limits), `rowsChanged`, `dataUnchanged`, `planIncludes`/`planExcludes` (for `EXPLAIN QUERY PLAN`), the row and time limits, and a per-task **Reset database** that re-applies the earlier tasks. Row order matters only when the reference query has `ORDER BY` (or you say `ignoreRowOrder`); column names are compared with `columnsEqual` or `resultEquals`.
+
+`npm run verify-lessons` also checks, for every SQL task: the solution gives the same results twice (deterministic); every `resultEquals` reference query is **stable** (rerun with the tie-break columns added in both directions, and with SQLite's `reverse_unordered_selects`, so a tie or a `LIMIT` without a full `ORDER BY` is reported); and, in the two new courses, that the **starter fails every task**.
+
+`EXPLAIN QUERY PLAN` text can differ between SQLite versions, so plan checks match short pieces (`USING INDEX idx_name`, `SCAN`). Browser, marker and `verify-lessons` all use sql.js 1.15.1, so they agree.
+
+### Teacher note: SQLite is not MySQL/MariaDB
+
+Code Lab runs on the Frappe framework, whose database is **MariaDB (MySQL family)**. These courses teach **SQLite** because it runs in the browser. They do **not** cover MySQL/MariaDB, and each lesson says so. Most of what students learn carries over; these are the differences the lessons point out, and the ones to watch when a student moves to a Frappe site:
+
+| Topic | SQLite (taught here) | MySQL / MariaDB |
+| --- | --- | --- |
+| Joining text | `a \|\| b` | `CONCAT(a, b)` |
+| Dates | `strftime('%Y', d)`, `date()`, `julianday(a) - julianday(b)` | `YEAR(d)`, `DATE_FORMAT()`, `DATEDIFF()` |
+| Substring | `SUBSTR`, `INSTR` | `SUBSTRING`, `LOCATE` |
+| Column types | flexible: text can go into an `INTEGER` column | strict types |
+| Generated keys | `INTEGER PRIMARY KEY` numbers itself | `INT AUTO_INCREMENT PRIMARY KEY` |
+| Foreign keys | off unless `PRAGMA foreign_keys = ON` (Code Lab turns it on); not indexed for you | enforced by InnoDB, which also indexes them |
+| `INTERSECT` / `EXCEPT` | always there | MariaDB 10.3+ (MySQL 8.0.31+) |
+| CTEs, recursive CTEs, window functions | there | MySQL 8.0+, MariaDB 10.2+; recursion limit is a setting |
+| Views | read-only; `DROP` then `CREATE` | `CREATE OR REPLACE VIEW` |
+| `EXPLAIN` | `EXPLAIN QUERY PLAN SELECT ...` (plain sentences) | `EXPLAIN SELECT ...` (a table of other columns) |
+| Transactions | `BEGIN`; table changes can be rolled back | `START TRANSACTION`; `CREATE`/`ALTER TABLE` commit by themselves |
+| Triggers | `CREATE TRIGGER ... BEGIN ... END`, `RAISE(ABORT, ...)` | `FOR EACH ROW`, `DELIMITER`, `SIGNAL SQLSTATE` |
+
+### The final project rubric (SQL Advanced)
+
+Each of the four checkpoints is worth 4 points (16 in all). The Check button can award only the first automatically.
+
+| Criterion | 1 point when |
+| --- | --- |
+| Correct | The result or structure is what the task asks for (the checks pass) |
+| Right tool | The checkpoint's own tool is used (recursive CTE, window function, view and index, trigger and transaction, constraints), not a longer way round |
+| Safe and tidy | Clear names, a `WHERE` on every change, changes grouped in a transaction, nothing half-done |
+| Explained | The student says in one sentence why they chose it (a teacher asks) |
+
+### Final tests and certificates
+
+A course issues certificates only when it has a **final test**, and a final test is a normal timed test owned by a teacher (see [How to create a test](#how-to-create-a-test-teachers)). So that the two courses can issue certificates, `codelab/data/sql_final_tests.json` holds one final test for each: four multiple-choice questions (1 mark each) and five tasks taken from the lessons (3 marks each), 19 marks, pass mark 50%. Create them for a teacher and their classes:
+
+```bash
+bench --site <site> execute codelab.sql_final_tests.ensure --kwargs '{"teacher": "teacher@example.com", "class_titles": ["Grade 10"]}'
+```
+
+This creates "SQL Intermediate final test" and "SQL Advanced final test" (kept as they are if they already exist), links each as its course's *Final Test*, and switches certificates on at 50%. The classes still need an *Issuing Organisation* (see [Certificates](#certificates-of-completion)). `codelab.tests.test_sql_final_tests` (pure Python) checks that every task in the file is a real SQL code task of that course.
+
+### Deploy steps
+
+1. Pull, then `bench --site <site> migrate` (no new DocType fields; it adds the two courses and the lessons import below).
+2. `cd frontend && npm ci && npm run build:frappe` (copies the 82 lesson files and the new databases into the app).
+3. `bench --site <site> codelab-import-lessons` (idempotent; the two courses are created, existing courses are not changed).
+4. **Rebuild the marker image** (`docker build -f marker/Dockerfile -t codelab-marker .` from the repository root; it copies the new `sqlEngine.js` and the four new databases), restart it, then `bench restart`. An old marker does not know the new check types or databases, and would reject the new SQL lessons ("Unknown database").
+5. Create the final tests as above, and give each class an issuing organisation.
+
+### Known limits
+
+* **Not run here:** the Frappe tests (`codelab/tests/test_sql_courses_import.py`, the change to `ensure_course`, the final-tests command) need a bench, which this environment does not have; they are written but unrun. The pure-Python final-test data test was run. The CI changes have not been seen running on GitHub.
+* A single SQL step that never returns a row (for example `COUNT(*)` over a huge cross join) cannot be interrupted by the row and time limits; the browser restarts its worker after 5 seconds and the marker kills the job at its wall-clock limit, and the student sees "Your query took too long".
+* Plan checks depend on SQLite's wording (see above).
+* **Arabic:** lesson and course titles are translated (a developer's draft, listed in `docs/translation-review.md`); stories, instructions and hints are in English, like SQL Fundamentals. SQL keywords stay in English and left to right.
+* Not verified: screen readers, touch screens, Firefox and Safari. The pages use the same SQL workspace as SQL Fundamentals.
 
 ## Appendix: teacher project ideas
 

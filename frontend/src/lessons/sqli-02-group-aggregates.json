@@ -9,7 +9,7 @@
     "title": "التجميع: GROUP BY وHAVING"
   },
   "grade": 9,
-  "story": "A question like \"how many pupils are in each form?\" or \"what is the average mark per course?\" needs `GROUP BY`. After a join, rows can repeat, so think about **what one row of the joined table is** before you count it. `HAVING` filters groups; `WHERE` filters rows before they are grouped.\n\nOne more thing to remember: `COUNT(*)` counts rows, but `COUNT(mark)` and `AVG(mark)` skip `NULL` marks.",
+  "story": "A question like \"how many pupils are in each form?\" or \"what is the average mark per course?\" needs `GROUP BY`. After a join, rows can repeat, so think about what one row of the joined table is before you count it. `HAVING` filters groups; `WHERE` filters rows before they are grouped.\n\nOne more thing to remember: `COUNT(*)` counts rows, but `COUNT(mark)` and `AVG(mark)` skip `NULL` marks.",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
@@ -118,7 +118,7 @@
     },
     {
       "id": "having",
-      "instruction": "Show the `pupil_id` of each pupil who has **more than 2 absences** (`status = 'A'` in `attendance`), with the number as `absences`. Sort by `absences` from most to least, then by `pupil_id`.",
+      "instruction": "Show the `pupil_id` of each pupil who has more than 2 absences (`status = 'A'` in `attendance`), with the number as `absences`. Sort by `absences` from most to least, then by `pupil_id`.",
       "hints": [
         "`WHERE status = 'A'` picks the rows first; then `GROUP BY pupil_id` makes the groups.",
         "`HAVING COUNT(*) > 2` filters the groups. WHERE cannot use COUNT."
@@ -158,7 +158,7 @@
     },
     {
       "id": "distinct",
-      "instruction": "Some enrolments were entered twice. Show for each course `title` how many **different pupils** are enrolled this term, as `pupils`, counting only `status = 'active'`. Sort by title.",
+      "instruction": "Some enrolments were entered twice. Show for each course `title` how many different pupils are enrolled this term, as `pupils`, counting only `status = 'active'`. Sort by title.",
       "hints": [
         "`COUNT(*)` would count a duplicated enrolment twice.",
         "Count a column but only the different values: `COUNT(DISTINCT enrolments.pupil_id)`."

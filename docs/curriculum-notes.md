@@ -79,3 +79,15 @@ To change a tag: edit `curriculum_tags` in `codelab/data/courses.json` (courses)
 * **Nothing is claimed for Omani or Saudi (KSA) curricula**, as before.
 * **The simulated physics is not engineering.** Heating, cooling, evaporation, daylight and traffic are straight-line or half-sine toys with numbers chosen to make an idea visible. A teacher should decide whether a task matches a unit, and should treat the numbers in the lessons (28 degrees, 220 litres) as invented.
 * **The tags are kept short on purpose** (they are shown as badges). The caveats live here: every tag means "the content overlaps at an introductory level", never alignment, and no syllabus section numbers are given.
+
+## Added with SQL Intermediate and SQL Advanced (Job 9c)
+
+| Course | Tag | Why it is there | What is NOT claimed |
+| --- | --- | --- | --- |
+| SQL Intermediate | Topics related to relational databases and SQL | Joins, grouping, subqueries, NULL, constraints and set operations are the usual content of a secondary-school database unit | That it follows any board's syllabus, textbook or assessment; no board, ministry or exam is named |
+| SQL Advanced | Topics related to relational databases and SQL | CTEs, window functions, views, indexes, transactions, triggers and normalisation are common topics of a further database unit | The same; also that it covers MySQL/MariaDB (it teaches SQLite) |
+
+* **The tags are the author's own mapping and are generic on purpose**; the author could not honestly tie these lessons to a named curriculum. A teacher should review them.
+* **Grade bands** (9-11 and 10-12) are suggestions for how hard the tasks are.
+* **SQLite is taught, not MySQL/MariaDB.** See the teacher note in the README.
+* **Needs a human eye:** the Arabic titles (`docs/translation-review.md`), the wording of the quiz tasks and hints, the final-test questions in `codelab/data/sql_final_tests.json`, and the final project rubric.

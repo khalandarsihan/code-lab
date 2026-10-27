@@ -9,12 +9,12 @@
     "title": "المشروع المصغر 1: أجب عن أسئلة المدرسة"
   },
   "grade": 11,
-  "story": "**Mini-project, checkpoints 1 and 2.** The head teacher of Riverside High has questions about attendance and results. You use only what you have learned: joins, `GROUP BY`, `HAVING`, `CASE`, `NULL`. Each task is a checkpoint step. Work carefully: the first question is a trap for anyone who uses an `INNER JOIN`.\n\n**Checkpoint 1: Attendance. Checkpoint 2: Results.** In `attendance`, `P` is present, `A` absent and `L` late.",
+  "story": "Mini-project, checkpoints 1 and 2. The head teacher of Riverside High has questions about attendance and results. You use only what you have learned: joins, `GROUP BY`, `HAVING`, `CASE`, `NULL`. Each task is a checkpoint step. Work carefully: the first question is a trap for anyone who uses an `INNER JOIN`.\n\nCheckpoint 1: Attendance. Checkpoint 2: Results. In `attendance`, `P` is present, `A` absent and `L` late.",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
       "id": "cp1-1",
-      "instruction": "**Checkpoint 1.1.** Show every pupil's full name as `full_name` and the number of days they were **absent** (`status = 'A'`) as `absences`. Pupils who were never absent must be in the list with `0`. Sort by `absences` (most first), then `pupil_id`.",
+      "instruction": "Checkpoint 1.1. Show every pupil's full name as `full_name` and the number of days they were absent (`status = 'A'`) as `absences`. Pupils who were never absent must be in the list with `0`. Sort by `absences` (most first), then `pupil_id`.",
       "hints": [
         "Use a `LEFT JOIN` so that pupils with no absence rows stay. Put `AND attendance.status = 'A'` in the `ON`, not in a WHERE.",
         "Count a column of `attendance` (not `COUNT(*)`), so a pupil with no match counts 0."
@@ -53,7 +53,7 @@
     },
     {
       "id": "cp1-2",
-      "instruction": "**Checkpoint 1.2.** For each form, show the form `name` as `form` and the percentage of pupil-days marked present (`P`), rounded to 1 decimal place, as `present_pct`. Use `100.0 * SUM(CASE ...) / COUNT(*)`. Sort by form name.",
+      "instruction": "Checkpoint 1.2. For each form, show the form `name` as `form` and the percentage of pupil-days marked present (`P`), rounded to 1 decimal place, as `present_pct`. Use `100.0 * SUM(CASE ...) / COUNT(*)`. Sort by form name.",
       "hints": [
         "Join forms → pupils → attendance and group by the form name.",
         "`100.0 *` makes the division use decimals instead of whole numbers."
@@ -92,7 +92,7 @@
     },
     {
       "id": "cp1-3",
-      "instruction": "**Checkpoint 1.3.** Which pupils need a conversation? Show the `pupil_id` and the number of days they were **not present** (`status <> 'P'`) as `missed`, for pupils with **3 or more** such days. Sort by `missed` (most first), then `pupil_id`.",
+      "instruction": "Checkpoint 1.3. Which pupils need a conversation? Show the `pupil_id` and the number of days they were not present (`status <> 'P'`) as `missed`, for pupils with 3 or more such days. Sort by `missed` (most first), then `pupil_id`.",
       "hints": [
         "Filter rows with WHERE, then group, then filter groups with HAVING.",
         "`>= 3` means three or more."
@@ -130,7 +130,7 @@
     },
     {
       "id": "cp2-1",
-      "instruction": "**Checkpoint 2.1.** For each course show the `title` and the **highest Exam mark** (`assessment = 'Exam'`) as `best_exam`. Absent marks (NULL) are ignored. Courses with no Exam marks at all must not appear. Sort by `best_exam` (highest first), then `title`.",
+      "instruction": "Checkpoint 2.1. For each course show the `title` and the highest Exam mark (`assessment = 'Exam'`) as `best_exam`. Absent marks (NULL) are ignored. Courses with no Exam marks at all must not appear. Sort by `best_exam` (highest first), then `title`.",
       "hints": [
         "The path is courses → enrolments → results.",
         "`MAX` skips NULL by itself."
@@ -169,7 +169,7 @@
     },
     {
       "id": "cp2-2",
-      "instruction": "**Checkpoint 2.2.** Show the `pupil_id` of every pupil who has **missed at least one test** (a result with `mark IS NULL`), with how many tests they missed as `missed_tests`. Sort by `missed_tests` (most first), then `pupil_id`. Join `enrolments` and `results`.",
+      "instruction": "Checkpoint 2.2. Show the `pupil_id` of every pupil who has missed at least one test (a result with `mark IS NULL`), with how many tests they missed as `missed_tests`. Sort by `missed_tests` (most first), then `pupil_id`. Join `enrolments` and `results`.",
       "hints": [
         "A missed test has `mark IS NULL`.",
         "Group by `enrolments.pupil_id`."
@@ -208,7 +208,7 @@
     },
     {
       "id": "cp2-3",
-      "instruction": "**Checkpoint 2.3.** A report card needs a label. For every Exam result with a mark, show `result_id`, `mark` and `band`: `'distinction'` for 80 or more, `'pass'` for 40 to 79, otherwise `'fail'`. Leave out absent marks. Use `CASE`.",
+      "instruction": "Checkpoint 2.3. A report card needs a label. For every Exam result with a mark, show `result_id`, `mark` and `band`: `'distinction'` for 80 or more, `'pass'` for 40 to 79, otherwise `'fail'`. Leave out absent marks. Use `CASE`.",
       "hints": [
         "Check the biggest band first: the CASE stops at the first WHEN that is true.",
         "Add `AND mark IS NOT NULL` to the WHERE."

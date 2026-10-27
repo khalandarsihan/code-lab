@@ -9,7 +9,7 @@
     "title": "المعاملات: BEGIN وCOMMIT وROLLBACK"
   },
   "grade": 11,
-  "story": "Some changes only make sense **together**. Moving stock from one product to another is two `UPDATE`s; if the power fails after the first, stock has vanished. A **transaction** groups statements: `BEGIN`, then your statements, then `COMMIT` to keep them all or `ROLLBACK` to undo them all. Either everything happens or nothing does.\n\nDatabases also make sure that other users never see a half-finished transaction, and that a committed one survives a crash. In Code Lab you are the only user, but the habit matters.\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\n**MySQL/MariaDB:** use `START TRANSACTION` (or `BEGIN`). The InnoDB engine supports transactions, but some changes to table structure (`CREATE TABLE`, `ALTER TABLE`) are committed automatically there; SQLite can roll those back too.",
+  "story": "Some changes only make sense together. Moving stock from one product to another is two `UPDATE`s; if the power fails after the first, stock has vanished. A transaction groups statements: `BEGIN`, then your statements, then `COMMIT` to keep them all or `ROLLBACK` to undo them all. Either everything happens or nothing does.\n\nDatabases also make sure that other users never see a half-finished transaction, and that a committed one survives a crash. In Code Lab you are the only user, but the habit matters.\n\nThis course teaches SQLite, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\nMySQL/MariaDB: use `START TRANSACTION` (or `BEGIN`). The InnoDB engine supports transactions, but some changes to table structure (`CREATE TABLE`, `ALTER TABLE`) are committed automatically there; SQLite can roll those back too.",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
@@ -66,7 +66,7 @@
     {
       "id": "why",
       "type": "mcq",
-      "instruction": "A power cut happens between the two UPDATEs of the stock move, **without** a transaction.",
+      "instruction": "A power cut happens between the two UPDATEs of the stock move, without a transaction.",
       "hints": [
         "Which UPDATE finished?",
         "Where did the 10 units go?"
@@ -92,7 +92,7 @@
     },
     {
       "id": "rollback",
-      "instruction": "**Look before you commit.** Inside a transaction, delete all the order lines (`DELETE FROM order_items`), then `SELECT COUNT(*) FROM order_items` to see that it is now 0, and **`ROLLBACK`** to undo the delete. When you finish, the lines must all still be there.",
+      "instruction": "Look before you commit. Inside a transaction, delete all the order lines (`DELETE FROM order_items`), then `SELECT COUNT(*) FROM order_items` to see that it is now 0, and `ROLLBACK` to undo the delete. When you finish, the lines must all still be there.",
       "hints": [
         "`BEGIN;` first, then the DELETE, then the SELECT, then `ROLLBACK;`.",
         "The check looks at the table after your code finished: the lines must still be there."
@@ -126,7 +126,7 @@
     {
       "id": "predict",
       "type": "fillblanks",
-      "instruction": "Predict the number of rows that `SELECT COUNT(*) FROM customers` shows at the end. There are **30** customers before this script runs:",
+      "instruction": "Predict the number of rows that `SELECT COUNT(*) FROM customers` shows at the end. There are 30 customers before this script runs:",
       "hints": [
         "The first INSERT was rolled back, so it never counts.",
         "The other two were not in a transaction, so each is saved straight away."
@@ -188,7 +188,7 @@
     },
     {
       "id": "order",
-      "instruction": "Place an order in one transaction: add order 91 for customer 1 (`order_date` `2025-11-10`, `status` `'pending'`, not shipped), add **two lines** to `order_items` (item 300: product 1, quantity 2, price 1.2; item 301: product 3, quantity 1, price 0.9), and `COMMIT`.",
+      "instruction": "Place an order in one transaction: add order 91 for customer 1 (`order_date` `2025-11-10`, `status` `'pending'`, not shipped), add two lines to `order_items` (item 300: product 1, quantity 2, price 1.2; item 301: product 3, quantity 1, price 0.9), and `COMMIT`.",
       "hints": [
         "Insert the order first: the lines point at it with a foreign key.",
         "Two lines can go in one INSERT, or two INSERTs. End with `COMMIT;`."

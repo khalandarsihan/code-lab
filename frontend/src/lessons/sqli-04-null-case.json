@@ -14,7 +14,7 @@
   "tasks": [
     {
       "id": "isnull",
-      "instruction": "Show the `first_name` and `last_name` of every pupil who has **no email** recorded.",
+      "instruction": "Show the `first_name` and `last_name` of every pupil who has no email recorded.",
       "hints": [
         "Write `WHERE email IS NULL`.",
         "`IS NULL` has no equals sign."
@@ -146,7 +146,7 @@
     },
     {
       "id": "case",
-      "instruction": "For every **Exam** result (`assessment = 'Exam'`) show the `result_id` and a column `outcome`: `absent` when the mark is NULL, `high` when the mark is at least 70, otherwise `ok`. Use `CASE`.",
+      "instruction": "For every Exam result (`assessment = 'Exam'`) show the `result_id` and a column `outcome`: `absent` when the mark is NULL, `high` when the mark is at least 70, otherwise `ok`. Use `CASE`.",
       "hints": [
         "`CASE WHEN ... THEN ... WHEN ... THEN ... ELSE ... END` goes in the SELECT list.",
         "Test for NULL first, so an absent mark is labelled before any comparison with 70."

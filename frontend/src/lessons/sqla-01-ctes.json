@@ -9,12 +9,12 @@
     "title": "تعابير الجداول المشتركة (WITH)"
   },
   "grade": 10,
-  "story": "A **common table expression** (CTE) gives a name to a query so you can use it like a table: `WITH name AS (SELECT ...) SELECT ... FROM name`. It makes long queries readable, one step at a time, and you can use the same CTE twice. You can write several, separated by commas.\n\nThe shop database has orders and order lines. The total of one order is `SUM(quantity * unit_price)` over its lines.\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\n**MySQL/MariaDB:** CTEs need MySQL 8.0 or MariaDB 10.2.1 and later; older versions only have subqueries.",
+  "story": "A common table expression (CTE) gives a name to a query so you can use it like a table: `WITH name AS (SELECT ...) SELECT ... FROM name`. It makes long queries readable, one step at a time, and you can use the same CTE twice. You can write several, separated by commas.\n\nThe shop database has orders and order lines. The total of one order is `SUM(quantity * unit_price)` over its lines.\n\nThis course teaches SQLite, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\nMySQL/MariaDB: CTEs need MySQL 8.0 or MariaDB 10.2.1 and later; older versions only have subqueries.",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
       "id": "first",
-      "instruction": "Use a CTE called `order_totals` that gives each `order_id` and its `total` (`SUM(quantity * unit_price)` over `order_items`). Then show the `order_id` and `ROUND(total, 2)` as `total` of orders worth **more than 25**, biggest first (ties by `order_id`).",
+      "instruction": "Use a CTE called `order_totals` that gives each `order_id` and its `total` (`SUM(quantity * unit_price)` over `order_items`). Then show the `order_id` and `ROUND(total, 2)` as `total` of orders worth more than 25, biggest first (ties by `order_id`).",
       "hints": [
         "`WITH order_totals AS ( ... )` goes first, then a normal SELECT.",
         "Inside the brackets: `SELECT order_id, SUM(quantity * unit_price) AS total FROM order_items GROUP BY order_id`."
@@ -91,7 +91,7 @@
     },
     {
       "id": "two",
-      "instruction": "Use **two CTEs**: `totals` (each order's total) and `average` (one row, the average of the totals). Show the `order_id` of orders whose total is **above average**, in `order_id` order.",
+      "instruction": "Use two CTEs: `totals` (each order's total) and `average` (one row, the average of the totals). Show the `order_id` of orders whose total is above average, in `order_id` order.",
       "hints": [
         "Separate the two CTEs with a comma; write WITH only once.",
         "The second CTE can use the first one: `SELECT AVG(total) AS avg_total FROM totals`."

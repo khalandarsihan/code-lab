@@ -9,7 +9,7 @@
     "title": "إنشاء الجداول بالمفاتيح والقيود"
   },
   "grade": 11,
-  "story": "A well-made table protects its own data. A `PRIMARY KEY` identifies each row, `NOT NULL` forbids a missing value, `UNIQUE` forbids repeats, `DEFAULT` fills in a value, `CHECK` tests a rule, and a `FOREIGN KEY` makes sure a row points at a row that exists (the Code Lab databases switch foreign keys on). In this lesson you add a clubs system to Riverside High, one step at a time: each task builds on the last.\n\n**SQLite and MySQL/MariaDB:** the keywords are the same, but MariaDB writes an auto-numbered key as `INT AUTO_INCREMENT PRIMARY KEY` and has stricter column types. SQLite is relaxed about types; it lets you store text in an `INTEGER` column. Do not rely on that.",
+  "story": "A well-made table protects its own data. A `PRIMARY KEY` identifies each row, `NOT NULL` forbids a missing value, `UNIQUE` forbids repeats, `DEFAULT` fills in a value, `CHECK` tests a rule, and a `FOREIGN KEY` makes sure a row points at a row that exists (the Code Lab databases switch foreign keys on). In this lesson you add a clubs system to Riverside High, one step at a time: each task builds on the last.\n\nSQLite and MySQL/MariaDB: the keywords are the same, but MariaDB writes an auto-numbered key as `INT AUTO_INCREMENT PRIMARY KEY` and has stricter column types. SQLite is relaxed about types; it lets you store text in an `INTEGER` column. Do not rely on that.",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
@@ -129,7 +129,7 @@
     },
     {
       "id": "members",
-      "instruction": "Create `club_members` so a pupil can join many clubs and a club has many pupils: `pupil_id` and `club_id` (integers, neither can be empty), a **primary key made of both columns**, and a foreign key for each (`pupils(pupil_id)` and `clubs(club_id)`).",
+      "instruction": "Create `club_members` so a pupil can join many clubs and a club has many pupils: `pupil_id` and `club_id` (integers, neither can be empty), a primary key made of both columns, and a foreign key for each (`pupils(pupil_id)` and `clubs(club_id)`).",
       "hints": [
         "A two-column key is written as its own line: `PRIMARY KEY (pupil_id, club_id)`.",
         "Add two `FOREIGN KEY (...) REFERENCES ...` lines."
@@ -262,7 +262,7 @@
     },
     {
       "id": "rules",
-      "instruction": "Create `notices` with: `notice_id` (integer primary key), `title` (text, cannot be empty), `priority` (integer, **default 1**, and a **CHECK** that it is 1, 2 or 3) and `posted_on` (text).",
+      "instruction": "Create `notices` with: `notice_id` (integer primary key), `title` (text, cannot be empty), `priority` (integer, default 1, and a CHECK that it is 1, 2 or 3) and `posted_on` (text).",
       "hints": [
         "`priority INTEGER DEFAULT 1 CHECK (priority IN (1, 2, 3))`",
         "A column can have several rules after its type."

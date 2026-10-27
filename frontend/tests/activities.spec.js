@@ -7,7 +7,7 @@ import { solveTask } from './helpers/solveTask.js'
 
 const dir = join(import.meta.dirname, '..', 'src', 'lessons')
 const lessons = readdirSync(dir).sort().map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')))
-const activityLessons = lessons.filter((l) => l.tasks.some((t) => t.type && t.type !== 'code'))
+const activityLessons = lessons.filter((l) => l.tasks.some((t) => t.type && t.type !== 'code') && l.runtime === 'activity') // code lessons with quiz tasks mixed in: tests/sql-courses.spec.js
 
 for (const lesson of activityLessons) {
   test(`activities: "${lesson.title}" - every task passes with its solution`, async ({ page }) => {

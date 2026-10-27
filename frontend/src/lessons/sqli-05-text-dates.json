@@ -9,7 +9,7 @@
     "title": "دوال النصوص والتواريخ"
   },
   "grade": 10,
-  "story": "SQLite has text functions (`||` to join, `UPPER`, `LENGTH`, `SUBSTR`, `INSTR`, `REPLACE`) and date functions (`date()`, `strftime()`, `julianday()`). Dates in these databases are text like `2010-03-17`, which sorts correctly and works with the date functions.\n\n**Differences:** MySQL/MariaDB joins text with `CONCAT()`, uses `YEAR()`, `DATE_FORMAT()` and `DATEDIFF()`, and `SUBSTRING()`. In SQLite you write `||`, `strftime('%Y', d)`, `julianday(a) - julianday(b)` and `SUBSTR()`. Never use `'now'` in these tasks: it changes every day, so answers would change too.",
+  "story": "SQLite has text functions (`||` to join, `UPPER`, `LENGTH`, `SUBSTR`, `INSTR`, `REPLACE`) and date functions (`date()`, `strftime()`, `julianday()`). Dates in these databases are text like `2010-03-17`, which sorts correctly and works with the date functions.\n\nDifferences: MySQL/MariaDB joins text with `CONCAT()`, uses `YEAR()`, `DATE_FORMAT()` and `DATEDIFF()`, and `SUBSTRING()`. In SQLite you write `||`, `strftime('%Y', d)`, `julianday(a) - julianday(b)` and `SUBSTR()`. Never use `'now'` in these tasks: it changes every day, so answers would change too.",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
@@ -82,7 +82,7 @@
     },
     {
       "id": "instr",
-      "instruction": "Show the `pupil_id` and the part of the email **before** the `@`, as `username`, for pupils who have an email. Use `SUBSTR` and `INSTR(email, '@')`.",
+      "instruction": "Show the `pupil_id` and the part of the email before the `@`, as `username`, for pupils who have an email. Use `SUBSTR` and `INSTR(email, '@')`.",
       "hints": [
         "`INSTR(email, '@')` is the position of the @.",
         "Take one character less than that position, starting from 1."
@@ -158,7 +158,7 @@
     },
     {
       "id": "age",
-      "instruction": "Show each pupil's `pupil_id` and their age in whole years on **1 September 2025**, as `age`: `CAST((julianday('2025-09-01') - julianday(birth_date)) / 365.25 AS INTEGER)`. Sort by `pupil_id`.",
+      "instruction": "Show each pupil's `pupil_id` and their age in whole years on 1 September 2025, as `age`: `CAST((julianday('2025-09-01') - julianday(birth_date)) / 365.25 AS INTEGER)`. Sort by `pupil_id`.",
       "hints": [
         "`julianday()` turns a date into a day number, so you can subtract two dates.",
         "Divide by 365.25 and `CAST(... AS INTEGER)` cuts off the decimals."

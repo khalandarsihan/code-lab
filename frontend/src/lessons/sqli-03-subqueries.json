@@ -9,12 +9,12 @@
     "title": "الاستعلامات الفرعية"
   },
   "grade": 10,
-  "story": "A **subquery** is a `SELECT` inside another statement, in brackets. The inner query runs first and the outer query uses its answer: one value (`> (SELECT AVG(...))`), a list (`IN (SELECT ...)`), or a table (`FROM (SELECT ...)`). Subqueries let you ask a question in two steps.\n\nSQLite and MySQL/MariaDB both support these forms. In MySQL a subquery in `FROM` must have a name (an alias); SQLite lets you leave it out, but naming it is a good habit.",
+  "story": "A subquery is a `SELECT` inside another statement, in brackets. The inner query runs first and the outer query uses its answer: one value (`> (SELECT AVG(...))`), a list (`IN (SELECT ...)`), or a table (`FROM (SELECT ...)`). Subqueries let you ask a question in two steps.\n\nSQLite and MySQL/MariaDB both support these forms. In MySQL a subquery in `FROM` must have a name (an alias); SQLite lets you leave it out, but naming it is a good habit.",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
       "id": "scalar",
-      "instruction": "Show the `result_id` and `mark` of every result that is **above the average mark** of all results. Use a subquery for the average.",
+      "instruction": "Show the `result_id` and `mark` of every result that is above the average mark of all results. Use a subquery for the average.",
       "hints": [
         "The inner query `(SELECT AVG(mark) FROM results)` gives one number.",
         "Put it in brackets after `mark >`."
@@ -89,7 +89,7 @@
     },
     {
       "id": "notin",
-      "instruction": "Show the `first_name` and `last_name` of pupils who have **never been absent** (no row with `status = 'A'` in `attendance`). Use `NOT IN` with a subquery.",
+      "instruction": "Show the `first_name` and `last_name` of pupils who have never been absent (no row with `status = 'A'` in `attendance`). Use `NOT IN` with a subquery.",
       "hints": [
         "First find the pupils who were absent with a subquery.",
         "`NOT IN` keeps the pupils that are not in that list."
@@ -145,7 +145,7 @@
     },
     {
       "id": "from",
-      "instruction": "Show the average of the pupils' **total marks**, as `average_total` (rounded to 1 decimal place). First find each pupil's total of `mark` in a subquery in `FROM` (join `enrolments` and `results`, group by pupil), then average those totals.",
+      "instruction": "Show the average of the pupils' total marks, as `average_total` (rounded to 1 decimal place). First find each pupil's total of `mark` in a subquery in `FROM` (join `enrolments` and `results`, group by pupil), then average those totals.",
       "hints": [
         "The inner query gives one row per pupil with a `total`.",
         "The outer query is `SELECT ROUND(AVG(total), 1) ... FROM ( ... ) AS totals`."
@@ -183,7 +183,7 @@
     },
     {
       "id": "select",
-      "instruction": "Show each course `title` with the number of enrolment rows it has, as `enrolments`, using a subquery **inside the SELECT list** (a correlated subquery that counts rows of `enrolments` where `course_id` matches). Sort by title.",
+      "instruction": "Show each course `title` with the number of enrolment rows it has, as `enrolments`, using a subquery inside the SELECT list (a correlated subquery that counts rows of `enrolments` where `course_id` matches). Sort by title.",
       "hints": [
         "Inside the brackets, compare `enrolments.course_id` with `courses.course_id` from the outer query.",
         "Put the whole bracket in the SELECT list and give it the alias `enrolments`."

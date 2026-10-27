@@ -9,12 +9,12 @@
     "title": "UNION وINTERSECT وEXCEPT"
   },
   "grade": 11,
-  "story": "Set operations combine the results of two `SELECT`s stacked on top of each other: `UNION` (rows in either, without repeats), `UNION ALL` (all rows, repeats kept), `INTERSECT` (rows in both) and `EXCEPT` (rows in the first but not the second). Both `SELECT`s must have the **same number of columns**, and `ORDER BY` goes once, at the end. Here you use Sunrise Stores' shop.\n\n**SQLite and MySQL/MariaDB:** SQLite has all of these. MariaDB has `UNION` for years and `INTERSECT` and `EXCEPT` only in newer versions (10.3 and later).",
+  "story": "Set operations combine the results of two `SELECT`s stacked on top of each other: `UNION` (rows in either, without repeats), `UNION ALL` (all rows, repeats kept), `INTERSECT` (rows in both) and `EXCEPT` (rows in the first but not the second). Both `SELECT`s must have the same number of columns, and `ORDER BY` goes once, at the end. Here you use Sunrise Stores' shop.\n\nSQLite and MySQL/MariaDB: SQLite has all of these. MariaDB has `UNION` for years and `INTERSECT` and `EXCEPT` only in newer versions (10.3 and later).",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
       "id": "union",
-      "instruction": "Make one list of every product `name` **and** every category `name`, as `name`, without repeats and in alphabetical order. Use `UNION`.",
+      "instruction": "Make one list of every product `name` and every category `name`, as `name`, without repeats and in alphabetical order. Use `UNION`.",
       "hints": [
         "`SELECT name FROM products UNION SELECT name FROM categories`",
         "Put `ORDER BY name` once, at the very end."
@@ -77,7 +77,7 @@
     },
     {
       "id": "intersect",
-      "instruction": "Show the `customer_id` of customers who have bought **both** product 1 (Salted chips) **and** product 3 (Butter biscuits). Use `INTERSECT`.",
+      "instruction": "Show the `customer_id` of customers who have bought both product 1 (Salted chips) and product 3 (Butter biscuits). Use `INTERSECT`.",
       "hints": [
         "Write one SELECT for product 1, then `INTERSECT`, then the same SELECT for product 3.",
         "Each SELECT joins `orders` and `order_items`."
@@ -114,7 +114,7 @@
     },
     {
       "id": "except",
-      "instruction": "Show the `customer_id` of customers who have **never placed an order**. Use `EXCEPT`: all customer ids except the ids in `orders`. (Guest orders have a NULL `customer_id`; they do not matter here.)",
+      "instruction": "Show the `customer_id` of customers who have never placed an order. Use `EXCEPT`: all customer ids except the ids in `orders`. (Guest orders have a NULL `customer_id`; they do not matter here.)",
       "hints": [
         "`SELECT customer_id FROM customers EXCEPT SELECT customer_id FROM orders`",
         "EXCEPT keeps rows from the first query that are not in the second."

@@ -1,0 +1,78 @@
+{
+  "sql-intermediate": {
+    "title": "SQL Intermediate final test",
+    "duration_minutes": 45,
+    "pass_percentage": 50,
+    "mcq": [
+      {
+        "question": "A LEFT JOIN from pupils to forms is run. A pupil has no form. What does that pupil's row show in the form columns?",
+        "options": ["The pupil is left out", "NULL", "0", "An error"],
+        "correct": 1,
+        "explanation": "A LEFT JOIN keeps every row of the left table and fills the right table's columns with NULL when nothing matches."
+      },
+      {
+        "question": "You want only the forms that have 10 or more pupils, after GROUP BY. Which clause holds the condition COUNT(*) >= 10?",
+        "options": ["WHERE", "HAVING", "ORDER BY", "LIMIT"],
+        "correct": 1,
+        "explanation": "WHERE filters rows before they are grouped, so it cannot use COUNT. HAVING filters the groups."
+      },
+      {
+        "question": "Which test finds pupils whose email is missing?",
+        "options": ["email = NULL", "email = ''", "email IS NULL", "email == 0"],
+        "correct": 2,
+        "explanation": "Nothing is equal to NULL, not even NULL, so you must write IS NULL."
+      },
+      {
+        "question": "Two SELECTs each give 5 rows, and 2 of the rows are the same in both. How many rows does UNION ALL give?",
+        "options": ["3", "8", "10", "5"],
+        "correct": 2,
+        "explanation": "UNION ALL keeps every row from both. UNION would remove the repeats and give 8."
+      }
+    ],
+    "code": [
+      ["sqli-joins", "left", 3],
+      ["sqli-group-aggregates", "avgmark", 3],
+      ["sqli-subqueries", "in", 3],
+      ["sqli-null-case", "case", 3],
+      ["sqli-set-operations", "intersect", 3]
+    ]
+  },
+  "sql-advanced": {
+    "title": "SQL Advanced final test",
+    "duration_minutes": 50,
+    "pass_percentage": 50,
+    "mcq": [
+      {
+        "question": "Three marks are 90, 90 and 85. What rank does 85 get with RANK() OVER (ORDER BY mark DESC)?",
+        "options": ["2", "3", "1", "NULL"],
+        "correct": 1,
+        "explanation": "RANK gives both 90s rank 1 and then skips to 3. DENSE_RANK would give 2."
+      },
+      {
+        "question": "A view is created from a SELECT. A new row is added to the table underneath. What does the view show next time?",
+        "options": ["The old data, frozen when the view was made", "The current data, including the new row", "An error", "Nothing"],
+        "correct": 1,
+        "explanation": "A view stores the SELECT, not the rows, and runs it each time."
+      },
+      {
+        "question": "Why is an index not put on every column?",
+        "options": ["It makes SELECT slower", "It uses space and slows down INSERT, UPDATE and DELETE", "SQLite allows only one", "It deletes the column"],
+        "correct": 1,
+        "explanation": "Every index must be kept up to date when data changes."
+      },
+      {
+        "question": "Two UPDATEs move stock from one product to another. Why use a transaction?",
+        "options": ["It makes the UPDATEs faster", "So either both changes are saved or neither is", "It checks the spelling", "It copies the table"],
+        "correct": 1,
+        "explanation": "A transaction makes a group of changes all-or-nothing."
+      }
+    ],
+    "code": [
+      ["sqla-ctes", "two", 3],
+      ["sqla-recursive", "desc", 3],
+      ["sqla-window-ranking", "top", 3],
+      ["sqla-window-time", "running", 3],
+      ["sqla-triggers", "sale", 3]
+    ]
+  }
+}

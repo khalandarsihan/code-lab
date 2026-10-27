@@ -9,7 +9,7 @@
     "title": "الربط: INNER وLEFT"
   },
   "grade": 9,
-  "story": "Riverside High keeps its pupils, forms and teachers in separate tables, linked by foreign keys. An `INNER JOIN` keeps only the rows that have a match on both sides. A `LEFT JOIN` keeps **every** row of the left table and shows `NULL` where there is no match. Open the Database panel and look for the `→` marks.\n\n**SQLite and MySQL/MariaDB:** `INNER JOIN` and `LEFT JOIN` work the same way in both. (Frappe, which runs Code Lab, uses MariaDB; this course teaches SQLite.)",
+  "story": "Riverside High keeps its pupils, forms and teachers in separate tables, linked by foreign keys. An `INNER JOIN` keeps only the rows that have a match on both sides. A `LEFT JOIN` keeps every row of the left table and shows `NULL` where there is no match. Open the Database panel and look for the `→` marks.\n\nSQLite and MySQL/MariaDB: `INNER JOIN` and `LEFT JOIN` work the same way in both. (Frappe, which runs Code Lab, uses MariaDB; this course teaches SQLite.)",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
@@ -80,7 +80,7 @@
     },
     {
       "id": "left",
-      "instruction": "Now show **all** the pupils. Show `first_name` and the form name as `form`; a pupil without a form must still appear (with `NULL`). Use a `LEFT JOIN`.",
+      "instruction": "Now show all the pupils. Show `first_name` and the form name as `form`; a pupil without a form must still appear (with `NULL`). Use a `LEFT JOIN`.",
       "hints": [
         "Change `INNER JOIN` to `LEFT JOIN`. The table before the word JOIN (pupils) is the one that keeps all its rows.",
         "Put `pupils` on the left: `FROM pupils LEFT JOIN forms`."
@@ -118,7 +118,7 @@
     },
     {
       "id": "nomatch",
-      "instruction": "Show the `first_name` and `last_name` of the pupils who have **no form**, using a `LEFT JOIN` and `WHERE forms.form_id IS NULL`.",
+      "instruction": "Show the `first_name` and `last_name` of the pupils who have no form, using a `LEFT JOIN` and `WHERE forms.form_id IS NULL`.",
       "hints": [
         "After a LEFT JOIN, a missing match shows as NULL in the right table's columns.",
         "You cannot write `= NULL`. Write `IS NULL`."
@@ -149,7 +149,7 @@
     },
     {
       "id": "debug",
-      "instruction": "This query should list **all 40 pupils**, but it only gives 38. Fix it so that every pupil is shown with their form name (`form`):\n\n`SELECT pupils.first_name, forms.name AS form FROM pupils INNER JOIN forms ON pupils.form_id = forms.form_id`",
+      "instruction": "This query should list all 40 pupils, but it only gives 38. Fix it so that every pupil is shown with their form name (`form`):\n\n`SELECT pupils.first_name, forms.name AS form FROM pupils INNER JOIN forms ON pupils.form_id = forms.form_id`",
       "hints": [
         "Two pupils have no form, so they are lost by the INNER JOIN.",
         "Which kind of join keeps rows that have no match?"

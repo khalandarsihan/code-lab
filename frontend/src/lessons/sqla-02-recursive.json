@@ -9,7 +9,7 @@
     "title": "التعابير التكرارية: الأشجار والعائلات"
   },
   "grade": 10,
-  "story": "A family tree is stored as rows that point at their parent (`parent_id`). To follow it down several generations, a **recursive CTE** repeats itself: an **anchor** `SELECT` finds the first rows, then `UNION ALL` a second `SELECT` that joins the CTE to the table to find the next generation, again and again until nothing new is found.\n\nEvery recursive query needs a **stop rule**. Without it the query would run forever. In Code Lab a query that makes more than 20,000 rows, or runs for more than 3 seconds, is stopped with a message, so a mistake cannot freeze your browser. Real servers have limits too, but you should never rely on them: write the stop rule yourself (a `WHERE` on the depth, or a tree that ends).\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\n**MySQL/MariaDB:** the keyword `RECURSIVE` is required in both; the limit is a setting (`cte_max_recursion_depth` in MySQL 8, `max_recursive_iterations` in MariaDB).",
+  "story": "A family tree is stored as rows that point at their parent (`parent_id`). To follow it down several generations, a recursive CTE repeats itself: an anchor `SELECT` finds the first rows, then `UNION ALL` a second `SELECT` that joins the CTE to the table to find the next generation, again and again until nothing new is found.\n\nEvery recursive query needs a stop rule. Without it the query would run forever. In Code Lab a query that makes more than 20,000 rows, or runs for more than 3 seconds, is stopped with a message, so a mistake cannot freeze your browser. Real servers have limits too, but you should never rely on them: write the stop rule yourself (a `WHERE` on the depth, or a tree that ends).\n\nThis course teaches SQLite, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\nMySQL/MariaDB: the keyword `RECURSIVE` is required in both; the limit is a setting (`cte_max_recursion_depth` in MySQL 8, `max_recursive_iterations` in MariaDB).",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
@@ -51,7 +51,7 @@
     },
     {
       "id": "desc",
-      "instruction": "Ravi Verma has `person_id` 3. Show all his **descendants** (children, grandchildren, and so on) as `name` and `generation` (children are 1, grandchildren 2...). Sort by generation, then name.",
+      "instruction": "Ravi Verma has `person_id` 3. Show all his descendants (children, grandchildren, and so on) as `name` and `generation` (children are 1, grandchildren 2...). Sort by generation, then name.",
       "hints": [
         "The anchor: the children of person 3 (`WHERE parent_id = 3`) with generation 1.",
         "The recursive part joins `people` to the CTE on `people.parent_id = down.person_id` and adds 1 to the generation."
@@ -89,9 +89,9 @@
     },
     {
       "id": "anc",
-      "instruction": "Pia Verma has `person_id` 22. Show her **ancestors** (parent, grandparent, ...) as `name` and `steps` (her parent is 1, her grandparent 2...). Sort by `steps`.",
+      "instruction": "Pia Verma has `person_id` 22. Show her ancestors (parent, grandparent, ...) as `name` and `steps` (her parent is 1, her grandparent 2...). Sort by `steps`.",
       "hints": [
-        "This time walk **up**: start with Pia herself, then join `people.person_id = up.parent_id`.",
+        "This time walk up: start with Pia herself, then join `people.person_id = up.parent_id`.",
         "Start `steps` at 0 for Pia and leave her out at the end with `WHERE steps > 0`."
       ],
       "solution": "WITH RECURSIVE up(person_id, parent_id, name, steps) AS (SELECT person_id, parent_id, name, 0 FROM people WHERE person_id = 22 UNION ALL SELECT people.person_id, people.parent_id, people.name, up.steps + 1 FROM people INNER JOIN up ON people.person_id = up.parent_id) SELECT name, steps FROM up WHERE steps > 0 ORDER BY steps;",
@@ -127,7 +127,7 @@
     },
     {
       "id": "runaway",
-      "instruction": "**Debug a runaway query.** Run this one and read the message the lab gives you:\n\n`WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n) SELECT x FROM n`\n\nIt has no stop rule. Fix it so that it shows the numbers 1 to 20 as column `x`.",
+      "instruction": "Debug a runaway query. Run this one and read the message the lab gives you:\n\n`WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n) SELECT x FROM n`\n\nIt has no stop rule. Fix it so that it shows the numbers 1 to 20 as column `x`.",
       "hints": [
         "The recursive part must stop making new rows.",
         "Add `WHERE x < 20` to the recursive SELECT (the one that reads `FROM n`)."
@@ -191,7 +191,7 @@
     },
     {
       "id": "depth",
-      "instruction": "For the family tree below Gopal (`person_id` 1), show how many people live at each **depth**: `depth` (Gopal himself is depth 1) and `people`. Include Gopal. Sort by depth.",
+      "instruction": "For the family tree below Gopal (`person_id` 1), show how many people live at each depth: `depth` (Gopal himself is depth 1) and `people`. Include Gopal. Sort by depth.",
       "hints": [
         "Start with Gopal at depth 1, then add 1 each generation.",
         "Group the finished CTE by `depth` in the final SELECT."

@@ -9,12 +9,12 @@
     "title": "المشروع المصغر 2: التنظيف والتقرير"
   },
   "grade": 11,
-  "story": "**Mini-project, checkpoints 3 and 4.** First clean the data (two enrolments were entered twice), then build a small report table. Your changes are never saved; **Reset database** puts everything back. Each task starts from the result of the one before.\n\n**Checkpoint 3: Clean up. Checkpoint 4: A report table.** Think about the order: a row that other rows point to (a foreign key) cannot be deleted while those rows exist.",
+  "story": "Mini-project, checkpoints 3 and 4. First clean the data (two enrolments were entered twice), then build a small report table. Your changes are never saved; Reset database puts everything back. Each task starts from the result of the one before.\n\nCheckpoint 3: Clean up. Checkpoint 4: A report table. Think about the order: a row that other rows point to (a foreign key) cannot be deleted while those rows exist.",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
       "id": "cp3-1",
-      "instruction": "**Checkpoint 3.1: Find them.** Some enrolments were entered twice (same `pupil_id`, `course_id` and `term`). Show `pupil_id`, `course_id`, `term` and the number of copies as `copies` for each repeated enrolment.",
+      "instruction": "Checkpoint 3.1: Find them. Some enrolments were entered twice (same `pupil_id`, `course_id` and `term`). Show `pupil_id`, `course_id`, `term` and the number of copies as `copies` for each repeated enrolment.",
       "hints": [
         "Group by the three columns that define \"the same enrolment\".",
         "Keep only groups with `HAVING COUNT(*) > 1`."
@@ -56,7 +56,7 @@
     {
       "id": "cp3-2",
       "type": "mcq",
-      "instruction": "**Checkpoint 3.2: Predict.** You want to delete the extra copy of each repeated enrolment (the one with the higher `enrolment_id`). Think about `results`, which has a foreign key to `enrolments`.",
+      "instruction": "Checkpoint 3.2: Predict. You want to delete the extra copy of each repeated enrolment (the one with the higher `enrolment_id`). Think about `results`, which has a foreign key to `enrolments`.",
       "hints": [
         "What is the foreign key on results.enrolment_id for?",
         "Try it in the editor with an id from the last task, then press Reset database."
@@ -82,7 +82,7 @@
     },
     {
       "id": "cp3-3",
-      "instruction": "**Checkpoint 3.3: Delete them.** Delete the extra copies: first the `results` of the extra copies, then the extra `enrolments` (the one with the higher `enrolment_id` in each repeated group). You may use the subquery `SELECT MAX(enrolment_id) FROM enrolments GROUP BY pupil_id, course_id, term HAVING COUNT(*) > 1`.",
+      "instruction": "Checkpoint 3.3: Delete them. Delete the extra copies: first the `results` of the extra copies, then the extra `enrolments` (the one with the higher `enrolment_id` in each repeated group). You may use the subquery `SELECT MAX(enrolment_id) FROM enrolments GROUP BY pupil_id, course_id, term HAVING COUNT(*) > 1`.",
       "hints": [
         "Write two statements, each ending with a semicolon: results first, then enrolments.",
         "Both can use `WHERE enrolment_id IN (SELECT MAX(enrolment_id) ...)`. Run the results delete first, because the enrolments are still there then."
@@ -137,7 +137,7 @@
     },
     {
       "id": "cp4-1",
-      "instruction": "**Checkpoint 4.1: A report table.** Create `form_summary` with `form_id` (integer primary key, a foreign key to `forms(form_id)`), `pupils` (integer, cannot be empty, default 0) and `absences` (integer, cannot be empty, default 0).",
+      "instruction": "Checkpoint 4.1: A report table. Create `form_summary` with `form_id` (integer primary key, a foreign key to `forms(form_id)`), `pupils` (integer, cannot be empty, default 0) and `absences` (integer, cannot be empty, default 0).",
       "hints": [
         "`form_id INTEGER PRIMARY KEY` plus a `FOREIGN KEY (form_id) REFERENCES forms(form_id)` line.",
         "`pupils INTEGER NOT NULL DEFAULT 0`"
@@ -188,7 +188,7 @@
     },
     {
       "id": "cp4-2",
-      "instruction": "**Checkpoint 4.2: Fill it.** Fill `form_summary` with one row per form that has pupils: the `form_id`, the number of pupils as `pupils`, and the number of days those pupils were absent (`status = 'A'`) as `absences`. Use `INSERT INTO form_summary SELECT ...`.\n\nThe pupils-per-form count must not be multiplied by the attendance rows: count the pupils with `COUNT(DISTINCT pupils.pupil_id)` and the absences with `SUM(CASE ...)`.",
+      "instruction": "Checkpoint 4.2: Fill it. Fill `form_summary` with one row per form that has pupils: the `form_id`, the number of pupils as `pupils`, and the number of days those pupils were absent (`status = 'A'`) as `absences`. Use `INSERT INTO form_summary SELECT ...`.\n\nThe pupils-per-form count must not be multiplied by the attendance rows: count the pupils with `COUNT(DISTINCT pupils.pupil_id)` and the absences with `SUM(CASE ...)`.",
       "hints": [
         "`INSERT INTO form_summary SELECT ...` gives the SELECT instead of VALUES. Its three columns fill the three columns in order.",
         "Join forms → pupils → attendance and `GROUP BY forms.form_id`."
@@ -251,7 +251,7 @@
     },
     {
       "id": "cp4-3",
-      "instruction": "**Checkpoint 4.3: Use it.** Show the form `name` as `form` and its `absences` from `form_summary` for forms with more than 6 absences. Join `forms` and `form_summary`. Sort by `absences` (most first), then form name.",
+      "instruction": "Checkpoint 4.3: Use it. Show the form `name` as `form` and its `absences` from `form_summary` for forms with more than 6 absences. Join `forms` and `form_summary`. Sort by `absences` (most first), then form name.",
       "hints": [
         "Join the two tables on `form_id`.",
         "Filter with `WHERE form_summary.absences > 6`."

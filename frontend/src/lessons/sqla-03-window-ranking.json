@@ -9,7 +9,7 @@
     "title": "دوال النوافذ: الترقيم والترتيب"
   },
   "grade": 10,
-  "story": "A **window function** calculates something for each row while looking at a group of related rows, without squashing the rows into one like `GROUP BY` does. You write `function() OVER (...)`. Inside `OVER`, `ORDER BY` says how to order the rows and `PARTITION BY` says how to split them into groups.\n\n`ROW_NUMBER()` numbers rows 1, 2, 3... without ties. `RANK()` gives tied rows the same number and then skips (1, 1, 3). `DENSE_RANK()` does not skip (1, 1, 2).\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\n**MySQL/MariaDB:** window functions need MySQL 8.0 or MariaDB 10.2 and later.",
+  "story": "A window function calculates something for each row while looking at a group of related rows, without squashing the rows into one like `GROUP BY` does. You write `function() OVER (...)`. Inside `OVER`, `ORDER BY` says how to order the rows and `PARTITION BY` says how to split them into groups.\n\n`ROW_NUMBER()` numbers rows 1, 2, 3... without ties. `RANK()` gives tied rows the same number and then skips (1, 1, 3). `DENSE_RANK()` does not skip (1, 1, 2).\n\nThis course teaches SQLite, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\nMySQL/MariaDB: window functions need MySQL 8.0 or MariaDB 10.2 and later.",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
@@ -121,7 +121,7 @@
     },
     {
       "id": "part",
-      "instruction": "Rank pupils **inside each course**. For Exam marks (with a mark), show the course `title`, the `mark` and `pos`: `RANK()` of the mark from highest to lowest, **partitioned by the course**. Join `courses`, `enrolments` and `results`. Sort by title, then `pos`, then mark.",
+      "instruction": "Rank pupils inside each course. For Exam marks (with a mark), show the course `title`, the `mark` and `pos`: `RANK()` of the mark from highest to lowest, partitioned by the course. Join `courses`, `enrolments` and `results`. Sort by title, then `pos`, then mark.",
       "hints": [
         "`RANK() OVER (PARTITION BY courses.course_id ORDER BY results.mark DESC)` restarts the ranking for every course.",
         "Join courses → enrolments → results first."
@@ -160,7 +160,7 @@
     },
     {
       "id": "top",
-      "instruction": "Show the **best Exam mark(s) of each course**: the course `title` and the `mark`, only for rank 1 (ties all show). Use a CTE with `RANK() OVER (PARTITION BY ...)` and then filter `pos = 1`. Sort by title, then mark.",
+      "instruction": "Show the best Exam mark(s) of each course: the course `title` and the `mark`, only for rank 1 (ties all show). Use a CTE with `RANK() OVER (PARTITION BY ...)` and then filter `pos = 1`. Sort by title, then mark.",
       "hints": [
         "You cannot use a window function in WHERE. Put the ranking in a CTE and filter in the next SELECT.",
         "`WITH ranked AS (...) SELECT title, mark FROM ranked WHERE pos = 1`"

@@ -9,7 +9,7 @@
     "title": "الفهارس وخطة الاستعلام"
   },
   "grade": 11,
-  "story": "Without help, finding the orders of one customer means reading **every** order and looking at each one. That is a `SCAN`. An **index** is like the index at the back of a book: a sorted list that lets the database jump straight to the right rows. That is a `SEARCH ... USING INDEX`.\n\n`EXPLAIN QUERY PLAN` in front of a query shows what SQLite plans to do, in plain words, without running it. The shop here is small, so you will not feel any difference in speed; the plan shows what would happen with a million orders. An index is not free: it takes space and makes every `INSERT`, `UPDATE` and `DELETE` a little slower, because the index must be kept up to date.\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\n**MySQL/MariaDB:** you write `EXPLAIN SELECT ...` and read a table of different columns. MySQL's InnoDB engine creates an index for every foreign key automatically; SQLite does not.",
+  "story": "Without help, finding the orders of one customer means reading every order and looking at each one. That is a `SCAN`. An index is like the index at the back of a book: a sorted list that lets the database jump straight to the right rows. That is a `SEARCH ... USING INDEX`.\n\n`EXPLAIN QUERY PLAN` in front of a query shows what SQLite plans to do, in plain words, without running it. The shop here is small, so you will not feel any difference in speed; the plan shows what would happen with a million orders. An index is not free: it takes space and makes every `INSERT`, `UPDATE` and `DELETE` a little slower, because the index must be kept up to date.\n\nThis course teaches SQLite, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\nMySQL/MariaDB: you write `EXPLAIN SELECT ...` and read a table of different columns. MySQL's InnoDB engine creates an index for every foreign key automatically; SQLite does not.",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
@@ -150,7 +150,7 @@
     },
     {
       "id": "range",
-      "instruction": "An index on the date helps only if the query is written to use it. Create `idx_orders_date` on `orders(order_date)`. Then find the `order_id` of orders placed in **March 2025** with a **range** (`order_date >= '2025-03-01' AND order_date < '2025-04-01'`), not with `strftime`. The plan should use the index.",
+      "instruction": "An index on the date helps only if the query is written to use it. Create `idx_orders_date` on `orders(order_date)`. Then find the `order_id` of orders placed in March 2025 with a range (`order_date >= '2025-03-01' AND order_date < '2025-04-01'`), not with `strftime`. The plan should use the index.",
       "hints": [
         "A function on the column (like `strftime(...)`) hides it from the index. Compare the column directly.",
         "`WHERE order_date >= '2025-03-01' AND order_date < '2025-04-01'`"

@@ -9,12 +9,12 @@
     "title": "INSERT وUPDATE وDELETE بأمان"
   },
   "grade": 10,
-  "story": "`UPDATE` and `DELETE` without a `WHERE` change **every row**. Professionals follow a habit: *look first*. Write the `SELECT` with the same `WHERE`, check the rows, then change the data. Here you work in Sunrise Stores' shop database. Your changes are never saved: **Reset database** puts everything back.\n\n`UPDATE`, `INSERT` and `DELETE` look the same in MySQL/MariaDB.",
+  "story": "`UPDATE` and `DELETE` without a `WHERE` change every row. Professionals follow a habit: *look first*. Write the `SELECT` with the same `WHERE`, check the rows, then change the data. Here you work in Sunrise Stores' shop database. Your changes are never saved: Reset database puts everything back.\n\n`UPDATE`, `INSERT` and `DELETE` look the same in MySQL/MariaDB.",
   "starter": "-- Write your SQL below\n",
   "tasks": [
     {
       "id": "preview",
-      "instruction": "Some products have `stock` of 0. **Look before you change:** write a `SELECT` that shows the `name` of every product with no stock. Do not change anything yet.",
+      "instruction": "Some products have `stock` of 0. Look before you change: write a `SELECT` that shows the `name` of every product with no stock. Do not change anything yet.",
       "hints": [
         "`SELECT name FROM products WHERE stock = 0;`",
         "Use a SELECT only. The check makes sure the table is unchanged."
@@ -167,7 +167,7 @@
     },
     {
       "id": "debug",
-      "instruction": "This statement was meant to cancel **only order 12**, but it would cancel every order. Fix it so that only `order_id = 12` gets `status = 'cancelled'`:\n\n`UPDATE orders SET status = 'cancelled'`",
+      "instruction": "This statement was meant to cancel only order 12, but it would cancel every order. Fix it so that only `order_id = 12` gets `status = 'cancelled'`:\n\n`UPDATE orders SET status = 'cancelled'`",
       "hints": [
         "Always check that an UPDATE has a WHERE.",
         "`WHERE order_id = 12`"
@@ -215,7 +215,7 @@
     },
     {
       "id": "dupe",
-      "instruction": "Order lines are entered once each, but one line was entered twice by mistake (the same `order_id` and `product_id` appear in two rows). First use `GROUP BY ... HAVING COUNT(*) > 1` to find it in the editor. Then delete **only the extra line, the one with the higher `item_id`**.",
+      "instruction": "Order lines are entered once each, but one line was entered twice by mistake (the same `order_id` and `product_id` appear in two rows). First use `GROUP BY ... HAVING COUNT(*) > 1` to find it in the editor. Then delete only the extra line, the one with the higher `item_id`.",
       "hints": [
         "Find it with `SELECT order_id, product_id, COUNT(*) FROM order_items GROUP BY order_id, product_id HAVING COUNT(*) > 1`.",
         "The extra line has the highest `item_id` in the table. Delete by `item_id`, not by order."
