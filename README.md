@@ -72,6 +72,7 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [The automation engine](#the-automation-engine-checkersauto) (environments, the tick, the program language, guarantees, goal rules), [the `automation` task type](#the-automation-task-type) and [`trace_table` and flowcharts](#the-trace_table-task-type-and-flowcharts)
 * [The machine-learning engine](#the-machine-learning-engine-checkersml), [the four AI task types](#the-four-ai-task-types) and [AI Awareness](#ai-awareness-ai-awareness-grades-5-8) (limits, specs, authoring a dataset, teacher guide)
 * [Smart Systems and Automation](#smart-systems-and-automation-smart-systems-grades-9-11) (the course outline, a teacher guide for real kit, deploy steps)
+* [Learning paths and the Python courses](#learning-paths-and-the-python-courses-job-9a) (the path fields, how to add a level, Python Intermediate and Advanced outlines, the final project rubric, final tests, deploy)
 * [Themes, motion, sound, Bit and rewards](#themes-motion-sound-bit-and-rewards) (dark mode, reduced motion, sound, stars / badges / levels, bundle sizes)
 * [Certificates of completion](#certificates-of-completion) (the model, eligibility, IDs and the signing key)
 * [Demo data](#demo-data)
@@ -3372,6 +3373,87 @@ Taken from the local demo build after the student has loaded the lesson's soluti
 3. **Import the lessons:** `bench --site <site> codelab-import-lessons` (idempotent: it adds the two courses with their 11 lessons and changes nothing else; student progress is left alone).
 4. **Rebuild the marker image** (`docker build -f marker/Dockerfile -t codelab-marker .` from the repository root) and restart it: both new task types are marked there, and it needs the new `auto/` checker folder. `cd marker && npm run verify-lessons` shows all reference solutions pass through the sandbox.
 5. `bench restart`.
+
+## Learning paths and the Python courses (Job 9a)
+
+A **learning path** says that several courses are levels of one subject. It is three optional fields on a course, in `codelab/data/courses.json` (and on the *Lab Course* form, section *Learning Path*):
+
+| Field | Meaning |
+| --- | --- |
+| `path` | the path's slug, for example `python` |
+| `level` | `beginner`, `intermediate` or `advanced` (one course per level per path) |
+| `recommended_prerequisite` | optional: a lower-level course of the same path worth doing first |
+
+* **Levels are recommended, not locked.** Nothing is gated: every level link is always open, and the course page says "Levels are a suggestion".
+* **Everything else stays per course.** Progress, tests, the class heatmap and certificates are still keyed by course. A path is only a name that groups courses.
+* **Backward compatible.** A course without the fields behaves exactly as before. Python Basics was attached to the `python` path by metadata only: no lesson, test or progress row changed. `bench migrate` runs the patch `attach_courses_to_paths`, which fills the fields of an existing built-in course only if they are empty (a path an admin set is never changed).
+* **Where it shows.** The catalogue shows **one card per path** (when at least two of its courses exist) with a link to each level and its grade band, and the card's title opens the level in progress. The **Grade** dropdown still filters: the card lists only the levels whose band includes the grade (grade 9 shows Intermediate; grade 8 shows Beginner and Intermediate), and the result count is still of courses. Each course page has a strip with the levels, **Previous level** and **Next level** links and the recommended course. The test builder's course picker groups the levels under the path name. `get_courses` returns `path`, `level` and `recommended_prerequisite`; `get_course` also returns `path_levels` (slug, title, grade band and level of each level that has lessons).
+* **Words.** The path's title and description are app strings (`paths.<path>.title` and `.description` in `en.json` and `ar.json`; a path with no strings shows its slug).
+* The rules are in `codelab/paths.py` and `frontend/src/courses/paths.js` (the same ordering); `npm run verify-lessons` checks the fields of every course.
+
+### How to add a level (or a path)
+
+1. Add the course to `codelab/data/courses.json` with `path`, `level` and (optionally) `recommended_prerequisite`, plus an `ar` title and description.
+2. Add the lessons with `"course": "<slug>"` (see [How to add a lesson](#how-to-add-a-lesson)).
+3. For a new path, add `paths.<path>.title` and `.description` to both locale files.
+4. Run `npm run verify-lessons`, `npm run lesson-index`, `npm run translation-review`.
+5. Deploy: `bench migrate`, rebuild the front end, `bench --site <site> codelab-import-lessons`.
+
+### Python Intermediate (`python-intermediate`, Grades 8-10)
+
+Ten lessons of six tasks (60 tasks): code tasks with tests, plus trace tables, fill-in-the-blanks and multiple choice. Each lesson has learning objectives, a worked example (the story and each task's example), hints that get more specific, and tests whose hint says what to check.
+
+1. Functions: parameters, return values, scope (and `if` / `elif` / `else`, which Beginner does not teach)
+2. Lists and tuples (with `while`)
+3. Dictionaries and sets
+4. String methods and formatting
+5. Text files and errors (`open`, `try` / `except`)
+6. The standard library (`math`, seeded `random`, `datetime` with fixed dates) and comprehensions
+7. Debugging: find and fix the bug (five bugs of different kinds in one program)
+8. to 10. Mini-project, a **grade book** built in three parts (record and grade; add, rank and report; save, load and check). Each part starts from the finished program of the one before.
+
+### Python Advanced (`python-advanced`, Grades 10-12)
+
+Ten lessons of six tasks (60 tasks):
+
+1. Classes and objects. 2. Inheritance and dunder methods. 3. Iterators and generators. 4. Closures and decorators. 5. Recursion (a worked call stack in the story, a fill-in-the-blanks call stack, a trace table of the same work as a loop, and a call counter that shows why a memo helps). 6. `json` and `collections`. 7. `itertools` and `re`. 8. Sorting and searching with a **step counter** (linear and binary search, bubble sort swaps, `sorted` with a key; it counts work, it proves nothing). 9. Testing with `assert` (a test function that must accept the real code and reject broken versions) and type hints. 10. **Final project: a library system in six checkpoints.**
+
+**Final project rubric** (suggested; a teacher may change it): correctness 70 percent (checkpoints 1 to 5, marked by their tests), the student's own tests 15 percent (checkpoint 6, which the tests try on four deliberately broken libraries), code quality 15 percent (type hints, clear names, short methods; **not** marked by the computer).
+
+No call-stack *animation* was built: the stack is shown as text in the lesson and practised with a fill-in task, which is what was cheap to do well.
+
+### Authoring rules for Python lessons (checked by `npm run verify-lessons`)
+
+* Every canonical solution passes all its tests; the code the student starts each task with (the starter, or the previous solution) fails at least one test; a solution gives the same results on a second run.
+* No clock (`now`, `today`, `time`), no network or subprocess, nothing outside the standard library, and `random` only after `random.seed(...)`. Dates are built from fixed values.
+* Runaway loops stop with the worker timeout (the page) and the marker's limits (tests). There is no `pip` and nothing needs `eval` beyond Pyodide.
+* **Files.** `open()` works on Pyodide's in-memory file system. Each run, and each run of a task's tests, starts in a new empty working folder that is removed afterwards (`pythonEngine.js`), so a file never carries over. A program must write a file before it reads it, and an `assert` test cannot read a file (the folder is gone by then): tests check variables and printed output.
+* Solutions are cumulative, like the older lessons. Tests that look at output use line patterns (`stdoutMatches` with `^...$`) so earlier prints do not break a later task.
+
+### Final tests
+
+`codelab/data/final_tests/<course>.json` holds a **mixed bank** for each new course: 6 multiple choice questions, 6 or 7 self-contained code tasks and 2 or 3 trace tables (30 marks for Intermediate, 31 for Advanced). They are normal test items, so the test builder, marker, heatmap and certificate eligibility treat them like any other test. Create Draft tests for a teacher with:
+
+```bash
+bench --site <site> codelab-create-final-tests --teacher t@school.org [--class CLASS-00001] [--link-course]
+```
+
+It is safe to repeat (one draft per teacher and title). Nothing is published. `--link-course` also sets the course's *Final Test*; certificates still have to be switched on for the course by an administrator, and Python Basics has no final test yet. The teacher then opens the draft in the test builder, picks classes and a schedule, and publishes. `codelab/final_tests.py` checks a spec against the lesson files.
+
+### Deploying Job 9a
+
+```bash
+git pull                                  # in apps/codelab
+bench --site <site> migrate               # adds the Learning Path fields and attaches Python Basics to the path
+cd apps/codelab/frontend && npm ci && npm run build:frappe && cd ../../..
+bench build --app codelab
+bench --site <site> codelab-import-lessons
+bench --site <site> codelab-create-final-tests --teacher <email>    # optional
+# rebuild the marker image (the Python engine changed: each run now gets an empty working folder)
+docker build -f marker/Dockerfile -t codelab-marker . && docker restart <marker container>
+```
+
+Screenshots: `docs/screenshots/python-path-catalogue.png`, `python-path-course.png`, `pyi-functions-task1.png` and `pya-classes-task1.png` (written by `frontend/tests/python-path.spec.js`).
 
 ## Themes, motion, sound, Bit and rewards
 

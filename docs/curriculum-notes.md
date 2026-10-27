@@ -90,3 +90,14 @@ To change a tag: edit `curriculum_tags` in `codelab/data/courses.json` (courses)
 | AI Awareness (lesson 5) | Topics related to digital literacy and checking information online in middle-school computing | Checking a claim against a second source is a common digital-literacy topic | That it follows any media-literacy framework |
 
 No tag is given for CBSE, Kerala SCERT, Cambridge or the Omani and Saudi curricula: the author could not honestly justify a mapping for AI topics. The tags and the age band (Grades 5-8) are a developer's draft and **a teacher should review them**.
+
+## Added with Python Intermediate and Python Advanced (Job 9a)
+
+| Course | Tag | Why it is there | What is NOT claimed |
+| --- | --- | --- | --- |
+| Python Intermediate | Topics related to secondary-school programming: subprograms, lists and dictionaries, text files and handling errors | Lessons 1 to 7 use functions, lists, dictionaries, text files and `try` / `except`, which many school programming courses also teach | That it follows any board's, ministry's or publisher's syllabus, unit or assessment, or covers a named specification |
+| Python Advanced | Topics related to upper-secondary programming: object-oriented design, recursion, searching and sorting, and testing | Lessons 1, 2, 5, 8 and 9 use classes, inheritance, recursion, linear and binary search, a bubble sort and tests with `assert` | That it covers a syllabus section; the searching and sorting lesson counts steps and does not prove anything about big-O |
+
+* No exam board, ministry or curriculum is named, on purpose: the author did not check any syllabus. **A teacher should review these tags** before relying on them.
+* **Grade bands** (8-10 and 10-12) say how hard the tasks are, not where any board teaches the topics.
+* The learning path (Beginner, Intermediate, Advanced) is a recommendation about order, not a claim about any programme of study.

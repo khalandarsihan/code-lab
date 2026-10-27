@@ -329,6 +329,9 @@
       "Use math, random (with a seed) and datetime from the standard library",
       "Write list and dictionary comprehensions",
       "Find and fix bugs, then build a grade book program step by step"
+    ],
+    "curriculum_tags": [
+      "Topics related to secondary-school programming: subprograms, lists and dictionaries, text files and handling errors"
     ]
   },
   {
@@ -357,6 +360,9 @@
       "Compare searching and sorting methods by counting the work they do",
       "Test your own code with assert and describe functions with type hints",
       "Plan and finish a larger project in checkpoints"
+    ],
+    "curriculum_tags": [
+      "Topics related to upper-secondary programming: object-oriented design, recursion, searching and sorting, and testing"
     ]
   },
   {

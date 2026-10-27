@@ -165,7 +165,7 @@ jobs:
       - name: Pure-Python unit tests (progress arithmetic, student CSV reader, public task specs agree with the JavaScript ones)
         run: |
           cd codelab-src
-          python -m unittest codelab.tests.test_stats codelab.tests.test_student_csv codelab.tests.test_assess_rules codelab.tests.test_heatmap_rules codelab.tests.test_taskspec codelab.tests.test_leaderboard codelab.tests.test_rewards_rules codelab.tests.test_certificate_rules codelab.tests.test_paths
+          python -m unittest codelab.tests.test_stats codelab.tests.test_student_csv codelab.tests.test_assess_rules codelab.tests.test_heatmap_rules codelab.tests.test_taskspec codelab.tests.test_leaderboard codelab.tests.test_rewards_rules codelab.tests.test_certificate_rules codelab.tests.test_paths codelab.tests.test_final_tests
 
       - name: Start the marker service (the integration tests talk to the real one)
         run: |

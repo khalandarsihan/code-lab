@@ -1,0 +1,141 @@
+{
+  "course": "python-intermediate",
+  "title": "Python Intermediate: final test",
+  "duration_minutes": 60,
+  "pass_percentage": 50,
+  "instructions": "Answer every question. The code questions run your program against hidden checks. You can use Check as often as you like. Nothing outside the Python standard library is needed.",
+  "items": [
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What does a function hand back if it has no return statement?",
+      "options": [
+        "0",
+        "An empty string",
+        "None",
+        "An error"
+      ],
+      "correct_option": 2,
+      "explanation": "A function that finishes without return gives back None."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Which line adds the item 5 to the end of the list nums?",
+      "options": [
+        "nums.add(5)",
+        "nums.append(5)",
+        "nums.insert(5)",
+        "nums[5]"
+      ],
+      "correct_option": 1,
+      "explanation": "append adds one item at the end of a list."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "marks = {\"Asha\": 72}. What does marks.get(\"Zoya\", 0) give?",
+      "options": [
+        "A KeyError",
+        "None",
+        "0",
+        "72"
+      ],
+      "correct_option": 2,
+      "explanation": "get returns the default when the key is missing instead of raising KeyError."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Which mode opens a file to add lines at the end without deleting what is there?",
+      "options": [
+        "\"r\"",
+        "\"w\"",
+        "\"a\"",
+        "\"x\""
+      ],
+      "correct_option": 2,
+      "explanation": "Append mode \"a\" keeps the old content and writes at the end."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Why do we call random.seed(7) before using random numbers in a lesson?",
+      "options": [
+        "It makes the numbers bigger",
+        "The same seed gives the same numbers every run, so the program can be tested",
+        "It stops random from working",
+        "It uses the clock"
+      ],
+      "correct_option": 1,
+      "explanation": "A seed makes the sequence repeatable."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Python says: IndexError: list index out of range. What is the most likely cause?",
+      "options": [
+        "A misspelt variable name",
+        "A missing colon",
+        "Asking for a position that the list does not have",
+        "Dividing by zero"
+      ],
+      "correct_option": 2,
+      "explanation": "IndexError means the position does not exist, often an off-by-one in a loop."
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "pyi-functions",
+      "task_id": "area"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "pyi-functions",
+      "task_id": "grade-letter"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "pyi-strings",
+      "task_id": "palindrome"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "pyi-files-errors",
+      "task_id": "to-int"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "pyi-modules-comprehensions",
+      "task_id": "list-comp"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "pyi-modules-comprehensions",
+      "task_id": "dice"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 2,
+      "lesson": "pyi-functions",
+      "task_id": "trace-square"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 2,
+      "lesson": "pyi-lists-tuples",
+      "task_id": "trace-while"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 2,
+      "lesson": "pyi-gradebook-1",
+      "task_id": "trace-average"
+    }
+  ]
+}

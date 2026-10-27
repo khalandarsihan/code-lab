@@ -1,0 +1,141 @@
+{
+  "course": "python-advanced",
+  "title": "Python Advanced: final test",
+  "duration_minutes": 75,
+  "pass_percentage": 50,
+  "instructions": "Answer every question. The code questions run your program against hidden checks. You can use Check as often as you like. Nothing outside the Python standard library is needed.",
+  "items": [
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "In a method, what does self refer to?",
+      "options": [
+        "The class",
+        "The object the method was called on",
+        "The parent class",
+        "The module"
+      ],
+      "correct_option": 1,
+      "explanation": "Python passes the object before the dot as the first argument, self."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What does a generator function use instead of return to hand out values one at a time?",
+      "options": [
+        "give",
+        "yield",
+        "next",
+        "emit"
+      ],
+      "correct_option": 1,
+      "explanation": "yield pauses the function and hands out a value."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What does @shout above def greet() do?",
+      "options": [
+        "Calls greet once",
+        "Is the same as greet = shout(greet)",
+        "Makes greet private",
+        "Renames greet"
+      ],
+      "correct_option": 1,
+      "explanation": "A decorator replaces the function with the result of calling the decorator on it."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "A recursive function has no base case. What happens?",
+      "options": [
+        "It returns 0",
+        "It stops at 1",
+        "It keeps calling itself until a RecursionError",
+        "It returns None"
+      ],
+      "correct_option": 2,
+      "explanation": "Nothing stops the calls, so the stack overflows."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Binary search on 1,000 sorted items needs about how many looks?",
+      "options": [
+        "10",
+        "100",
+        "500",
+        "1,000"
+      ],
+      "correct_option": 0,
+      "explanation": "Each look halves the list: about 10 halvings."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Which container is best for a queue where people leave from the front?",
+      "options": [
+        "list with pop(0)",
+        "deque with popleft()",
+        "set",
+        "Counter"
+      ],
+      "correct_option": 1,
+      "explanation": "A deque removes from either end quickly."
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "pya-classes",
+      "task_id": "init"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "pya-inheritance",
+      "task_id": "subclass"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "pya-generators",
+      "task_id": "countdown"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "pya-decorators",
+      "task_id": "multiplier"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "pya-recursion",
+      "task_id": "factorial"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "pya-sorting-searching",
+      "task_id": "bubble"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "pya-testing-hints",
+      "task_id": "clamp"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 2,
+      "lesson": "pya-recursion",
+      "task_id": "trace-factorial"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 2,
+      "lesson": "pya-sorting-searching",
+      "task_id": "trace-halving"
+    }
+  ]
+}
