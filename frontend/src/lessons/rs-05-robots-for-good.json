@@ -1,0 +1,372 @@
+{
+  "id": "rs-05-robots-for-good",
+  "track": "Robotics and Society",
+  "course": "robotics-society",
+  "runtime": "activity",
+  "title": "Robots for good",
+  "grade": 10,
+  "story": "Robots can help with farming, clean water, disasters, accessibility and helping people at home. A robot is **one tool**. It is not always the best answer. The best ideas start with a real problem and the people who have it. In the last task you choose a robot for a local problem and explain why.",
+  "skills": [
+    "robots for good",
+    "planning",
+    "justifying a choice"
+  ],
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Match real problems to helpful robots",
+    "Plan a helpful robot idea step by step",
+    "Choose a robot for a local problem and give reasons",
+    "Say that a robot is one tool and not always the best answer"
+  ],
+  "curriculum_tags": [
+    "Topics related to the impact of automation and robotics on society, in lower-secondary computing"
+  ],
+  "tasks": [
+    {
+      "id": "robots-for-good",
+      "type": "match",
+      "instruction": "Match each problem to a helpful robot idea.",
+      "hints": [
+        "Match the need with what the robot senses or does."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "Crops need the right amount of water",
+            "right": "A rover that reads soil moisture and waters only where dry"
+          },
+          {
+            "left": "Villagers need to know if water is clean",
+            "right": "A floating sensor that tests the water and reports"
+          },
+          {
+            "left": "Rescuers need to see inside fallen buildings",
+            "right": "A small crawler with a camera that goes into gaps"
+          },
+          {
+            "left": "A person in a wheelchair cannot reach high shelves",
+            "right": "An arm that fetches items and hands them over"
+          },
+          {
+            "left": "An older neighbour forgets medicine times",
+            "right": "A home helper that reminds them kindly"
+          }
+        ],
+        "distractors": [
+          "A robot that does homework"
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "A rover that reads soil moisture and waters only where dry",
+          "1": "A floating sensor that tests the water and reports",
+          "2": "A small crawler with a camera that goes into gaps",
+          "3": "An arm that fetches items and hands them over",
+          "4": "A home helper that reminds them kindly"
+        }
+      },
+      "ar": {
+        "instruction": "طابق كل مشكلة مع فكرة روبوت مفيد."
+      }
+    },
+    {
+      "id": "start-with-people",
+      "type": "mcq",
+      "instruction": "Good ideas start with people.",
+      "hints": [
+        "Who will use it?"
+      ],
+      "spec": {
+        "question": "What should a helpful robot idea answer first?",
+        "options": [
+          "What real problem do people have, and have we asked them?",
+          "How many flashing lights can it have?",
+          "Can it look like a film robot?",
+          "Is it the most expensive option?"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Start with a real problem and listen to the people who have it. Looks and price come later."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "الأفكار الجيدة تبدأ بالناس."
+      }
+    },
+    {
+      "id": "plan-steps",
+      "type": "sort",
+      "instruction": "Put the steps of planning a helpful robot in a sensible order.",
+      "hints": [
+        "Talk to people before building anything."
+      ],
+      "spec": {
+        "items": [
+          "Find a real problem by talking to people",
+          "Decide what the robot must sense and do",
+          "Think about safety and privacy",
+          "Build a small test",
+          "Ask the users and improve it"
+        ],
+        "order": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "solution": {
+        "order": [
+          "Find a real problem by talking to people",
+          "Decide what the robot must sense and do",
+          "Think about safety and privacy",
+          "Build a small test",
+          "Ask the users and improve it"
+        ]
+      },
+      "ar": {
+        "instruction": "رتّب خطوات تخطيط روبوت مفيد ترتيبًا معقولًا."
+      }
+    },
+    {
+      "id": "choose-a-robot",
+      "type": "scenario",
+      "instruction": "Choose a local problem and a robot helper, then explain your thinking. There is no single right answer. Each choice is a reasoning point, and we look at your reasoning as a whole.",
+      "hints": [
+        "Each of your choices is one reasoning point."
+      ],
+      "spec": {
+        "title": "A robot for our school",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "Your school wants to fix one small local problem. Which problem will you work on?",
+            "choices": [
+              {
+                "label": "The school garden dries out at weekends.",
+                "next": "n2",
+                "feedback": "A clear local problem you can describe.",
+                "safe": true
+              },
+              {
+                "label": "Younger students cannot reach the top library shelves.",
+                "next": "n3",
+                "feedback": "A clear local problem you can describe.",
+                "safe": true
+              },
+              {
+                "label": "The pond path floods in the rainy season and nobody knows when it is safe.",
+                "next": "n4",
+                "feedback": "A clear local problem you can describe.",
+                "safe": true
+              }
+            ]
+          },
+          "n2": {
+            "text": "Which helper fits the garden problem?",
+            "choices": [
+              {
+                "label": "A soil-moisture sensor with a small pump that waters when the soil is dry.",
+                "next": "n5",
+                "feedback": "It matches the problem, and it is simple to test.",
+                "safe": true
+              },
+              {
+                "label": "A walking robot that talks to the plants.",
+                "next": "n5",
+                "feedback": "Fun, but it does not solve the dry soil.",
+                "safe": false
+              },
+              {
+                "label": "A giant robot arm for the whole school.",
+                "next": "n5",
+                "feedback": "Too big for a small problem. A simple fix is better.",
+                "safe": false
+              }
+            ]
+          },
+          "n3": {
+            "text": "Which helper fits the shelf problem?",
+            "choices": [
+              {
+                "label": "A helper that fetches a requested book and brings it to the desk.",
+                "next": "n5",
+                "feedback": "It matches the problem and keeps students safe.",
+                "safe": true
+              },
+              {
+                "label": "A robot that reads every book aloud all day.",
+                "next": "n5",
+                "feedback": "It does not help with reaching shelves.",
+                "safe": false
+              },
+              {
+                "label": "A drone that flies between the shelves.",
+                "next": "n5",
+                "feedback": "Flying machines indoors near students are not a safe choice.",
+                "safe": false
+              }
+            ]
+          },
+          "n4": {
+            "text": "Which helper fits the pond path problem?",
+            "choices": [
+              {
+                "label": "A water-level sensor with a light that turns red when the path is flooded.",
+                "next": "n5",
+                "feedback": "It matches the problem, and it is simple and safe.",
+                "safe": true
+              },
+              {
+                "label": "A robot that carries students across the water.",
+                "next": "n5",
+                "feedback": "That is risky and too complicated for the need.",
+                "safe": false
+              },
+              {
+                "label": "A camera robot that records everyone on the path.",
+                "next": "n5",
+                "feedback": "Recording people is not needed here, and it raises privacy worries.",
+                "safe": false
+              }
+            ]
+          },
+          "n5": {
+            "text": "Now justify your choice. Which reason is best?",
+            "choices": [
+              {
+                "label": "It solves the real problem we described, and it is simple enough to test.",
+                "next": "n6",
+                "feedback": "A strong reason: it fits the need and can be tested.",
+                "safe": true
+              },
+              {
+                "label": "It helps the people affected, and we can check that it works.",
+                "next": "n6",
+                "feedback": "A strong reason: it focuses on the people and on evidence.",
+                "safe": true
+              },
+              {
+                "label": "It is the most expensive, so it must be best.",
+                "next": "n6",
+                "feedback": "Price does not make an idea good.",
+                "safe": false
+              },
+              {
+                "label": "It looks like a film robot.",
+                "next": "n6",
+                "feedback": "Looks are fun but not a reason for the choice.",
+                "safe": false
+              }
+            ]
+          },
+          "n6": {
+            "text": "Think about safety and privacy. What will you do?",
+            "choices": [
+              {
+                "label": "Keep it low-voltage, add a stop switch, and avoid recording people unless it is needed.",
+                "next": "n7",
+                "feedback": "Safety and privacy are built in from the start.",
+                "safe": true
+              },
+              {
+                "label": "Nothing. It is small, so it must be safe.",
+                "next": "n7",
+                "feedback": "Small things can still cause harm. A check is worth it.",
+                "safe": false
+              },
+              {
+                "label": "Record everyone to learn more.",
+                "next": "n7",
+                "feedback": "Collect only what is needed.",
+                "safe": false
+              }
+            ]
+          },
+          "n7": {
+            "text": "Last: who might be left out or affected?",
+            "choices": [
+              {
+                "label": "Ask students, staff and anyone who might find it hard to use, then adjust the design.",
+                "next": "n8",
+                "feedback": "Asking widely makes ideas fairer.",
+                "safe": true
+              },
+              {
+                "label": "Only ask the person building it.",
+                "next": "n8",
+                "feedback": "Other people have useful views too.",
+                "safe": false
+              },
+              {
+                "label": "Skip it. It will be fine.",
+                "next": "n8",
+                "feedback": "A short check can catch a surprise early.",
+                "safe": false
+              }
+            ]
+          },
+          "n8": {
+            "text": "You have a plan with a clear problem, a matching helper, reasons, safety and privacy, and fairness. Other students may choose differently, and many different plans can be good.",
+            "end": "safe"
+          }
+        },
+        "passRule": {
+          "type": "safeEnding",
+          "maxUnsafe": 1
+        }
+      },
+      "solution": {
+        "path": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "اختر مشكلة محلية وروبوتًا مساعدًا، ثم اشرح تفكيرك. لا توجد إجابة واحدة صحيحة. كل اختيار نقطة في التفكير، وننظر إلى تفكيرك كله."
+      }
+    },
+    {
+      "id": "always-a-robot",
+      "type": "mcq",
+      "instruction": "A robot is one tool.",
+      "hints": [
+        "Think about a very simple problem, like a sticky door."
+      ],
+      "spec": {
+        "question": "Is a robot always the best answer to a problem?",
+        "options": [
+          "No. Sometimes a simple fix or a person is better",
+          "Yes. Robots are always best",
+          "Yes, if it is expensive",
+          "Only if it has a screen"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A robot is one tool. Sometimes a simple fix, a better plan or a helpful person works better. Choosing well is part of good design."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "الروبوت أداة واحدة."
+      }
+    }
+  ],
+  "ar": {
+    "title": "روبوتات من أجل الخير",
+    "story": "يمكن للروبوتات أن تساعد في الزراعة والمياه النظيفة والكوارث وإتاحة الوصول للجميع ومساعدة الناس في البيت. الروبوت **أداة واحدة** وليس دائمًا أفضل إجابة. أفضل الأفكار تبدأ بمشكلة حقيقية وبالناس الذين يعانون منها. في المهمة الأخيرة تختار روبوتًا لمشكلة محلية وتشرح السبب."
+  }
+}

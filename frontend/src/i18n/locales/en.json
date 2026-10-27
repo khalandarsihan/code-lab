@@ -1078,13 +1078,18 @@
         "email": "Pretend email",
         "sms": "Pretend text message",
         "chat": "Pretend chat message",
-        "web": "Pretend web page"
+        "web": "Pretend web page",
+        "workshop": "Pretend workshop"
       },
       "part": {
         "from": "From",
         "sender": "From",
         "subject": "Subject",
-        "address": "Address"
+        "address": "Address",
+        "bench": "On the bench",
+        "floor": "On the floor",
+        "wall": "On the wall",
+        "robot": "The robot"
       },
       "marked": "Marked: {{text}}.",
       "unmarked": "Mark removed: {{text}}.",

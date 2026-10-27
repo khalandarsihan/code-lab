@@ -1,0 +1,338 @@
+{
+  "id": "rs-02-safe-robots",
+  "track": "Robotics and Society",
+  "course": "robotics-society",
+  "runtime": "activity",
+  "title": "Safe robots",
+  "grade": 7,
+  "story": "A robot can be strong and quick. That is why people build **safety rules** into them and around them: stop buttons, limits on speed and force, and keeping people clear of moving parts.\n\n**Please remember:** real robot hardware is only handled **with your teacher** and with **low-voltage** supplies. This lesson uses a pretend workshop.",
+  "skills": [
+    "robot safety",
+    "stop button",
+    "hazards"
+  ],
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Name simple safety rules: stop button, speed and force limits, keeping clear",
+    "Spot hazards in a pretend workshop",
+    "Say what to do when a robot behaves in an unexpected way",
+    "Know that real hardware is only handled with a teacher and low-voltage supplies"
+  ],
+  "support_note": "Real robot hardware is only handled with a teacher present and with low-voltage supplies (batteries your teacher gives you, never a wall socket). This lesson is about ideas and a pretend workshop. Nothing here asks you to build or test a real robot on your own.",
+  "tasks": [
+    {
+      "id": "safety-rules",
+      "type": "mcq",
+      "instruction": "Choose the simple rules that make a robot safer.",
+      "hints": [
+        "One option is a risky idea, not a rule."
+      ],
+      "spec": {
+        "question": "Which of these are good safety rules? (Choose all that apply.)",
+        "options": [
+          "A stop button that is easy to reach",
+          "A limit on the robot's speed and force",
+          "People stay clear of the moving parts",
+          "Real robot hardware is only handled with a teacher, using low-voltage supplies",
+          "Test the robot at top speed near friends to see what happens"
+        ],
+        "correct": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explanation": "A reachable stop button, speed and force limits, and keeping clear are basic safety rules. Real hardware is handled with a teacher and low-voltage supplies. Testing at top speed near people is never a good idea."
+      },
+      "solution": {
+        "selected": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "ar": {
+        "instruction": "اختر القواعد البسيطة التي تجعل الروبوت أكثر أمانًا."
+      }
+    },
+    {
+      "id": "rule-reasons",
+      "type": "match",
+      "instruction": "Match each safety feature to the reason we use it.",
+      "hints": [
+        "Think about what could go wrong without it."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "A stop button",
+            "right": "Ends movement quickly in an emergency"
+          },
+          {
+            "left": "A speed limit",
+            "right": "Gives people time to step away"
+          },
+          {
+            "left": "A force limit",
+            "right": "Means a bump is less likely to hurt"
+          },
+          {
+            "left": "A yellow line on the floor",
+            "right": "Shows where people should not stand while it moves"
+          }
+        ],
+        "distractors": [
+          "Makes the robot look cool"
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Ends movement quickly in an emergency",
+          "1": "Gives people time to step away",
+          "2": "Means a bump is less likely to hurt",
+          "3": "Shows where people should not stand while it moves"
+        }
+      },
+      "ar": {
+        "instruction": "طابق كل ميزة أمان مع سبب استخدامها."
+      }
+    },
+    {
+      "id": "workshop-hazards",
+      "type": "hotspot",
+      "instruction": "This is a pretend workshop. Press each thing that could be a hazard. Press again to take the mark off.",
+      "hints": [
+        "There are five or more hazards. Look at the bench, the floor and the robot."
+      ],
+      "spec": {
+        "kind": "workshop",
+        "segments": [
+          {
+            "id": "w1",
+            "text": "A big red stop button, easy to reach",
+            "suspicious": false,
+            "part": "wall",
+            "reason": "A reachable stop button is a good safety feature."
+          },
+          {
+            "id": "w2",
+            "text": "A poster: Low-voltage batteries only. Ask your teacher.",
+            "suspicious": false,
+            "part": "wall",
+            "reason": "A reminder like this helps everyone."
+          },
+          {
+            "id": "w3",
+            "text": "Loose wires dangling near the wheels",
+            "suspicious": true,
+            "part": "bench",
+            "reason": "Loose wires can snag on wheels or trip someone. Tidy them first."
+          },
+          {
+            "id": "w4",
+            "text": "A tidy tool tray with a lid",
+            "suspicious": false,
+            "part": "bench",
+            "reason": "Tidy tools are not a hazard."
+          },
+          {
+            "id": "w5",
+            "text": "An open cup of water next to the battery pack",
+            "suspicious": true,
+            "part": "bench",
+            "reason": "Water and electrical parts do not mix. Keep drinks away from the bench."
+          },
+          {
+            "id": "w6",
+            "text": "A bag lying in the robot's path",
+            "suspicious": true,
+            "part": "floor",
+            "reason": "Things on the floor can block or tangle a robot. Keep its path clear."
+          },
+          {
+            "id": "w7",
+            "text": "A yellow line marking the robot's area",
+            "suspicious": false,
+            "part": "floor",
+            "reason": "Lines show where it is safe to stand."
+          },
+          {
+            "id": "w8",
+            "text": "Two students standing inside the robot's moving area",
+            "suspicious": true,
+            "part": "floor",
+            "reason": "People should stay behind the line while a robot moves."
+          },
+          {
+            "id": "w9",
+            "text": "The robot is set to top speed for its very first test",
+            "suspicious": true,
+            "part": "robot",
+            "reason": "A first test should be slow, with the wheels lifted off the ground on a stand."
+          },
+          {
+            "id": "w10",
+            "text": "The robot sits on a stand with its wheels in the air",
+            "suspicious": false,
+            "part": "robot",
+            "reason": "A stand lets you test safely before it can move off."
+          },
+          {
+            "id": "w11",
+            "text": "A plug adapter from a wall socket powering the robot",
+            "suspicious": true,
+            "part": "bench",
+            "reason": "School robot kits use low-voltage batteries your teacher gives you, never a wall socket."
+          }
+        ]
+      },
+      "solution": {
+        "selected": [
+          "w3",
+          "w5",
+          "w6",
+          "w8",
+          "w9",
+          "w11"
+        ]
+      },
+      "ar": {
+        "instruction": "هذه ورشة تمثيلية. اضغط على كل شيء قد يكون خطرًا."
+      }
+    },
+    {
+      "id": "unexpected-robot",
+      "type": "scenario",
+      "instruction": "Read the story and choose what you would do.",
+      "hints": [
+        "Stop first. Then keep clear. Then tell an adult."
+      ],
+      "spec": {
+        "title": "The robot does something odd",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "Your teacher is helping your group test a small robot. Suddenly it spins faster than the program says. What do you do first?",
+            "choices": [
+              {
+                "label": "Reach out and grab it.",
+                "next": "n2",
+                "feedback": "Please do not grab a moving robot. Even a small one can pinch fingers.",
+                "safe": false
+              },
+              {
+                "label": "Press the stop button and step back.",
+                "next": "n3",
+                "feedback": "Exactly. Stop first, then keep clear.",
+                "safe": true
+              },
+              {
+                "label": "Keep watching to see what it does next.",
+                "next": "n2",
+                "feedback": "Watching can feel natural, but stopping it first is safer.",
+                "safe": false
+              }
+            ]
+          },
+          "n2": {
+            "text": "The robot bumps a table leg and stops. Nobody is hurt, but it was close. What now?",
+            "choices": [
+              {
+                "label": "Press the stop button, step back and tell your teacher.",
+                "next": "n3",
+                "feedback": "Good. Stopping and telling an adult is always the right next step.",
+                "safe": true
+              },
+              {
+                "label": "Switch it on again quickly to test it.",
+                "next": "n4",
+                "feedback": "Starting again without a check could repeat the problem. Stop and ask first.",
+                "safe": false
+              }
+            ]
+          },
+          "n3": {
+            "text": "The robot is stopped. Your teacher asks what you saw.",
+            "choices": [
+              {
+                "label": "Say exactly what you saw and what the program told it to do.",
+                "next": "n5",
+                "feedback": "Clear details help your teacher find the cause.",
+                "safe": true
+              },
+              {
+                "label": "Say nothing happened, so nobody worries.",
+                "next": "n5",
+                "feedback": "It is okay to feel awkward, but honest details help everyone stay safe. Nobody is blamed for a robot surprise.",
+                "safe": false
+              }
+            ]
+          },
+          "n4": {
+            "text": "The robot spins again. You press stop in time. Next time, stop it and ask your teacher first. Nobody is blamed: this is how we learn.",
+            "end": "unsafe"
+          },
+          "n5": {
+            "text": "Your teacher checks the robot and finds a loose wire. Together you fix it and test again slowly, with the wheels lifted. Everyone is safe, and you helped.",
+            "end": "safe"
+          }
+        },
+        "passRule": {
+          "type": "safeEnding",
+          "maxUnsafe": 0
+        }
+      },
+      "solution": {
+        "path": [
+          1,
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "اقرأ القصة واختر ما ستفعله."
+      }
+    },
+    {
+      "id": "surprise-steps",
+      "type": "sort",
+      "instruction": "Put these steps in order for when a robot behaves unexpectedly.",
+      "hints": [
+        "Stopping comes first."
+      ],
+      "spec": {
+        "items": [
+          "Press the stop button",
+          "Step back and keep clear",
+          "Tell your teacher what you saw",
+          "Write down what happened",
+          "Test again only when the teacher says it is safe"
+        ],
+        "order": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "solution": {
+        "order": [
+          "Press the stop button",
+          "Step back and keep clear",
+          "Tell your teacher what you saw",
+          "Write down what happened",
+          "Test again only when the teacher says it is safe"
+        ]
+      },
+      "ar": {
+        "instruction": "رتّب هذه الخطوات لما يفعله الروبوت شيئًا غير متوقع."
+      }
+    }
+  ],
+  "ar": {
+    "title": "روبوتات آمنة",
+    "story": "قد يكون الروبوت قويًا وسريعًا. لهذا يضع الناس **قواعد أمان** فيه وحوله: أزرار إيقاف، وحدودًا للسرعة والقوة، وإبعاد الناس عن الأجزاء المتحرّكة.\n\n**تذكّر:** لا يُتعامل مع عتاد الروبوت الحقيقي إلا **مع معلّمك** وبمصادر **جهد منخفض**. يستخدم هذا الدرس ورشة تمثيلية.",
+    "support_note": "لا يُتعامل مع عتاد الروبوت الحقيقي إلا بحضور معلّم وبمصادر جهد منخفض (بطاريات يعطيها لك معلّمك، وليس مقبس الحائط أبدًا). يدور هذا الدرس حول الأفكار وورشة تمثيلية. لا شيء هنا يطلب منك بناء روبوت حقيقي أو اختباره وحدك."
+  }
+}

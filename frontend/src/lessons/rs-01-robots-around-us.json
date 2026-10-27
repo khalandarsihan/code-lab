@@ -1,0 +1,241 @@
+{
+  "id": "rs-01-robots-around-us",
+  "track": "Robotics and Society",
+  "course": "robotics-society",
+  "runtime": "activity",
+  "title": "Robots around us",
+  "grade": 6,
+  "story": "A robot is a machine that **senses** what is around it, **decides** using a program, and then **acts**. Robots are not only in films. They help in homes, hospitals, farms, factories and rescue teams. In this lesson you look at what robots do well, what people do well, and what they can do **together**.",
+  "skills": [
+    "robots",
+    "sense decide act",
+    "jobs"
+  ],
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Name places where robots help people today",
+    "Match a robot to the job it does",
+    "Say what makes a machine a robot: sense, decide, act",
+    "Sort jobs into good for robots, good for people, and best together"
+  ],
+  "tasks": [
+    {
+      "id": "what-is-a-robot",
+      "type": "mcq",
+      "instruction": "Think about what makes a machine a robot.",
+      "hints": [
+        "Think of a robot vacuum. It has no face and no legs.",
+        "Sense, decide, act."
+      ],
+      "spec": {
+        "question": "Which sentence best says what a robot is?",
+        "options": [
+          "A machine that senses, follows a program to decide, and then acts",
+          "Any machine with a face",
+          "A machine made of metal",
+          "A machine that walks on two legs"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A robot senses, decides with a program, and acts. It does not need a face, metal or legs: a robot vacuum is a robot with wheels."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "فكّر فيما يجعل الآلة روبوتًا.",
+        "hints": [
+          "فكّر في المكنسة الروبوتية. ليس لها وجه ولا ساقان.",
+          "تستشعر، تقرّر، تتحرّك."
+        ]
+      }
+    },
+    {
+      "id": "robot-jobs",
+      "type": "match",
+      "instruction": "Match each robot to the job it does.",
+      "hints": [
+        "Start with the robot whose name gives a clue."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "A robot vacuum",
+            "right": "Cleans the floor at home"
+          },
+          {
+            "left": "A hospital delivery cart",
+            "right": "Carries medicine and sheets between rooms"
+          },
+          {
+            "left": "A seed-planting rover",
+            "right": "Plants seeds in neat rows on a farm"
+          },
+          {
+            "left": "A welding arm",
+            "right": "Joins car parts together in a factory"
+          },
+          {
+            "left": "A rescue crawler",
+            "right": "Searches small gaps after a building falls"
+          }
+        ],
+        "distractors": [
+          "Picks the school captain"
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Cleans the floor at home",
+          "1": "Carries medicine and sheets between rooms",
+          "2": "Plants seeds in neat rows on a farm",
+          "3": "Joins car parts together in a factory",
+          "4": "Searches small gaps after a building falls"
+        }
+      },
+      "ar": {
+        "instruction": "طابق كل روبوت مع العمل الذي يؤديه."
+      }
+    },
+    {
+      "id": "robots-or-people",
+      "type": "sort",
+      "instruction": "Sort each job into the group where it fits best. Some jobs fit more than one group, so pick the best fit.",
+      "hints": [
+        "Robots are good at tiring, repeated or risky work.",
+        "People are good at caring, judging and creating."
+      ],
+      "spec": {
+        "buckets": {
+          "Good for robots": [
+            "Carrying heavy boxes all day",
+            "Checking tiny parts for the same flaw again and again",
+            "Going into a room that is too hot for people"
+          ],
+          "Good for people": [
+            "Comforting a friend who is sad",
+            "Deciding what is fair in a class argument",
+            "Inventing a brand-new game"
+          ],
+          "Best together": [
+            "A doctor guiding a steady robot arm in surgery",
+            "A drone finds dry patches and the farmer decides what to plant",
+            "A robot explores rubble and the rescue team makes the plan"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "Carrying heavy boxes all day": "Good for robots",
+          "Checking tiny parts for the same flaw again and again": "Good for robots",
+          "Going into a room that is too hot for people": "Good for robots",
+          "Comforting a friend who is sad": "Good for people",
+          "Deciding what is fair in a class argument": "Good for people",
+          "Inventing a brand-new game": "Good for people",
+          "A doctor guiding a steady robot arm in surgery": "Best together",
+          "A drone finds dry patches and the farmer decides what to plant": "Best together",
+          "A robot explores rubble and the rescue team makes the plan": "Best together"
+        }
+      },
+      "ar": {
+        "instruction": "صنّف كل عمل في المجموعة الأنسب له. بعض الأعمال يناسب أكثر من مجموعة، فاختر الأنسب."
+      }
+    },
+    {
+      "id": "where-robots-help",
+      "type": "mcq",
+      "instruction": "Choose every place where robots really help today.",
+      "hints": [
+        "More than one answer is right."
+      ],
+      "spec": {
+        "question": "Where do robots help people today? (Choose all that apply.)",
+        "options": [
+          "In hospitals",
+          "On farms",
+          "In factories",
+          "In homes",
+          "Only in films"
+        ],
+        "correct": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explanation": "Robots help in hospitals, on farms, in factories and in homes. They are real tools, not only film characters."
+      },
+      "solution": {
+        "selected": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "ar": {
+        "instruction": "اختر كل مكان يساعد فيه الروبوت فعلًا اليوم."
+      }
+    },
+    {
+      "id": "sense-decide-act",
+      "type": "fillblanks",
+      "instruction": "Finish the sentence about the parts of a robot.",
+      "hints": [
+        "Sensors sense. A controller decides. Actuators act."
+      ],
+      "spec": {
+        "text": "A robot uses {blank:a} to sense the world, a {blank:b} to decide what to do, and {blank:c}, such as motors, to act.",
+        "blanks": {
+          "a": {
+            "answers": [
+              "sensors"
+            ],
+            "options": [
+              "sensors",
+              "pockets",
+              "stickers"
+            ]
+          },
+          "b": {
+            "answers": [
+              "controller"
+            ],
+            "options": [
+              "controller",
+              "blanket",
+              "window"
+            ]
+          },
+          "c": {
+            "answers": [
+              "actuators"
+            ],
+            "options": [
+              "actuators",
+              "labels",
+              "curtains"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "a": "sensors",
+          "b": "controller",
+          "c": "actuators"
+        }
+      },
+      "ar": {
+        "instruction": "أكمل الجملة عن أجزاء الروبوت."
+      }
+    }
+  ],
+  "ar": {
+    "title": "الروبوتات من حولنا",
+    "story": "الروبوت آلة **تستشعر** ما حولها، و**تقرّر** بواسطة برنامج، ثم **تتحرّك**. الروبوتات ليست في الأفلام فقط. إنها تساعد في البيوت والمستشفيات والمزارع والمصانع وفرق الإنقاذ. في هذا الدرس ترى ما تجيده الروبوتات وما يجيده الناس وما يمكن أن يفعلاه **معًا**."
+  }
+}

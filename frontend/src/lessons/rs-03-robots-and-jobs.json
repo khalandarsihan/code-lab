@@ -1,0 +1,265 @@
+{
+  "id": "rs-03-robots-and-jobs",
+  "track": "Robotics and Society",
+  "course": "robotics-society",
+  "runtime": "activity",
+  "title": "Robots and jobs",
+  "grade": 8,
+  "story": "When a new machine arrives, work changes. Some tasks are done by machines, some jobs change, and new jobs appear. **People genuinely disagree** about how big these changes will be and who benefits. In this lesson you look at facts, hear several viewpoints, and think about which steps a machine can do and which need human judgement.",
+  "skills": [
+    "jobs",
+    "facts and opinions",
+    "new skills"
+  ],
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Tell facts from opinions about robots and work",
+    "Sort the steps of a job into automatable and needing human judgement",
+    "Describe how work can change and which new skills may help",
+    "Listen to several viewpoints about who benefits"
+  ],
+  "curriculum_tags": [
+    "Topics related to the impact of automation and robotics on society, in lower-secondary computing"
+  ],
+  "tasks": [
+    {
+      "id": "bakery-machine",
+      "type": "scenario",
+      "instruction": "Read the story. There is no single right answer, but some choices are fairer than others.",
+      "hints": [
+        "Think about how Kofi feels."
+      ],
+      "spec": {
+        "title": "A new dough machine",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "Amina runs a small bakery. She buys a machine that mixes dough. Her helper Kofi used to mix by hand all morning. How could the bakery handle this change?",
+            "choices": [
+              {
+                "label": "Talk with Kofi and the team about what changes, and plan new tasks together.",
+                "next": "n2",
+                "feedback": "Talking early helps people feel part of the change.",
+                "safe": true
+              },
+              {
+                "label": "Tell nobody and let the team find out.",
+                "next": "n2",
+                "feedback": "People do better when they hear about changes early. Surprises can feel unfair.",
+                "safe": false
+              },
+              {
+                "label": "Ask which parts the machine does well and which parts still need a person's care.",
+                "next": "n2",
+                "feedback": "Good thinking. Machines and people often do different parts.",
+                "safe": true
+              }
+            ]
+          },
+          "n2": {
+            "text": "Kofi is a little worried. Amina wants to help him do well. What could she offer?",
+            "choices": [
+              {
+                "label": "Time to learn the machine's settings, check the dough quality and try new recipes.",
+                "next": "n3",
+                "feedback": "New skills such as caring for the machine and checking quality can open new tasks.",
+                "safe": true
+              },
+              {
+                "label": "Say that jobs never change.",
+                "next": "n3",
+                "feedback": "Work often does change, and being honest helps people prepare.",
+                "safe": false
+              },
+              {
+                "label": "Say Kofi must work it out alone.",
+                "next": "n3",
+                "feedback": "Support from the team makes change easier.",
+                "safe": false
+              }
+            ]
+          },
+          "n3": {
+            "text": "A month later the bakery makes more bread. Kofi checks quality and teaches a new helper. Not every workplace turns out this way, and people still disagree about how change will go. Talking and planning helped here.",
+            "end": "safe"
+          }
+        },
+        "passRule": {
+          "type": "safeEnding",
+          "maxUnsafe": 1
+        }
+      },
+      "solution": {
+        "path": [
+          0,
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "اقرأ القصة. لا توجد إجابة واحدة صحيحة، لكن بعض الخيارات أكثر عدلًا من غيرها."
+      }
+    },
+    {
+      "id": "fact-or-opinion",
+      "type": "mcq",
+      "instruction": "A fact can be checked. An opinion is what someone thinks.",
+      "hints": [
+        "Ask: could I check this by looking?"
+      ],
+      "spec": {
+        "question": "Which sentence is a FACT that can be checked?",
+        "options": [
+          "Robots will make life better for everyone",
+          "Some factories use robot arms to lift heavy parts",
+          "Robot jobs are boring",
+          "People should never trust robots"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "You can check that some factories use robot arms. The other sentences say what someone thinks, which is an opinion."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      },
+      "ar": {
+        "instruction": "الحقيقة يمكن التحقق منها. الرأي هو ما يفكر فيه شخص ما."
+      }
+    },
+    {
+      "id": "spot-opinions",
+      "type": "mcq",
+      "instruction": "Find the opinions.",
+      "hints": [
+        "Opinion words: best, scary, should, fairer."
+      ],
+      "spec": {
+        "question": "Which of these are OPINIONS? (Choose all that apply.)",
+        "options": [
+          "Machines make work fairer for everyone",
+          "A delivery robot can carry a small parcel",
+          "Robots are scary",
+          "Many robot vacuums have sensors to avoid stairs"
+        ],
+        "correct": [
+          0,
+          2
+        ],
+        "explanation": "Words like fairer for everyone and scary show what someone feels. People can disagree. The other two can be checked."
+      },
+      "solution": {
+        "selected": [
+          0,
+          2
+        ]
+      },
+      "ar": {
+        "instruction": "ابحث عن الآراء."
+      }
+    },
+    {
+      "id": "automatable-steps",
+      "type": "sort",
+      "instruction": "A shop packs online orders. Sort each step: can a machine do it, or does it need human judgement?",
+      "hints": [
+        "Repeated, rule-following steps are easier to automate."
+      ],
+      "spec": {
+        "buckets": {
+          "Can be automated": [
+            "Counting items on a shelf",
+            "Moving boxes along a belt",
+            "Scanning a barcode",
+            "Filling the same bottle again and again"
+          ],
+          "Needs human judgement": [
+            "Deciding what to do when a customer is upset",
+            "Choosing which urgent order goes first when everything is late",
+            "Explaining a hard decision kindly",
+            "Deciding if a new recipe tastes right"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "Counting items on a shelf": "Can be automated",
+          "Moving boxes along a belt": "Can be automated",
+          "Scanning a barcode": "Can be automated",
+          "Filling the same bottle again and again": "Can be automated",
+          "Deciding what to do when a customer is upset": "Needs human judgement",
+          "Choosing which urgent order goes first when everything is late": "Needs human judgement",
+          "Explaining a hard decision kindly": "Needs human judgement",
+          "Deciding if a new recipe tastes right": "Needs human judgement"
+        }
+      },
+      "ar": {
+        "instruction": "يعبّئ متجر الطلبات. صنّف كل خطوة: هل تستطيع الآلة فعلها، أم تحتاج إلى حكم إنساني؟"
+      }
+    },
+    {
+      "id": "library-helper",
+      "type": "scenario",
+      "instruction": "People see this differently. Read the story and choose the fairest way forward.",
+      "hints": [
+        "Who is affected by the change?"
+      ],
+      "spec": {
+        "title": "A library shelf robot",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "A town library buys a robot to put books back on shelves. Mira, the librarian, says it frees time to help readers. Tariq, a shelf helper, worries about his hours. Both views are real. How should the library decide?",
+            "choices": [
+              {
+                "label": "Listen to everyone affected, including Tariq, then plan together.",
+                "next": "n2",
+                "feedback": "People affected by a change should be heard.",
+                "safe": true
+              },
+              {
+                "label": "Only ask whoever pays for the robot.",
+                "next": "n2",
+                "feedback": "Others affected, like Tariq, deserve a voice.",
+                "safe": false
+              },
+              {
+                "label": "Try it for a month, then review it together.",
+                "next": "n2",
+                "feedback": "A trial with a fair review lets everyone see what happens.",
+                "safe": true
+              },
+              {
+                "label": "Do nothing and hope it works out.",
+                "next": "n2",
+                "feedback": "Planning usually works better than hoping.",
+                "safe": false
+              }
+            ]
+          },
+          "n2": {
+            "text": "The library agrees to a trial. Tariq learns to look after the robot and runs a reading club. Mira keeps helping readers. Some people still disagree, and that is fine: a fair way of deciding matters most.",
+            "end": "safe"
+          }
+        },
+        "passRule": {
+          "type": "safeEnding",
+          "maxUnsafe": 0
+        }
+      },
+      "solution": {
+        "path": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "يرى الناس هذا الأمر بطرق مختلفة. اقرأ القصة واختر أعدل طريقة للمضي قدمًا."
+      }
+    }
+  ],
+  "ar": {
+    "title": "الروبوتات والوظائف",
+    "story": "عندما تصل آلة جديدة يتغيّر العمل. تُنجز الآلات بعض المهام، وتتغيّر بعض الوظائف، وتظهر وظائف جديدة. **يختلف الناس حقًا** في حجم هذه التغيّرات ومن يستفيد منها. في هذا الدرس تنظر إلى الحقائق، وتسمع وجهات نظر متعدّدة، وتفكّر في الخطوات التي تستطيع الآلة فعلها وتلك التي تحتاج إلى حكم إنساني."
+  }
+}

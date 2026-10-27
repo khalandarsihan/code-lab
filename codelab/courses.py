@@ -41,7 +41,7 @@ def ensure_course(values: dict) -> str:
 			if not frappe.db.get_value("Lab Course", slug, field):
 				frappe.db.set_value("Lab Course", slug, field, text)
 		return slug
-	fields = {k: v for k, v in values.items() if k not in ("tracks", "ar", "curriculum_tags", "learning_objectives")}
+	fields = {k: v for k, v in values.items() if k not in ("tracks", "ar", "curriculum_tags", "learning_objectives", "teacher_review_recommended")}
 	fields.update(extras)
 	frappe.get_doc({"doctype": "Lab Course", "is_published": 1, "translations": translations, **fields}).insert(ignore_permissions=True)
 	return slug

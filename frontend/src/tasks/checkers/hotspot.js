@@ -4,8 +4,8 @@
 import { ID, isNonEmptyText, isObject, looksLikeRealLink, onlyKeys, result, unique } from './util.js'
 
 export const FIELDS = ['prompt', 'kind', 'segments']
-export const KINDS = ['email', 'sms', 'chat', 'web']
-export const PARTS = ['from', 'sender', 'subject', 'address', 'heading', 'body', 'message', 'link', 'button', 'footer']
+export const KINDS = ['email', 'sms', 'chat', 'web', 'workshop']
+export const PARTS = ['from', 'sender', 'subject', 'address', 'heading', 'body', 'message', 'link', 'button', 'footer', 'bench', 'floor', 'wall', 'robot']
 const SEGMENT_FIELDS = ['id', 'text', 'part', 'suspicious', 'reason']
 
 export const emptyAnswer = () => ({ selected: [] })

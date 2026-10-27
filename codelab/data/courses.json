@@ -239,5 +239,35 @@
       "Avoid obstacles without bumping and as fast as possible",
       "Test a program against opponents and layouts you cannot see"
     ]
+  },
+  {
+    "slug": "robotics-society",
+    "title": "Robotics and Society",
+    "description": "Where robots help today, how to keep people safe around them, how work changes, who is responsible when automated systems go wrong, and how robots can do good. Calm, balanced discussions with invented examples, and no coding needed.",
+    "grade_band": "Grades 6-12",
+    "category": "Robotics",
+    "icon": "book-open",
+    "accent_color": "indigo",
+    "estimated_hours": 4,
+    "sequence": 10,
+    "teacher_review_recommended": true,
+    "tracks": [
+      "robotics-and-society"
+    ],
+    "ar": {
+      "title": "الروبوتات والمجتمع",
+      "description": "أين تساعد الروبوتات اليوم، وكيف نحمي الناس من حولها، وكيف يتغيّر العمل، ومن المسؤول عندما تخطئ الأنظمة الآلية، وكيف يمكن للروبوتات أن تفعل الخير. نقاشات هادئة ومتوازنة بأمثلة مُختلقة ودون حاجة إلى البرمجة."
+    },
+    "curriculum_tags": [
+      "Topics related to the impact of automation and robotics on society, in lower-secondary computing",
+      "Topics related to Cambridge IGCSE Computer Science (automated and emerging technologies; ethical and social impact of computing), at a far more basic level"
+    ],
+    "learning_objectives": [
+      "Name places where robots help people today and say what makes a machine a robot",
+      "Follow simple robot safety rules and know that real hardware is only handled with a teacher and low-voltage supplies",
+      "Tell facts from opinions and describe how work can change",
+      "Explain that people and organisations are responsible for automated systems, and ask simple fairness and privacy questions",
+      "Choose a robot for a local problem and justify the choice"
+    ]
   }
 ]

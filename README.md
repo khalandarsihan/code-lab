@@ -66,6 +66,7 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [Robotics: Robot Grid World and Circuits and Electronics Basics](#robotics-robot-grid-world-and-circuits-and-electronics-basics) (block coding, the robot program model, the circuit model and its limits, the two task types, how to author them, course outlines, a teacher guide for real kit, deploy steps, licences)
 * [Robot navigation: the continuous engine and the `robot_nav` task](#robot-navigation-the-continuous-engine-and-the-robot_nav-task) (units, sensors, the language, limits, rules, authoring)
 * [Robot challenges, sumo and leaderboards](#robot-challenges-sumo-and-leaderboards) (tiers and stars, the class leaderboard and its privacy, the sumo push rule, the course)
+* [Robotics and Society](#robotics-and-society-robotics-society-grades-6-12-theory) (five calm, balanced lessons for Grades 6-12, the justification task, a teacher discussion guide)
 * [Themes, motion, sound, Bit and rewards](#themes-motion-sound-bit-and-rewards) (dark mode, reduced motion, sound, stars / badges / levels, bundle sizes)
 * [Demo data](#demo-data)
 * [Developing](#developing)
@@ -2547,6 +2548,35 @@ bench --site <site> codelab-import-lessons   # the two new courses
 # rebuild the marker image (the sumo opponents and the challenge checks are part of the shared checker folder), restart it, then
 bench restart
 ```
+
+## Robotics and Society (`robotics-society`, Grades 6-12, theory)
+
+A no-coding course in the category **Robotics** about the world robots work in. It uses only existing task types (`mcq`, `match`, `sort`, `hotspot`, `scenario`, `fillblanks`), has five lessons of 5 tasks each and is flagged `teacher_review_recommended` (every lesson, and the course entry in `codelab/data/courses.json`), so teachers see a "review recommended" mark. The tone is calm and balanced; where a topic is genuinely debated (jobs, who benefits), the lesson says so and shows several viewpoints. All people, shops and robots in it are invented (Amina, Kofi, Mira, Tariq, Tess, Dot).
+
+| # | Lesson | Tasks |
+| --- | --- | --- |
+| 1 | Robots around us | what is a robot (sense, decide, act); match robots to jobs (home, hospital, farm, factory, rescue); sort jobs into *good for robots / good for people / best together*; where robots help (choose all); fill in sensors, controller, actuators |
+| 2 | Safe robots | choose safety rules; match each safety feature to its reason; **hotspot on a pretend workshop** (find the hazards); scenario "the robot does something odd"; put the steps in order. Carries a clear note that real hardware is only handled with a teacher and low-voltage supplies (also the lesson's `support_note`) |
+| 3 | Robots and jobs | scenario "a new dough machine" (how work changes, new skills); fact versus opinion (two mcq); sort steps into *can be automated / needs human judgement*; scenario "a library shelf robot" with two real viewpoints |
+| 4 | Fairness and responsibility | three scenarios (delivery robot, automatic door, farm robot): people and organisations are responsible, designs should work for everyone; privacy of cameras and sensors (mcq); questions that check fairness (mcq) |
+| 5 | Robots for good | match problems to helpful robots; "start with people" (mcq); order the steps of planning; **choose a robot for a local problem and justify it**; "a robot is one tool" (mcq) |
+
+* **The justification task is scored by a checklist, not one answer.** It is a `scenario`: the student chooses a local problem (any of three is fine), a matching helper, a reason, a safety and privacy step, and who might be left out. Each decision is one *reasoning point*; weak choices get a kind sentence saying what a stronger one looks like, and the task passes with at most one weak point. Different problems and robots are all accepted.
+* **The hotspot scene.** The `hotspot` type gained a `workshop` kind and four area labels (`bench`, `floor`, `wall`, `robot`) so a pretend workshop can be drawn as text rows (additive: existing hotspot tasks are unchanged).
+* **Grade dropdown.** The band is "Grades 6-12", so the course shows for each of Grades 6 to 12, under the *Robotics* chip, and in the test builder's course picker (which lists every published course with tasks). `tests/unit/newCourses.test.mjs` checks the grade and chip rules.
+* **Curriculum tags** are cautious ("Topics related to ...") and listed in [docs/curriculum-notes.md](docs/curriculum-notes.md). Arabic titles, stories and the first task instructions are a developer's draft listed in [docs/translation-review.md](docs/translation-review.md).
+
+### Teacher discussion guide (Robotics and Society)
+
+*Written for teachers; please review it. The course asks students to think, so aim for a conversation, not a lecture.*
+
+1. **Robots around us.** Ask: "What is one robot you have seen? What does it sense, decide and do?" Accept answers like a washing machine or a lift. There is no wrong example; a "robot" has a loose edge, and saying so is fine.
+2. **Safe robots.** Start with the note: real hardware only with a teacher and low-voltage supplies. Ask students to name the stop button in a place they know (a lift, a machine at home). Use the pretend workshop as a model for your own room's safety rules, and run your school's risk assessment before any real kit.
+3. **Robots and jobs.** This one is genuinely debated. Invite at least two viewpoints (for example "it frees time for more caring work" and "some people lose hours") and ask students to say what evidence would change their mind. Do not push students toward fear or toward cheerfulness. Students whose families work in roles that are changing may feel strongly; keep the tone respectful.
+4. **Fairness and responsibility.** Ask "Who made it, who runs it, who is affected?" Responsibility is often shared. There is room for disagreement about how to share it. Discuss privacy with a camera example from your own school (a doorbell, a CCTV sign).
+5. **Robots for good.** Ask students to collect a real local problem first, then talk about robots. Remind them that sometimes a simple fix or a person is the best answer.
+
+**Not reviewed by a teacher or an ethicist:** the safety wording, the ethics lessons (3 and 4), the "kind" feedback and the tags. Please read them before use.
 
 ## Themes, motion, sound, Bit and rewards
 

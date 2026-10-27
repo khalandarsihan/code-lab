@@ -74,6 +74,8 @@
 .task-flag { color: var(--ds-warning); }
 .mock-sms, .mock-chat { max-width: 26rem; background: var(--ds-surface-2); }
 .mock-sms .task-mock-row, .mock-chat .task-mock-row { background: var(--ds-surface); border-radius: 14px; padding: 0.4rem 0.6rem; }
+.mock-workshop .task-mock-label { min-width: 6.5rem; }
+.mock-workshop .task-mock-row { border-block-end: 1px dashed var(--line, #d6dcf5); padding-block-end: 0.4rem; }
 .mock-web .part-address { background: var(--ds-surface-2); border-radius: 8px; padding: 0.3rem 0.5rem; font-family: ui-monospace, Consolas, monospace; }
 .mock-web .part-heading { font-size: 1.15rem; font-weight: 800; }
 .mock-web .part-button .task-segment { background: var(--ds-primary-soft); }

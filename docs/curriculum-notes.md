@@ -54,3 +54,14 @@ To change a tag: edit `curriculum_tags` in `codelab/data/courses.json` (courses)
 * **Sound design**: the six sounds are plain synthesised notes nobody has yet judged on real speakers. They are off by default.
 * **Mascot**: Bit's look and moods are one person's design; review before using it in front of children, especially the "oops" mood (it should read as "try again", never as failure).
 * **Streak badges** reward practising on consecutive days; consider whether that suits a school with weekends and holidays.
+
+## Added with Robotics and Society (Job 6)
+
+| Course | Tag | Why it is there | What is NOT claimed |
+| --- | --- | --- | --- |
+| Robotics and Society | Topics related to the impact of automation and robotics on society, in lower-secondary computing | The course discusses how work changes, fairness, responsibility and privacy around automated systems | That any ministry or board sets this unit; the wording is the author's own |
+| Robotics and Society | Topics related to Cambridge IGCSE Computer Science (automated and emerging technologies; ethical and social impact of computing), at a far more basic level | Lessons 3 and 4 touch the social and ethical side of automation at an introductory level | That it covers any syllabus section. **No section number is given**; a teacher should check the current syllabus |
+
+* The course is flagged `teacher_review_recommended`: the **safety wording** (lesson 2) and the **ethics lessons** (3 and 4) have not been reviewed by a teacher or ethicist.
+* Lessons 3 and 4 carry the first tag only where it clearly overlaps (lesson 3: jobs; lesson 4 both tags).
+* Nothing is claimed for Omani or Saudi (KSA) curricula, as before. The grade band (6-12) says how hard the reading is, not where a board teaches the topics.

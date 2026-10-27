@@ -1,0 +1,258 @@
+{
+  "id": "rs-04-fairness-and-responsibility",
+  "track": "Robotics and Society",
+  "course": "robotics-society",
+  "runtime": "activity",
+  "title": "Fairness and responsibility",
+  "grade": 9,
+  "story": "When an automated system makes a mistake, who is responsible? A machine cannot be blamed like a person, because **people** design it, build it, set it up and use it. Thinking about this early helps us build systems that are **fair** and that **protect privacy**. People can disagree on the details, and that is part of the discussion.",
+  "skills": [
+    "responsibility",
+    "fairness",
+    "privacy"
+  ],
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Explain that people and organisations are responsible for automated systems",
+    "Notice when a design might not work for everyone",
+    "Say why cameras and sensors on robots raise privacy questions",
+    "Ask simple questions to check whether a system is fair"
+  ],
+  "curriculum_tags": [
+    "Topics related to the impact of automation and robotics on society, in lower-secondary computing",
+    "Topics related to Cambridge IGCSE Computer Science (automated and emerging technologies; ethical and social impact of computing), at a far more basic level"
+  ],
+  "tasks": [
+    {
+      "id": "delivery-robot",
+      "type": "scenario",
+      "instruction": "Read the story and choose what you think.",
+      "hints": [
+        "Who decides how the robot is built and used?"
+      ],
+      "spec": {
+        "title": "A delivery robot on the path",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "A delivery robot called Dot stops in the middle of a footpath. A cyclist swerves and is startled but not hurt. Who should look into what went wrong?",
+            "choices": [
+              {
+                "label": "Nobody, because a robot is only a machine.",
+                "next": "n2",
+                "feedback": "A machine has no intentions, but people chose how it was designed and where it is used, so people look into it.",
+                "safe": false
+              },
+              {
+                "label": "The makers, the shop that uses it and the people who set it up, together.",
+                "next": "n2",
+                "feedback": "Yes. Responsibility is often shared by the people and organisations behind a system.",
+                "safe": true
+              },
+              {
+                "label": "Only the cyclist.",
+                "next": "n2",
+                "feedback": "The cyclist may have a view, but the people running the robot also need to check it.",
+                "safe": false
+              }
+            ]
+          },
+          "n2": {
+            "text": "They find Dot's sensor was blocked by a leaf. What could make this less likely next time?",
+            "choices": [
+              {
+                "label": "Add a flashing light, check the sensor regularly and let people report problems.",
+                "next": "n3",
+                "feedback": "Good: clear warnings, checks and a way to report problems.",
+                "safe": true
+              },
+              {
+                "label": "Do nothing. It was only a leaf.",
+                "next": "n3",
+                "feedback": "Small causes can happen again, so a fix and a check help.",
+                "safe": false
+              }
+            ]
+          },
+          "n3": {
+            "text": "The shop adds a light and a checklist. People feel safer on the path, and anyone can report a stuck robot. Mistakes will still happen sometimes, but there is now a plan.",
+            "end": "safe"
+          }
+        },
+        "passRule": {
+          "type": "safeEnding",
+          "maxUnsafe": 0
+        }
+      },
+      "solution": {
+        "path": [
+          1,
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "اقرأ القصة واختر ما تعتقده."
+      }
+    },
+    {
+      "id": "automatic-door",
+      "type": "scenario",
+      "instruction": "Read the story and choose what you think.",
+      "hints": [
+        "Who might the design have forgotten?"
+      ],
+      "spec": {
+        "title": "The door that missed a child",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "A new automatic door at a clinic has a sensor placed high up. Some small children and wheelchair users are not noticed, so the door stays shut. What is the best response?",
+            "choices": [
+              {
+                "label": "Say the door works fine for most people.",
+                "next": "n2",
+                "feedback": "A system should work well for everyone who needs to use it.",
+                "safe": false
+              },
+              {
+                "label": "Move or add a sensor lower down, test with different people, and add a button.",
+                "next": "n2",
+                "feedback": "Testing with many kinds of people makes a design fairer.",
+                "safe": true
+              }
+            ]
+          },
+          "n2": {
+            "text": "After the change, the door opens for everyone. The clinic asks visitors for ideas, and the next design is better still.",
+            "end": "safe"
+          }
+        },
+        "passRule": {
+          "type": "safeEnding",
+          "maxUnsafe": 0
+        }
+      },
+      "solution": {
+        "path": [
+          1
+        ]
+      },
+      "ar": {
+        "instruction": "اقرأ القصة واختر ما تعتقده."
+      }
+    },
+    {
+      "id": "farm-robot",
+      "type": "scenario",
+      "instruction": "Read the story and choose what you think.",
+      "hints": [
+        "A robot follows the map and the program it was given."
+      ],
+      "spec": {
+        "title": "The farm robot and the wrong field",
+        "start": "n1",
+        "nodes": {
+          "n1": {
+            "text": "A farm robot sprays a field that was not meant to be sprayed because the map had a mistake. Farmer Tess is upset. Who should help put it right?",
+            "choices": [
+              {
+                "label": "Tess, the people who made the map, and the maker of the robot, together.",
+                "next": "n2",
+                "feedback": "A mistake can come from several places, and the people involved can work together.",
+                "safe": true
+              },
+              {
+                "label": "Nobody, because the robot did it.",
+                "next": "n2",
+                "feedback": "A robot follows the map and program people gave it, so people check and fix.",
+                "safe": false
+              }
+            ]
+          },
+          "n2": {
+            "text": "They fix the map and add a warning that asks the farmer to confirm the field before spraying. Tess feels safer, and the maker learns from the mistake.",
+            "end": "safe"
+          }
+        },
+        "passRule": {
+          "type": "safeEnding",
+          "maxUnsafe": 0
+        }
+      },
+      "solution": {
+        "path": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "اقرأ القصة واختر ما تعتقده."
+      }
+    },
+    {
+      "id": "camera-privacy",
+      "type": "mcq",
+      "instruction": "Robots with cameras and sensors can see people.",
+      "hints": [
+        "Think about being fair to the people who are filmed."
+      ],
+      "spec": {
+        "question": "A robot in a school corridor has a camera. Which rule is best?",
+        "options": [
+          "Record only what is needed, tell people, keep it safe and delete it when done",
+          "Record everything forever in case it is useful",
+          "Share the videos with anyone who asks",
+          "Hide the camera so nobody worries"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Good privacy rules: collect only what you need, be open about it, keep it safe and delete it when you are done."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "الروبوتات المزوّدة بكاميرات ومستشعرات قد ترى الناس."
+      }
+    },
+    {
+      "id": "fair-questions",
+      "type": "mcq",
+      "instruction": "Pick the questions that help check whether a system is fair.",
+      "hints": [
+        "One question is about how new it is, not how fair."
+      ],
+      "spec": {
+        "question": "Which questions help us check a system? (Choose all that apply.)",
+        "options": [
+          "Does it work well for all kinds of people?",
+          "Who tested it, and with whom?",
+          "Can a person step in and fix a mistake?",
+          "Is it the newest model?"
+        ],
+        "correct": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "Fair systems work for many kinds of people, are tested widely and let a person step in. Being the newest model says nothing about fairness."
+      },
+      "solution": {
+        "selected": [
+          0,
+          1,
+          2
+        ]
+      },
+      "ar": {
+        "instruction": "اختر الأسئلة التي تساعد على التحقق من عدالة نظام ما."
+      }
+    }
+  ],
+  "ar": {
+    "title": "العدالة والمسؤولية",
+    "story": "عندما يخطئ نظام آلي، من المسؤول؟ لا يمكن لومُ الآلة كما نلوم الشخص، لأن **الناس** هم الذين يصمّمونها ويبنونها ويضبطونها ويستخدمونها. والتفكير في هذا مبكرًا يساعدنا على بناء أنظمة **عادلة** و**تحمي الخصوصية**. قد يختلف الناس في التفاصيل، وهذا جزء من النقاش."
+  }
+}

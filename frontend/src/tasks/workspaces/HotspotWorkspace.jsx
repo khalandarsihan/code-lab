@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Live, Prompt, Verdict, useAnnouncer } from '../common.jsx'
 
-const LABELLED = ['from', 'sender', 'subject', 'address']
+const LABELLED = ['from', 'sender', 'subject', 'address', 'bench', 'floor', 'wall', 'robot']
 
 /**
  * hotspot: a MOCK message or web page made of plain text segments. Every segment is a toggle button; nothing is a real
