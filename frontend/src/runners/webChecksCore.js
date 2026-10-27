@@ -85,7 +85,7 @@ function runWebTests(doc, tests) {
     'animation-name': 'none', 'animation-duration': '0s', 'animation-iteration-count': '1', 'transition-property': 'all',
     'transition-duration': '0s', 'transition-timing-function': 'ease', 'text-decoration-line': 'none', 'object-fit': 'fill',
     'aspect-ratio': 'auto', 'container-type': 'normal', 'container-name': 'none', 'color-scheme': 'normal',
-    'scroll-behavior': 'auto', 'text-transform': 'none', 'white-space': 'normal', 'z-index': 'auto', transform: 'none',
+    'scroll-behavior': 'auto', filter: 'none', 'align-self': 'auto', 'justify-self': 'auto', 'justify-items': 'normal', 'grid-auto-rows': 'auto', 'grid-auto-flow': 'row', 'grid-column': 'auto', 'grid-row': 'auto', 'animation-delay': '0s', 'content-visibility': 'visible', 'text-align-last': 'auto', 'text-transform': 'none', 'white-space': 'normal', 'z-index': 'auto', transform: 'none',
     'border-top-width': '0px', 'border-right-width': '0px', 'border-bottom-width': '0px', 'border-left-width': '0px',
     'outline-width': '0px', 'outline-style': 'none', 'outline-offset': '0px', 'transform': 'none', 'box-shadow': 'none',
     'border-top-style': 'none', 'border-right-style': 'none', 'border-bottom-style': 'none', 'border-left-style': 'none',
@@ -469,6 +469,13 @@ function runWebTests(doc, tests) {
       var kind = p.slice(7)
       t = box4(v)
       SIDES.forEach(function (s, i) { put('border-' + s + '-' + kind, t[i]) })
+    } else if (p === 'place-items' || p === 'place-content' || p === 'place-self') {
+      t = splitTop(v, ' ')
+      var pl = p.slice(6)
+      put('align-' + pl, t[0]); put('justify-' + pl, t.length > 1 ? t[1] : t[0])
+    } else if (p === 'container') {
+      t = v.split('/')
+      put('container-name', t[0].trim()); put('container-type', t.length > 1 ? t[1].trim() : 'normal')
     } else if (p === 'border-radius') {
       t = splitTop(v.split('/')[0], ' ')
       var cr = box4(t.join(' '))
@@ -591,8 +598,8 @@ function runWebTests(doc, tests) {
       })
       if (best) return best.value
       var tag = el.tagName ? el.tagName.toLowerCase() : ''
-      if (UA[tag] && UA[tag][prop] !== undefined) return UA[tag][prop]
       if (prop === 'display' && el.hasAttribute && (el.hasAttribute('hidden') || el.hasAttribute('popover') || (tag === 'dialog' && !el.hasAttribute('open')))) return 'none'
+      if (UA[tag] && UA[tag][prop] !== undefined) return UA[tag][prop]
       return null
     }
 

@@ -1,0 +1,277 @@
+{
+  "id": "wa-grid-areas",
+  "track": "HTML/CSS",
+  "course": "web-advanced",
+  "runtime": "web",
+  "title": "Page layout with grid areas",
+  "ar": {
+    "title": "تخطيط الصفحة بمناطق الشبكة"
+  },
+  "grade": 10,
+  "story": "Grid lets you **draw** a page layout with words. Name the areas, write them out like a map, and move the pieces around without touching the HTML.",
+  "learning_objectives": [
+    "Name grid areas with grid-area",
+    "Draw a layout with grid-template-areas",
+    "Reflow the layout for small screens",
+    "Keep the visual order and the reading order the same"
+  ],
+  "starter": {
+    "html": "<header class=\"top\"><h1>Plant Studio</h1></header>\n<nav class=\"menu\" aria-label=\"Main\">\n  <ul>\n    <li><a href=\"#care\">Care guides</a></li>\n    <li><a href=\"#shop\">Shop</a></li>\n    <li><a href=\"#visit\">Visit</a></li>\n  </ul>\n</nav>\n<main class=\"content\">\n  <h2>Welcome</h2>\n  <p>We grow and sell houseplants and teach people to keep them alive.</p>\n</main>\n<footer class=\"bottom\"><p>Open Tuesday to Sunday</p></footer>\n",
+    "css": "* { box-sizing: border-box; }\n.top { background: #bbf7d0; } .menu { background: #fef9c3; } .content { background: #ffffff; } .bottom { background: #e5e7eb; }\n",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "tracks",
+      "instruction": "Wrap everything in a page grid. The page elements are direct children of `<body>`, so make the **body** the grid: `body { display: grid; grid-template-columns: 220px 1fr; gap: 1rem; margin: 0; }`. (Two columns: a fixed menu column and a flexible one.)",
+      "hints": [
+        "`220px 1fr` means \"first column 220px, second column takes the rest\".",
+        "The four page elements are the grid items."
+      ],
+      "solution": {
+        "html": "<header class=\"top\"><h1>Plant Studio</h1></header>\n<nav class=\"menu\" aria-label=\"Main\">\n  <ul>\n    <li><a href=\"#care\">Care guides</a></li>\n    <li><a href=\"#shop\">Shop</a></li>\n    <li><a href=\"#visit\">Visit</a></li>\n  </ul>\n</nav>\n<main class=\"content\">\n  <h2>Welcome</h2>\n  <p>We grow and sell houseplants and teach people to keep them alive.</p>\n</main>\n<footer class=\"bottom\"><p>Open Tuesday to Sunday</p></footer>\n",
+        "css": "* { box-sizing: border-box; }\n.top { background: #bbf7d0; } .menu { background: #fef9c3; } .content { background: #ffffff; } .bottom { background: #e5e7eb; }\nbody {\n  display: grid;\n  grid-template-columns: 220px 1fr;\n  gap: 1rem;\n  margin: 0;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The body is a grid with two columns",
+          "selector": "body",
+          "computed": [
+            {
+              "property": "display",
+              "value": "grid"
+            },
+            {
+              "property": "grid-template-columns",
+              "value": "220px 1fr"
+            }
+          ],
+          "hint": "Add display: grid; grid-template-columns: 220px 1fr;"
+        },
+        {
+          "label": "There is a gap",
+          "selector": "body",
+          "computed": {
+            "property": "column-gap",
+            "value": "16px"
+          },
+          "hint": "Add gap: 1rem;"
+        }
+      ]
+    },
+    {
+      "id": "areas",
+      "instruction": "Name each piece with `grid-area`: `.top { grid-area: header; }`, `.menu { grid-area: menu; }`, `.content { grid-area: content; }`, `.bottom { grid-area: footer; }`. Then draw the layout on the body: `grid-template-areas: \"header header\" \"menu content\" \"footer footer\";` (each quoted line is a row).",
+      "hints": [
+        "A name used twice in a row (header header) means that item spans both columns.",
+        "Every row in `grid-template-areas` needs the same number of names."
+      ],
+      "solution": {
+        "html": "<header class=\"top\"><h1>Plant Studio</h1></header>\n<nav class=\"menu\" aria-label=\"Main\">\n  <ul>\n    <li><a href=\"#care\">Care guides</a></li>\n    <li><a href=\"#shop\">Shop</a></li>\n    <li><a href=\"#visit\">Visit</a></li>\n  </ul>\n</nav>\n<main class=\"content\">\n  <h2>Welcome</h2>\n  <p>We grow and sell houseplants and teach people to keep them alive.</p>\n</main>\n<footer class=\"bottom\"><p>Open Tuesday to Sunday</p></footer>\n",
+        "css": "* { box-sizing: border-box; }\n.top { background: #bbf7d0; } .menu { background: #fef9c3; } .content { background: #ffffff; } .bottom { background: #e5e7eb; }\nbody {\n  display: grid;\n  grid-template-columns: 220px 1fr;\n  gap: 1rem;\n  margin: 0;\n}\nbody {\n  grid-template-areas:\n    \"header header\"\n    \"menu content\"\n    \"footer footer\";\n}\n.top { grid-area: header; }\n.menu { grid-area: menu; }\n.content { grid-area: content; }\n.bottom { grid-area: footer; }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The areas are drawn on the body",
+          "selector": "body",
+          "computed": {
+            "property": "grid-template-areas",
+            "pattern": "^\"header header\" \"menu content\" \"footer footer\"$"
+          },
+          "hint": "Add grid-template-areas with three rows."
+        },
+        {
+          "label": "Each piece has an area name",
+          "selector": ".top",
+          "computed": {
+            "property": "grid-area",
+            "value": "header"
+          },
+          "hint": "Add grid-area: header;"
+        },
+        {
+          "label": "The menu has its area",
+          "selector": ".menu",
+          "computed": {
+            "property": "grid-area",
+            "value": "menu"
+          },
+          "hint": "Add grid-area: menu;"
+        },
+        {
+          "label": "The content has its area",
+          "selector": ".content",
+          "computed": {
+            "property": "grid-area",
+            "value": "content"
+          },
+          "hint": "Add grid-area: content;"
+        },
+        {
+          "label": "The footer has its area",
+          "selector": ".bottom",
+          "computed": {
+            "property": "grid-area",
+            "value": "footer"
+          },
+          "hint": "Add grid-area: footer;"
+        }
+      ]
+    },
+    {
+      "id": "rows",
+      "instruction": "Make the page at least as tall as the window, with the content row taking the spare space: `body { min-height: 100vh; grid-template-rows: auto 1fr auto; }`. (`100vh` is the full height of the window; the checks use a 768px-tall window.) The footer then stays at the bottom even on a short page.",
+      "hints": [
+        "`auto` rows are as tall as their content; `1fr` takes what is left.",
+        "`vh` means 1% of the window height."
+      ],
+      "solution": {
+        "html": "<header class=\"top\"><h1>Plant Studio</h1></header>\n<nav class=\"menu\" aria-label=\"Main\">\n  <ul>\n    <li><a href=\"#care\">Care guides</a></li>\n    <li><a href=\"#shop\">Shop</a></li>\n    <li><a href=\"#visit\">Visit</a></li>\n  </ul>\n</nav>\n<main class=\"content\">\n  <h2>Welcome</h2>\n  <p>We grow and sell houseplants and teach people to keep them alive.</p>\n</main>\n<footer class=\"bottom\"><p>Open Tuesday to Sunday</p></footer>\n",
+        "css": "* { box-sizing: border-box; }\n.top { background: #bbf7d0; } .menu { background: #fef9c3; } .content { background: #ffffff; } .bottom { background: #e5e7eb; }\nbody {\n  display: grid;\n  grid-template-columns: 220px 1fr;\n  gap: 1rem;\n  margin: 0;\n}\nbody {\n  grid-template-areas:\n    \"header header\"\n    \"menu content\"\n    \"footer footer\";\n}\n.top { grid-area: header; }\n.menu { grid-area: menu; }\n.content { grid-area: content; }\n.bottom { grid-area: footer; }\nbody {\n  min-height: 100vh;\n  grid-template-rows: auto 1fr auto;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The page is at least as tall as the window",
+          "selector": "body",
+          "at": {
+            "height": 768
+          },
+          "computed": {
+            "property": "min-height",
+            "value": "768px"
+          },
+          "hint": "Add min-height: 100vh;"
+        },
+        {
+          "label": "The middle row takes the spare room",
+          "selector": "body",
+          "computed": {
+            "property": "grid-template-rows",
+            "value": "auto 1fr auto"
+          },
+          "hint": "Add grid-template-rows: auto 1fr auto;"
+        }
+      ]
+    },
+    {
+      "id": "narrow",
+      "instruction": "On a phone two columns are too tight. Reflow the layout: below `700px` the areas are stacked in one column, in this order: header, menu, content, footer. Add `@media (max-width: 699px) { body { grid-template-columns: 1fr; grid-template-areas: \"header\" \"menu\" \"content\" \"footer\"; } }`. Wide screens keep the two-column map.",
+      "hints": [
+        "One column means one name per quoted line.",
+        "Notice that you changed the layout without changing the HTML."
+      ],
+      "solution": {
+        "html": "<header class=\"top\"><h1>Plant Studio</h1></header>\n<nav class=\"menu\" aria-label=\"Main\">\n  <ul>\n    <li><a href=\"#care\">Care guides</a></li>\n    <li><a href=\"#shop\">Shop</a></li>\n    <li><a href=\"#visit\">Visit</a></li>\n  </ul>\n</nav>\n<main class=\"content\">\n  <h2>Welcome</h2>\n  <p>We grow and sell houseplants and teach people to keep them alive.</p>\n</main>\n<footer class=\"bottom\"><p>Open Tuesday to Sunday</p></footer>\n",
+        "css": "* { box-sizing: border-box; }\n.top { background: #bbf7d0; } .menu { background: #fef9c3; } .content { background: #ffffff; } .bottom { background: #e5e7eb; }\nbody {\n  display: grid;\n  grid-template-columns: 220px 1fr;\n  gap: 1rem;\n  margin: 0;\n}\nbody {\n  grid-template-areas:\n    \"header header\"\n    \"menu content\"\n    \"footer footer\";\n}\n.top { grid-area: header; }\n.menu { grid-area: menu; }\n.content { grid-area: content; }\n.bottom { grid-area: footer; }\nbody {\n  min-height: 100vh;\n  grid-template-rows: auto 1fr auto;\n}\n@media (max-width: 699px) {\n  body {\n    grid-template-columns: 1fr;\n    grid-template-areas:\n      \"header\"\n      \"menu\"\n      \"content\"\n      \"footer\";\n  }\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Wide: the two-column map",
+          "selector": "body",
+          "at": {
+            "width": 1000
+          },
+          "computed": {
+            "property": "grid-template-areas",
+            "pattern": "^\"header header\" \"menu content\" \"footer footer\"$"
+          },
+          "hint": "Keep the two-column areas for wide screens."
+        },
+        {
+          "label": "Narrow: one column",
+          "selector": "body",
+          "at": {
+            "width": 360
+          },
+          "computed": [
+            {
+              "property": "grid-template-columns",
+              "value": "1fr"
+            },
+            {
+              "property": "grid-template-areas",
+              "pattern": "^\"header\" \"menu\" \"content\" \"footer\"$"
+            }
+          ],
+          "hint": "Add the max-width: 699px media query."
+        },
+        {
+          "label": "Narrow: nothing scrolls sideways",
+          "selector": "body",
+          "at": {
+            "width": 360
+          },
+          "noHorizontalScroll": true,
+          "hint": "Use 1fr for the single column."
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "instruction": "Grid can show things in a different order from the HTML, but **keyboard and screen-reader users follow the HTML order**. If the order on screen and the order in the code disagree, they get lost. Check your narrow layout: the menu must come before the content in the map, just like in the HTML. Also give the menu list a flexible look: `.menu ul { display: grid; gap: 0.5rem; list-style: none; padding: 0; margin: 0; }`.",
+      "hints": [
+        "Your narrow map already lists menu before content: that matches the HTML (`nav` comes before `main`).",
+        "The menu list is a grid with one column of links."
+      ],
+      "solution": {
+        "html": "<header class=\"top\"><h1>Plant Studio</h1></header>\n<nav class=\"menu\" aria-label=\"Main\">\n  <ul>\n    <li><a href=\"#care\">Care guides</a></li>\n    <li><a href=\"#shop\">Shop</a></li>\n    <li><a href=\"#visit\">Visit</a></li>\n  </ul>\n</nav>\n<main class=\"content\">\n  <h2>Welcome</h2>\n  <p>We grow and sell houseplants and teach people to keep them alive.</p>\n</main>\n<footer class=\"bottom\"><p>Open Tuesday to Sunday</p></footer>\n",
+        "css": "* { box-sizing: border-box; }\n.top { background: #bbf7d0; } .menu { background: #fef9c3; } .content { background: #ffffff; } .bottom { background: #e5e7eb; }\nbody {\n  display: grid;\n  grid-template-columns: 220px 1fr;\n  gap: 1rem;\n  margin: 0;\n}\nbody {\n  grid-template-areas:\n    \"header header\"\n    \"menu content\"\n    \"footer footer\";\n}\n.top { grid-area: header; }\n.menu { grid-area: menu; }\n.content { grid-area: content; }\n.bottom { grid-area: footer; }\nbody {\n  min-height: 100vh;\n  grid-template-rows: auto 1fr auto;\n}\n@media (max-width: 699px) {\n  body {\n    grid-template-columns: 1fr;\n    grid-template-areas:\n      \"header\"\n      \"menu\"\n      \"content\"\n      \"footer\";\n  }\n}\n.menu ul {\n  display: grid;\n  gap: 0.5rem;\n  list-style: none;\n  padding: 0;\n  margin: 0;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The narrow map has the same order as the HTML",
+          "selector": "body",
+          "at": {
+            "width": 360
+          },
+          "computed": {
+            "property": "grid-template-areas",
+            "pattern": "^\"header\" \"menu\" \"content\" \"footer\"$"
+          },
+          "hint": "Keep header, menu, content, footer in that order."
+        },
+        {
+          "label": "The menu list is a tidy grid",
+          "selector": ".menu ul",
+          "computed": [
+            {
+              "property": "display",
+              "value": "grid"
+            },
+            {
+              "property": "list-style-type",
+              "value": "none"
+            },
+            {
+              "property": "row-gap",
+              "value": "8px"
+            }
+          ],
+          "hint": "Add display: grid; gap: 0.5rem; list-style: none;"
+        },
+        {
+          "label": "The page still has its landmarks and headings",
+          "selector": "body",
+          "a11y": [
+            {
+              "rule": "landmarks",
+              "has": [
+                "header",
+                "nav",
+                "main",
+                "footer"
+              ]
+            },
+            "heading-order"
+          ],
+          "hint": "Keep header, nav, main and footer."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+{
+  "id": "wa-css-grid",
+  "track": "HTML/CSS",
+  "course": "web-advanced",
+  "runtime": "web",
+  "title": "CSS Grid",
+  "ar": {
+    "title": "شبكة CSS"
+  },
+  "grade": 10,
+  "story": "Flexbox lays things out in **one** direction. **Grid** lays them out in rows **and** columns at the same time, so it is the tool for galleries, dashboards and whole page layouts. You will build a plant gallery.",
+  "learning_objectives": [
+    "Create a grid with columns and gaps",
+    "Use fr units, repeat() and minmax()",
+    "Make a layout that adapts without a media query using auto-fit",
+    "Span items across columns and rows"
+  ],
+  "starter": {
+    "html": "<main>\n  <h1>Plant studio gallery</h1>\n  <section class=\"gallery\">\n    <div class=\"tile\">1 Fern</div>\n    <div class=\"tile\">2 Cactus</div>\n    <div class=\"tile\">3 Palm</div>\n    <div class=\"tile\">4 Orchid</div>\n    <div class=\"tile\">5 Aloe</div>\n    <div class=\"tile\">6 Bonsai</div>\n  </section>\n</main>\n",
+    "css": ".tile { background: #dcfce7; border: 1px solid #166534; padding: 1rem; }\n",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "columns",
+      "instruction": "Turn `.gallery` into a grid with three equal columns and a `1rem` gap: `display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;`. `1fr` is one **fraction** of the free space.",
+      "hints": [
+        "`repeat(3, 1fr)` is the same as writing `1fr 1fr 1fr`.",
+        "`gap` works in grid just like in flexbox."
+      ],
+      "solution": {
+        "html": "<main>\n  <h1>Plant studio gallery</h1>\n  <section class=\"gallery\">\n    <div class=\"tile\">1 Fern</div>\n    <div class=\"tile\">2 Cactus</div>\n    <div class=\"tile\">3 Palm</div>\n    <div class=\"tile\">4 Orchid</div>\n    <div class=\"tile\">5 Aloe</div>\n    <div class=\"tile\">6 Bonsai</div>\n  </section>\n</main>\n",
+        "css": ".tile { background: #dcfce7; border: 1px solid #166534; padding: 1rem; }\n.gallery {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 1rem;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The gallery is a grid",
+          "selector": ".gallery",
+          "computed": {
+            "property": "display",
+            "value": "grid"
+          },
+          "hint": "Add display: grid;"
+        },
+        {
+          "label": "It has three equal columns",
+          "selector": ".gallery",
+          "computed": {
+            "property": "grid-template-columns",
+            "pattern": "^(repeat\\(3, 1fr\\)|1fr 1fr 1fr)$"
+          },
+          "hint": "Use grid-template-columns: repeat(3, 1fr);"
+        },
+        {
+          "label": "Tiles are 16px apart both ways",
+          "selector": ".gallery",
+          "computed": [
+            {
+              "property": "row-gap",
+              "value": "16px"
+            },
+            {
+              "property": "column-gap",
+              "value": "16px"
+            }
+          ],
+          "hint": "Add gap: 1rem;"
+        }
+      ]
+    },
+    {
+      "id": "auto-fit",
+      "instruction": "Three columns are too many on a phone. Let the grid decide: `grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));` means \"as many columns as fit, each at least 160px wide, sharing the rest\". Replace the old columns line. No media query needed! Check that nothing scrolls sideways at 360px.",
+      "hints": [
+        "`minmax(160px, 1fr)` is a size between 160px and one fraction of the space.",
+        "`auto-fit` makes as many columns as fit."
+      ],
+      "solution": {
+        "html": "<main>\n  <h1>Plant studio gallery</h1>\n  <section class=\"gallery\">\n    <div class=\"tile\">1 Fern</div>\n    <div class=\"tile\">2 Cactus</div>\n    <div class=\"tile\">3 Palm</div>\n    <div class=\"tile\">4 Orchid</div>\n    <div class=\"tile\">5 Aloe</div>\n    <div class=\"tile\">6 Bonsai</div>\n  </section>\n</main>\n",
+        "css": ".tile { background: #dcfce7; border: 1px solid #166534; padding: 1rem; }\n.gallery {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));\n  gap: 1rem;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The columns adapt by themselves",
+          "selector": ".gallery",
+          "computed": {
+            "property": "grid-template-columns",
+            "pattern": "^repeat\\(auto-(fit|fill), minmax\\(160px, 1fr\\)\\)$"
+          },
+          "hint": "Use repeat(auto-fit, minmax(160px, 1fr))."
+        },
+        {
+          "label": "It is still a grid with a gap",
+          "selector": ".gallery",
+          "computed": [
+            {
+              "property": "display",
+              "value": "grid"
+            },
+            {
+              "property": "column-gap",
+              "value": "16px"
+            }
+          ],
+          "hint": "Keep display: grid; and the gap."
+        },
+        {
+          "label": "Nothing scrolls sideways on a phone",
+          "selector": "body",
+          "at": {
+            "width": 360
+          },
+          "noHorizontalScroll": true,
+          "hint": "Do not use a fixed width wider than 360px."
+        }
+      ]
+    },
+    {
+      "id": "span",
+      "instruction": "Make the first tile a **featured** tile that is two columns wide: `.tile:first-child { grid-column: span 2; }`. Make the featured tile stand out with a bigger `font-size: 1.5rem;`.",
+      "hints": [
+        "`span 2` means \"take up two grid tracks\".",
+        "Select the first tile with `:first-child`."
+      ],
+      "solution": {
+        "html": "<main>\n  <h1>Plant studio gallery</h1>\n  <section class=\"gallery\">\n    <div class=\"tile\">1 Fern</div>\n    <div class=\"tile\">2 Cactus</div>\n    <div class=\"tile\">3 Palm</div>\n    <div class=\"tile\">4 Orchid</div>\n    <div class=\"tile\">5 Aloe</div>\n    <div class=\"tile\">6 Bonsai</div>\n  </section>\n</main>\n",
+        "css": ".tile { background: #dcfce7; border: 1px solid #166534; padding: 1rem; }\n.gallery {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));\n  gap: 1rem;\n}\n.tile:first-child {\n  grid-column: span 2;\n  font-size: 1.5rem;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The first tile spans two columns",
+          "selector": ".tile:first-child",
+          "computed": {
+            "property": "grid-column",
+            "value": "span 2"
+          },
+          "hint": "Add grid-column: span 2;"
+        },
+        {
+          "label": "The other tiles do not",
+          "selector": ".tile:nth-child(2)",
+          "computed": {
+            "property": "grid-column",
+            "value": "auto"
+          },
+          "hint": "Only the first tile spans."
+        },
+        {
+          "label": "The featured tile has larger text",
+          "selector": ".tile:first-child",
+          "computed": {
+            "property": "font-size",
+            "value": "24px"
+          },
+          "hint": "Add font-size: 1.5rem;"
+        }
+      ]
+    },
+    {
+      "id": "rows",
+      "instruction": "Grids have rows too. Give the grid fixed-height rows with `grid-auto-rows: 100px;`, and make the third tile tall: `.tile:nth-child(3) { grid-row: span 2; }`. Add `grid-auto-flow: dense;` so that smaller tiles fill the holes the big ones leave.",
+      "hints": [
+        "`grid-auto-rows` sets the height of every row the grid creates.",
+        "`dense` lets later items move back to fill gaps."
+      ],
+      "solution": {
+        "html": "<main>\n  <h1>Plant studio gallery</h1>\n  <section class=\"gallery\">\n    <div class=\"tile\">1 Fern</div>\n    <div class=\"tile\">2 Cactus</div>\n    <div class=\"tile\">3 Palm</div>\n    <div class=\"tile\">4 Orchid</div>\n    <div class=\"tile\">5 Aloe</div>\n    <div class=\"tile\">6 Bonsai</div>\n  </section>\n</main>\n",
+        "css": ".tile { background: #dcfce7; border: 1px solid #166534; padding: 1rem; }\n.gallery {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));\n  gap: 1rem;\n}\n.tile:first-child {\n  grid-column: span 2;\n  font-size: 1.5rem;\n}\n.gallery {\n  grid-auto-rows: 100px;\n  grid-auto-flow: dense;\n}\n.tile:nth-child(3) {\n  grid-row: span 2;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Rows are 100px tall",
+          "selector": ".gallery",
+          "computed": {
+            "property": "grid-auto-rows",
+            "value": "100px"
+          },
+          "hint": "Add grid-auto-rows: 100px;"
+        },
+        {
+          "label": "The third tile spans two rows",
+          "selector": ".tile:nth-child(3)",
+          "computed": {
+            "property": "grid-row",
+            "value": "span 2"
+          },
+          "hint": "Add grid-row: span 2;"
+        },
+        {
+          "label": "The grid fills holes",
+          "selector": ".gallery",
+          "computed": {
+            "property": "grid-auto-flow",
+            "includes": "dense"
+          },
+          "hint": "Add grid-auto-flow: dense;"
+        }
+      ]
+    },
+    {
+      "id": "align",
+      "instruction": "Centre the words in every tile, up and down and left to right: `.tile { display: grid; place-items: center; }` (a tile can be a grid itself!). `place-items` is short for `align-items` and `justify-items`. Add `text-align: center;` too, and check that the dark text on the light green keeps a contrast of 4.5.",
+      "hints": [
+        "`place-items: center` sets both directions at once.",
+        "A grid with a single child is an easy way to centre it."
+      ],
+      "solution": {
+        "html": "<main>\n  <h1>Plant studio gallery</h1>\n  <section class=\"gallery\">\n    <div class=\"tile\">1 Fern</div>\n    <div class=\"tile\">2 Cactus</div>\n    <div class=\"tile\">3 Palm</div>\n    <div class=\"tile\">4 Orchid</div>\n    <div class=\"tile\">5 Aloe</div>\n    <div class=\"tile\">6 Bonsai</div>\n  </section>\n</main>\n",
+        "css": ".tile { background: #dcfce7; border: 1px solid #166534; padding: 1rem; }\n.gallery {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));\n  gap: 1rem;\n}\n.tile:first-child {\n  grid-column: span 2;\n  font-size: 1.5rem;\n}\n.gallery {\n  grid-auto-rows: 100px;\n  grid-auto-flow: dense;\n}\n.tile:nth-child(3) {\n  grid-row: span 2;\n}\n.tile {\n  display: grid;\n  place-items: center;\n  text-align: center;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Tiles centre their content both ways",
+          "selector": ".tile",
+          "minCount": 6,
+          "computed": [
+            {
+              "property": "display",
+              "value": "grid"
+            },
+            {
+              "property": "align-items",
+              "value": "center"
+            },
+            {
+              "property": "justify-items",
+              "value": "center"
+            }
+          ],
+          "hint": "Add display: grid; place-items: center;"
+        },
+        {
+          "label": "The text is centred",
+          "selector": ".tile",
+          "computed": {
+            "property": "text-align",
+            "value": "center"
+          },
+          "hint": "Add text-align: center;"
+        },
+        {
+          "label": "The text is readable",
+          "selector": ".tile",
+          "contrast": 4.5,
+          "hint": "Use dark text."
+        }
+      ]
+    }
+  ]
+}

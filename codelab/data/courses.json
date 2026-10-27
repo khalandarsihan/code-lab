@@ -332,5 +332,35 @@
       "Make a layout respond to screen width with media queries",
       "Add small, calm transitions and respect reduced-motion settings"
     ]
+  },
+  {
+    "slug": "web-advanced",
+    "title": "HTML & CSS Advanced",
+    "path": "web",
+    "level": "advanced",
+    "description": "Modern CSS for real projects: Grid, container queries, animations that respect reduced motion, accessible components without scripts, dark mode, performance, and a landing-page project.",
+    "grade_band": "Grades 10-12",
+    "category": "Web",
+    "icon": "palette",
+    "accent_color": "pink",
+    "estimated_hours": 9,
+    "sequence": 13,
+    "ar": {
+      "title": "HTML وCSS - المستوى المتقدم",
+      "description": "CSS الحديث للمشاريع الحقيقية: الشبكة واستعلامات الحاويات وحركات تحترم تقليل الحركة ومكوّنات يمكن الوصول إليها بلا سكربت ووضع داكن والأداء ومشروع صفحة هبوط."
+    },
+    "curriculum_tags": [
+      "Topics related to web design and responsive layout in senior secondary computer science and computer applications",
+      "Topics related to web accessibility (WCAG) and inclusive design"
+    ],
+    "learning_objectives": [
+      "Build two-dimensional layouts with CSS Grid",
+      "Make a component adapt to the space it is given with container queries",
+      "Write keyframe animations and turn them off for people who ask for less motion",
+      "Build tabs, an accordion and a pop-up with HTML and CSS only, and keep them keyboard-friendly",
+      "Support dark mode with prefers-color-scheme and custom properties",
+      "Avoid layout shift and oversized images",
+      "Plan, build and review a landing page against a rubric"
+    ]
   }
 ]
