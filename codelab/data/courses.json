@@ -5,6 +5,8 @@
     "description": "Print, variables, input and loops: write your first real programs and see them run straight away.",
     "grade_band": "Grades 6-8",
     "category": "Python",
+    "path": "python",
+    "level": "beginner",
     "icon": "code",
     "accent_color": "blue",
     "estimated_hours": 3,

@@ -94,6 +94,14 @@
 @media (min-width: 1024px) { .catalogue .course-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1280px) { .catalogue .course-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .catalogue .course-card { block-size: 100%; }
+/* A learning path: one card, a link to each level (the level links sit above the card's stretched title link). */
+.path-levels { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--ds-space-2); position: relative; z-index: 1; }
+.path-level { display: flex; flex-direction: column; gap: 2px; min-block-size: 44px; padding: var(--ds-space-2) var(--ds-space-3); border-radius: var(--ds-radius-md, 12px); border: 1.5px solid var(--ds-border-strong); background: var(--ds-surface); color: var(--ds-text); text-decoration: none; font-size: var(--ds-text-sm); }
+.path-level:hover { border-color: var(--accent, var(--ds-primary)); }
+.path-level:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
+.path-level.is-completed { border-color: var(--ds-success, var(--ds-border-strong)); }
+.path-level-name { font-weight: var(--ds-weight-bold); }
+.path-level-grades, .path-level-progress { color: var(--ds-text-muted); font-size: var(--ds-text-sm); }
 .catalogue .course-card-title { overflow-wrap: anywhere; min-block-size: 2.6em; }
 
 /* ---- Course page ---- */
@@ -146,3 +154,11 @@
 .course-tags-note { margin: 0.6rem 0 0; font-size: var(--ds-text-sm); }
 .lesson-learn { margin: 0.3rem 0; font-size: var(--ds-text-sm); position: relative; z-index: 1; } /* above the card's stretched link */
 .lesson-learn ul { margin: 0.3rem 0 0; padding-inline-start: 1.2rem; }
+
+/* The learning path strip on a course page: where this level sits, and the previous and next level. */
+.path-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-3); margin-block: var(--ds-space-4); }
+.path-nav-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--ds-space-2); align-items: center; }
+.path-nav-steps li + li::before { content: '›'; margin-inline-end: var(--ds-space-2); color: var(--ds-text-muted); }
+.path-nav-steps [aria-current='step'] { font-weight: var(--ds-weight-bold); }
+.path-nav-links { display: flex; flex-wrap: wrap; gap: var(--ds-space-2); }
+.path-nav-note { margin: 0; flex-basis: 100%; }
