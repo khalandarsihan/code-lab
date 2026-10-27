@@ -1,0 +1,1 @@
+-- Blank database: no tables. Used by lessons where the student builds the tables.

@@ -1131,6 +1131,28 @@ The two included databases are `school.sql` (students, classes, teachers, subjec
 students, 5 classes, 6 subjects) and `cricket.sql` (teams, players, matches, scores: 6 teams, 30
 players, 20 matches). Both were generated with a fixed random seed, then the SQL was committed as is.
 
+**Databases for the Intermediate and Advanced courses** (all invented, no real people or businesses; generated with a fixed seed and committed as SQL; each has NULLs, duplicates and dates on purpose):
+
+* `campus.sql`: Riverside High, a made-up school with 40 pupils, 118 enrolments, 419 results, 400 attendance rows.
+  * `teachers(teacher_id PK, name, department, hired_on)`
+  * `forms(form_id PK, name, year, tutor_id → teachers)`: form `10B` has no tutor (NULL)
+  * `pupils(pupil_id PK, first_name, last_name, gender, birth_date, form_id → forms, email)`: two pupils have no form yet, five have no email, three no gender; two pupils share a name (namesakes)
+  * `courses(course_id PK, title, teacher_id → teachers, credits)`: one course has no teacher
+  * `enrolments(enrolment_id PK, pupil_id → pupils, course_id → courses, term, status)`: `active` or `dropped`; two enrolments are entered twice (duplicates that double-count in a join)
+  * `results(result_id PK, enrolment_id → enrolments, assessment, mark, max_mark, taken_on)`: `mark` is NULL when the pupil was absent
+  * `attendance(attendance_id PK, pupil_id → pupils, day, status)`: `P` present, `A` absent, `L` late, ten school days
+* `shop.sql`: Sunrise Stores, a made-up small shop with 30 customers, 20 products, 90 orders over 2025 and 217 order lines.
+  * `categories(category_id PK, name, parent_id → categories)`: a tree, three roots and three levels
+  * `products(product_id PK, name, category_id → categories, price, stock, discontinued)`
+  * `customers(customer_id PK, name, email, city, joined_on)`: some NULL emails and cities; one customer signed up twice (same name and email); six have never ordered
+  * `orders(order_id PK, customer_id → customers, order_date, status, shipped_on)`: two guest orders (NULL customer), `delivered`/`cancelled`/`pending`, `shipped_on` NULL when not shipped
+  * `order_items(item_id PK, order_id → orders, product_id → products, quantity, unit_price)`: one line is entered twice
+* `family.sql`: the Verma family, a made-up tree of 25 people over five generations.
+  * `people(person_id PK, name, born, died, parent_id → people)`: `died` is NULL for people alive; `parent_id` is NULL for the oldest person of a tree and for people who married in; a second small tree (person 24 and child) is not connected to the main one
+* `blank.sql`: no tables. Used by the lessons where the student designs and builds the tables.
+
+Dates are text in `YYYY-MM-DD` form, so SQLite's `date()` and `strftime()` work on them.
+
 ### Test schema - Python (`runtime: "python"`)
 
 Every test has a `label` (shown to the student) and an optional `hint` (shown when it fails). A test
