@@ -1,5 +1,5 @@
 /* Circuit workspace. Logical properties; motion respects prefers-reduced-motion; no meaning is colour-only. */
-.circuit-ws { display: grid; gap: 0.9rem; align-content: start; max-width: 70rem; }
+.task-body.circuit-ws { display: grid; gap: 0.9rem; align-content: start; max-width: none; }
 .circuit-safety { margin: 0; }
 .circuit-boardbox { display: grid; gap: 0.5rem; }
 .circuit-toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }

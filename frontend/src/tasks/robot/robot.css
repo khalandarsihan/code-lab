@@ -1,5 +1,5 @@
 /* Robot Grid World workspace. Logical properties; motion respects prefers-reduced-motion; no meaning is colour-only. */
-.robot-ws { display: grid; gap: 0.9rem; align-content: start; }
+.task-body.robot-ws { display: grid; gap: 0.9rem; align-content: start; max-width: none; } /* use the whole panel (a plain task is capped at 46rem) */
 .robot-world { margin: 0; width: min(100%, 26rem); }
 .robot-svg { display: block; width: 100%; height: auto; border: 3px solid var(--ds-border-strong, #b9c1dc); border-radius: 12px; background: #fff; }
 .robot-body, .robot-body > g { will-change: transform; }
@@ -41,9 +41,11 @@
   .robot-ws > .robot-side { grid-area: side; }
   .robot-ws > .robot-editor { grid-area: editor; min-height: 26rem; }
 }
-@container (min-width: 64rem) {
-  .robot-ws { grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr); grid-template-areas: 'prompt editor' 'world editor' 'side editor' 'stat editor'; }
-  .robot-ws > .robot-editor { min-height: 34rem; align-self: stretch; }
+@container (min-width: 56rem) {
+  .robot-ws { grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr); grid-template-areas: 'prompt editor' 'world editor' 'side editor' 'stat editor'; grid-template-rows: auto auto auto 1fr; }
+  .robot-ws > .robot-editor { min-height: 40rem; align-self: stretch; }
+  .robot-ws .bl-host { min-height: 34rem; }
+  .robot-ws .bl-python { max-height: 18rem; font-size: 1rem; }
 }
 .task-workspace[data-task-type='robot_grid'] { container-type: inline-size; }
 
