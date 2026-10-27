@@ -2498,6 +2498,8 @@ Source: `codelab/data/courses.json` (`ar` object).
 | `smart-systems` | description | كيف تستشعر الآلات وتقرّر وتتصرّف. اقرأ المخططات الانسيابية وأكملها، وتتبّع البرامج، ثم اكتب برامج تحكّم لمصباح ومروحة وتقاطع مروري وبيت زجاجي ذكي وباب آلي وجهاز إنذار ونظام ري. شاهد كل تشغيل على آلة محاكاة مع رسوم بيانية ومواقف مخفية لاختبار برنامجك. |
 | `python-intermediate` | title | بايثون المتوسط |
 | `python-intermediate` | description | الدوال والقوائم والقواميس والنصوص والملفات والأخطاء والمكتبة القياسية والتجميعات وتصحيح الأخطاء، وتنتهي بدفتر درجات تبنيه خطوة بخطوة. |
+| `python-advanced` | title | بايثون المتقدم |
+| `python-advanced` | description | الأصناف والوراثة والمولّدات والمزخرفات والتعاود، ومكتبات json وcollections وitertools وre، والترتيب والبحث مع عدّاد للعمل، والاختبار بـ assert وتلميحات الأنواع، ومشروع مكتبة يُبنى على مراحل. |
 | `ai-awareness` | title | الوعي بالذكاء الاصطناعي |
 | `ai-awareness` | description | ما هو الذكاء الاصطناعي وما الذي ليس هو؟ علّم مصنِّفاً بالأمثلة، وابنِ أشجار قرار، وقارن روبوت محادثة قائماً على القواعد بآخر يتعلّم، وتمرّن على التحقق من أجوبة الذكاء الاصطناعي. كل شيء يستخدم بيانات مُختلَقة داخل صفحتك: لا مساعد ذكاء اصطناعي حقيقي ولا صور ولا بيانات شخصية. |
 
@@ -2735,6 +2737,16 @@ Source: `frontend/src/lessons/*.json` (`ar` objects of lessons and tasks: title,
 | `py-print-strings` (title) | الطباعة والنصوص |
 | `py-variables-input` (title) | المتغيّرات والإدخال |
 | `py-loops` (title) | الحلقات التكرارية: جداول الضرب |
+| `pya-classes` (title) | الأصناف والكائنات |
+| `pya-inheritance` (title) | الوراثة والدوال الخاصة |
+| `pya-generators` (title) | المكرّرات والمولّدات |
+| `pya-decorators` (title) | الإغلاقات والمزخرفات |
+| `pya-recursion` (title) | التعاود (الاستدعاء الذاتي) |
+| `pya-json-collections` (title) | json وcollections |
+| `pya-itertools-re` (title) | itertools والتعابير النمطية |
+| `pya-sorting-searching` (title) | الترتيب والبحث: كم من العمل؟ |
+| `pya-testing-hints` (title) | اختبار شيفرتك وتلميحات الأنواع |
+| `pya-final-project` (title) | المشروع النهائي: نظام مكتبة على مراحل |
 | `pyi-functions` (title) | الدوال: المعاملات وقيم الإرجاع والنطاق |
 | `pyi-lists-tuples` (title) | القوائم والصفوف |
 | `pyi-dicts-sets` (title) | القواميس والمجموعات |

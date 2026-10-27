@@ -332,6 +332,34 @@
     ]
   },
   {
+    "slug": "python-advanced",
+    "title": "Python Advanced",
+    "description": "Classes and inheritance, generators, decorators, recursion, json, collections, itertools and re, sorting and searching with a work counter, testing with assert and type hints, and a library project built in checkpoints.",
+    "grade_band": "Grades 10-12",
+    "category": "Python",
+    "path": "python",
+    "level": "advanced",
+    "recommended_prerequisite": "python-intermediate",
+    "icon": "braces",
+    "accent_color": "purple",
+    "estimated_hours": 10,
+    "sequence": 13,
+    "tracks": [],
+    "ar": {
+      "title": "بايثون المتقدم",
+      "description": "الأصناف والوراثة والمولّدات والمزخرفات والتعاود، ومكتبات json وcollections وitertools وre، والترتيب والبحث مع عدّاد للعمل، والاختبار بـ assert وتلميحات الأنواع، ومشروع مكتبة يُبنى على مراحل."
+    },
+    "learning_objectives": [
+      "Design classes with inheritance and dunder methods",
+      "Write iterators, generators, closures and decorators",
+      "Solve problems with recursion and explain the call stack",
+      "Use json, collections, itertools and re from the standard library",
+      "Compare searching and sorting methods by counting the work they do",
+      "Test your own code with assert and describe functions with type hints",
+      "Plan and finish a larger project in checkpoints"
+    ]
+  },
+  {
     "slug": "ai-awareness",
     "title": "AI Awareness",
     "description": "What is AI, and what is it not? Teach a classifier with examples, build decision trees, compare a rule-based chatbot with one that learns, and practise checking AI answers. Everything uses made-up data inside your browser: no real AI helper, no photos, no personal data.",

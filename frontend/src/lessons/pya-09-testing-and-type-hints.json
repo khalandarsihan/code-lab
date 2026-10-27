@@ -1,0 +1,263 @@
+{
+  "id": "pya-testing-hints",
+  "track": "Python",
+  "course": "python-advanced",
+  "runtime": "python",
+  "title": "Testing your own code and type hints",
+  "ar": {
+    "title": "اختبار شيفرتك وتلميحات الأنواع"
+  },
+  "grade": 12,
+  "story": "How do you know your function works? You test it. An `assert` statement says \"this must be true\": if it is false, Python stops with an `AssertionError`. A few well-chosen asserts, including the awkward edges (the smallest value, the biggest, an empty list), catch most mistakes.\n\nGood tests also fail when the code is wrong. In this lesson you write tests that accept a good function and reject broken ones.\n\n**Type hints** say what kinds of values a function expects and gives back: `def area(w: int, h: int) -> int:`. Python does not enforce them, but they document your code and help tools and teammates.",
+  "learning_objectives": [
+    "Write assert tests, including edge cases",
+    "Write a test function that rejects broken code",
+    "Add type hints to parameters and return values",
+    "Work test-first"
+  ],
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "clamp",
+      "instruction": "Write `clamp(x, low, high)` that returns `x` limited to the range from `low` to `high`: below `low` gives `low`, above `high` gives `high`, otherwise `x`.",
+      "example": "def positive(n):\n    if n < 0:\n        return 0\n    return n",
+      "hints": [
+        "Two checks: is x below low? Is x above high?",
+        "`if x < low: return low`; `if x > high: return high`",
+        "Otherwise `return x`."
+      ],
+      "solution": "def clamp(x, low, high):\n    if x < low:\n        return low\n    if x > high:\n        return high\n    return x\n",
+      "tests": [
+        {
+          "label": "clamp(5, 0, 10) is 5",
+          "assert": "clamp(5, 0, 10) == 5",
+          "hint": "Inside the range, x is unchanged."
+        },
+        {
+          "label": "clamp(-3, 0, 10) is 0",
+          "assert": "clamp(-3, 0, 10) == 0",
+          "hint": "Below low gives low."
+        },
+        {
+          "label": "clamp(99, 0, 10) is 10",
+          "assert": "clamp(99, 0, 10) == 10",
+          "hint": "Above high gives high."
+        },
+        {
+          "label": "The ends of the range count as inside",
+          "assert": "clamp(0, 0, 10) == 0 and clamp(10, 0, 10) == 10",
+          "hint": "clamp(0, 0, 10) is 0 and clamp(10, 0, 10) is 10."
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "instruction": "Now write the tests. Write `check_clamp(func)` that takes **any** clamp function and uses `assert` to check it. It returns `True` if every assert passes and `False` if one fails (catch `AssertionError`). Cover the middle, below, above and **both ends** of the range. Then print `check_clamp(clamp)`.\n\nSomeone will try your tests on broken functions. Good tests catch them!",
+      "example": "try:\n    assert 1 + 1 == 2\n    return True\nexcept AssertionError:\n    return False",
+      "hints": [
+        "Put several `assert func(...) == expected` lines inside `try:`.",
+        "`except AssertionError:` then `return False`; after the asserts, `return True`.",
+        "Cover: a middle value, one below, one above, and the two edges `0` and `10`."
+      ],
+      "solution": "def clamp(x, low, high):\n    if x < low:\n        return low\n    if x > high:\n        return high\n    return x\n\ndef check_clamp(func):\n    try:\n        assert func(5, 0, 10) == 5\n        assert func(-3, 0, 10) == 0\n        assert func(99, 0, 10) == 10\n        assert func(0, 0, 10) == 0\n        assert func(10, 0, 10) == 10\n        return True\n    except AssertionError:\n        return False\n\nprint(check_clamp(clamp))\n",
+      "tests": [
+        {
+          "label": "Your tests accept the real clamp",
+          "assert": "check_clamp(clamp) is True",
+          "hint": "check_clamp(clamp) must be True."
+        },
+        {
+          "label": "They reject a clamp with no lower limit",
+          "assert": "check_clamp(lambda x, lo, hi: min(x, hi)) is False",
+          "hint": "Test a value below low."
+        },
+        {
+          "label": "They reject a clamp with no upper limit",
+          "assert": "check_clamp(lambda x, lo, hi: max(x, lo)) is False",
+          "hint": "Test a value above high."
+        },
+        {
+          "label": "They reject a clamp that is off by one at the top",
+          "assert": "check_clamp(lambda x, lo, hi: max(lo, min(x, hi - 1))) is False",
+          "hint": "Test x equal to high: it should stay high."
+        },
+        {
+          "label": "They reject a clamp that does nothing",
+          "assert": "check_clamp(lambda x, lo, hi: x) is False",
+          "hint": "A good test fails for a function that just returns x."
+        },
+        {
+          "label": "It prints True",
+          "stdoutMatches": "^True$",
+          "hint": "print(check_clamp(clamp))"
+        }
+      ]
+    },
+    {
+      "id": "assert-fails",
+      "type": "mcq",
+      "instruction": "What does assert do?",
+      "hints": [
+        "An assert is a check that must be true.",
+        "A failing check should be loud."
+      ],
+      "spec": {
+        "question": "What happens when the condition in `assert x > 0` is false?",
+        "options": [
+          "Nothing: Python ignores it",
+          "Python raises an AssertionError",
+          "Python prints False and continues",
+          "Python changes x"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "A failed assert raises an AssertionError and stops the program (unless you catch it). That is exactly what makes it a test."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "hints",
+      "instruction": "Add type hints to `average`: `marks` is a `list[int]` and it returns a `float`. Write the function: it returns `sum(marks) / len(marks)`.",
+      "example": "def double(n: int) -> int:\n    return n * 2",
+      "hints": [
+        "A parameter hint goes after its name: `marks: list[int]`.",
+        "The return hint goes after the closing bracket: `-> float`.",
+        "`def average(marks: list[int]) -> float:`"
+      ],
+      "solution": "def clamp(x, low, high):\n    if x < low:\n        return low\n    if x > high:\n        return high\n    return x\n\ndef check_clamp(func):\n    try:\n        assert func(5, 0, 10) == 5\n        assert func(-3, 0, 10) == 0\n        assert func(99, 0, 10) == 10\n        assert func(0, 0, 10) == 0\n        assert func(10, 0, 10) == 10\n        return True\n    except AssertionError:\n        return False\n\nprint(check_clamp(clamp))\n\ndef average(marks: list[int]) -> float:\n    return sum(marks) / len(marks)\n",
+      "tests": [
+        {
+          "label": "average([2, 4]) is 3.0",
+          "assert": "average([2, 4]) == 3.0",
+          "hint": "The hints do not change what the function does."
+        },
+        {
+          "label": "marks is hinted as list[int]",
+          "assert": "average.__annotations__.get(\"marks\") == list[int]",
+          "hint": "Write marks: list[int]"
+        },
+        {
+          "label": "The return type is float",
+          "assert": "average.__annotations__.get(\"return\") is float",
+          "hint": "Write -> float before the colon."
+        }
+      ]
+    },
+    {
+      "id": "hint-blanks",
+      "type": "fillblanks",
+      "instruction": "Complete the type hints.",
+      "hints": [
+        "greet takes text and returns text.",
+        "A list of integers is hinted list[int].",
+        "A function that only prints returns nothing: None."
+      ],
+      "spec": {
+        "prompt": "Complete the code.",
+        "code": true,
+        "text": "def greet(name: {blank:a}) -> {blank:b}:\n    return \"Hi \" + name\n\nscores: {blank:c}[int] = [90, 80]\n\ndef show(text: str) -> {blank:d}:\n    print(text)",
+        "blanks": {
+          "a": {
+            "answers": [
+              "str"
+            ],
+            "options": [
+              "str",
+              "int",
+              "float",
+              "list"
+            ],
+            "caseSensitive": true
+          },
+          "b": {
+            "answers": [
+              "str"
+            ],
+            "options": [
+              "str",
+              "int",
+              "bool",
+              "None"
+            ],
+            "caseSensitive": true
+          },
+          "c": {
+            "answers": [
+              "list"
+            ],
+            "options": [
+              "list",
+              "dict",
+              "str",
+              "tuple"
+            ],
+            "caseSensitive": true
+          },
+          "d": {
+            "answers": [
+              "None"
+            ],
+            "options": [
+              "str",
+              "int",
+              "bool",
+              "None"
+            ],
+            "caseSensitive": true
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "a": "str",
+          "b": "str",
+          "c": "list",
+          "d": "None"
+        }
+      }
+    },
+    {
+      "id": "median",
+      "instruction": "Test first! The `assert` lines below the function say what a correct `median(values)` does. Write `median` so that they pass: sort a **copy** of the values, return the middle one, or the average of the two middle ones if there is an even number. Add the three asserts and then `print(\"all tests passed\")`.",
+      "example": "assert 2 + 2 == 4, \"maths is broken\"",
+      "hints": [
+        "The middle position of `n` items is `n // 2`. For an even count, use the two items either side.",
+        "`ordered = sorted(values)` keeps the original safe.",
+        "If `len(ordered) % 2 == 1` return `ordered[middle]`; otherwise average `ordered[middle - 1]` and `ordered[middle]`."
+      ],
+      "solution": "def clamp(x, low, high):\n    if x < low:\n        return low\n    if x > high:\n        return high\n    return x\n\ndef check_clamp(func):\n    try:\n        assert func(5, 0, 10) == 5\n        assert func(-3, 0, 10) == 0\n        assert func(99, 0, 10) == 10\n        assert func(0, 0, 10) == 0\n        assert func(10, 0, 10) == 10\n        return True\n    except AssertionError:\n        return False\n\nprint(check_clamp(clamp))\n\ndef average(marks: list[int]) -> float:\n    return sum(marks) / len(marks)\n\ndef median(values: list[float]) -> float:\n    ordered = sorted(values)\n    middle = len(ordered) // 2\n    if len(ordered) % 2 == 1:\n        return ordered[middle]\n    return (ordered[middle - 1] + ordered[middle]) / 2\n\nassert median([3, 1, 2]) == 2\nassert median([4, 1, 3, 2]) == 2.5\nassert median([5]) == 5\nprint(\"all tests passed\")\n",
+      "tests": [
+        {
+          "label": "median of 3, 1, 2 is 2",
+          "assert": "median([3, 1, 2]) == 2",
+          "hint": "Sort first, then take the middle."
+        },
+        {
+          "label": "median of four numbers is the average of the middle two",
+          "assert": "median([1, 2, 3, 4]) == 2.5",
+          "hint": "For 1, 2, 3, 4 it is (2 + 3) / 2."
+        },
+        {
+          "label": "The input list is not changed",
+          "assert": "(lambda a: [median(a), a][1])([3, 1, 2]) == [3, 1, 2]",
+          "hint": "sorted() returns a new list; list.sort() changes the original."
+        },
+        {
+          "label": "The asserts pass and it prints a message",
+          "stdoutMatches": "^all tests passed$",
+          "hint": "Write the three asserts and print(\"all tests passed\") at the end."
+        },
+        {
+          "label": "You wrote asserts",
+          "sourceIncludes": "assert median(",
+          "hint": "Add assert median(...) == ... lines."
+        }
+      ]
+    }
+  ]
+}
