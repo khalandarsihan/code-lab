@@ -1,0 +1,299 @@
+{
+  "id": "sqli-project-2",
+  "track": "SQL Intermediate",
+  "course": "sql-intermediate",
+  "runtime": "sql",
+  "database": "campus",
+  "title": "Mini-project 2: clean up and report",
+  "ar": {
+    "title": "المشروع المصغر 2: التنظيف والتقرير"
+  },
+  "grade": 11,
+  "story": "**Mini-project, checkpoints 3 and 4.** First clean the data (two enrolments were entered twice), then build a small report table. Your changes are never saved; **Reset database** puts everything back. Each task starts from the result of the one before.\n\n**Checkpoint 3: Clean up. Checkpoint 4: A report table.** Think about the order: a row that other rows point to (a foreign key) cannot be deleted while those rows exist.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "cp3-1",
+      "instruction": "**Checkpoint 3.1: Find them.** Some enrolments were entered twice (same `pupil_id`, `course_id` and `term`). Show `pupil_id`, `course_id`, `term` and the number of copies as `copies` for each repeated enrolment.",
+      "hints": [
+        "Group by the three columns that define \"the same enrolment\".",
+        "Keep only groups with `HAVING COUNT(*) > 1`."
+      ],
+      "solution": "SELECT pupil_id, course_id, term, COUNT(*) AS copies FROM enrolments GROUP BY pupil_id, course_id, term HAVING COUNT(*) > 1;",
+      "tests": [
+        {
+          "label": "You used GROUP BY and HAVING",
+          "sourceIncludes": [
+            "GROUP BY",
+            "HAVING"
+          ],
+          "hint": "Use GROUP BY and HAVING in your query."
+        },
+        {
+          "label": "The columns are pupil_id, course_id, term, copies",
+          "columnsEqual": [
+            "pupil_id",
+            "course_id",
+            "term",
+            "copies"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 2 rows",
+          "rowCount": 2,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT pupil_id, course_id, term, COUNT(*) AS copies FROM enrolments GROUP BY pupil_id, course_id, term HAVING COUNT(*) > 1"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "cp3-2",
+      "type": "mcq",
+      "instruction": "**Checkpoint 3.2: Predict.** You want to delete the extra copy of each repeated enrolment (the one with the higher `enrolment_id`). Think about `results`, which has a foreign key to `enrolments`.",
+      "hints": [
+        "What is the foreign key on results.enrolment_id for?",
+        "Try it in the editor with an id from the last task, then press Reset database."
+      ],
+      "spec": {
+        "question": "You run `DELETE FROM enrolments` for the extra copies, but those enrolments already have rows in `results`. What happens?",
+        "options": [
+          "The enrolments and their results are deleted together",
+          "SQLite refuses with FOREIGN KEY constraint failed, because results still point to them",
+          "The enrolments are deleted and results keep a broken pointer",
+          "Nothing happens and there is no message"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "With foreign keys on, a parent row cannot be deleted while child rows still point at it. Delete the child rows (results) first, then the parent rows (enrolments)."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "cp3-3",
+      "instruction": "**Checkpoint 3.3: Delete them.** Delete the extra copies: first the `results` of the extra copies, then the extra `enrolments` (the one with the higher `enrolment_id` in each repeated group). You may use the subquery `SELECT MAX(enrolment_id) FROM enrolments GROUP BY pupil_id, course_id, term HAVING COUNT(*) > 1`.",
+      "hints": [
+        "Write two statements, each ending with a semicolon: results first, then enrolments.",
+        "Both can use `WHERE enrolment_id IN (SELECT MAX(enrolment_id) ...)`. Run the results delete first, because the enrolments are still there then."
+      ],
+      "solution": "DELETE FROM results WHERE enrolment_id IN (SELECT MAX(enrolment_id) FROM enrolments GROUP BY pupil_id, course_id, term HAVING COUNT(*) > 1);\nDELETE FROM enrolments WHERE enrolment_id IN (SELECT MAX(enrolment_id) FROM enrolments GROUP BY pupil_id, course_id, term HAVING COUNT(*) > 1);",
+      "tests": [
+        {
+          "label": "You used DELETE",
+          "sourceIncludes": [
+            "DELETE"
+          ],
+          "hint": "Use DELETE."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT COUNT(*) FROM enrolments",
+              "expected": [
+                [
+                  116
+                ]
+              ]
+            },
+            {
+              "query": "SELECT COUNT(*) FROM results",
+              "expected": [
+                [
+                  412
+                ]
+              ]
+            },
+            {
+              "query": "SELECT COUNT(*) FROM (SELECT 1 FROM enrolments GROUP BY pupil_id, course_id, term HAVING COUNT(*) > 1)",
+              "expected": [
+                [
+                  0
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        },
+        {
+          "label": "Other tables were left alone",
+          "dataUnchanged": [
+            "pupils"
+          ],
+          "hint": "This task changes only the table named in the question."
+        }
+      ]
+    },
+    {
+      "id": "cp4-1",
+      "instruction": "**Checkpoint 4.1: A report table.** Create `form_summary` with `form_id` (integer primary key, a foreign key to `forms(form_id)`), `pupils` (integer, cannot be empty, default 0) and `absences` (integer, cannot be empty, default 0).",
+      "hints": [
+        "`form_id INTEGER PRIMARY KEY` plus a `FOREIGN KEY (form_id) REFERENCES forms(form_id)` line.",
+        "`pupils INTEGER NOT NULL DEFAULT 0`"
+      ],
+      "solution": "CREATE TABLE form_summary (form_id INTEGER PRIMARY KEY, pupils INTEGER NOT NULL DEFAULT 0, absences INTEGER NOT NULL DEFAULT 0, FOREIGN KEY (form_id) REFERENCES forms(form_id));",
+      "tests": [
+        {
+          "label": "You used CREATE TABLE",
+          "sourceIncludes": [
+            "CREATE TABLE"
+          ],
+          "hint": "Use CREATE TABLE."
+        },
+        {
+          "label": "form_summary has the right columns and keys",
+          "schemaHas": {
+            "tables": [
+              "form_summary"
+            ],
+            "primaryKey": {
+              "form_summary": [
+                "form_id"
+              ]
+            },
+            "notNull": {
+              "form_summary": [
+                "pupils",
+                "absences"
+              ]
+            },
+            "defaults": {
+              "form_summary": [
+                "pupils",
+                "absences"
+              ]
+            },
+            "foreignKeys": [
+              {
+                "table": "form_summary",
+                "column": "form_id",
+                "references": "forms.form_id"
+              }
+            ]
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        }
+      ]
+    },
+    {
+      "id": "cp4-2",
+      "instruction": "**Checkpoint 4.2: Fill it.** Fill `form_summary` with one row per form that has pupils: the `form_id`, the number of pupils as `pupils`, and the number of days those pupils were absent (`status = 'A'`) as `absences`. Use `INSERT INTO form_summary SELECT ...`.\n\nThe pupils-per-form count must not be multiplied by the attendance rows: count the pupils with `COUNT(DISTINCT pupils.pupil_id)` and the absences with `SUM(CASE ...)`.",
+      "hints": [
+        "`INSERT INTO form_summary SELECT ...` gives the SELECT instead of VALUES. Its three columns fill the three columns in order.",
+        "Join forms → pupils → attendance and `GROUP BY forms.form_id`."
+      ],
+      "solution": "INSERT INTO form_summary SELECT forms.form_id, COUNT(DISTINCT pupils.pupil_id), SUM(CASE WHEN attendance.status = 'A' THEN 1 ELSE 0 END) FROM forms INNER JOIN pupils ON pupils.form_id = forms.form_id INNER JOIN attendance ON attendance.pupil_id = pupils.pupil_id GROUP BY forms.form_id;",
+      "tests": [
+        {
+          "label": "You used INSERT and SELECT",
+          "sourceIncludes": [
+            "INSERT",
+            "SELECT"
+          ],
+          "hint": "Use INSERT and SELECT."
+        },
+        {
+          "label": "It changed 4 rows",
+          "rowsChanged": 4,
+          "hint": "Check your WHERE condition: you changed too many or too few rows."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT form_id, pupils, absences FROM form_summary",
+              "expected": [
+                [
+                  1,
+                  10,
+                  14
+                ],
+                [
+                  2,
+                  10,
+                  8
+                ],
+                [
+                  3,
+                  9,
+                  5
+                ],
+                [
+                  4,
+                  9,
+                  5
+                ]
+              ]
+            },
+            {
+              "query": "SELECT COUNT(*) FROM form_summary",
+              "expected": [
+                [
+                  4
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        }
+      ]
+    },
+    {
+      "id": "cp4-3",
+      "instruction": "**Checkpoint 4.3: Use it.** Show the form `name` as `form` and its `absences` from `form_summary` for forms with more than 6 absences. Join `forms` and `form_summary`. Sort by `absences` (most first), then form name.",
+      "hints": [
+        "Join the two tables on `form_id`.",
+        "Filter with `WHERE form_summary.absences > 6`."
+      ],
+      "solution": "SELECT forms.name AS form, form_summary.absences FROM forms INNER JOIN form_summary ON form_summary.form_id = forms.form_id WHERE form_summary.absences > 6 ORDER BY form_summary.absences DESC, forms.name;",
+      "tests": [
+        {
+          "label": "You used JOIN",
+          "sourceIncludes": [
+            "JOIN"
+          ],
+          "hint": "Use JOIN in your query."
+        },
+        {
+          "label": "The columns are form, absences",
+          "columnsEqual": [
+            "form",
+            "absences"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 2 rows",
+          "rowCount": 2,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT forms.name AS form, form_summary.absences FROM forms INNER JOIN form_summary ON form_summary.form_id = forms.form_id WHERE form_summary.absences > 6 ORDER BY form_summary.absences DESC, forms.name"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Find duplicate rows with GROUP BY and HAVING",
+    "Delete child rows before parent rows",
+    "Create a table and fill it with INSERT ... SELECT"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

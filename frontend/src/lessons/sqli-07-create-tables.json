@@ -1,0 +1,325 @@
+{
+  "id": "sqli-create-tables",
+  "track": "SQL Intermediate",
+  "course": "sql-intermediate",
+  "runtime": "sql",
+  "database": "campus",
+  "title": "Creating tables with keys and constraints",
+  "ar": {
+    "title": "إنشاء الجداول بالمفاتيح والقيود"
+  },
+  "grade": 11,
+  "story": "A well-made table protects its own data. A `PRIMARY KEY` identifies each row, `NOT NULL` forbids a missing value, `UNIQUE` forbids repeats, `DEFAULT` fills in a value, `CHECK` tests a rule, and a `FOREIGN KEY` makes sure a row points at a row that exists (the Code Lab databases switch foreign keys on). In this lesson you add a clubs system to Riverside High, one step at a time: each task builds on the last.\n\n**SQLite and MySQL/MariaDB:** the keywords are the same, but MariaDB writes an auto-numbered key as `INT AUTO_INCREMENT PRIMARY KEY` and has stricter column types. SQLite is relaxed about types; it lets you store text in an `INTEGER` column. Do not rely on that.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "clubs",
+      "instruction": "Create a table `clubs` with: `club_id` (an integer primary key), `name` (text, cannot be empty, no two clubs with the same name) and `teacher_id` (integer; a foreign key to `teachers(teacher_id)`).",
+      "hints": [
+        "`CREATE TABLE clubs ( ... );` with the columns inside the brackets, separated by commas.",
+        "`name TEXT NOT NULL UNIQUE` and, as the last line, `FOREIGN KEY (teacher_id) REFERENCES teachers(teacher_id)`."
+      ],
+      "solution": "CREATE TABLE clubs (club_id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, teacher_id INTEGER, FOREIGN KEY (teacher_id) REFERENCES teachers(teacher_id));",
+      "tests": [
+        {
+          "label": "You used CREATE TABLE",
+          "sourceIncludes": [
+            "CREATE TABLE"
+          ],
+          "hint": "Use CREATE TABLE."
+        },
+        {
+          "label": "clubs has the right columns, keys and constraints",
+          "schemaHas": {
+            "tables": [
+              "clubs"
+            ],
+            "columns": {
+              "clubs": [
+                "club_id",
+                "name",
+                "teacher_id"
+              ]
+            },
+            "primaryKey": {
+              "clubs": [
+                "club_id"
+              ]
+            },
+            "notNull": {
+              "clubs": [
+                "name"
+              ]
+            },
+            "unique": {
+              "clubs": [
+                [
+                  "name"
+                ]
+              ]
+            },
+            "foreignKeys": [
+              {
+                "table": "clubs",
+                "column": "teacher_id",
+                "references": "teachers.teacher_id"
+              }
+            ]
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        }
+      ]
+    },
+    {
+      "id": "fill",
+      "instruction": "Add three clubs: `(1, 'Chess', 3)`, `(2, 'Robotics', 4)` and `(3, 'Eco', NULL)` (the Eco club has no teacher yet).",
+      "hints": [
+        "One `INSERT INTO clubs VALUES` can have several rows in brackets, separated by commas.",
+        "`NULL` has no quotes."
+      ],
+      "solution": "INSERT INTO clubs VALUES (1, 'Chess', 3), (2, 'Robotics', 4), (3, 'Eco', NULL);",
+      "tests": [
+        {
+          "label": "You used INSERT",
+          "sourceIncludes": [
+            "INSERT"
+          ],
+          "hint": "Use INSERT."
+        },
+        {
+          "label": "It changed 3 rows",
+          "rowsChanged": 3,
+          "hint": "Check your WHERE condition: you changed too many or too few rows."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT club_id, name, teacher_id FROM clubs",
+              "expected": [
+                [
+                  1,
+                  "Chess",
+                  3
+                ],
+                [
+                  2,
+                  "Robotics",
+                  4
+                ],
+                [
+                  3,
+                  "Eco",
+                  null
+                ]
+              ]
+            },
+            {
+              "query": "SELECT COUNT(*) FROM clubs",
+              "expected": [
+                [
+                  3
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        }
+      ]
+    },
+    {
+      "id": "members",
+      "instruction": "Create `club_members` so a pupil can join many clubs and a club has many pupils: `pupil_id` and `club_id` (integers, neither can be empty), a **primary key made of both columns**, and a foreign key for each (`pupils(pupil_id)` and `clubs(club_id)`).",
+      "hints": [
+        "A two-column key is written as its own line: `PRIMARY KEY (pupil_id, club_id)`.",
+        "Add two `FOREIGN KEY (...) REFERENCES ...` lines."
+      ],
+      "solution": "CREATE TABLE club_members (pupil_id INTEGER NOT NULL, club_id INTEGER NOT NULL, PRIMARY KEY (pupil_id, club_id), FOREIGN KEY (pupil_id) REFERENCES pupils(pupil_id), FOREIGN KEY (club_id) REFERENCES clubs(club_id));",
+      "tests": [
+        {
+          "label": "You used CREATE TABLE and PRIMARY KEY",
+          "sourceIncludes": [
+            "CREATE TABLE",
+            "PRIMARY KEY"
+          ],
+          "hint": "Use CREATE TABLE and PRIMARY KEY."
+        },
+        {
+          "label": "club_members has a two-column key and two foreign keys",
+          "schemaHas": {
+            "tables": [
+              "club_members"
+            ],
+            "primaryKey": {
+              "club_members": [
+                "pupil_id",
+                "club_id"
+              ]
+            },
+            "notNull": {
+              "club_members": [
+                "pupil_id",
+                "club_id"
+              ]
+            },
+            "foreignKeys": [
+              {
+                "table": "club_members",
+                "column": "pupil_id",
+                "references": "pupils.pupil_id"
+              },
+              {
+                "table": "club_members",
+                "column": "club_id",
+                "references": "clubs.club_id"
+              }
+            ]
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        }
+      ]
+    },
+    {
+      "id": "predict-errors",
+      "type": "mcq",
+      "instruction": "Predict first, then try it in the editor. The Chess club is `club_id` 1.",
+      "hints": [
+        "What does the FOREIGN KEY on pupil_id promise?",
+        "You can run the statement in the editor and read the message (press Reset database after)."
+      ],
+      "spec": {
+        "question": "You run `INSERT INTO club_members VALUES (999, 1);` but there is no pupil 999. What happens?",
+        "options": [
+          "It works: the row is added",
+          "It fails with a FOREIGN KEY constraint error and nothing is added",
+          "It adds the row and also creates pupil 999",
+          "It adds the row, but with NULL in pupil_id"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "The foreign key says every pupil_id in club_members must exist in pupils. SQLite refuses the row and shows \"FOREIGN KEY constraint failed\"."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "join",
+      "instruction": "Add three memberships: pupil 1 and pupil 2 join club 1 (Chess), and pupil 2 joins club 2 (Robotics).",
+      "hints": [
+        "Each row is `(pupil_id, club_id)`.",
+        "Three rows, separated by commas."
+      ],
+      "solution": "INSERT INTO club_members VALUES (1, 1), (2, 1), (2, 2);",
+      "tests": [
+        {
+          "label": "You used INSERT",
+          "sourceIncludes": [
+            "INSERT"
+          ],
+          "hint": "Use INSERT."
+        },
+        {
+          "label": "It changed 3 rows",
+          "rowsChanged": 3,
+          "hint": "Check your WHERE condition: you changed too many or too few rows."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT pupil_id, club_id FROM club_members",
+              "expected": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "query": "SELECT COUNT(*) FROM club_members",
+              "expected": [
+                [
+                  3
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "instruction": "Create `notices` with: `notice_id` (integer primary key), `title` (text, cannot be empty), `priority` (integer, **default 1**, and a **CHECK** that it is 1, 2 or 3) and `posted_on` (text).",
+      "hints": [
+        "`priority INTEGER DEFAULT 1 CHECK (priority IN (1, 2, 3))`",
+        "A column can have several rules after its type."
+      ],
+      "solution": "CREATE TABLE notices (notice_id INTEGER PRIMARY KEY, title TEXT NOT NULL, priority INTEGER DEFAULT 1 CHECK (priority IN (1, 2, 3)), posted_on TEXT);",
+      "tests": [
+        {
+          "label": "You used CHECK and DEFAULT",
+          "sourceIncludes": [
+            "CHECK",
+            "DEFAULT"
+          ],
+          "hint": "Use CHECK and DEFAULT."
+        },
+        {
+          "label": "notices has a default and a CHECK rule",
+          "schemaHas": {
+            "tables": [
+              "notices"
+            ],
+            "primaryKey": {
+              "notices": [
+                "notice_id"
+              ]
+            },
+            "notNull": {
+              "notices": [
+                "title"
+              ]
+            },
+            "defaults": {
+              "notices": [
+                "priority"
+              ]
+            },
+            "checkOn": [
+              "notices"
+            ],
+            "columns": {
+              "notices": [
+                "title",
+                "priority",
+                "posted_on"
+              ]
+            }
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Create a table with a primary key, NOT NULL, UNIQUE, DEFAULT and CHECK",
+    "Link tables with FOREIGN KEY, including a two-column primary key",
+    "Predict what a constraint does when a row breaks it"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

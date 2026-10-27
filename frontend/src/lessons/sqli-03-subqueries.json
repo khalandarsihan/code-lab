@@ -1,0 +1,231 @@
+{
+  "id": "sqli-subqueries",
+  "track": "SQL Intermediate",
+  "course": "sql-intermediate",
+  "runtime": "sql",
+  "database": "campus",
+  "title": "Subqueries",
+  "ar": {
+    "title": "الاستعلامات الفرعية"
+  },
+  "grade": 10,
+  "story": "A **subquery** is a `SELECT` inside another statement, in brackets. The inner query runs first and the outer query uses its answer: one value (`> (SELECT AVG(...))`), a list (`IN (SELECT ...)`), or a table (`FROM (SELECT ...)`). Subqueries let you ask a question in two steps.\n\nSQLite and MySQL/MariaDB both support these forms. In MySQL a subquery in `FROM` must have a name (an alias); SQLite lets you leave it out, but naming it is a good habit.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "scalar",
+      "instruction": "Show the `result_id` and `mark` of every result that is **above the average mark** of all results. Use a subquery for the average.",
+      "hints": [
+        "The inner query `(SELECT AVG(mark) FROM results)` gives one number.",
+        "Put it in brackets after `mark >`."
+      ],
+      "solution": "SELECT result_id, mark FROM results WHERE mark > (SELECT AVG(mark) FROM results);",
+      "tests": [
+        {
+          "label": "You used SELECT",
+          "sourceIncludes": [
+            "SELECT"
+          ],
+          "hint": "Use SELECT in your query."
+        },
+        {
+          "label": "The columns are result_id, mark",
+          "columnsEqual": [
+            "result_id",
+            "mark"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 165 rows",
+          "rowCount": 165,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT result_id, mark FROM results WHERE mark > (SELECT AVG(mark) FROM results)"
+          },
+          "hint": "Compare mark with the average of all marks, not with a number you typed."
+        }
+      ]
+    },
+    {
+      "id": "in",
+      "instruction": "Show the `first_name` and `last_name` of every pupil who is enrolled in the course titled `Programming`. Use `IN` with a subquery on `enrolments`.",
+      "hints": [
+        "The innermost query finds the course_id of Programming.",
+        "A pupil enrolled twice appears once with IN, because IN only asks \"is this pupil in the list?\"."
+      ],
+      "solution": "SELECT first_name, last_name FROM pupils WHERE pupil_id IN (SELECT pupil_id FROM enrolments WHERE course_id = (SELECT course_id FROM courses WHERE title = 'Programming'));",
+      "tests": [
+        {
+          "label": "You used IN",
+          "sourceIncludes": [
+            "IN"
+          ],
+          "hint": "Use IN in your query."
+        },
+        {
+          "label": "You did not use JOIN",
+          "sourceExcludes": [
+            "JOIN"
+          ],
+          "hint": "This task wants a different way: leave out JOIN."
+        },
+        {
+          "label": "The result has 16 rows",
+          "rowCount": 16,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT first_name, last_name FROM pupils WHERE pupil_id IN (SELECT pupil_id FROM enrolments WHERE course_id = (SELECT course_id FROM courses WHERE title = 'Programming'))"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "notin",
+      "instruction": "Show the `first_name` and `last_name` of pupils who have **never been absent** (no row with `status = 'A'` in `attendance`). Use `NOT IN` with a subquery.",
+      "hints": [
+        "First find the pupils who were absent with a subquery.",
+        "`NOT IN` keeps the pupils that are not in that list."
+      ],
+      "solution": "SELECT first_name, last_name FROM pupils WHERE pupil_id NOT IN (SELECT pupil_id FROM attendance WHERE status = 'A');",
+      "tests": [
+        {
+          "label": "You used NOT IN",
+          "sourceIncludes": [
+            "NOT IN"
+          ],
+          "hint": "Use NOT IN in your query."
+        },
+        {
+          "label": "The result has 15 rows",
+          "rowCount": 15,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT first_name, last_name FROM pupils WHERE pupil_id NOT IN (SELECT pupil_id FROM attendance WHERE status = 'A')"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "predict-in",
+      "type": "fillblanks",
+      "instruction": "Pupils who dropped a course have `status = 'dropped'`. Predict how many rows this query gives. Remember that `IN` asks \"is this pupil in the list?\", so a pupil who dropped two courses is still one row.",
+      "hints": [
+        "Each pupil appears at most once in the result.",
+        "If you want to check afterwards, run the query in the next task's editor."
+      ],
+      "spec": {
+        "prompt": "Work it out in your head or on paper first. You can try the query in a code task afterwards.",
+        "code": true,
+        "text": "SELECT first_name\nFROM pupils\nWHERE pupil_id IN (\n  SELECT pupil_id FROM enrolments\n  WHERE status = 'dropped'\n);\n-- The answer is: {blank:n} rows",
+        "blanks": {
+          "n": {
+            "answers": [
+              "6"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "n": "6"
+        }
+      }
+    },
+    {
+      "id": "from",
+      "instruction": "Show the average of the pupils' **total marks**, as `average_total` (rounded to 1 decimal place). First find each pupil's total of `mark` in a subquery in `FROM` (join `enrolments` and `results`, group by pupil), then average those totals.",
+      "hints": [
+        "The inner query gives one row per pupil with a `total`.",
+        "The outer query is `SELECT ROUND(AVG(total), 1) ... FROM ( ... ) AS totals`."
+      ],
+      "solution": "SELECT ROUND(AVG(total), 1) AS average_total FROM (SELECT enrolments.pupil_id, SUM(results.mark) AS total FROM enrolments INNER JOIN results ON results.enrolment_id = enrolments.enrolment_id GROUP BY enrolments.pupil_id) AS totals;",
+      "tests": [
+        {
+          "label": "You used GROUP BY and AVG",
+          "sourceIncludes": [
+            "GROUP BY",
+            "AVG"
+          ],
+          "hint": "Use GROUP BY and AVG in your query."
+        },
+        {
+          "label": "The columns are average_total",
+          "columnsEqual": [
+            "average_total"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 1 row",
+          "rowCount": 1,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT ROUND(AVG(total), 1) AS average_total FROM (SELECT enrolments.pupil_id, SUM(results.mark) AS total FROM enrolments INNER JOIN results ON results.enrolment_id = enrolments.enrolment_id GROUP BY enrolments.pupil_id) AS totals"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "instruction": "Show each course `title` with the number of enrolment rows it has, as `enrolments`, using a subquery **inside the SELECT list** (a correlated subquery that counts rows of `enrolments` where `course_id` matches). Sort by title.",
+      "hints": [
+        "Inside the brackets, compare `enrolments.course_id` with `courses.course_id` from the outer query.",
+        "Put the whole bracket in the SELECT list and give it the alias `enrolments`."
+      ],
+      "solution": "SELECT title, (SELECT COUNT(*) FROM enrolments WHERE enrolments.course_id = courses.course_id) AS enrolments FROM courses ORDER BY title;",
+      "tests": [
+        {
+          "label": "You did not use GROUP BY",
+          "sourceExcludes": [
+            "GROUP BY"
+          ],
+          "hint": "This task wants a different way: leave out GROUP BY."
+        },
+        {
+          "label": "The columns are title, enrolments",
+          "columnsEqual": [
+            "title",
+            "enrolments"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 8 rows",
+          "rowCount": 8,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT title, (SELECT COUNT(*) FROM enrolments WHERE enrolments.course_id = courses.course_id) AS enrolments FROM courses ORDER BY title"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Use a scalar subquery in WHERE",
+    "Use IN and NOT IN with a subquery",
+    "Use a subquery in FROM and in SELECT"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

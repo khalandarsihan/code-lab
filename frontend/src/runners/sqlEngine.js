@@ -69,6 +69,11 @@ const TIPS = [
   [/NOT NULL constraint failed: (.+)/i, (m) => `The column ${m[1]} cannot be empty. Give it a value.`],
   [/table (.+) already exists/i, (m) => `A table called ${m[1]} is already there. Pick another name, or press Reset database.`],
   [/(\d+) values for (\d+) columns|has (\d+) columns but (\d+) values/i, () => 'The number of values does not match the number of columns. Count them!'],
+  [/SELECTs to the left and right of (\w+) do not have the same number of result columns/i, (m) => `Both sides of ${m[1]} must give the same number of columns. Count the columns in each SELECT.`],
+  [/ORDER BY term does not match any column/i, () => 'With UNION, INTERSECT or EXCEPT, ORDER BY can only use column names (or numbers) from the first SELECT, and it goes once, at the very end.'],
+  [/no such savepoint|cannot (commit|rollback) - no transaction is active/i, () => 'There is no transaction open. A transaction starts with BEGIN and ends with COMMIT or ROLLBACK.'],
+  [/cannot start a transaction within a transaction/i, () => 'A transaction is already open. Finish it with COMMIT or ROLLBACK before BEGIN again, or press Reset database.'],
+  [/CHECK constraint failed/i, () => 'The value breaks a CHECK rule that the table was created with. Look at the rule in the table definition.'],
   [/syntax error/i, () => 'SQLite got confused here. Check: a comma between column names (but not before FROM), a missing word such as FROM or WHERE, and the spelling of each word.'],
 ]
 
@@ -255,6 +260,11 @@ export function checkStructure(db, spec) {
     const want = i.columns.map(lower)
     const hit = st.indexes.some((x) => !x.auto && x.table === lower(i.table) && x.columns.join() === want.join() && (!i.unique || x.unique))
     if (!hit) return `There is no ${i.unique ? 'unique ' : ''}index on ${i.table}(${i.columns.join(', ')}).`
+  }
+  for (const [t, cols] of Object.entries(spec.defaults ?? {})) {
+    if (!T(t)) return `There is no table called ${t}.`
+    const missing = cols.filter((c) => !T(t).defaults.includes(lower(c)))
+    if (missing.length) return `Column ${t}.${missing[0]} should have a DEFAULT value.`
   }
   for (const t of spec.checkOn ?? []) if (!T(t)?.hasCheck) return `Table ${t} needs a CHECK constraint.`
   if (spec.minTables !== undefined && names.length < spec.minTables) return `Your database has ${names.length} table${names.length === 1 ? '' : 's'}; this design needs at least ${spec.minTables}.`

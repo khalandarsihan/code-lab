@@ -1,0 +1,251 @@
+{
+  "id": "sqli-group-aggregates",
+  "track": "SQL Intermediate",
+  "course": "sql-intermediate",
+  "runtime": "sql",
+  "database": "campus",
+  "title": "GROUP BY, HAVING and aggregates",
+  "ar": {
+    "title": "التجميع: GROUP BY وHAVING"
+  },
+  "grade": 9,
+  "story": "A question like \"how many pupils are in each form?\" or \"what is the average mark per course?\" needs `GROUP BY`. After a join, rows can repeat, so think about **what one row of the joined table is** before you count it. `HAVING` filters groups; `WHERE` filters rows before they are grouped.\n\nOne more thing to remember: `COUNT(*)` counts rows, but `COUNT(mark)` and `AVG(mark)` skip `NULL` marks.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "perform",
+      "instruction": "Show how many pupils are in each form: the form `name` as `form` and the number as `pupils`. Join `pupils` and `forms` and group by the form name. Sort by form name.",
+      "hints": [
+        "Join first, then `GROUP BY forms.name`.",
+        "`COUNT(*) AS pupils` counts the pupils in each group."
+      ],
+      "solution": "SELECT forms.name AS form, COUNT(*) AS pupils FROM pupils INNER JOIN forms ON pupils.form_id = forms.form_id GROUP BY forms.name ORDER BY forms.name;",
+      "tests": [
+        {
+          "label": "You used JOIN and GROUP BY",
+          "sourceIncludes": [
+            "JOIN",
+            "GROUP BY"
+          ],
+          "hint": "Use JOIN and GROUP BY in your query."
+        },
+        {
+          "label": "The columns are form, pupils",
+          "columnsEqual": [
+            "form",
+            "pupils"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 4 rows",
+          "rowCount": 4,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT forms.name AS form, COUNT(*) AS pupils FROM pupils INNER JOIN forms ON pupils.form_id = forms.form_id GROUP BY forms.name ORDER BY forms.name"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "avgmark",
+      "instruction": "Show the average mark for each course: the course `title` and `ROUND(AVG(mark), 1)` as `average`. Join `courses`, `enrolments` and `results`, group by the course title, and order by `average` from highest to lowest, then by title.",
+      "hints": [
+        "The path is courses → enrolments (course_id) → results (enrolment_id).",
+        "AVG skips NULL marks by itself. `ORDER BY average DESC, courses.title` breaks ties."
+      ],
+      "solution": "SELECT courses.title, ROUND(AVG(results.mark), 1) AS average FROM courses INNER JOIN enrolments ON enrolments.course_id = courses.course_id INNER JOIN results ON results.enrolment_id = enrolments.enrolment_id GROUP BY courses.title ORDER BY average DESC, courses.title;",
+      "tests": [
+        {
+          "label": "You used GROUP BY and AVG",
+          "sourceIncludes": [
+            "GROUP BY",
+            "AVG"
+          ],
+          "hint": "Use GROUP BY and AVG in your query."
+        },
+        {
+          "label": "The columns are title, average",
+          "columnsEqual": [
+            "title",
+            "average"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 8 rows",
+          "rowCount": 8,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT courses.title, ROUND(AVG(results.mark), 1) AS average FROM courses INNER JOIN enrolments ON enrolments.course_id = courses.course_id INNER JOIN results ON results.enrolment_id = enrolments.enrolment_id GROUP BY courses.title ORDER BY average DESC, courses.title"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "predict-count",
+      "type": "fillblanks",
+      "instruction": "Some pupils were absent for a test, so their `mark` is `NULL`. `SELECT COUNT(*) FROM results` gives 419. Predict what `COUNT(mark)` gives.",
+      "hints": [
+        "`COUNT(column)` counts only rows where that column is not NULL.",
+        "COUNT(*) minus the number of rows where `mark IS NULL`. You can find that number with a query in the editor."
+      ],
+      "spec": {
+        "prompt": "Work it out in your head or on paper first. You can try the query in a code task afterwards.",
+        "code": true,
+        "text": "SELECT COUNT(mark)\nFROM results;\n-- The answer is: {blank:n} (a number)",
+        "blanks": {
+          "n": {
+            "answers": [
+              "400"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "n": "400"
+        }
+      }
+    },
+    {
+      "id": "having",
+      "instruction": "Show the `pupil_id` of each pupil who has **more than 2 absences** (`status = 'A'` in `attendance`), with the number as `absences`. Sort by `absences` from most to least, then by `pupil_id`.",
+      "hints": [
+        "`WHERE status = 'A'` picks the rows first; then `GROUP BY pupil_id` makes the groups.",
+        "`HAVING COUNT(*) > 2` filters the groups. WHERE cannot use COUNT."
+      ],
+      "solution": "SELECT pupil_id, COUNT(*) AS absences FROM attendance WHERE status = 'A' GROUP BY pupil_id HAVING COUNT(*) > 2 ORDER BY absences DESC, pupil_id;",
+      "tests": [
+        {
+          "label": "You used WHERE and GROUP BY and HAVING",
+          "sourceIncludes": [
+            "WHERE",
+            "GROUP BY",
+            "HAVING"
+          ],
+          "hint": "Use WHERE and GROUP BY and HAVING in your query."
+        },
+        {
+          "label": "The columns are pupil_id, absences",
+          "columnsEqual": [
+            "pupil_id",
+            "absences"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 2 rows",
+          "rowCount": 2,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT pupil_id, COUNT(*) AS absences FROM attendance WHERE status = 'A' GROUP BY pupil_id HAVING COUNT(*) > 2 ORDER BY absences DESC, pupil_id"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "distinct",
+      "instruction": "Some enrolments were entered twice. Show for each course `title` how many **different pupils** are enrolled this term, as `pupils`, counting only `status = 'active'`. Sort by title.",
+      "hints": [
+        "`COUNT(*)` would count a duplicated enrolment twice.",
+        "Count a column but only the different values: `COUNT(DISTINCT enrolments.pupil_id)`."
+      ],
+      "solution": "SELECT courses.title, COUNT(DISTINCT enrolments.pupil_id) AS pupils FROM courses INNER JOIN enrolments ON enrolments.course_id = courses.course_id WHERE enrolments.status = 'active' GROUP BY courses.title ORDER BY courses.title;",
+      "tests": [
+        {
+          "label": "You used DISTINCT",
+          "sourceIncludes": [
+            "DISTINCT"
+          ],
+          "hint": "Use DISTINCT in your query."
+        },
+        {
+          "label": "The columns are title, pupils",
+          "columnsEqual": [
+            "title",
+            "pupils"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 8 rows",
+          "rowCount": 8,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT courses.title, COUNT(DISTINCT enrolments.pupil_id) AS pupils FROM courses INNER JOIN enrolments ON enrolments.course_id = courses.course_id WHERE enrolments.status = 'active' GROUP BY courses.title ORDER BY courses.title"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "debug",
+      "instruction": "This query is meant to show forms with at least 10 pupils, but it fails with an error. Fix it (keep the columns `form` and `pupils`):\n\n`SELECT forms.name AS form, COUNT(*) AS pupils FROM pupils INNER JOIN forms ON pupils.form_id = forms.form_id WHERE COUNT(*) >= 10 GROUP BY forms.name`",
+      "hints": [
+        "WHERE runs before the groups exist, so it cannot use COUNT.",
+        "Move the condition to a `HAVING` line after GROUP BY."
+      ],
+      "solution": "SELECT forms.name AS form, COUNT(*) AS pupils FROM pupils INNER JOIN forms ON pupils.form_id = forms.form_id GROUP BY forms.name HAVING COUNT(*) >= 10;",
+      "tests": [
+        {
+          "label": "You used HAVING",
+          "sourceIncludes": [
+            "HAVING"
+          ],
+          "hint": "Use HAVING in your query."
+        },
+        {
+          "label": "You did not use WHERE",
+          "sourceExcludes": [
+            "WHERE"
+          ],
+          "hint": "This task wants a different way: leave out WHERE."
+        },
+        {
+          "label": "The columns are form, pupils",
+          "columnsEqual": [
+            "form",
+            "pupils"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 2 rows",
+          "rowCount": 2,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT forms.name AS form, COUNT(*) AS pupils FROM pupils INNER JOIN forms ON pupils.form_id = forms.form_id GROUP BY forms.name HAVING COUNT(*) >= 10"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Group joined rows and count, sum and average them",
+    "Use HAVING to filter groups",
+    "Explain what COUNT(*), COUNT(column) and COUNT(DISTINCT column) count"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

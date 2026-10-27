@@ -1,0 +1,234 @@
+{
+  "id": "sqli-null-case",
+  "track": "SQL Intermediate",
+  "course": "sql-intermediate",
+  "runtime": "sql",
+  "database": "campus",
+  "title": "NULL, COALESCE and CASE",
+  "ar": {
+    "title": "NULL وCOALESCE وCASE"
+  },
+  "grade": 10,
+  "story": "`NULL` means *unknown or missing*. It is not zero and it is not an empty text. Comparing with NULL (`= NULL`, `<> 5`) never gives true, so rows can quietly vanish. Use `IS NULL` and `IS NOT NULL`, give a stand-in value with `COALESCE`, and make choices with `CASE`.\n\nRiverside High has NULLs on purpose: pupils with no email or form, absent test marks.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "isnull",
+      "instruction": "Show the `first_name` and `last_name` of every pupil who has **no email** recorded.",
+      "hints": [
+        "Write `WHERE email IS NULL`.",
+        "`IS NULL` has no equals sign."
+      ],
+      "solution": "SELECT first_name, last_name FROM pupils WHERE email IS NULL;",
+      "tests": [
+        {
+          "label": "You used IS NULL",
+          "sourceIncludes": [
+            "IS NULL"
+          ],
+          "hint": "Use IS NULL in your query."
+        },
+        {
+          "label": "The result has 5 rows",
+          "rowCount": 5,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT first_name, last_name FROM pupils WHERE email IS NULL"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "debug",
+      "instruction": "This query should show the pupils with no email, but it shows nothing. Fix it (keep the columns `first_name` and `last_name`):\n\n`SELECT first_name, last_name FROM pupils WHERE email = NULL`",
+      "hints": [
+        "Nothing is ever equal to NULL, not even NULL.",
+        "Use the special test for missing values."
+      ],
+      "solution": "SELECT first_name, last_name FROM pupils WHERE email IS NULL;",
+      "tests": [
+        {
+          "label": "You used IS NULL",
+          "sourceIncludes": [
+            "IS NULL"
+          ],
+          "hint": "Use IS NULL in your query."
+        },
+        {
+          "label": "The columns are first_name, last_name",
+          "columnsEqual": [
+            "first_name",
+            "last_name"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 5 rows",
+          "rowCount": 5,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT first_name, last_name FROM pupils WHERE email IS NULL"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "coalesce",
+      "instruction": "Show every pupil's `first_name` and the email as `contact`, but write `no email` when it is missing. Use `COALESCE`.",
+      "hints": [
+        "`COALESCE(a, b)` gives `a`, unless `a` is NULL, then it gives `b`.",
+        "Text needs single quotes: `'no email'`."
+      ],
+      "solution": "SELECT first_name, COALESCE(email, 'no email') AS contact FROM pupils;",
+      "tests": [
+        {
+          "label": "You used COALESCE",
+          "sourceIncludes": [
+            "COALESCE"
+          ],
+          "hint": "Use COALESCE in your query."
+        },
+        {
+          "label": "The columns are first_name, contact",
+          "columnsEqual": [
+            "first_name",
+            "contact"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 40 rows",
+          "rowCount": 40,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT first_name, COALESCE(email, 'no email') AS contact FROM pupils"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "predict-null",
+      "type": "fillblanks",
+      "instruction": "Some pupils have a `NULL` gender. Predict the number that `SELECT COUNT(*) FROM pupils WHERE gender <> 'F'` shows. Hint: how many pupils are in the table, how many are `F`, and what does a comparison with NULL do?",
+      "hints": [
+        "Rows where the test is unknown (NULL) are not kept.",
+        "Count the pupils whose gender is `M` only."
+      ],
+      "spec": {
+        "prompt": "Work it out in your head or on paper first. You can try the query in a code task afterwards.",
+        "code": true,
+        "text": "SELECT COUNT(*)\nFROM pupils\nWHERE gender <> 'F';\n-- The answer is: {blank:n} (a number)",
+        "blanks": {
+          "n": {
+            "answers": [
+              "12"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "n": "12"
+        }
+      }
+    },
+    {
+      "id": "case",
+      "instruction": "For every **Exam** result (`assessment = 'Exam'`) show the `result_id` and a column `outcome`: `absent` when the mark is NULL, `high` when the mark is at least 70, otherwise `ok`. Use `CASE`.",
+      "hints": [
+        "`CASE WHEN ... THEN ... WHEN ... THEN ... ELSE ... END` goes in the SELECT list.",
+        "Test for NULL first, so an absent mark is labelled before any comparison with 70."
+      ],
+      "solution": "SELECT result_id, CASE WHEN mark IS NULL THEN 'absent' WHEN mark >= 70 THEN 'high' ELSE 'ok' END AS outcome FROM results WHERE assessment = 'Exam';",
+      "tests": [
+        {
+          "label": "You used CASE",
+          "sourceIncludes": [
+            "CASE"
+          ],
+          "hint": "Use CASE in your query."
+        },
+        {
+          "label": "The columns are result_id, outcome",
+          "columnsEqual": [
+            "result_id",
+            "outcome"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 112 rows",
+          "rowCount": 112,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT result_id, CASE WHEN mark IS NULL THEN 'absent' WHEN mark >= 70 THEN 'high' ELSE 'ok' END AS outcome FROM results WHERE assessment = 'Exam'"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "countcase",
+      "instruction": "For each day in `attendance`, show the `day` and how many pupils were absent that day as `absent`. Use `SUM(CASE WHEN ... THEN 1 ELSE 0 END)`. Sort by day.",
+      "hints": [
+        "Group by `day`.",
+        "The CASE gives 1 for an absent row and 0 for others; SUM adds them up."
+      ],
+      "solution": "SELECT day, SUM(CASE WHEN status = 'A' THEN 1 ELSE 0 END) AS absent FROM attendance GROUP BY day ORDER BY day;",
+      "tests": [
+        {
+          "label": "You used CASE and SUM",
+          "sourceIncludes": [
+            "CASE",
+            "SUM"
+          ],
+          "hint": "Use CASE and SUM in your query."
+        },
+        {
+          "label": "The columns are day, absent",
+          "columnsEqual": [
+            "day",
+            "absent"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 10 rows",
+          "rowCount": 10,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT day, SUM(CASE WHEN status = 'A' THEN 1 ELSE 0 END) AS absent FROM attendance GROUP BY day ORDER BY day"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Test for NULL with IS NULL",
+    "Replace NULL with COALESCE",
+    "Predict how NULL affects comparisons and counts",
+    "Make a result column with CASE"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "id": "sqli-set-operations",
+  "track": "SQL Intermediate",
+  "course": "sql-intermediate",
+  "runtime": "sql",
+  "database": "shop",
+  "title": "UNION, INTERSECT and EXCEPT",
+  "ar": {
+    "title": "UNION وINTERSECT وEXCEPT"
+  },
+  "grade": 11,
+  "story": "Set operations combine the results of two `SELECT`s stacked on top of each other: `UNION` (rows in either, without repeats), `UNION ALL` (all rows, repeats kept), `INTERSECT` (rows in both) and `EXCEPT` (rows in the first but not the second). Both `SELECT`s must have the **same number of columns**, and `ORDER BY` goes once, at the end. Here you use Sunrise Stores' shop.\n\n**SQLite and MySQL/MariaDB:** SQLite has all of these. MariaDB has `UNION` for years and `INTERSECT` and `EXCEPT` only in newer versions (10.3 and later).",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "union",
+      "instruction": "Make one list of every product `name` **and** every category `name`, as `name`, without repeats and in alphabetical order. Use `UNION`.",
+      "hints": [
+        "`SELECT name FROM products UNION SELECT name FROM categories`",
+        "Put `ORDER BY name` once, at the very end."
+      ],
+      "solution": "SELECT name FROM products UNION SELECT name FROM categories ORDER BY name;",
+      "tests": [
+        {
+          "label": "You used UNION",
+          "sourceIncludes": [
+            "UNION"
+          ],
+          "hint": "Use UNION in your query."
+        },
+        {
+          "label": "The columns are name",
+          "columnsEqual": [
+            "name"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 32 rows",
+          "rowCount": 32,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT name FROM products UNION SELECT name FROM categories ORDER BY name"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "predict-all",
+      "type": "fillblanks",
+      "instruction": "The first query lists the different customers who ordered before April; the second, the different customers who ordered in April, May or June. Predict how many rows `UNION ALL` gives. (A customer who ordered in both periods is listed twice. `NULL` is a guest order and counts as one value.) Hint: run each part on its own in the editor.",
+      "hints": [
+        "`UNION ALL` keeps every row from both parts, so the answer is the sum of the two counts.",
+        "Run each part with COUNT(*) around it if you want to check."
+      ],
+      "spec": {
+        "prompt": "Work it out in your head or on paper first. You can try the query in a code task afterwards.",
+        "code": true,
+        "text": "SELECT DISTINCT customer_id FROM orders WHERE order_date < '2025-04-01'\nUNION ALL\nSELECT DISTINCT customer_id FROM orders WHERE order_date >= '2025-04-01' AND order_date < '2025-07-01';\n-- The answer is: {blank:n} rows",
+        "blanks": {
+          "n": {
+            "answers": [
+              "34"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "n": "34"
+        }
+      }
+    },
+    {
+      "id": "intersect",
+      "instruction": "Show the `customer_id` of customers who have bought **both** product 1 (Salted chips) **and** product 3 (Butter biscuits). Use `INTERSECT`.",
+      "hints": [
+        "Write one SELECT for product 1, then `INTERSECT`, then the same SELECT for product 3.",
+        "Each SELECT joins `orders` and `order_items`."
+      ],
+      "solution": "SELECT orders.customer_id FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE order_items.product_id = 1 INTERSECT SELECT orders.customer_id FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE order_items.product_id = 3;",
+      "tests": [
+        {
+          "label": "You used INTERSECT",
+          "sourceIncludes": [
+            "INTERSECT"
+          ],
+          "hint": "Use INTERSECT in your query."
+        },
+        {
+          "label": "The columns are customer_id",
+          "columnsEqual": [
+            "customer_id"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 4 rows",
+          "rowCount": 4,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT orders.customer_id FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE order_items.product_id = 1 INTERSECT SELECT orders.customer_id FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE order_items.product_id = 3"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "except",
+      "instruction": "Show the `customer_id` of customers who have **never placed an order**. Use `EXCEPT`: all customer ids except the ids in `orders`. (Guest orders have a NULL `customer_id`; they do not matter here.)",
+      "hints": [
+        "`SELECT customer_id FROM customers EXCEPT SELECT customer_id FROM orders`",
+        "EXCEPT keeps rows from the first query that are not in the second."
+      ],
+      "solution": "SELECT customer_id FROM customers EXCEPT SELECT customer_id FROM orders;",
+      "tests": [
+        {
+          "label": "You used EXCEPT",
+          "sourceIncludes": [
+            "EXCEPT"
+          ],
+          "hint": "Use EXCEPT in your query."
+        },
+        {
+          "label": "The columns are customer_id",
+          "columnsEqual": [
+            "customer_id"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 6 rows",
+          "rowCount": 6,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT customer_id FROM customers EXCEPT SELECT customer_id FROM orders"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "labels",
+      "instruction": "Make one list of people and products with a label: the `name` of every customer with `'customer'` as `kind`, and the `name` of every product with `'product'` as `kind`. Keep all rows (`UNION ALL`) and sort by `name`, then `kind`.",
+      "hints": [
+        "A fixed text in the SELECT list is allowed: `'customer' AS kind`.",
+        "Use the same two columns on both sides, and one ORDER BY at the end."
+      ],
+      "solution": "SELECT name, 'customer' AS kind FROM customers UNION ALL SELECT name, 'product' AS kind FROM products ORDER BY name, kind;",
+      "tests": [
+        {
+          "label": "You used UNION ALL",
+          "sourceIncludes": [
+            "UNION ALL"
+          ],
+          "hint": "Use UNION ALL in your query."
+        },
+        {
+          "label": "The columns are name, kind",
+          "columnsEqual": [
+            "name",
+            "kind"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 50 rows",
+          "rowCount": 50,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT name, 'customer' AS kind FROM customers UNION ALL SELECT name, 'product' AS kind FROM products ORDER BY name, kind"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "debug",
+      "instruction": "This query is meant to give one column called `city` with every different customer city and the text `Online`, but it gives an error. Fix it:\n\n`SELECT city FROM customers UNION SELECT 'Online', 'web'`",
+      "hints": [
+        "Both sides of UNION need the same number of columns.",
+        "The second SELECT has two columns; it needs one."
+      ],
+      "solution": "SELECT city FROM customers UNION SELECT 'Online';",
+      "tests": [
+        {
+          "label": "You used UNION",
+          "sourceIncludes": [
+            "UNION"
+          ],
+          "hint": "Use UNION in your query."
+        },
+        {
+          "label": "The columns are city",
+          "columnsEqual": [
+            "city"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 7 rows",
+          "rowCount": 7,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT city FROM customers UNION SELECT 'Online'"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Stack results with UNION and UNION ALL",
+    "Use INTERSECT and EXCEPT to compare two lists",
+    "Fix the error when the two SELECTs have different numbers of columns"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

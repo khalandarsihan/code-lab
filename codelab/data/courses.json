@@ -300,5 +300,34 @@
       "Balance keeping a system safe against saving energy and water",
       "Test a program in situations it was not written for"
     ]
+  },
+  {
+    "slug": "sql-intermediate",
+    "title": "SQL Intermediate",
+    "description": "Join, group, nest and change data safely: LEFT joins, subqueries, NULL, CASE, dates, constraints and set operations, ending in a mini-project that answers a school's questions.",
+    "grade_band": "Grades 9-11",
+    "category": "Databases",
+    "icon": "database",
+    "accent_color": "teal",
+    "estimated_hours": 8,
+    "sequence": 12,
+    "tracks": [
+      "sql-intermediate"
+    ],
+    "path": "sql",
+    "level": "intermediate",
+    "curriculum_tags": [
+      "Topics related to relational databases and SQL"
+    ],
+    "learning_objectives": [
+      "Combine tables with INNER and LEFT joins",
+      "Summarise data with GROUP BY, HAVING and aggregates",
+      "Handle NULL, build conditions with CASE and use SQLite's text and date functions",
+      "Change data and build tables with keys and constraints"
+    ],
+    "ar": {
+      "title": "SQL المتوسط",
+      "description": "اربط الجداول وجمّع البيانات وعدّلها بأمان: الربط اليساري والاستعلامات الفرعية وNULL وCASE والتواريخ والقيود، وينتهي بمشروع صغير يجيب عن أسئلة مدرسة."
+    }
   }
 ]

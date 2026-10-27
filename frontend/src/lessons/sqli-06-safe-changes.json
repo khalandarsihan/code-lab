@@ -1,0 +1,271 @@
+{
+  "id": "sqli-safe-changes",
+  "track": "SQL Intermediate",
+  "course": "sql-intermediate",
+  "runtime": "sql",
+  "database": "shop",
+  "title": "INSERT, UPDATE and DELETE safely",
+  "ar": {
+    "title": "INSERT وUPDATE وDELETE بأمان"
+  },
+  "grade": 10,
+  "story": "`UPDATE` and `DELETE` without a `WHERE` change **every row**. Professionals follow a habit: *look first*. Write the `SELECT` with the same `WHERE`, check the rows, then change the data. Here you work in Sunrise Stores' shop database. Your changes are never saved: **Reset database** puts everything back.\n\n`UPDATE`, `INSERT` and `DELETE` look the same in MySQL/MariaDB.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "preview",
+      "instruction": "Some products have `stock` of 0. **Look before you change:** write a `SELECT` that shows the `name` of every product with no stock. Do not change anything yet.",
+      "hints": [
+        "`SELECT name FROM products WHERE stock = 0;`",
+        "Use a SELECT only. The check makes sure the table is unchanged."
+      ],
+      "solution": "SELECT name FROM products WHERE stock = 0;",
+      "tests": [
+        {
+          "label": "You used SELECT, not UPDATE",
+          "sourceIncludes": "SELECT",
+          "sourceExcludes": [
+            "UPDATE",
+            "DELETE",
+            "INSERT"
+          ],
+          "hint": "Preview with SELECT only."
+        },
+        {
+          "label": "The right products",
+          "resultEquals": {
+            "solutionQuery": "SELECT name FROM products WHERE stock = 0"
+          },
+          "hint": "Check the condition on stock."
+        },
+        {
+          "label": "The table is unchanged",
+          "dataUnchanged": "products",
+          "hint": "This task only looks."
+        }
+      ]
+    },
+    {
+      "id": "predict-update",
+      "type": "fillblanks",
+      "instruction": "Before an `UPDATE` runs, predict how many rows it will change. Look at the `stock` column of `products` in the Database panel (Preview shows only 5 rows; you can use a SELECT to see them all). How many rows will this change?",
+      "hints": [
+        "Count the products with `stock < 30`: a SELECT COUNT(*) with the same WHERE gives the answer without changing anything.",
+        "An UPDATE changes exactly the rows its WHERE picks."
+      ],
+      "spec": {
+        "prompt": "Work it out in your head or on paper first. You can try the query in a code task afterwards.",
+        "code": true,
+        "text": "UPDATE products\nSET stock = 100\nWHERE stock < 30;\n-- The answer is: {blank:n} rows",
+        "blanks": {
+          "n": {
+            "answers": [
+              "4"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "n": "4"
+        }
+      }
+    },
+    {
+      "id": "update",
+      "instruction": "Mark the products that are out of stock and not yet discontinued as discontinued (`discontinued = 1`).",
+      "hints": [
+        "Use `UPDATE products SET discontinued = 1 WHERE ...`.",
+        "Your WHERE should pick only products with no stock that are not already discontinued."
+      ],
+      "solution": "UPDATE products SET discontinued = 1 WHERE stock = 0 AND discontinued = 0;",
+      "tests": [
+        {
+          "label": "You used UPDATE and WHERE",
+          "sourceIncludes": [
+            "UPDATE",
+            "WHERE"
+          ],
+          "hint": "Use UPDATE and WHERE."
+        },
+        {
+          "label": "It changed 1 row",
+          "rowsChanged": 1,
+          "hint": "Check your WHERE condition: you changed too many or too few rows."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT COUNT(*) FROM products WHERE discontinued = 1",
+              "expected": [
+                [
+                  3
+                ]
+              ]
+            },
+            {
+              "query": "SELECT name FROM products WHERE stock > 0 AND discontinued = 1",
+              "expected": [
+                [
+                  "Lemon soda"
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        }
+      ]
+    },
+    {
+      "id": "insert",
+      "instruction": "A new customer joined: `customer_id` 31, `Anil Kumar`, no email yet, city `Kochi`, joined on `2025-11-10`. Add the row. Name the columns in your `INSERT`.",
+      "hints": [
+        "`INSERT INTO customers (customer_id, name, email, city, joined_on) VALUES (...)`",
+        "NULL (without quotes) means no email."
+      ],
+      "solution": "INSERT INTO customers (customer_id, name, email, city, joined_on) VALUES (31, 'Anil Kumar', NULL, 'Kochi', '2025-11-10');",
+      "tests": [
+        {
+          "label": "You used INSERT",
+          "sourceIncludes": [
+            "INSERT"
+          ],
+          "hint": "Use INSERT."
+        },
+        {
+          "label": "It changed 1 row",
+          "rowsChanged": 1,
+          "hint": "Check your WHERE condition: you changed too many or too few rows."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT name, email, city, joined_on FROM customers WHERE customer_id = 31",
+              "expected": [
+                [
+                  "Anil Kumar",
+                  null,
+                  "Kochi",
+                  "2025-11-10"
+                ]
+              ]
+            },
+            {
+              "query": "SELECT COUNT(*) FROM customers",
+              "expected": [
+                [
+                  31
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        }
+      ]
+    },
+    {
+      "id": "debug",
+      "instruction": "This statement was meant to cancel **only order 12**, but it would cancel every order. Fix it so that only `order_id = 12` gets `status = 'cancelled'`:\n\n`UPDATE orders SET status = 'cancelled'`",
+      "hints": [
+        "Always check that an UPDATE has a WHERE.",
+        "`WHERE order_id = 12`"
+      ],
+      "solution": "UPDATE orders SET status = 'cancelled' WHERE order_id = 12;",
+      "tests": [
+        {
+          "label": "You used WHERE",
+          "sourceIncludes": [
+            "WHERE"
+          ],
+          "hint": "Use WHERE."
+        },
+        {
+          "label": "It changed the right number of rows",
+          "rowsChanged": {
+            "min": 0,
+            "max": 1
+          },
+          "hint": "Check your WHERE condition: you changed too many or too few rows."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT COUNT(*) FROM orders WHERE status = 'cancelled'",
+              "expected": [
+                [
+                  6
+                ]
+              ]
+            },
+            {
+              "query": "SELECT status FROM orders WHERE order_id = 12",
+              "expected": [
+                [
+                  "cancelled"
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        }
+      ]
+    },
+    {
+      "id": "dupe",
+      "instruction": "Order lines are entered once each, but one line was entered twice by mistake (the same `order_id` and `product_id` appear in two rows). First use `GROUP BY ... HAVING COUNT(*) > 1` to find it in the editor. Then delete **only the extra line, the one with the higher `item_id`**.",
+      "hints": [
+        "Find it with `SELECT order_id, product_id, COUNT(*) FROM order_items GROUP BY order_id, product_id HAVING COUNT(*) > 1`.",
+        "The extra line has the highest `item_id` in the table. Delete by `item_id`, not by order."
+      ],
+      "solution": "DELETE FROM order_items WHERE item_id = 217;",
+      "tests": [
+        {
+          "label": "You used DELETE and WHERE",
+          "sourceIncludes": [
+            "DELETE",
+            "WHERE"
+          ],
+          "hint": "Use DELETE and WHERE."
+        },
+        {
+          "label": "It changed 1 row",
+          "rowsChanged": 1,
+          "hint": "Check your WHERE condition: you changed too many or too few rows."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT COUNT(*) FROM order_items",
+              "expected": [
+                [
+                  216
+                ]
+              ]
+            },
+            {
+              "query": "SELECT COUNT(*) FROM (SELECT order_id, product_id FROM order_items GROUP BY order_id, product_id HAVING COUNT(*) > 1)",
+              "expected": [
+                [
+                  0
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Preview the rows a change would touch with SELECT",
+    "Predict how many rows an UPDATE changes",
+    "Add a WHERE clause to stop a statement changing every row"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

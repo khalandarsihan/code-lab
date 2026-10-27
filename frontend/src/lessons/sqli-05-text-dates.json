@@ -1,0 +1,244 @@
+{
+  "id": "sqli-text-dates",
+  "track": "SQL Intermediate",
+  "course": "sql-intermediate",
+  "runtime": "sql",
+  "database": "campus",
+  "title": "String and date functions",
+  "ar": {
+    "title": "دوال النصوص والتواريخ"
+  },
+  "grade": 10,
+  "story": "SQLite has text functions (`||` to join, `UPPER`, `LENGTH`, `SUBSTR`, `INSTR`, `REPLACE`) and date functions (`date()`, `strftime()`, `julianday()`). Dates in these databases are text like `2010-03-17`, which sorts correctly and works with the date functions.\n\n**Differences:** MySQL/MariaDB joins text with `CONCAT()`, uses `YEAR()`, `DATE_FORMAT()` and `DATEDIFF()`, and `SUBSTRING()`. In SQLite you write `||`, `strftime('%Y', d)`, `julianday(a) - julianday(b)` and `SUBSTR()`. Never use `'now'` in these tasks: it changes every day, so answers would change too.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "concat",
+      "instruction": "Show each pupil's full name as `full_name` (`first_name`, a space, then `last_name`), sorted by `last_name`, then `first_name`, then `pupil_id`.",
+      "hints": [
+        "Join text with `||`: `first_name || ' ' || last_name`.",
+        "The space is a piece of text: `' '`."
+      ],
+      "solution": "SELECT first_name || ' ' || last_name AS full_name FROM pupils ORDER BY last_name, first_name, pupil_id;",
+      "tests": [
+        {
+          "label": "The columns are full_name",
+          "columnsEqual": [
+            "full_name"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 40 rows",
+          "rowCount": 40,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT first_name || ' ' || last_name AS full_name FROM pupils ORDER BY last_name, first_name, pupil_id"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "initials",
+      "instruction": "Show each pupil's `pupil_id` and their initials as `initials` (first letter of the first name followed by the first letter of the last name), e.g. `AB`. Use `SUBSTR(text, start, length)`.",
+      "hints": [
+        "`SUBSTR(first_name, 1, 1)` is the first letter.",
+        "Join two pieces with `||`."
+      ],
+      "solution": "SELECT pupil_id, SUBSTR(first_name, 1, 1) || SUBSTR(last_name, 1, 1) AS initials FROM pupils;",
+      "tests": [
+        {
+          "label": "You used SUBSTR",
+          "sourceIncludes": [
+            "SUBSTR"
+          ],
+          "hint": "Use SUBSTR in your query."
+        },
+        {
+          "label": "The columns are pupil_id, initials",
+          "columnsEqual": [
+            "pupil_id",
+            "initials"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 40 rows",
+          "rowCount": 40,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT pupil_id, SUBSTR(first_name, 1, 1) || SUBSTR(last_name, 1, 1) AS initials FROM pupils"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "instr",
+      "instruction": "Show the `pupil_id` and the part of the email **before** the `@`, as `username`, for pupils who have an email. Use `SUBSTR` and `INSTR(email, '@')`.",
+      "hints": [
+        "`INSTR(email, '@')` is the position of the @.",
+        "Take one character less than that position, starting from 1."
+      ],
+      "solution": "SELECT pupil_id, SUBSTR(email, 1, INSTR(email, '@') - 1) AS username FROM pupils WHERE email IS NOT NULL;",
+      "tests": [
+        {
+          "label": "You used INSTR",
+          "sourceIncludes": [
+            "INSTR"
+          ],
+          "hint": "Use INSTR in your query."
+        },
+        {
+          "label": "The columns are pupil_id, username",
+          "columnsEqual": [
+            "pupil_id",
+            "username"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 35 rows",
+          "rowCount": 35,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT pupil_id, SUBSTR(email, 1, INSTR(email, '@') - 1) AS username FROM pupils WHERE email IS NOT NULL"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "year",
+      "instruction": "Show how many pupils were born in each year: `born` (the year, from `birth_date`) and `pupils`. Use `strftime('%Y', birth_date)`. Sort by year.",
+      "hints": [
+        "`strftime('%Y', birth_date)` gives the year as text.",
+        "Group by the same expression (or its alias)."
+      ],
+      "solution": "SELECT strftime('%Y', birth_date) AS born, COUNT(*) AS pupils FROM pupils GROUP BY born ORDER BY born;",
+      "tests": [
+        {
+          "label": "You used strftime",
+          "sourceIncludes": [
+            "strftime"
+          ],
+          "hint": "Use strftime in your query."
+        },
+        {
+          "label": "The columns are born, pupils",
+          "columnsEqual": [
+            "born",
+            "pupils"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 2 rows",
+          "rowCount": 2,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT strftime('%Y', birth_date) AS born, COUNT(*) AS pupils FROM pupils GROUP BY born ORDER BY born"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "age",
+      "instruction": "Show each pupil's `pupil_id` and their age in whole years on **1 September 2025**, as `age`: `CAST((julianday('2025-09-01') - julianday(birth_date)) / 365.25 AS INTEGER)`. Sort by `pupil_id`.",
+      "hints": [
+        "`julianday()` turns a date into a day number, so you can subtract two dates.",
+        "Divide by 365.25 and `CAST(... AS INTEGER)` cuts off the decimals."
+      ],
+      "solution": "SELECT pupil_id, CAST((julianday('2025-09-01') - julianday(birth_date)) / 365.25 AS INTEGER) AS age FROM pupils ORDER BY pupil_id;",
+      "tests": [
+        {
+          "label": "You used julianday",
+          "sourceIncludes": [
+            "julianday"
+          ],
+          "hint": "Use julianday in your query."
+        },
+        {
+          "label": "The columns are pupil_id, age",
+          "columnsEqual": [
+            "pupil_id",
+            "age"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 40 rows",
+          "rowCount": 40,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT pupil_id, CAST((julianday('2025-09-01') - julianday(birth_date)) / 365.25 AS INTEGER) AS age FROM pupils ORDER BY pupil_id"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "weekday",
+      "instruction": "Show how many pupils were absent on each weekday: `weekday` (`strftime('%w', day)`, where 1 is Monday) and `absent`. Only absences (`status = 'A'`). Sort by weekday.",
+      "hints": [
+        "`%w` gives 0 for Sunday up to 6 for Saturday.",
+        "Filter with WHERE before you group."
+      ],
+      "solution": "SELECT strftime('%w', day) AS weekday, COUNT(*) AS absent FROM attendance WHERE status = 'A' GROUP BY weekday ORDER BY weekday;",
+      "tests": [
+        {
+          "label": "You used strftime",
+          "sourceIncludes": [
+            "strftime"
+          ],
+          "hint": "Use strftime in your query."
+        },
+        {
+          "label": "The columns are weekday, absent",
+          "columnsEqual": [
+            "weekday",
+            "absent"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 5 rows",
+          "rowCount": 5,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT strftime('%w', day) AS weekday, COUNT(*) AS absent FROM attendance WHERE status = 'A' GROUP BY weekday ORDER BY weekday"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Build text with ||, SUBSTR, UPPER and INSTR",
+    "Extract a year or weekday with strftime",
+    "Work out an age or a gap in days with julianday"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

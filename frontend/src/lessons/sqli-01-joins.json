@@ -1,0 +1,235 @@
+{
+  "id": "sqli-joins",
+  "track": "SQL Intermediate",
+  "course": "sql-intermediate",
+  "runtime": "sql",
+  "database": "campus",
+  "title": "Joins: INNER and LEFT",
+  "ar": {
+    "title": "الربط: INNER وLEFT"
+  },
+  "grade": 9,
+  "story": "Riverside High keeps its pupils, forms and teachers in separate tables, linked by foreign keys. An `INNER JOIN` keeps only the rows that have a match on both sides. A `LEFT JOIN` keeps **every** row of the left table and shows `NULL` where there is no match. Open the Database panel and look for the `→` marks.\n\n**SQLite and MySQL/MariaDB:** `INNER JOIN` and `LEFT JOIN` work the same way in both. (Frappe, which runs Code Lab, uses MariaDB; this course teaches SQLite.)",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "inner",
+      "instruction": "Show each pupil's `first_name` and `last_name` with the name of their form, shown as `form`. Use an `INNER JOIN` between `pupils` and `forms`.",
+      "hints": [
+        "Write `FROM pupils INNER JOIN forms ON ...` and match `pupils.form_id` with `forms.form_id`.",
+        "Write the table name before a column when the column name could be in more than one table: `forms.name`."
+      ],
+      "solution": "SELECT pupils.first_name, pupils.last_name, forms.name AS form FROM pupils INNER JOIN forms ON pupils.form_id = forms.form_id;",
+      "tests": [
+        {
+          "label": "You used INNER JOIN and ON",
+          "sourceIncludes": [
+            "INNER JOIN",
+            "ON"
+          ],
+          "hint": "Use INNER JOIN and ON in your query."
+        },
+        {
+          "label": "The columns are first_name, last_name, form",
+          "columnsEqual": [
+            "first_name",
+            "last_name",
+            "form"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 38 rows",
+          "rowCount": 38,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT pupils.first_name, pupils.last_name, forms.name AS form FROM pupils INNER JOIN forms ON pupils.form_id = forms.form_id"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "predict-inner",
+      "type": "fillblanks",
+      "instruction": "Two pupils have not been given a form yet. Before you run it, predict how many rows this `INNER JOIN` gives.",
+      "hints": [
+        "There are 40 pupils in the `pupils` table.",
+        "A pupil whose `form_id` is NULL matches no form, so an INNER JOIN drops them."
+      ],
+      "spec": {
+        "prompt": "Work it out in your head or on paper first. You can try the query in a code task afterwards.",
+        "code": true,
+        "text": "SELECT pupils.first_name, forms.name\nFROM pupils\nINNER JOIN forms ON pupils.form_id = forms.form_id;\n-- The answer is: {blank:n} rows",
+        "blanks": {
+          "n": {
+            "answers": [
+              "38"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "n": "38"
+        }
+      }
+    },
+    {
+      "id": "left",
+      "instruction": "Now show **all** the pupils. Show `first_name` and the form name as `form`; a pupil without a form must still appear (with `NULL`). Use a `LEFT JOIN`.",
+      "hints": [
+        "Change `INNER JOIN` to `LEFT JOIN`. The table before the word JOIN (pupils) is the one that keeps all its rows.",
+        "Put `pupils` on the left: `FROM pupils LEFT JOIN forms`."
+      ],
+      "solution": "SELECT pupils.first_name, forms.name AS form FROM pupils LEFT JOIN forms ON pupils.form_id = forms.form_id;",
+      "tests": [
+        {
+          "label": "You used LEFT JOIN",
+          "sourceIncludes": [
+            "LEFT JOIN"
+          ],
+          "hint": "Use LEFT JOIN in your query."
+        },
+        {
+          "label": "The columns are first_name, form",
+          "columnsEqual": [
+            "first_name",
+            "form"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 40 rows",
+          "rowCount": 40,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT pupils.first_name, forms.name AS form FROM pupils LEFT JOIN forms ON pupils.form_id = forms.form_id"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "nomatch",
+      "instruction": "Show the `first_name` and `last_name` of the pupils who have **no form**, using a `LEFT JOIN` and `WHERE forms.form_id IS NULL`.",
+      "hints": [
+        "After a LEFT JOIN, a missing match shows as NULL in the right table's columns.",
+        "You cannot write `= NULL`. Write `IS NULL`."
+      ],
+      "solution": "SELECT pupils.first_name, pupils.last_name FROM pupils LEFT JOIN forms ON pupils.form_id = forms.form_id WHERE forms.form_id IS NULL;",
+      "tests": [
+        {
+          "label": "You used LEFT JOIN and IS NULL",
+          "sourceIncludes": [
+            "LEFT JOIN",
+            "IS NULL"
+          ],
+          "hint": "Use LEFT JOIN and IS NULL in your query."
+        },
+        {
+          "label": "The result has 2 rows",
+          "rowCount": 2,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT pupils.first_name, pupils.last_name FROM pupils LEFT JOIN forms ON pupils.form_id = forms.form_id WHERE forms.form_id IS NULL"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "debug",
+      "instruction": "This query should list **all 40 pupils**, but it only gives 38. Fix it so that every pupil is shown with their form name (`form`):\n\n`SELECT pupils.first_name, forms.name AS form FROM pupils INNER JOIN forms ON pupils.form_id = forms.form_id`",
+      "hints": [
+        "Two pupils have no form, so they are lost by the INNER JOIN.",
+        "Which kind of join keeps rows that have no match?"
+      ],
+      "solution": "SELECT pupils.first_name, forms.name AS form FROM pupils LEFT JOIN forms ON pupils.form_id = forms.form_id;",
+      "tests": [
+        {
+          "label": "You used LEFT JOIN",
+          "sourceIncludes": [
+            "LEFT JOIN"
+          ],
+          "hint": "Use LEFT JOIN in your query."
+        },
+        {
+          "label": "The columns are first_name, form",
+          "columnsEqual": [
+            "first_name",
+            "form"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 40 rows",
+          "rowCount": 40,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT pupils.first_name, forms.name AS form FROM pupils LEFT JOIN forms ON pupils.form_id = forms.form_id"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "three",
+      "instruction": "Show every course `title` and the `name` of its teacher (as `teacher`). One course has no teacher: it must still be in the list. Use a `LEFT JOIN` between `courses` and `teachers`.",
+      "hints": [
+        "`courses.teacher_id` matches `teachers.teacher_id`.",
+        "The table that must keep all its rows goes on the left."
+      ],
+      "solution": "SELECT courses.title, teachers.name AS teacher FROM courses LEFT JOIN teachers ON courses.teacher_id = teachers.teacher_id;",
+      "tests": [
+        {
+          "label": "You used LEFT JOIN",
+          "sourceIncludes": [
+            "LEFT JOIN"
+          ],
+          "hint": "Use LEFT JOIN in your query."
+        },
+        {
+          "label": "The columns are title, teacher",
+          "columnsEqual": [
+            "title",
+            "teacher"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 8 rows",
+          "rowCount": 8,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT courses.title, teachers.name AS teacher FROM courses LEFT JOIN teachers ON courses.teacher_id = teachers.teacher_id"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Join two or three tables on a foreign key",
+    "Explain which rows an INNER JOIN drops and a LEFT JOIN keeps",
+    "Find rows with no match using LEFT JOIN and IS NULL"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}
