@@ -28,7 +28,8 @@ students. Teachers can also schedule **timed tests** that are marked on the serv
 | | |
 | --- | --- |
 | **Sign in.** Its own page, with clear errors, show/hide password and a link to Frappe's password reset. No sign-up: admins create accounts. | ![Login](docs/screenshots/login.png) |
-| **Student home.** Continue learning, streak, my courses with progress rings, recent results, a weekly chart, upcoming tests and all courses by grade band with search and category filters. | ![Student home](docs/screenshots/student-home.png) |
+| **Student home.** Continue learning, streak, my courses with progress rings, recent results, a weekly chart, upcoming tests and the course catalogue (see the next row). | ![Student home](docs/screenshots/student-home.png) |
+| **Course catalogue.** One responsive grid (4 cards per row on wide desktop, 3 on a laptop, 2 on a tablet, 1 on a phone) with a **Grade** dropdown (All grades, Grade 4 to 12) next to the search box and category chips. A course shows for every grade its band includes. The grade is kept in the URL (`#/courses?grade=6`, so it can be shared) and remembered per user in this browser; the result count is announced to screen readers; **Clear filters** and a friendly empty state. | ![Course catalogue, 1440px](docs/screenshots/courses-1440.png) ![Course catalogue, 1024px](docs/screenshots/courses-1024.png) ![Course catalogue, 768px](docs/screenshots/courses-768.png) ![Course catalogue, 360px](docs/screenshots/courses-360.png) ![Course catalogue, Arabic, dark, 360px](docs/screenshots/courses-ar-dark-360.png) |
 | **A course.** Description, level, time, progress, and the ordered lessons with their status and task counts. | ![Course page](docs/screenshots/course.png) |
 | **A lesson.** The lab itself (unchanged), with a Home > Course > Lesson breadcrumb, Previous/Next lesson and Back to course. | ![Lesson](docs/screenshots/lesson.png) |
 | **Teacher home.** Class cards and a student table with completion per course and last active; search, sort, and a read-only panel per student. | ![Teacher home](docs/screenshots/teacher-home.png) |
@@ -43,7 +44,7 @@ students. Teachers can also schedule **timed tests** that are marked on the serv
 
 Two Robotics courses (Robot Grid World, Circuits and Electronics Basics) with block coding, a robot simulator and a circuit simulator are described in [Robotics](#robotics-robot-grid-world-and-circuits-and-electronics-basics), with their own screenshots.
 
-The first five screenshots are made with demo data from the mock site: `cd frontend && PW_CHROMIUM_PATH=… npm run screenshots`.
+The first five screenshots are made with demo data from the mock site: `cd frontend && PW_CHROMIUM_PATH=… npm run screenshots`. The `courses-*.png` ones are written by `frontend/tests/catalogue-layout.spec.js` (`npm run test:app`), which also checks the cards per row at 1440, 1024, 768 and 360 px.
 The test, results, heatmap and Arabic ones (`docs/screenshots/*-en.png` and `*-ar.png`) come from a real Frappe site with the
 marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of that file lists the variables).
 

@@ -1,19 +1,63 @@
 import { useTranslation } from 'react-i18next'
-import { SearchX, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { bandLabel, categoriesOf, filterCourses, groupByGradeBand } from '../courses/catalogue.js'
+import { useSearchParams } from 'react-router-dom'
+import { GRADES, categoriesOf, filterCourses, parseGrade, sortCourses } from '../courses/catalogue.js'
+import Mascot from '../mascot/Mascot.jsx'
 import EmptyState from '../ui/EmptyState.jsx'
 import Button from '../ui/Button.jsx'
 import CourseCard from './CourseCard.jsx'
 
-/** Search box, category chips, and the courses grouped by grade band. */
-export default function CourseCatalogue({ courses }) {
+const storageKey = (user) => `codelab.courseGrade.v1${user ? `:${user}` : ''}`
+const remembered = (user) => {
+  try {
+    return parseGrade(globalThis.localStorage?.getItem(storageKey(user)))
+  } catch {
+    return null
+  }
+}
+const remember = (user, grade) => {
+  try {
+    if (grade) globalThis.localStorage?.setItem(storageKey(user), String(grade))
+    else globalThis.localStorage?.removeItem(storageKey(user))
+  } catch {
+    /* private window or full storage: the choice lasts until the page is closed */
+  }
+}
+
+/**
+ * Search box, grade dropdown, category chips and one grid of courses.
+ * The grade is kept in the URL (?grade=6, so it can be shared) and, as a convenience, per user in localStorage; the URL wins.
+ */
+export default function CourseCatalogue({ courses, user }) {
   const { t } = useTranslation()
+  const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
+  const urlGrade = params.get('grade')
+  const grade = urlGrade !== null ? parseGrade(urlGrade) : remembered(user)
   const categories = useMemo(() => categoriesOf(courses), [courses])
-  const groups = useMemo(() => groupByGradeBand(filterCourses(courses, { category, query }), t), [courses, category, query, t])
-  const filtering = Boolean(query.trim() || category)
+  const shown = useMemo(() => sortCourses(filterCourses(courses, { category, query, grade }), grade), [courses, category, query, grade])
+  // With a grade picked, the courses the student has started come first, in a small section of their own.
+  const started = grade ? shown.filter((c) => c.status === 'in_progress') : []
+  const rest = started.length ? shown.filter((c) => c.status !== 'in_progress') : shown
+  const filtering = Boolean(query.trim() || category || grade)
+
+  const setGrade = (value) => {
+    const next = parseGrade(value)
+    remember(user, next)
+    setParams((old) => {
+      const p = new URLSearchParams(old)
+      if (next) p.set('grade', String(next))
+      else p.delete('grade')
+      return p
+    }, { replace: true })
+  }
+  const clear = () => {
+    setQuery('')
+    setCategory('')
+    setGrade('')
+  }
 
   return (
     <div className="catalogue">
@@ -22,6 +66,13 @@ export default function CourseCatalogue({ courses }) {
           <Search size={18} aria-hidden="true" />
           <label htmlFor="course-search" className="ds-sr-only">{t('courses.search')}</label>
           <input id="course-search" type="search" placeholder={t('courses.search')} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
+        </div>
+        <div className="grade-select">
+          <label htmlFor="course-grade">{t('courses.grade')}</label>
+          <select id="course-grade" value={grade ?? ''} onChange={(e) => setGrade(e.target.value)}>
+            <option value="">{t('courses.allGrades')}</option>
+            {GRADES.map((g) => <option key={g} value={g}>{t('courses.gradeN', { grade: g })}</option>)}
+          </select>
         </div>
         {categories.length > 1 && (
           <div className="chips" role="group" aria-label={t('courses.filterBy')}>
@@ -35,25 +86,29 @@ export default function CourseCatalogue({ courses }) {
         )}
       </div>
 
-      <p className="ds-sr-only" role="status">{t('courses.shown', { count: groups.reduce((n, g) => n + g.courses.length, 0) })}</p>
+      <div className="catalogue-status">
+        <p className="catalogue-count" role="status">{t('courses.count', { count: shown.length })}</p>
+        {filtering && shown.length > 0 && <Button variant="ghost" onClick={clear}>{t('courses.clearFilters')}</Button>}
+      </div>
 
-      {groups.length === 0 ? (
+      {shown.length === 0 ? (
         <EmptyState
-          icon={<SearchX size={28} />}
+          icon={<Mascot mood="sleepy" size={96} />}
           title={t('courses.noMatchTitle')}
-          action={filtering && <Button onClick={() => (setQuery(''), setCategory(''))}>{t('courses.clearFilters')}</Button>}
+          action={filtering && <Button onClick={clear}>{t('courses.clearFilters')}</Button>}
         >
           {t('courses.noMatch')}
         </EmptyState>
       ) : (
-        groups.map((g) => (
-          <section key={g.band} aria-label={g.label} className="catalogue-group">
-            <h3 className="catalogue-band">{bandLabel(g.band, t)}</h3>
-            <div className="course-grid">
-              {g.courses.map((c) => <CourseCard key={c.slug} course={c} />)}
-            </div>
-          </section>
-        ))
+        <>
+          {started.length > 0 && (
+            <section aria-labelledby="catalogue-started">
+              <h3 id="catalogue-started" className="catalogue-band">{t('courses.inProgress')}</h3>
+              <div className="course-grid">{started.map((c) => <CourseCard key={c.slug} course={c} />)}</div>
+            </section>
+          )}
+          {rest.length > 0 && <div className="course-grid">{rest.map((c) => <CourseCard key={c.slug} course={c} />)}</div>}
+        </>
       )}
     </div>
   )

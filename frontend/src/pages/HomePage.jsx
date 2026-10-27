@@ -40,12 +40,12 @@ export default function HomePage() {
       </header>
       {status === 'loading' && <HomeSkeleton />}
       {status === 'error' && <ErrorState message={errorText(error)} onRetry={reload} />}
-      {status === 'ready' && <HomeContent home={data.home} courses={data.courses} />}
+      {status === 'ready' && <HomeContent home={data.home} courses={data.courses} user={session.user} />}
     </div>
   )
 }
 
-function HomeContent({ home, courses }) {
+function HomeContent({ home, courses, user }) {
   const { t } = useTranslation()
   const myCourses = home.courseProgress
   const firstCourse = courses[0]
@@ -99,7 +99,7 @@ function HomeContent({ home, courses }) {
 
       <section aria-labelledby="browse">
         <div className="section-head"><h2 id="browse">{t('home.browse')}</h2></div>
-        <CourseCatalogue courses={courses} />
+        <CourseCatalogue courses={courses} user={user} />
       </section>
     </>
   )

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {
   buildHome, countsFromLocal, courseTotals, currentStreak, lessonRows, lessonStatus, localDay, nextLessonId, percent, summarizeCourses, weeklyActivity,
 } from '../../src/courses/courseProgress.js'
-import { bandOrder, categoriesOf, filterCourses, groupByGradeBand } from '../../src/courses/catalogue.js'
+import { categoriesOf, coversGrade, filterCourses, gradeRange, sortCourses } from '../../src/courses/catalogue.js'
 import { firstName, formatDuration, formatHours, initials, parseServerDate, timeAgo, weekdayShort } from '../../src/courses/format.js'
 import { camelize } from '../../src/adapters/camelize.js'
 
@@ -163,11 +163,27 @@ const catalogue = [
   { slug: 'misc', title: 'Odd one', description: '', category: 'Python', gradeBand: '' },
 ]
 
-test('courses are grouped by grade band, earliest band first, courses without a band last', () => {
-  const groups = groupByGradeBand(catalogue)
-  assert.deepEqual(groups.map((g) => g.label), ['Grades 6-8', 'Grades 9-12', 'Other courses'])
-  assert.deepEqual(groups[0].courses.map((c) => c.slug), ['py', 'web'])
-  assert.equal(bandOrder('Grades 10-12') > bandOrder('Grades 6-8'), true)
+test('grade bands are read as a first and last grade', () => {
+  assert.deepEqual(gradeRange({ gradeBand: 'Grades 5-9' }), { min: 5, max: 9 })
+  assert.deepEqual(gradeRange({ gradeBand: 'Grade 7' }), { min: 7, max: 7 })
+  assert.deepEqual(gradeRange({ gradeBand: 'Grades 4–6' }), { min: 4, max: 6 }) // en dash
+  assert.deepEqual(gradeRange({ gradeBand: 'x', minGrade: 6, maxGrade: 8 }), { min: 6, max: 8 })
+  assert.equal(gradeRange({ gradeBand: '' }), null)
+  assert.equal(coversGrade({ gradeBand: 'Grades 5-9' }, 9), true)
+  assert.equal(coversGrade({ gradeBand: 'Grades 5-9' }, 10), false)
+  assert.equal(coversGrade({ gradeBand: '' }, 6), false)
+})
+
+test('sorting: all grades by first grade then category then title; one grade by category group then title', () => {
+  assert.deepEqual(sortCourses(catalogue).map((c) => c.slug), ['py', 'web', 'sql', 'misc'])
+  const mixed = [
+    { slug: 'rb', title: 'Robots', category: 'Robotics', gradeBand: 'Grades 4-7' },
+    { slug: 'w', title: 'Web', category: 'Web', gradeBand: 'Grades 6-8' },
+    { slug: 'cb', title: 'Basics', category: 'Computer Basics', gradeBand: 'Grades 4-6' },
+    { slug: 'py', title: 'Python', category: 'Python', gradeBand: 'Grades 6-10' },
+  ]
+  assert.deepEqual(sortCourses(mixed).map((c) => c.slug), ['cb', 'rb', 'py', 'w'])
+  assert.deepEqual(sortCourses(mixed, 6).map((c) => c.slug), ['cb', 'py', 'w', 'rb'])
 })
 
 test('category chips and search', () => {
@@ -178,6 +194,8 @@ test('category chips and search', () => {
   assert.deepEqual(filterCourses(catalogue, { query: 'page web' }).map((c) => c.slug), ['web']) // every word must match
   assert.deepEqual(filterCourses(catalogue, { category: 'Web', query: 'python' }), [])
   assert.equal(filterCourses(catalogue, { query: '  ' }).length, 4)
+  assert.deepEqual(filterCourses(catalogue, { grade: 7 }).map((c) => c.slug), ['py', 'web'])
+  assert.deepEqual(filterCourses(catalogue, { grade: 7, category: 'Web' }).map((c) => c.slug), ['web'])
 })
 
 // ---- formatting -------------------------------------------------------------------------------------------

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useAuth } from '../auth/AuthContext.jsx'
 import { listCourses } from '../adapters/courseAdapter.js'
 import CourseCatalogue from '../home/CourseCatalogue.jsx'
 import { errorText, useAsync } from '../hooks/useAsync.js'
@@ -13,6 +14,7 @@ import './pages.css'
 
 export default function CoursesPage() {
   const { t } = useTranslation()
+  const { session } = useAuth()
   usePageTitle(t('courses.title'))
   const { status, data, error, reload } = useAsync(listCourses)
   return (
@@ -28,7 +30,7 @@ export default function CoursesPage() {
         </div>
       )}
       {status === 'error' && <ErrorState message={errorText(error)} onRetry={reload} />}
-      {status === 'ready' && (data.length ? <CourseCatalogue courses={data} /> : <EmptyState icon={<BookOpen size={28} />} title={t('courses.emptyTitle')}>{t('courses.empty')}</EmptyState>)}
+      {status === 'ready' && (data.length ? <CourseCatalogue courses={data} user={session?.user} /> : <EmptyState icon={<BookOpen size={28} />} title={t('courses.emptyTitle')}>{t('courses.empty')}</EmptyState>)}
     </div>
   )
 }

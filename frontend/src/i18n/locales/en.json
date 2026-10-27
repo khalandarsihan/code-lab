@@ -768,11 +768,9 @@
     "search": "Search courses",
     "filterBy": "Filter by category",
     "all": "All",
-    "shown_one": "{{count}} course shown",
-    "shown_other": "{{count}} courses shown",
     "noMatchTitle": "No courses match",
     "noMatch": "Try a different word, or show every category.",
-    "clearFilters": "Clear search and filters",
+    "clearFilters": "Clear filters",
     "review": "Review",
     "continue": "Continue",
     "start": "Start",
@@ -805,7 +803,13 @@
       "learn": "What you will learn",
       "tagsLabel": "Topics related to these curricula",
       "tagsNote": "The curriculum tags are the author's own mapping, not an official alignment. A teacher should check them."
-    }
+    },
+    "grade": "Grade",
+    "allGrades": "All grades",
+    "gradeN": "Grade {{grade}}",
+    "inProgress": "In progress",
+    "count_one": "{{count}} course",
+    "count_other": "{{count}} courses"
   },
   "home": {
     "title": "Home",

@@ -40,17 +40,17 @@ export default function CourseCard({ course, variant = 'catalogue' }) {
         <span><BookOpen size={14} aria-hidden="true" /> {t('courses.lesson', { count: course.lessonCount })}</span>
         {course.estimatedHours > 0 && <span><Clock size={14} aria-hidden="true" /> {formatHours(course.estimatedHours, t)}</span>}
       </p>
-      {started ? (
-        <div className="course-card-progress">
-          <ProgressBar value={course.percent} label={t('courses.progressOf', { title: course.title })} size="sm" />
-          <span>{t('courses.tasksOf', { done: course.completedTasks, total: course.taskCount })}</span>
-        </div>
-      ) : (
-        variant === 'progress' && <span />
-      )}
-      <span className="course-card-cta" aria-hidden="true">
-        {action} <ArrowRight size={16} className="ds-icon-flip" />
-      </span>
+      <div className="course-card-foot">
+        {started && (
+          <div className="course-card-progress">
+            <ProgressBar value={course.percent} label={t('courses.progressOf', { title: course.title })} size="sm" />
+            <span>{t('courses.tasksOf', { done: course.completedTasks, total: course.taskCount })}</span>
+          </div>
+        )}
+        <span className="course-card-cta" aria-hidden="true">
+          {action} <ArrowRight size={16} className="ds-icon-flip" />
+        </span>
+      </div>
     </Card>
   )
 }
