@@ -1215,7 +1215,7 @@ SQL lesson may also hold activities.
 
 | Task field | Meaning |
 | --- | --- |
-| `type` | `mcq`, `match`, `sort`, `hotspot`, `scenario`, `typing`, `fileexplorer`, `spreadsheet`, `fillblanks`, `passwordmeter`, `robot_grid`, `robot_nav`, `robot_sumo`, `circuit`, `automation` or `trace_table` (omitted or `"code"` = a program) |
+| `type` | `mcq`, `match`, `sort`, `hotspot`, `scenario`, `typing`, `fileexplorer`, `spreadsheet`, `fillblanks`, `passwordmeter`, `robot_grid`, `robot_nav`, `robot_sumo`, `circuit`, `automation`, `trace_table`, `ml_classify`, `ml_tree`, `ml_intent` or `ai_check` (omitted or `"code"` = a program) |
 | `spec` | The activity itself, **including the correct answers**. See the examples below |
 | `solution` | The canonical answer (the same JSON shape a student's answer has). It is what "Show solution" shows and what `verify-lessons` feeds to the checker |
 | `instruction`, `hints`, `ar` | As for code tasks. Text goes through a safe Markdown subset (paragraphs, `- ` lists, `**bold**`, `*italic*`, `` `code` ``); there are no links, no images and no HTML |
@@ -1242,7 +1242,7 @@ so a test marked on the server uses exactly the logic the student saw.
   existing code answers are untouched. Teachers see it put into words (in an attempt, the heatmap click-through, a student's
   panel, and the student's own result after release).
 
-### The sixteen types
+### The twenty types
 
 Positions in `correct`/`order` count from 0. Text that appears in an answer (match, sort, blanks) must be unique within its task.
 
@@ -1264,6 +1264,10 @@ Positions in `correct`/`order` count from 0. Text that appears in an answer (mat
 | `circuit` | `parts` (most of each), `fixed?`, `starter?`, `batteryVolts?`, `resistorOhms?`, `states` (a table of situations with what must be true), `rules?` | `{ "parts": [...], "wires": [...], "inputs": {...} }` | the circuit, solved again for every row of the table, behaves as required, with no short circuit and nothing burned out |
 | `automation` | `env` (the machine: variables, sensors, machines, dynamics, events), `schedule?` (more events), `hiddenScenarios?` (kept on the server), `allowedBlocks?`, `api?`, `mode`, `starter?`, `graph?`, `goals[]` (inRange, maxValue, maxOvershoot, maxStarts, maxSwitches, maxResource, never, respondsWithin, ...) | `{ "mode": "blocks", "blocks": <Blockly JSON> }` or `{ "mode": "text", "text": "..." }` | the control program, run in the scenario and in every hidden scenario, meets every goal. See [The `automation` task type](#the-automation-task-type) |
 | `trace_table` | `prompt?`, `program` (a short program), `inputs?`, `columns?` | `{ "cells": { "3.total": "6" } }` | every cell equals the value **computed from the program**. See [The `trace_table` task type](#the-trace_table-task-type-and-flowcharts) |
+| `ml_classify` | `dataset` (a pool to teach from, practice items, and a hidden test set kept on the server), `classes?`, `model? {k, distance, scale}`, `plot?`, `start?`, `goals {minAccuracy, maxExamples, minExamples, minPerClass, findWrong}`, `challenge?` | `{ "taught": { "<pool row>": "<label>" }, "picked"?: "<row>" }` | a k-nearest-neighbours model that learned from exactly the taught examples meets every goal on the hidden test set. See [AI tasks](#the-four-ai-task-types) |
+| `ml_tree` | `dataset` (training rows, hidden test rows), `start?`, `goals {minAccuracy, maxDepth, maxNodes, minTrainAccuracy}`, `compare? {maxDepth}`, `challenge?` | `{ "tree": { "feature", "threshold" or "category", "yes", "no" } }` (a leaf is `{ "label" }`) | the tree is finished and meets every goal on the hidden rows |
+| `ml_intent` | `intents`, `practice` phrases, `hiddenPhrases` (kept on the server), `parts?`, `limits?`, `starter?`, `goals {rulesAccuracy, learnAccuracy, learnBeatsRules, minRules, minPhrasesPerIntent}` | `{ "rules": [{ "keyword", "intent" }], "examples": { "<intent>": ["phrase"] } }` | the keyword rules and the TF-IDF matcher meet every goal on the hidden phrases |
+| `ai_check` | `asked`, `claims[{id, text, verdict, reason}]`, `how` (a quiz question about how to check) | `{ "verdicts": { "<claim>": "correct"/"incorrect"/"unknown" }, "how": { "selected": [..] } }` | every claim is judged right and the way to check is right |
 
 * **`mcq`** shuffles its options for each visit; the answer holds positions in `options`, so the order shown does not matter.
 * **`match`/`sort` input** works with the keyboard (choose an item, then its place) and by dragging; sort items can also be moved with buttons.
@@ -2290,6 +2294,206 @@ Each example below is checked by a unit test (`tests/unit/readmeExamples.test.mj
 }
 ```
 
+**Teach a classifier (`ml_classify`)**
+
+<!-- task-example:ml_classify -->
+```json
+{
+  "spec": {
+    "prompt": "Teach the model what an apple and a banana look like, using as few examples as you can.",
+    "dataset": {
+      "id": "mini-fruit",
+      "features": [
+        {"name":"length","kind":"numeric","min":0,"max":20},
+        {"name":"roundness","kind":"numeric","min":0,"max":10}
+      ],
+      "labels": [{"id":"apple","name":"Apple"},{"id":"banana","name":"Banana"}],
+      "rows": [
+        {
+          "id": "a1",
+          "x": {"length":7,"roundness":9},
+          "y": "apple",
+          "show": {"shape":"apple","colour":"red","size":3,"caption":"Round red fruit"}
+        },
+        {"id":"a2","x":{"length":8,"roundness":8},"y":"apple"},
+        {"id":"a3","x":{"length":6,"roundness":9},"y":"apple"},
+        {"id":"a4","x":{"length":9,"roundness":8},"y":"apple"},
+        {
+          "id": "b1",
+          "x": {"length":18,"roundness":2},
+          "y": "banana",
+          "show": {"shape":"banana","colour":"yellow","size":4,"caption":"Long yellow fruit"}
+        },
+        {"id":"b2","x":{"length":16,"roundness":3},"y":"banana"},
+        {"id":"b3","x":{"length":19,"roundness":1},"y":"banana"},
+        {"id":"b4","x":{"length":17,"roundness":2},"y":"banana"},
+        {"id":"a5","x":{"length":7.5,"roundness":8.5},"y":"apple"},
+        {"id":"b5","x":{"length":17.5,"roundness":2.5},"y":"banana"},
+        {"id":"h1","x":{"length":8,"roundness":9},"y":"apple"},
+        {"id":"h2","x":{"length":6.5,"roundness":8},"y":"apple"},
+        {"id":"h3","x":{"length":9,"roundness":9},"y":"apple"},
+        {"id":"h4","x":{"length":18,"roundness":3},"y":"banana"},
+        {"id":"h5","x":{"length":16.5,"roundness":2},"y":"banana"},
+        {"id":"h6","x":{"length":19,"roundness":2},"y":"banana"}
+      ],
+      "splits": {
+        "train": ["a1","a2","a3","a4","b1","b2","b3","b4"],
+        "test": ["a5","b5"],
+        "hidden_test": ["h1","h2","h3","h4","h5","h6"]
+      }
+    },
+    "model": {"k":1,"distance":"euclidean","scale":"minmax"},
+    "plot": ["length","roundness"],
+    "goals": {"minAccuracy":0.8,"maxExamples":6,"minExamples":2,"minPerClass":1}
+  },
+  "solution": {"taught":{"a1":"apple","a2":"apple","b1":"banana","b2":"banana"}}
+}
+```
+
+**Build a decision tree (`ml_tree`)**
+
+<!-- task-example:ml_tree -->
+```json
+{
+  "spec": {
+    "prompt": "Build a tree that tells apples from bananas.",
+    "dataset": {
+      "id": "mini-fruit",
+      "features": [
+        {"name":"length","kind":"numeric","min":0,"max":20},
+        {"name":"roundness","kind":"numeric","min":0,"max":10}
+      ],
+      "labels": [{"id":"apple","name":"Apple"},{"id":"banana","name":"Banana"}],
+      "rows": [
+        {
+          "id": "a1",
+          "x": {"length":7,"roundness":9},
+          "y": "apple",
+          "show": {"shape":"apple","colour":"red","size":3,"caption":"Round red fruit"}
+        },
+        {"id":"a2","x":{"length":8,"roundness":8},"y":"apple"},
+        {"id":"a3","x":{"length":6,"roundness":9},"y":"apple"},
+        {"id":"a4","x":{"length":9,"roundness":8},"y":"apple"},
+        {
+          "id": "b1",
+          "x": {"length":18,"roundness":2},
+          "y": "banana",
+          "show": {"shape":"banana","colour":"yellow","size":4,"caption":"Long yellow fruit"}
+        },
+        {"id":"b2","x":{"length":16,"roundness":3},"y":"banana"},
+        {"id":"b3","x":{"length":19,"roundness":1},"y":"banana"},
+        {"id":"b4","x":{"length":17,"roundness":2},"y":"banana"},
+        {"id":"a5","x":{"length":7.5,"roundness":8.5},"y":"apple"},
+        {"id":"b5","x":{"length":17.5,"roundness":2.5},"y":"banana"},
+        {"id":"h1","x":{"length":8,"roundness":9},"y":"apple"},
+        {"id":"h2","x":{"length":6.5,"roundness":8},"y":"apple"},
+        {"id":"h3","x":{"length":9,"roundness":9},"y":"apple"},
+        {"id":"h4","x":{"length":18,"roundness":3},"y":"banana"},
+        {"id":"h5","x":{"length":16.5,"roundness":2},"y":"banana"},
+        {"id":"h6","x":{"length":19,"roundness":2},"y":"banana"}
+      ],
+      "splits": {
+        "train": ["a1","a2","a3","a4","b1","b2","b3","b4"],
+        "test": ["a5","b5"],
+        "hidden_test": ["h1","h2","h3","h4","h5","h6"]
+      }
+    },
+    "goals": {"minAccuracy":0.8,"maxDepth":2,"minTrainAccuracy":0.9},
+    "compare": {"maxDepth":1}
+  },
+  "solution": {"tree":{"feature":"length","threshold":12,"yes":{"label":"apple"},"no":{"label":"banana"}}}
+}
+```
+
+**Chatbot, rules versus learning (`ml_intent`)**
+
+<!-- task-example:ml_intent -->
+```json
+{
+  "spec": {
+    "prompt": "Help the school chatbot answer questions. First write rules, then teach it with examples.",
+    "intents": [
+      {"id":"hours","name":"School hours","reply":"School starts at 8 and finishes at 2."},
+      {"id":"lunch","name":"Lunch","reply":"Lunch is at 12 in the hall."},
+      {"id":"lost","name":"Lost property","reply":"Lost things are kept in the office."}
+    ],
+    "fallback": "Sorry, I do not know. Please ask your teacher.",
+    "practice": [
+      {"text":"What time does school start?","intent":"hours"},
+      {"text":"Where do we eat lunch?","intent":"lunch"},
+      {"text":"I lost my pencil case","intent":"lost"},
+      {"text":"When does the day finish?","intent":"hours"}
+    ],
+    "hiddenPhrases": [
+      {"text":"When does school finish today?","intent":"hours"},
+      {"text":"What time do lessons begin?","intent":"hours"},
+      {"text":"What is for lunch?","intent":"lunch"},
+      {"text":"Where can we have our lunch?","intent":"lunch"},
+      {"text":"I cannot find my water bottle, it is lost","intent":"lost"},
+      {"text":"Someone found my lost jumper","intent":"lost"}
+    ],
+    "goals": {
+      "rulesAccuracy": 0.3,
+      "learnAccuracy": 0.8,
+      "learnBeatsRules": true,
+      "minRules": 2,
+      "minPhrasesPerIntent": 2
+    }
+  },
+  "solution": {
+    "rules": [{"keyword":"lunch","intent":"lunch"},{"keyword":"lost","intent":"lost"}],
+    "examples": {
+      "hours": ["what time does school start","when does school finish","when do lessons begin"],
+      "lunch": ["where do we eat lunch","what is for lunch","where can we have lunch"],
+      "lost": ["I lost my pencil case","I cannot find my bag","someone found my jumper"]
+    }
+  }
+}
+```
+
+**Can we trust this AI answer? (`ai_check`)**
+
+<!-- task-example:ai_check -->
+```json
+{
+  "spec": {
+    "prompt": "Read the example answer, then mark each claim.",
+    "asked": "Tell me about the moon.",
+    "claims": [
+      {
+        "id": "c1",
+        "text": "The Moon goes around the Earth.",
+        "verdict": "correct",
+        "reason": "The Moon orbits the Earth."
+      },
+      {
+        "id": "c2",
+        "text": "The Moon is made of cheese.",
+        "verdict": "incorrect",
+        "reason": "The Moon is made of rock. Cheese is a joke, not a fact."
+      },
+      {
+        "id": "c3",
+        "text": "Scientists say the Moon is very old, but the answer does not say which scientists.",
+        "verdict": "unknown",
+        "reason": "No source is given, so we cannot tell from the answer alone."
+      }
+    ],
+    "how": {
+      "question": "How could you check the claim about the Moon being old?",
+      "options": [
+        "Believe it because it sounds sure",
+        "Look in a school science book or ask a teacher",
+        "Ask the same helper again and hope"
+      ],
+      "correct": [1],
+      "explanation": "A book or a teacher is a separate source. Asking the same helper again is not."
+    }
+  },
+  "solution": {"verdicts":{"c1":"correct","c2":"incorrect","c3":"unknown"},"how":{"selected":[1]}}
+}
+```
+
 #### Screenshots of each task type
 
 Taken from the local demo after the task was done and **Check** pressed (`npm run screenshots:tasks`; the hotspot is half done so its "Why?" list shows).
@@ -3033,6 +3237,23 @@ A small set of **in-house, deterministic machine-learning pieces for teaching**,
 **Guarantees.** The same input and seed always give the same result. Input sizes are bounded (`LIMITS`: 400 rows, 10 features, 8 classes, 15 neighbours, 6 questions in a row, 63 tree nodes, 8 intents, 120 phrases of 120 characters, 40 rules); anything larger throws `MlError`, which a task checker turns into a failed answer. Ties are always settled the same way (documented at the top of each file). A test reads the source and fails if it uses `Math.random`, `fetch`, `eval`, `Function`, a dynamic `import` or a clock.
 
 **The dataset format.** `features` (numeric with optional `min`/`max`, or categorical with `values`), `labels` (`{ id, name }`, in the order that breaks ties), `rows` (`{ id, x, y, show? }`, where `show` is `{ shape, colour, size 1-5, caption }` for the page to draw) and `splits` (any names; `train`, `test` and `hidden_test` are used by the tasks). A row may be in only one split, so what a student trains on is never what is tested. See `ml/dataset.js` for the full rules.
+
+## The four AI task types
+
+These four tasks are built on the [machine-learning engine](#the-machine-learning-engine-checkersml). Each is checked by a pure function in `checkers/` (the browser, `npm run verify-lessons` and the marker all run the same code), answers are stored as JSON in the existing field (`Lab Task Attempt.code`, `Lab Test Answer.answer`), and **the hidden test data, the accuracy goals and the canonical solution never reach a student's page** (`codelab/taskspec.py` builds the public spec; a test compares it with the JavaScript one). A lesson task may also carry Bronze / Silver / Gold marks (`challenge`, below).
+
+| What a student's page gets | What stays on the server |
+| --- | --- |
+| the pool and practice items, the model settings, the budget goals (`maxExamples`, `maxDepth` ...) and **how many** hidden items there are | the hidden test set, every accuracy goal (shown only once the task is passed), `challenge` tiers, the comparison tree, the solution |
+
+* **`ml_classify`** (*Teach a classifier*). The student drags examples (original SVG shapes and fruit, never photos) from the pool into labelled groups, or, with the keyboard, picks an item and chooses a group from a menu. The model (k-nearest-neighbours with the settings in `model`) learns from exactly those examples and predicts the practice items live; "Why?" shows the nearest taught examples that decided each answer. **Check** scores the hidden test set. `goals.findWrong` makes it a *tricky example* task: the answer's `picked` must be a practice item the model gets wrong. The pool's true labels are not sent to the page. Metrics for a `challenge`: `accuracy` (percent of the hidden test, higher is better) or `examples` (how many were taught, lower is better).
+* **`ml_tree`** (*Build a decision tree*). Each box is a leaf (an answer) or a question about one feature: "is *length* at most 12?" for a number, "is *colour* red?" for a category. The page shows accuracy on the training rows live, lists the training rows the tree gets wrong with the way each went down the tree, and has a text outline. **Check** scores the hidden rows and shows numbers only (a confusion matrix), never which rows. After a pass `compare` shows the automatic Gini tree of that depth next to the student's. Metrics for a `challenge`: `accuracy` or `nodes`.
+* **`ml_intent`** (*Chatbot: rules versus learning*). Part A: a table of keyword rules ("lunch" means the lunch intent). Part B: example phrases for each intent, from which the TF-IDF matcher learns. Practice phrases are shown side by side (where one chatbot is right and the other wrong is highlighted); **Check** scores both on the hidden phrases. `parts` can show only one of the two parts. The page asks students not to type real names, addresses or phone numbers.
+* **`ai_check`** (*Can we trust this AI answer?*). An **invented** answer, always labelled "Example answer from an AI helper (made up for this lesson)", is split into claims. The student marks each claim *correct*, *incorrect* or *cannot tell*, then answers a quiz question about how to check it (the quiz uses the `mcq` checker). A claim's `reason` appears after Check only for claims judged right. It is a thin task of its own because `hotspot` is yes/no and `mcq` has one question: neither can mark three-way verdicts per claim.
+
+**Challenges and stars.** `challenge: { "metric", "better", "tiers": { "bronze", "silver", "gold" } }` works as for the robot tasks: Bronze is the pass mark, and the stars are stored on the attempt by the marker (`codelab.challenges` lists `ml_classify` and `ml_tree`).
+
+**Authoring.** `npm run verify-lessons` checks every spec with `validateTask`: the canonical solution must pass **with at least one whole item to spare** over each accuracy goal, an empty answer must fail, teaching everything as the first group (or one leaf with the most common label) must fail, hidden items must not overlap training or practice items, and a challenge's Gold must be reachable. Everything is deterministic, so a result is never flaky.
 
 ## Smart Systems and Automation (`smart-systems`, Grades 9-11)
 

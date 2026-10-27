@@ -1370,7 +1370,11 @@
       "robot_sumo": "Robot sumo",
       "circuit": "Circuit",
       "automation": "Control program",
-      "trace_table": "Trace table"
+      "trace_table": "Trace table",
+      "ml_classify": "Teach a classifier",
+      "ml_tree": "Decision tree",
+      "ml_intent": "Chatbot",
+      "ai_check": "Check an AI answer"
     },
     "password": {
       "privacy": "This is only practice. Do NOT type a password you really use. What you type stays on this page: it is not saved and not sent anywhere.",
@@ -2270,5 +2274,297 @@
     },
     "goes": "go to step {{step}}",
     "goesLabel": "if {{label}}, go to step {{step}}"
+  },
+  "ml": {
+    "meter": {
+      "none": "No score yet",
+      "counts": "{{correct}} of {{total}} right",
+      "valueText": "{{percent}} percent",
+      "target": "Goal: {{percent}}%",
+      "goal": "Goal: {{percent}}%",
+      "reached": "You reached the goal of {{percent}}%."
+    },
+    "matrix": {
+      "title": "Confusion matrix",
+      "corner": "Rows are the true labels. Columns are what the model said.",
+      "cornerShort": "Really ↓ / Said →",
+      "said": "Said: {{name}}",
+      "truly": "Really: {{name}}",
+      "unknown": "No answer",
+      "srRight": "Really {{truth}}, said {{truth}} (right): {{count}}",
+      "srWrong": "Really {{truth}}, said {{said}} (wrong): {{count}}",
+      "help": "Each row is the real label. Each column is what the model said. Ticks are right answers. Crosses are mistakes."
+    },
+    "table": {
+      "empty": "Nothing to show yet.",
+      "result": "Result"
+    },
+    "scatter": {
+      "describe": "A plot of {{count}} items by {{x}} (across) and {{y}} (up). Items in each group: {{groups}}.",
+      "showList": "Show the points as a list",
+      "hideList": "Hide the list",
+      "listLabel": "Points in the plot",
+      "legendPlain": "not taught yet",
+      "legendTest": "practice item",
+      "noGroup": "no group",
+      "state": {
+        "plain": "not taught yet",
+        "taught": "taught",
+        "test": "practice item",
+        "near": "one of the closest examples",
+        "wrong": "the model gets this one wrong"
+      }
+    },
+    "outline": {
+      "leaf": "Answer: {{label}}",
+      "emptyLeaf": "No answer chosen yet",
+      "level": "Level {{level}}."
+    },
+    "q": {
+      "is": "Is {{feature}} {{value}}?",
+      "atMost": "Is {{feature}} at most {{value}}?",
+      "moreThan": "Is {{feature}} more than {{value}}?",
+      "yes": "Yes",
+      "no": "No",
+      "yesColon": "Yes:",
+      "noColon": "No:"
+    },
+    "reason": {
+      "noLabel": "{{steps}} → it reached a box with no answer yet.",
+      "right": "{{steps}} → {{label}}.",
+      "wrong": "{{steps}} → the tree said “{{said}}”, but the real answer is “{{truth}}”.",
+      "noQuestions": "The tree has no questions yet"
+    }
+  },
+  "mlc": {
+    "how": "Teach the model by putting examples into groups. Drag an example into a group, or pick it and choose a group from the menu.",
+    "bit": {
+      "start": "Hi! I'm Bit. I don't know anything yet. Teach me with some examples!",
+      "going": "Thanks! You have taught me {{count}} examples so far."
+    },
+    "pile": "Examples to teach from",
+    "pileEmpty": "All the examples have been taught.",
+    "groupLabel": "Group: {{name}}",
+    "groupEmpty": "Nothing here yet",
+    "putHere": "Put the chosen example in {{name}}",
+    "putChosen": "Put here",
+    "menuLabel": "Choose a group with the menu",
+    "chooseFirst": "First pick an example above.",
+    "chosen": "Chosen: {{item}}",
+    "menuPut": "Put it in",
+    "menuPick": "Choose a group…",
+    "menuBack": "Back to the pile",
+    "menuGo": "Do it",
+    "budget": "Examples taught: {{count}} (try to use at most {{max}})",
+    "taughtCount": "Examples taught: {{count}}",
+    "overBudget": "That is more than allowed.",
+    "predictTitle": "What the model thinks",
+    "predictHelp": "For each practice item, the model looks at the {{k}} closest examples you taught and goes with the most common group.",
+    "practiceAccuracy": "Practice items",
+    "modelSays": "Model says: {{label}}",
+    "reallyIs": "Really: {{label}}",
+    "noAnswer": "no answer yet",
+    "why": "Why?",
+    "whyLabel": "Why the model chose for {{item}}",
+    "whyNone": "I have nothing to compare with yet. Teach me some examples!",
+    "whyRight": "These {{count}} taught examples are the closest. Most of them agree, so I got it right:",
+    "whyWrong": "These {{count}} taught examples are the closest. They pointed me the wrong way:",
+    "distance": "distance",
+    "tie": "It was a tie, so the closer examples won.",
+    "nearTag": "close",
+    "pickTricky": "This is my tricky one",
+    "pickHelp": "Find a practice item the model gets wrong, then press “This is my tricky one”.",
+    "pickedNote": "You picked: {{item}}.",
+    "pickedGood": "Yes! {{item}} is a tricky one: the model gets it wrong.",
+    "pickedBad": "The model gets {{item}} right, so it is not tricky. Look for a ✗.",
+    "plotTitle": "How the model sees the examples",
+    "showNumbers": "Show the numbers",
+    "hideNumbers": "Hide the numbers",
+    "table": {
+      "caption": "The examples and their numbers",
+      "item": "Example",
+      "group": "Taught as",
+      "notTaught": "not taught"
+    },
+    "goals": "Goals",
+    "goal": {
+      "accuracy": "Get most of the {{count}} hidden items right. (You will see the goal once you pass.)",
+      "accuracyShown": "Get at least {{percent}}% of the {{count}} hidden items right.",
+      "minExamples": "Teach at least {{count}} examples.",
+      "maxExamples": "Use no more than {{count}} examples.",
+      "minPerClass": "Teach at least {{count}} to every group.",
+      "findWrong": "Find a practice item that the model gets wrong."
+    },
+    "hiddenNote": "Press Check to try the model on {{count}} items it has never seen.",
+    "resultTitle": "How it did on the hidden items",
+    "hiddenAccuracy": "Hidden items",
+    "matrixTitle": "Hidden items: what the model said",
+    "wronglyTaught": "Careful: {{count}} of your examples were put in the wrong group. A model learns from what it is shown, so mistakes in the examples become mistakes in the answers.",
+    "say": {
+      "picked": "Chosen: {{item}}.",
+      "taught": "{{item}} taught as {{group}}. Examples taught: {{count}}.",
+      "taken": "{{item}} taken back. Examples taught: {{count}}."
+    },
+    "view": {
+      "practice": "Practice items right: {{right}} of {{total}}",
+      "picked": "Tricky example picked: {{item}}"
+    }
+  },
+  "mlt": {
+    "builderTitle": "Your decision tree",
+    "builderHelp": "Start with one box. Press “Ask a question” to split it. Every question has a Yes side and a No side. End each side with an answer.",
+    "where": {
+      "root": "the top"
+    },
+    "leaf": "Answer:",
+    "leafAria": "Answer at {{where}}",
+    "chooseLabel": "Choose…",
+    "ask": "Ask a question",
+    "askAria": "Ask a question at {{where}}",
+    "depthLimit": "No more than {{max}} questions in a row.",
+    "nodeLimit": "The tree can have at most {{max}} boxes.",
+    "featureAria": "What to ask about at {{where}}",
+    "opAria": "Kind of question at {{where}}",
+    "op": {
+      "atMost": "is at most",
+      "moreThan": "is more than"
+    },
+    "thresholdAria": "Number at {{where}}",
+    "is": "is",
+    "categoryAria": "Which one at {{where}}",
+    "remove": "Remove question",
+    "removeAria": "Remove the question at {{where}}",
+    "say": {
+      "asked": "A question was added at {{where}}.",
+      "removed": "The question at {{where}} was removed.",
+      "leaf": "At {{where}} the answer is {{label}}."
+    },
+    "outlineTitle": "The tree as text",
+    "outlineLabel": "The tree, written out",
+    "bit": {
+      "start": "Let's build a tree! Ask your first question.",
+      "fix": "Finish every box so each one has an answer.",
+      "going": "Your tree gets {{percent}}% of the training rows right."
+    },
+    "stats": "Questions in a row: {{depth}} · Boxes: {{nodes}}",
+    "tooDeep": "That is more than the limit of {{max}}.",
+    "unfinished": "{{count}} boxes still need an answer.",
+    "liveTitle": "Training rows",
+    "trainAccuracy": "Training rows",
+    "wrongTitle": "{{count}} training rows the tree gets wrong",
+    "wrongMore": "…and {{count}} more.",
+    "table": {
+      "caption": "Training rows and what the tree says",
+      "row": "Row",
+      "truth": "Really",
+      "said": "Tree says"
+    },
+    "goal": {
+      "complete": "Every box has an answer.",
+      "accuracy": "Get most of the {{count}} hidden rows right. (You will see the goal once you pass.)",
+      "accuracyShown": "Get at least {{percent}}% of the {{count}} hidden rows right.",
+      "maxDepth": "Use no more than {{count}} questions in a row.",
+      "maxNodes": "Use no more than {{count}} boxes."
+    },
+    "hiddenNote": "Press Check to try your tree on {{count}} rows it has never seen.",
+    "resultTitle": "How the tree did on the hidden rows",
+    "hiddenAccuracy": "Hidden rows",
+    "matrixTitle": "Hidden rows: what the tree said",
+    "hiddenWrong": "{{count}} hidden rows were wrong. Think about what kind of row might be missing from your training rows.",
+    "compare": {
+      "title": "Your tree and the computer's tree",
+      "bit": "Here is a tree that a computer worked out by itself, with at most {{depth}} questions in a row. How does it compare?",
+      "caption": "Comparing the two trees",
+      "who": "Tree",
+      "yours": "Yours",
+      "auto": "Computer's",
+      "depth": "Questions in a row",
+      "nodes": "Boxes",
+      "train": "Training rows right",
+      "hidden": "Hidden rows right",
+      "autoTree": "The computer's tree"
+    }
+  },
+  "mli": {
+    "bit": {
+      "both": "Let's help the school chatbot! First try rules. Then try teaching it with examples.",
+      "rules": "Let's write rules so the chatbot knows what to say.",
+      "learn": "Let's teach the chatbot with examples."
+    },
+    "privacy": "Use made-up questions only. Please don't type real names, addresses or phone numbers.",
+    "partA": "Part A: Rules",
+    "rulesHelp": "A rule says: if the question has this word, answer about this topic.",
+    "noRules": "No rules yet.",
+    "rulesCaption": "Your keyword rules",
+    "keyword": "Keyword",
+    "thenIntent": "Then answer about",
+    "keywordAria": "Keyword for rule {{number}}",
+    "intentAria": "Topic for rule {{number}}",
+    "remove": "Remove",
+    "removeRule": "Remove this rule",
+    "removeRuleAria": "Remove rule {{number}}",
+    "addRule": "Add a rule",
+    "rulesCount": "Rules: {{count}} of {{max}}",
+    "partB": "Part B: Learning from examples",
+    "learnHelp": "For each topic, write a few different ways to ask. At most {{max}} each. The chatbot learns from the words you use.",
+    "replyIs": "Reply: {{reply}}",
+    "phraseAria": "Example {{number}} for {{intent}}",
+    "removePhraseAria": "Remove example {{number}} for {{intent}}",
+    "addPhrase": "Add an example",
+    "phraseCount": "Examples: {{count}} of {{max}}",
+    "tryTitle": "Try the chatbot",
+    "tryLabel": "Type a question",
+    "tryHelp": "Type a question to see what the rules and the learner say.",
+    "rulesSay": "Rules say",
+    "learnSays": "Learner says",
+    "noMatch": "I don't know that one.",
+    "becauseWords": "It matched the words: {{words}}",
+    "practiceTitle": "Practice questions, side by side",
+    "practiceCaption": "Practice questions and what each chatbot said",
+    "phrase": "Question",
+    "reallyAbout": "Really about",
+    "rulesAccuracy": "Rules (practice)",
+    "learnAccuracy": "Learner (practice)",
+    "noAnswer": "no answer",
+    "differsNote": "The highlighted rows are ones where one chatbot is right and the other is wrong.",
+    "goal": {
+      "minRules": "Write at least {{count}} rules.",
+      "minPhrases": "Give at least {{count}} examples for every topic.",
+      "beats": "The learner should do better than the rules on the hidden questions.",
+      "rules": "The rules should answer the hidden questions well.",
+      "rulesShown": "The rules should get at least {{percent}}% of the hidden questions right.",
+      "learn": "The learner should answer the hidden questions well.",
+      "learnShown": "The learner should get at least {{percent}}% of the hidden questions right."
+    },
+    "hiddenNote": "Press Check to try both chatbots on {{count}} questions they have never seen.",
+    "resultTitle": "How both chatbots did on the hidden questions",
+    "hiddenRules": "Rules (hidden)",
+    "hiddenLearn": "Learner (hidden)",
+    "invalid": "Something in your rules or examples is not allowed (too long, or too many). Check and try again.",
+    "say": {
+      "ruleAdded": "Rule added. You have {{count}}.",
+      "ruleRemoved": "Rule removed.",
+      "phraseAdded": "Example added for {{intent}}.",
+      "phraseRemoved": "Example removed."
+    }
+  },
+  "aic": {
+    "label": "Example answer from an AI helper (made up for this lesson)",
+    "asked": "Someone asked:",
+    "bit": "Be a fact-checker! Read each claim and decide: is it correct, incorrect, or can you not tell?",
+    "claim": "Claim {{number}}",
+    "markAria": "Mark claim {{number}}",
+    "verdict": {
+      "correct": "Correct",
+      "incorrect": "Incorrect",
+      "unknown": "Can't tell"
+    },
+    "right": "That's right.",
+    "lookAgain": "Not quite. Look at this claim again.",
+    "notMarked": "You haven't marked this one yet.",
+    "howTitle": "How would you check?",
+    "say": {
+      "marked": "Claim {{number}} marked: {{verdict}}."
+    }
   }
 }

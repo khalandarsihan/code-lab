@@ -19,7 +19,7 @@ from codelab.assess import clock
 from codelab.exceptions import CheckerUnavailable, InvalidAttempt
 from codelab.leaderboard import challenge_stat
 
-CHALLENGE_TYPES = ("robot_grid", "robot_nav", "robot_sumo")
+CHALLENGE_TYPES = ("robot_grid", "robot_nav", "robot_sumo", "ml_classify", "ml_tree")
 
 
 def challenge_of(spec) -> dict | None:

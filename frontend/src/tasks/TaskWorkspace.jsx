@@ -15,6 +15,11 @@ import './tasks.css'
 
 // The robot and circuit workspaces bring the simulators and the code editor: fetched only when such a task opens.
 const AutomationWorkspace = lazyComponent(() => import('./workspaces/AutomationWorkspace.jsx'))
+// The machine-learning workspaces bring the ML engine: fetched only when such a task opens.
+const AiCheckWorkspace = lazyComponent(() => import('./workspaces/AiCheckWorkspace.jsx'))
+const MlClassifyWorkspace = lazyComponent(() => import('./workspaces/MlClassifyWorkspace.jsx'))
+const MlIntentWorkspace = lazyComponent(() => import('./workspaces/MlIntentWorkspace.jsx'))
+const MlTreeWorkspace = lazyComponent(() => import('./workspaces/MlTreeWorkspace.jsx'))
 const CircuitWorkspace = lazyComponent(() => import('./workspaces/CircuitWorkspace.jsx'))
 const RobotGridWorkspace = lazyComponent(() => import('./workspaces/RobotGridWorkspace.jsx'))
 const RobotNavWorkspace = lazyComponent(() => import('./workspaces/RobotNavWorkspace.jsx'))
@@ -37,6 +42,10 @@ export const WORKSPACES = {
   circuit: CircuitWorkspace,
   automation: AutomationWorkspace,
   trace_table: TraceTableWorkspace,
+  ml_classify: MlClassifyWorkspace,
+  ml_tree: MlTreeWorkspace,
+  ml_intent: MlIntentWorkspace,
+  ai_check: AiCheckWorkspace,
 }
 
 /** Fetches the code of a task type's workspace ahead of time (a no-op for the types that are always loaded). */

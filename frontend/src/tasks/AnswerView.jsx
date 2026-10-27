@@ -9,6 +9,7 @@ import AutoAnswerView from './auto/AutoAnswerView.jsx'
 import TraceAnswerView from './auto/TraceAnswerView.jsx'
 import CircuitAnswerView from './circuit/CircuitAnswerView.jsx'
 import NavAnswerView from './nav/NavAnswerView.jsx'
+import { AiCheckAnswerView, MlClassifyAnswerView, MlIntentAnswerView, MlTreeAnswerView } from './ml/MlAnswerViews.jsx'
 import RobotAnswerView from './robot/RobotAnswerView.jsx'
 
 /**
@@ -118,6 +119,10 @@ const VIEWS = {
   circuit: ({ spec, answer }) => <CircuitAnswerView spec={spec} answer={answer} />,
   automation: ({ spec, answer }) => <AutoAnswerView spec={spec} answer={answer} />,
   trace_table: ({ spec, answer }) => <TraceAnswerView spec={spec} answer={answer} />,
+  ml_classify: ({ spec, answer }) => <MlClassifyAnswerView spec={spec} answer={answer} />,
+  ml_tree: ({ spec, answer }) => <MlTreeAnswerView spec={spec} answer={answer} />,
+  ml_intent: ({ spec, answer }) => <MlIntentAnswerView spec={spec} answer={answer} />,
+  ai_check: ({ spec, answer }) => <AiCheckAnswerView spec={spec} answer={answer} />,
   fillblanks: ({ spec, answer }) => {
     const parts = []
     let last = 0

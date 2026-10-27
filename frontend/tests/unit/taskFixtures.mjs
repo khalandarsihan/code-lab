@@ -1,5 +1,20 @@
 // One valid example of every task type: the spec, the canonical answer, a few wrong answers, and strings that must
 // never appear in the public spec. Used by the checker tests; the same examples are shown in the README.
+// A tiny invented fruit dataset for the machine-learning fixtures: two kinds of fruit told apart by length and roundness.
+const row = (id, length, roundness, y, extra = {}) => ({ id, x: { length, roundness }, y, ...extra })
+const FRUIT = () => ({
+  id: 'mini-fruit',
+  features: [{ name: 'length', kind: 'numeric', min: 0, max: 20 }, { name: 'roundness', kind: 'numeric', min: 0, max: 10 }],
+  labels: [{ id: 'apple', name: 'Apple' }, { id: 'banana', name: 'Banana' }],
+  rows: [
+    row('a1', 7, 9, 'apple', { show: { shape: 'apple', colour: 'red', size: 3, caption: 'Round red fruit' } }), row('a2', 8, 8, 'apple'), row('a3', 6, 9, 'apple'), row('a4', 9, 8, 'apple'),
+    row('b1', 18, 2, 'banana', { show: { shape: 'banana', colour: 'yellow', size: 4, caption: 'Long yellow fruit' } }), row('b2', 16, 3, 'banana'), row('b3', 19, 1, 'banana'), row('b4', 17, 2, 'banana'),
+    row('a5', 7.5, 8.5, 'apple'), row('b5', 17.5, 2.5, 'banana'),
+    row('h1', 8, 9, 'apple'), row('h2', 6.5, 8, 'apple'), row('h3', 9, 9, 'apple'), row('h4', 18, 3, 'banana'), row('h5', 16.5, 2, 'banana'), row('h6', 19, 2, 'banana'),
+  ],
+  splits: { train: ['a1', 'a2', 'a3', 'a4', 'b1', 'b2', 'b3', 'b4'], test: ['a5', 'b5'], hidden_test: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] },
+})
+
 export const FIXTURES = {
   mcq: {
     spec: { question: 'What does the CPU do?', options: ['Stores photos', 'Does the thinking and calculating', 'Shows the picture', 'Plays sound'], correct: [1], explanation: 'The CPU is the brain: it follows instructions and calculates.' },
@@ -253,5 +268,103 @@ export const FIXTURES = {
     solution: { cells: { '0.total': '0', '1.total': '0', '1.i': '0', '2.total': '0', '2.i': '0', '3.total': '0', '3.i': '1', '4.total': '2', '4.i': '1', '5.total': '2', '5.i': '2', '6.total': '6', '6.i': '2' } },
     wrong: [{ cells: { '0.total': '0' } }, { cells: { '0.total': '1', '1.total': '0', '1.i': '0' } }, { cells: {} }],
     secrets: [],
+  },
+  ml_classify: {
+    spec: {
+      prompt: 'Teach the model what an apple and a banana look like, using as few examples as you can.',
+      dataset: FRUIT(),
+      model: { k: 1, distance: 'euclidean', scale: 'minmax' },
+      plot: ['length', 'roundness'],
+      goals: { minAccuracy: 0.8, maxExamples: 6, minExamples: 2, minPerClass: 1 },
+    },
+    solution: { taught: { a1: 'apple', a2: 'apple', b1: 'banana', b2: 'banana' } },
+    wrong: [
+      { taught: {} },
+      { taught: { a1: 'apple', a2: 'apple', a3: 'apple', a4: 'apple' } }, // only one group taught
+      { taught: { a1: 'banana', a2: 'banana', b1: 'apple', b2: 'apple' } }, // taught the wrong way round
+      { taught: { a1: 'apple', a2: 'apple', a3: 'apple', b1: 'banana', b2: 'banana', b3: 'banana', b4: 'banana' } }, // too many examples
+      { taught: { h1: 'apple', b1: 'banana' } }, // a hidden item is not in the pool
+      { taught: { a1: 'cherry', b1: 'banana' } }, // a group that does not exist
+    ],
+    secrets: ['hidden_test', '"minAccuracy"', '"h1"', '"h6"'],
+  },
+  ml_tree: {
+    spec: {
+      prompt: 'Build a tree that tells apples from bananas.',
+      dataset: FRUIT(),
+      goals: { minAccuracy: 0.8, maxDepth: 2, minTrainAccuracy: 0.9 },
+      compare: { maxDepth: 1 },
+    },
+    solution: { tree: { feature: 'length', threshold: 12, yes: { label: 'apple' }, no: { label: 'banana' } } },
+    wrong: [
+      { tree: { label: null } },
+      { tree: { label: 'apple' } }, // right half the time
+      { tree: { feature: 'length', threshold: 12, yes: { label: 'banana' }, no: { label: 'apple' } } }, // flipped
+      { tree: { feature: 'length', threshold: 12, yes: { label: 'apple' }, no: { label: null } } }, // unfinished
+      { tree: { feature: 'weight', threshold: 12, yes: { label: 'apple' }, no: { label: 'banana' } } }, // no such feature
+      { tree: { feature: 'length', threshold: 12, yes: { feature: 'roundness', threshold: 5, yes: { feature: 'length', threshold: 3, yes: { label: 'apple' }, no: { label: 'apple' } }, no: { label: 'apple' } }, no: { label: 'banana' } } }, // too deep
+    ],
+    secrets: ['hidden_test', '"minAccuracy"', '"h4"', '"minTrainAccuracy"'],
+  },
+  ml_intent: {
+    spec: {
+      prompt: 'Help the school chatbot answer questions. First write rules, then teach it with examples.',
+      intents: [
+        { id: 'hours', name: 'School hours', reply: 'School starts at 8 and finishes at 2.' },
+        { id: 'lunch', name: 'Lunch', reply: 'Lunch is at 12 in the hall.' },
+        { id: 'lost', name: 'Lost property', reply: 'Lost things are kept in the office.' },
+      ],
+      fallback: 'Sorry, I do not know. Please ask your teacher.',
+      practice: [
+        { text: 'What time does school start?', intent: 'hours' },
+        { text: 'Where do we eat lunch?', intent: 'lunch' },
+        { text: 'I lost my pencil case', intent: 'lost' },
+        { text: 'When does the day finish?', intent: 'hours' },
+      ],
+      hiddenPhrases: [
+        { text: 'When does school finish today?', intent: 'hours' },
+        { text: 'What time do lessons begin?', intent: 'hours' },
+        { text: 'What is for lunch?', intent: 'lunch' },
+        { text: 'Where can we have our lunch?', intent: 'lunch' },
+        { text: 'I cannot find my water bottle, it is lost', intent: 'lost' },
+        { text: 'Someone found my lost jumper', intent: 'lost' },
+      ],
+      goals: { rulesAccuracy: 0.3, learnAccuracy: 0.8, learnBeatsRules: true, minRules: 2, minPhrasesPerIntent: 2 },
+    },
+    solution: {
+      rules: [{ keyword: 'lunch', intent: 'lunch' }, { keyword: 'lost', intent: 'lost' }],
+      examples: {
+        hours: ['what time does school start', 'when does school finish', 'when do lessons begin'],
+        lunch: ['where do we eat lunch', 'what is for lunch', 'where can we have lunch'],
+        lost: ['I lost my pencil case', 'I cannot find my bag', 'someone found my jumper'],
+      },
+    },
+    wrong: [
+      { rules: [], examples: {} },
+      { rules: [{ keyword: 'lunch', intent: 'lunch' }], examples: { hours: ['what time'], lunch: ['lunch'], lost: ['lost'] } },
+      { rules: [{ keyword: 'lunch', intent: 'nonsense' }], examples: {} },
+      { rules: [], examples: { hours: Array.from({ length: 12 }, (_, i) => `school time ${i}`) } },
+    ],
+    secrets: ['What is for lunch?', 'water bottle', '"learnAccuracy"'],
+  },
+  ai_check: {
+    spec: {
+      prompt: 'Read the example answer, then mark each claim.',
+      asked: 'Tell me about the moon.',
+      claims: [
+        { id: 'c1', text: 'The Moon goes around the Earth.', verdict: 'correct', reason: 'The Moon orbits the Earth.' },
+        { id: 'c2', text: 'The Moon is made of cheese.', verdict: 'incorrect', reason: 'The Moon is made of rock. Cheese is a joke, not a fact.' },
+        { id: 'c3', text: 'Scientists say the Moon is very old, but the answer does not say which scientists.', verdict: 'unknown', reason: 'No source is given, so we cannot tell from the answer alone.' },
+      ],
+      how: { question: 'How could you check the claim about the Moon being old?', options: ['Believe it because it sounds sure', 'Look in a school science book or ask a teacher', 'Ask the same helper again and hope'], correct: [1], explanation: 'A book or a teacher is a separate source. Asking the same helper again is not.' },
+    },
+    solution: { verdicts: { c1: 'correct', c2: 'incorrect', c3: 'unknown' }, how: { selected: [1] } },
+    wrong: [
+      { verdicts: {}, how: { selected: [] } },
+      { verdicts: { c1: 'correct', c2: 'correct', c3: 'unknown' }, how: { selected: [1] } },
+      { verdicts: { c1: 'correct', c2: 'incorrect', c3: 'unknown' }, how: { selected: [0] } },
+      { verdicts: { c1: 'maybe' }, how: { selected: [1] } },
+    ],
+    secrets: ['"verdict"', 'Cheese is a joke', 'separate source'],
   },
 }

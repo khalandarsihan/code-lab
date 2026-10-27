@@ -16,6 +16,8 @@ export const METRICS = {
   robot_grid: { steps: 'steps', blocks: 'blocks' },
   robot_nav: { time: 's', blocks: 'blocks', distance: 'cm' },
   robot_sumo: { totalTime: 's', blocks: 'blocks' },
+  ml_classify: { accuracy: '%', examples: 'examples' },
+  ml_tree: { accuracy: '%', nodes: 'nodes' },
 }
 
 /** Problems with a `challenge` field (empty = fine). */

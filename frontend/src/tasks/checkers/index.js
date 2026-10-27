@@ -10,6 +10,10 @@ import * as fillblanks from './fillblanks.js'
 import * as hotspot from './hotspot.js'
 import * as match from './match.js'
 import * as mcq from './mcq.js'
+import * as ml_classify from './ml_classify.js'
+import * as ml_intent from './ml_intent.js'
+import * as ml_tree from './ml_tree.js'
+import * as ai_check from './ai_check.js'
 import * as automation from './automation.js'
 import * as circuit from './circuit.js'
 import * as passwordmeter from './passwordmeter.js'
@@ -23,7 +27,7 @@ import * as trace_table from './trace_table.js'
 import * as typing from './typing.js'
 import { result } from './util.js'
 
-export const CHECKERS = { mcq, match, sort, hotspot, scenario, typing, fileexplorer, spreadsheet, fillblanks, passwordmeter, robot_grid, robot_nav, robot_sumo, circuit, automation, trace_table }
+export const CHECKERS = { mcq, match, sort, hotspot, scenario, typing, fileexplorer, spreadsheet, fillblanks, passwordmeter, robot_grid, robot_nav, robot_sumo, circuit, automation, trace_table, ml_classify, ml_tree, ml_intent, ai_check }
 export const TASK_TYPES = Object.keys(CHECKERS)
 export const isTaskType = (type) => Object.hasOwn(CHECKERS, type)
 
@@ -53,6 +57,7 @@ export function secretTexts(type, spec) {
   if (type === 'robot_sumo') return (spec.opponents ?? []).map((o) => JSON.stringify(o))
   if (type === 'circuit') return CHECKERS.circuit.secretTexts(spec)
   if (type === 'automation') return CHECKERS.automation.secretTexts(spec)
+  if (['ml_classify', 'ml_tree', 'ml_intent', 'ai_check'].includes(type)) return CHECKERS[type].secretTexts(spec)
   return []
 }
 export const emptyAnswer = (type, spec) => CHECKERS[type].emptyAnswer(spec)
