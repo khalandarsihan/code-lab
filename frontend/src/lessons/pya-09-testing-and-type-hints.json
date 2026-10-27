@@ -121,7 +121,7 @@
       }
     },
     {
-      "id": "hints",
+      "id": "add-hints",
       "instruction": "Add type hints to `average`: `marks` is a `list[int]` and it returns a `float`. Write the function: it returns `sum(marks) / len(marks)`.",
       "example": "def double(n: int) -> int:\n    return n * 2",
       "hints": [
