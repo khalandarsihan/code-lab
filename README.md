@@ -67,6 +67,7 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [Robot navigation: the continuous engine and the `robot_nav` task](#robot-navigation-the-continuous-engine-and-the-robot_nav-task) (units, sensors, the language, limits, rules, authoring)
 * [Robot challenges, sumo and leaderboards](#robot-challenges-sumo-and-leaderboards) (tiers and stars, the class leaderboard and its privacy, the sumo push rule, the course)
 * [Robotics and Society](#robotics-and-society-robotics-society-grades-6-12-theory) (five calm, balanced lessons for Grades 6-12, the justification task, a teacher discussion guide)
+* [The automation engine](#the-automation-engine-checkersauto) (environments, the tick, the program language, guarantees, goal rules)
 * [Themes, motion, sound, Bit and rewards](#themes-motion-sound-bit-and-rewards) (dark mode, reduced motion, sound, stars / badges / levels, bundle sizes)
 * [Demo data](#demo-data)
 * [Developing](#developing)
@@ -2577,6 +2578,61 @@ A no-coding course in the category **Robotics** about the world robots work in. 
 5. **Robots for good.** Ask students to collect a real local problem first, then talk about robots. Remind them that sometimes a simple fix or a person is the best answer.
 
 **Not reviewed by a teacher or an ethicist:** the safety wording, the ethics lessons (3 and 4), the "kind" feedback and the tags. Please read them before use.
+
+## The automation engine (`checkers/auto/`)
+
+A small **control-system simulation** for the "Smart Systems and Automation" work: a program reads sensors and switches machines (a heater, a fan, a pump, a lamp, a traffic light, a door motor, a buzzer) on a simulated greenhouse, junction, door or alarm. It is the third engine in the shared checker folder (next to `robot/` and `nav/`), copied into the marker image, so the browser, `npm run verify-lessons` and the marker judge a program with **one** copy of the code. Pure, deterministic, no `eval`, no `Function`, no clock, no `Math.random`.
+
+> **A teaching model, not engineering.** The physics is deliberately simple (below): straight-line heating, a gap that closes a fixed share each tick, half-sine daylight. Nothing was measured against a real greenhouse, heater or junction, and **the realism of the numbers was not checked**. It was built so the *ideas* (a threshold, flicker, hysteresis, a timer, a safety rule, a sensor that is noisy) carry over, not the numbers. Use real kit and datasheets for real values.
+
+| File | What it does |
+| --- | --- |
+| `auto/env.js` | the environment JSON: validation (`validateEnv`), defaults and repeated events (`normalizeEnv`), the clock helpers |
+| `auto/sim.js` | one environment, advanced one control tick at a time: events, sensors, actuator effects, dynamics, resources, switch counts |
+| `auto/rng.js` | seeded random numbers written for this project (`mulberry32`, and `unit(seed, a, b)` which depends only on its arguments) |
+| `auto/ast.js`, `parse.js`, `compile.js`, `print.js`, `blocksOut.js` | the program model: Python-like text and Blockly JSON both compile to **one AST**; the printer and `blocksOut` go back the other way |
+| `auto/engine.js` | the interpreter (a generator that yields once per control tick), `checkNames`, the run result |
+| `auto/goals.js` | the goal rules (`judgeGoal`, `validateGoal`) that turn a run into numbers and verdicts |
+
+### How a tick works
+
+For tick *k* at time *t = k x dt*: (1) the scheduled **events** due now are applied; (2) the **program** runs until it lets time pass (sensors are read from the state *now*; commands take effect at once); (3) the state and the commands at this moment are **recorded**; (4) the **physics** step: every change is worked out from the state *at the start of the tick* and added together (`s(k+1) = clamp(s(k) + sum of changes)`), then the "set" dynamics (day/night, daylight, light sums) are worked out for the new time. A heater with `perSecond: 0.02` and `dt: 30` therefore adds exactly `0.02 x 30 = 0.6` degrees per tick (a test does this by hand).
+
+### The environment
+
+`dt` (seconds per tick) and `duration` (seconds) give the number of ticks; at most **20,000 ticks** and 7 days. `start` is seconds after midnight at tick 0 (so a run can begin at 06:00). `seed` feeds every random number.
+
+| Part | Fields |
+| --- | --- |
+| `vars` | `{ name: { unit, min, max, init, safe: [lo, hi], int, label, ar } }`. Values are clamped to `[min, max]`. `safe` is the band shaded on the graph. |
+| `sensors` | `{ name, var, noise, round, bool, threshold, label, ar }`. The reading is the variable, plus **seeded noise** of up to `noise` (the same value however often it is read within a tick), rounded to a multiple of `round`; with `bool: true` it says whether the variable is above `threshold` (default 0.5). |
+| `actuators` | `{ name, kind, states, init, effects, cost, label, ar }`. `kind` is `onoff`, `level` (0-100) or `choice` (a list of `states`, such as red / amber / green). **Effects:** `{ var, perSecond }` adds that much per second at full level; `{ var, toward, rate }` drifts the variable towards a number (or `{ var }`); `when` limits an effect to a state; `needs` (a variable) switches the effect off when that variable is 0 (a pump needs water in the tank). **Cost:** `{ water: 0.5 }` is units used per second at full level. |
+| `dynamics` | applied every tick, in order: `cycle` (a day/night wave: `mean + amplitude x cos(2 pi (hour - peakHour) / 24)`), `daylight` (a half sine between `sunrise` and `sunset`, `dimBy` a cloud variable), `sum` (a variable that is the sum of other variables and actuators, e.g. `light = sun + 40 x lamp`), `rate` (evaporation, leakage; `scaleBy` another variable), `drift` (cooling towards the outside), `arrivals` (whole cars, from the seed), `drain` (cars leaving while a light is green). |
+| `events` | the **scenario schedule**: `{ id, at, label, add, set, duration, after, rate, repeatEvery }`. `add` and `set` act at once; with a `duration`, `set` is undone (or replaced by `after`) when it is over; `rate` is a change per second that lasts the duration (rain). `at` must be a multiple of `dt`. |
+| `resources` | worked out from the actuators' `cost` (water, energy ...). |
+
+### The program (blocks or text, one AST)
+
+| Statement | Text |
+| --- | --- |
+| switch a machine | `turn_on("heater")`, `turn_off("heater")`, `set_level("fan", 60)`, `set_state("ns_light", "green")` |
+| read | `read_sensor("temperature")` (a number, or True / False for a yes/no sensor), `hour()` (0 to 24), `elapsed()` (seconds) |
+| time | `wait(10)` (seconds), `every(60):` (a timer: runs its body when 60 seconds have passed since it last ran), `while True:` (**once per control tick**) |
+| decisions | `if` / `elif` / `else`, comparisons `== != < <= > >=`, `and`, `or`, `not`, `+ - * /`, `clamp`, `abs`, `min`, `max` |
+| memory | `x = 3`, `heating = True` (this is how **hysteresis** is written) |
+| structure | `for _ in range(n):`, `while not <condition>:`, `def name():` and `name()` |
+
+Names of sensors, machines and states are text in quotes; they are checked **against the machine before the program runs**, with the line number and a suggestion (`line 3: There is no machine called "heeter". The machines here are "heater", "fan". Did you mean "heater"?`). The common syntax errors are friendly and name the line, as in the robot languages. A trip round any loop takes one control tick, so a loop can never spin without time passing.
+
+### Guarantees
+
+* **Termination.** A run is a fixed number of ticks. Every loop trip yields a tick; a tick may do at most **4,000** operations and the run **3,000,000**; `repeat` counts are at most **1,000**; function calls may nest **12** deep; blocks nest 40 deep (20 in text); a `wait` is capped at the run's length. Tests run recursion bombs, a thousand-fold nested loop, huge waits and random token soup.
+* **Determinism.** The same program, environment and seed always give identical frames.
+* **If the program ends** (or has no loop), the machines keep their last commands until the scenario is over. **If it stops with an error**, the run stops there and every goal fails.
+
+### Goal rules and metrics
+
+`inRange` (percent of ticks inside a band, optionally between two hours), `maxValue`, `minValue`, `maxOvershoot`, `endsInRange`, `maxStarts` (off-to-on runs), `maxSwitches` (every change of a command; use `"*"` for all machines: this is what punishes flicker), `maxResource`, `never` (a safety rule: conditions that must never be true together, counted in seconds; for example heater on **and** door open), and `respondsWithin` (after every scheduled event the machine reaches a state within N seconds). Each judgement also returns a **slack**, how far inside the limit the run is, which `verify-lessons` uses to refuse fragile tasks.
 
 ## Themes, motion, sound, Bit and rewards
 
