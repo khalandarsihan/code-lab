@@ -154,3 +154,87 @@ def seed_activity() -> dict:
 				made += 1
 	frappe.db.commit()
 	return {"progress_rows_created": made}
+
+
+CERT_COURSE = "certificate-demo"
+CERT_LESSON = "certificate-demo-lesson"
+
+
+def seed_certificates() -> dict:
+	"""A small course with a final test, so certificates can be tried end to end (and by the browser test).
+
+	Run: bench --site <site> execute codelab.demo.seed_certificates
+
+	Needs `codelab.demo.seed` first (the demo class and accounts). Makes a course "Certificate Demo" with one lesson of two tasks and a
+	four-question multiple-choice final test (marked on the spot, no marker needed), switches certificates on for it, and gives the demo class
+	the first organisation. Safe to run twice: whatever exists is kept.
+	"""
+	import json
+	from datetime import timedelta
+
+	from frappe.utils import add_to_date, now_datetime
+
+	from codelab.certificates.seed import ensure_organisations
+	from codelab.courses import ensure_course
+
+	ensure_organisations()
+	class_name = frappe.db.get_value("Lab Class", {"title": CLASS_TITLE, "teacher": TEACHER_EMAIL})
+	if not class_name:
+		frappe.throw("Run codelab.demo.seed first: the demo class does not exist yet.")
+	organisation = frappe.db.get_value("Lab Organisation", {"title": "TechEthica Islamic Tech Academy"})
+	if not frappe.db.get_value("Lab Class", class_name, "issuing_organisation"):
+		frappe.db.set_value("Lab Class", class_name, "issuing_organisation", organisation)
+
+	ensure_course(
+		{
+			"slug": CERT_COURSE,
+			"title": "Certificate Demo",
+			"description": "A tiny course to try certificates.",
+			"category": "Python",
+			"icon": "code",
+			"accent_color": "purple",
+			"grade_band": "",
+			"estimated_hours": 1,
+			"sequence": 900,
+		}
+	)
+	if not frappe.db.exists("Lab Track", "certificate-demo"):
+		frappe.get_doc({"doctype": "Lab Track", "title": "Certificate Demo", "slug": "certificate-demo", "sequence": 900}).insert(ignore_permissions=True)
+	if not frappe.db.exists("Lab Lesson", CERT_LESSON):
+		tests = json.dumps([{"label": "Prints something", "sourceIncludes": "print("}])
+		frappe.get_doc(
+			{
+				"doctype": "Lab Lesson", "lesson_id": CERT_LESSON, "track": "certificate-demo", "course": CERT_COURSE, "title": "Say hello", "grade": 7,
+				"runtime": "python", "story": "Print a greeting.", "starter": "# your code\n", "is_published": 1,
+				"tasks": [
+					{"task_id": f"task{i}", "sequence": i, "instruction": f"Print something ({i})", "hints": "[]", "solution": "print('hi')", "tests": tests}
+					for i in (1, 2)
+				],
+			}
+		).insert(ignore_permissions=True)
+
+	test = frappe.db.get_value("Lab Test", {"title": "Certificate Demo final test", "teacher": TEACHER_EMAIL})
+	if not test:
+		now = now_datetime()
+		doc = frappe.get_doc(
+			{
+				"doctype": "Lab Test", "title": "Certificate Demo final test", "teacher": TEACHER_EMAIL, "course": CERT_COURSE,
+				"start_datetime": add_to_date(now, minutes=-10), "end_datetime": now + timedelta(days=30), "duration_minutes": 30,
+				"results_release": "Immediately after submit", "pass_percentage": 50, "is_published": 1,
+				"classes": [{"lab_class": class_name}],
+				"items": [
+					{
+						"item_type": "Multiple choice",
+						"marks": 1,
+						"question": f"Question {i}: what does print do?",
+						"options": json.dumps(["Nothing", "Shows text", "Deletes files"]),
+						"correct_option": 1,
+						"explanation": "print shows text.",
+					}
+					for i in range(1, 5)
+				],
+			}
+		).insert(ignore_permissions=True)
+		test = doc.name
+	frappe.db.set_value("Lab Course", CERT_COURSE, {"certificate_enabled": 1, "final_test": test, "certificate_pass_percentage": 50})
+	return {"course": CERT_COURSE, "lesson": CERT_LESSON, "test": test, "class": class_name, "organisation": organisation}

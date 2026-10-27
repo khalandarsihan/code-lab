@@ -635,6 +635,33 @@ Same rules as above (session cookie, CSRF on POST). Teacher methods work only on
 | `get_heatmap_cell(class_name, student, lesson, task_id)` | GET | teacher | The attempts and latest code behind one cell |
 | `set_language(language)` | POST | everyone signed in | Save `en` or `ar` on the user; `get_session` returns it as `language` |
 
+### Certificates: API and the public verification page
+
+All are `/api/method/codelab.api.<name>`. Like every method they need a signed-in Code Lab user, except `verify_certificate`. A certificate that is not yours answers **404**, the same as one that does not exist.
+
+| Method | Who | What |
+| --- | --- | --- |
+| `get_my_certificates()` GET | any signed-in user | Their own **Approved** certificates only (never a Draft or a revoked one). |
+| `download_certificate(name, format="pdf"\|"png", inline=0)` GET | the student (own, Approved), a teacher (own classes, Approved), a manager | The private file, after a permission check. `inline=1` shows it in the browser. |
+| `preview_certificate(name)` GET | manager | A Draft drawn on the spot as a PDF marked *Draft preview · not valid until approved*; never stored. |
+| `list_certificates(filters, limit, offset)` GET | manager (all), teacher (their own classes, read only) | `filters`: `organisation`, `class_name`, `course`, `status`, `search` (part of a name or an ID). Returns `rows`, `total`, `counts` per status. |
+| `approve_certificates(names, email=0)` POST | manager | Up to 100 Drafts: eligibility is re-checked, the PDF and PNG are drawn, the status becomes Approved. One failure does not stop the others; `email=1` then emails the approved ones. |
+| `revoke_certificate(name, reason)` POST | manager | Approved only; a reason is required. The ID stays; the public page then says "revoked". |
+| `reissue_certificate(name)` POST | manager | Approved only; draws it again from the current result. **Same ID, revision + 1.** |
+| `send_certificate_email(name)` POST | manager | Emails the PDF through Frappe's email. Approved only (a Draft is never sent); a student without an email address is skipped. |
+| `download_class_zip(class_name, course=None, status="Approved")` GET | manager | A ZIP of the PDFs, each named `<Student name> - <Course>.pdf` (duplicates numbered, path characters removed). |
+| `get_eligibility_report(course=None, class_name=None)` GET | manager | Per class and course: who is eligible and who is missing which condition; the published courses that will never issue a certificate (no final test, or switched off); classes with no issuing organisation; whether the signing key is set. |
+| `get_class_certificates(class_name)` GET | teacher (own class), manager | Status per student and course: *Not eligible*, *Eligible, waiting approval*, *Approved*, *Revoked*. |
+| `verify_certificate(certificate_id)` GET | **anyone, no login** | See below. |
+
+**The verification page** is `https://<site>/verify/<certificate ID>` (the address in the QR code and the footer). It is served by `www/verify.py` as the app shell, and the app shows the answer.
+
+* It shows whether the certificate is **valid** or **revoked**, and for a valid one only what is printed on it: the student's full name, the course, the organisation, the completion date, the ID and the result (Distinction, Merit or Pass).
+  It never shows marks, the class, the grade, an email address or anything else personal. A revoked certificate shows "This certificate has been revoked" and the ID, nothing more.
+* The ID's **shape and check characters are verified before the database is asked**. Unknown, malformed, forged and Draft IDs all get the **same** 404 and the same message ("We could not find a certificate with that ID."). There is no list and no search.
+* It is **rate limited per IP address** (default 30 checks a minute; `{"codelab_verify_rate_limit": 30}` in the site config). Behind a proxy make sure Frappe sees the real client address.
+* The page carries `noindex, nofollow` and a no-referrer policy; the server never puts an ID or a name into the page's HTML, so a link preview shows nothing.
+
 ### `import_lessons()` (POST, admin only)
 
 Same as the bench command below; returns `{created, updated, unchanged, removed, kept_with_attempts, tracks, courses}`.
@@ -726,6 +753,46 @@ The small *Specimen layout · sample data* label (bottom left) is only on these 
 * **Files.** The PDF and PNG are stored as **private** Frappe Files attached to the certificate. They are served only by the API after a permission check, never from a guessable URL, and are drawn again on *reissue* (same ID, revision + 1).
 * **The certificate is English only.** The only non-English thing it can hold is a student's name in Arabic script.
 
+### Setting up a course's certificate (administrators)
+
+1. **Organisation.** In the desk open *Lab Class* and pick the class's **Issuing Organisation** (the two seeded organisations are *TechEthica Islamic Tech Academy* and *Afwan English Medium School*; edit or add more in *Lab Organisation*: logo, tagline lines, the two colours, signatory, signature image, footer, optional ID prefix). A class with no organisation gets no certificates.
+2. **Final test.** Make the course's final test as a normal timed test (a teacher builds it; it may mix multiple-choice and code tasks). Give it the **Course** field and the classes. Then open *Lab Course*, tick **Issue Certificates**, choose the **Final Test** (it must be a test of that course) and set the **Certificate Pass Percentage** (default 50).
+   A published course that has tasks but no final test, or has certificates switched off, is listed under *These courses will not issue certificates* on the admin page.
+3. **Bands and email.** *Lab Certificate Settings*: the Distinction and Merit percentages (default 85 and 70), the public address (`verify_base_url`, for example `https://codelab.school.org`; empty = the address the site is reached on), the ID prefix and the email subject and body (`{{ full_name }}`, `{{ course }}`, `{{ band }}`, `{{ organisation }}`, `{{ verify_url }}`, `{{ certificate_id }}`; every value is escaped).
+4. **People.** Give the person who approves certificates the role **Code Lab Certificate Manager** (no desk access; they sign in to the app and land on the certificates page). System Manager can do the same.
+
+### The approval workflow
+
+1. A student passes every task and the final test is **marked** (by the marker, or a teacher overriding a score): a **Draft** certificate appears (immediately, or within the hour).
+2. A certificate manager opens **Certificates** (`/codelab#/admin/certificates`), filters (organisation, class, course, status, name or ID), **previews** a Draft (drawn on the spot, marked *Draft preview*), selects rows and **approves** them (optionally with email). Approval re-checks eligibility, draws the PDF and PNG and makes the certificate visible to the student.
+3. The student finds it on **My certificates** (a card on the home page and `/certificates`): a thumbnail, *Download PDF*, *Download PNG* and *Copy verification link*.
+4. A teacher sees, read only, each student's status per course on the class's **Certificates** page: *Not eligible*, *Eligible, waiting approval*, *Approved*, *Revoked*.
+5. **Reissue** draws an Approved certificate again from the current result (a changed name, a score a teacher corrected): the **ID stays and the revision goes up**. **Revoke** needs a reason, keeps the record and the ID, and makes the public page say *This certificate has been revoked*; the student can no longer download it. Every change is in Frappe's version history of the *Lab Certificate*.
+   Marks on an Approved or Revoked certificate cannot be edited in the desk either; only *reissue* changes them.
+6. **Download ZIP** (choose a class first) gives the Approved PDFs named `<Student name> - <Course>.pdf`.
+
+### Backup, revocation and the key
+
+* The certificates, their files (private Files) and the Series counter that numbers them are normal site data: `bench backup --with-files` keeps them. Restoring a backup restores the verification page too.
+* The **signing key must be backed up with the site configuration and never changed**: a different key makes every ID that was issued fail its check characters.
+* To withdraw a certificate use *Revoke*, not delete; only Drafts can be deleted.
+
+### Deploying certificates
+
+```bash
+cd ~/frappe-bench && bench get-app https://github.com/khalandarsihan/code-lab   # or git pull in apps/codelab; installs playwright and segno (pyproject.toml)
+./env/bin/playwright install --with-deps chromium           # the renderer's browser, once per server (needs root for the system libraries)
+cd apps/codelab/frontend && npm ci && npm run build:frappe && cd ../../..
+bench --site <site> set-config codelab_certificate_key "$(openssl rand -base64 36)"   # the signing key, once; keep a copy
+bench --site <site> migrate                                  # new DocTypes, the Certificate Manager role, and the two organisations (from the brand files)
+bench build --app codelab && bench restart
+```
+
+* **Scheduler.** Keep `bench schedule` (or the production scheduler) running: it makes the hourly catch-up Drafts and the existing test jobs.
+* **Chromium.** Playwright downloads its own build; to use one installed another way set `codelab_chromium_path` in the site config. As root it starts with `--no-sandbox` (containers); as a normal user the sandbox is used. It needs no internet while drawing and is told not to phone home.
+* **Public address.** The QR code and the footer print `<verify_base_url or the site's own address>/verify/<ID>`; set `verify_base_url` if the site is reached through another name.
+* **Seeing it work:** `bench --site <site> execute codelab.demo.seed` then `... execute codelab.demo.seed_certificates` make a small course with a four-question final test for the demo class (sign in as the demo teacher or students, finish it, approve as an administrator).
+
 ## Demo data
 
 ```bash
@@ -788,6 +855,18 @@ Added with Job 6 (the automation engine, `automation` and `trace_table`, the two
 | Trace table solutions are the computed tables | `npm run trace-solutions -- --check` | Node |
 | The new courses on a Frappe site: import (idempotent, existing progress untouched), what students are sent, the marker calls, timed tests (written, **not run** without a bench) | `bench --site <site> run-tests --app codelab --module codelab.tests.test_smart_systems` | a bench (the last class also needs the marker) |
 | A timed test with an automation task and a trace-table task, end to end (written, **not run** without a bench) | `npm run test:e2e:tests` (`tests/tests-e2e-automation.spec.js`) | a running bench, as above |
+
+Added with Job 7 (certificates of completion):
+
+| What | Command | Needs |
+| --- | --- | --- |
+| Eligibility (all tasks, final test marked, teacher override counted, pass percentage inclusive, bands at the exact thresholds), IDs (every single-character change is rejected), the page text, escaping, hostile colours | `python -m unittest codelab.tests.test_certificate_rules` (pure); the page tests in `test_certificate_render` need `segno` | Python |
+| Drafts (never duplicated, follow a better score while Draft), immutability once Approved, DocType permissions (student / teacher / manager), seeded organisations, settings validation | `bench --site <site> run-tests --app codelab --module codelab.tests.test_certificates` | a bench |
+| Drawing: exactly one A4 landscape page per organisation, text in the PDF, long names shrink then wrap, Arabic and accented names, markup printed as text, PNG about 2480 x 1754 and not blank, no network request | `... --module codelab.tests.test_certificate_render` | a bench and Chromium (`playwright install chromium`; CI sets `CODELAB_REQUIRE_RENDERER=1` so a missing browser is a failure, not a skip) |
+| Approve, revoke, reissue (ID stable, revision + 1), email (never a Draft), private files | `... --module codelab.tests.test_certificate_service` | a bench and Chromium |
+| The API: who sees and downloads what, 404 for others, list filters and paging, bulk approve, ZIP names, reports, the public verification endpoint (no personal data, one generic not-found, no database lookup for a bad ID, rate limit) | `... --module codelab.tests.test_certificate_api` | a bench and Chromium |
+| Front end: routing and bulk-action rules, the student page, the admin table, bulk actions, revoke dialog, the eligibility tab, the teacher view, and the verification page (valid, revoked, not found, rate limited, Arabic) | `npm run test:unit` and `npm run test:components` (`tests/components/certificates.test.jsx`) | Node |
+| A student finishes a course and its final test, a manager approves, the student downloads a real PDF and PNG, a guest verifies, another visitor cannot download | `npm run test:e2e:certificates` (`tests/certificates-e2e.spec.js`); CI runs it on a second site in the frappe-tests job | a bench with the demo seed, `npm run build:frappe`, Chromium |
 
 Added with tests, marking, the heatmap and Arabic:
 

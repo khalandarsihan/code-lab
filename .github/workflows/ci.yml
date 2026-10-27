@@ -179,6 +179,30 @@ jobs:
           CODELAB_REQUIRE_RENDERER: "1"
         run: bench --site "$SITE" run-tests --app codelab
 
+      - name: Certificates in a real browser on this site (a student finishes a course and its final test, a manager approves, the student downloads the PDF, a guest checks it)
+        working-directory: /home/runner/frappe-bench
+        run: |
+          set -e
+          # a second site, so the demo data and passwords do not touch the one the Python tests use
+          bench new-site --db-root-password root --admin-password admin e2e.localhost
+          bench --site e2e.localhost install-app codelab
+          bench --site e2e.localhost set-config codelab_certificate_key "ci-e2e-signing-key-0123456789-abcdef"
+          bench --site e2e.localhost execute codelab.demo.seed --kwargs "{'reset_passwords': True}" > /tmp/seed.txt
+          bench --site e2e.localhost execute codelab.demo.seed_certificates
+          cd apps/codelab/frontend
+          npm ci
+          npm run build:frappe
+          npx playwright install --with-deps chromium
+          cd ../../..
+          mkdir -p sites/assets && ln -sfn "$PWD/apps/codelab/codelab/public" sites/assets/codelab
+          (bench --site e2e.localhost serve --port 8000 --noreload > /tmp/serve.log 2>&1 &)
+          for i in $(seq 1 60); do curl -fsS -o /dev/null -H "X-Frappe-Site-Name: e2e.localhost" http://127.0.0.1:8000/codelab && break; sleep 1; done
+          cd apps/codelab/frontend
+          CODELAB_URL=http://127.0.0.1:8000 CODELAB_SITE=e2e.localhost \
+          CODELAB_STUDENT=student1@codelab.test CODELAB_STUDENT_PASSWORD="$(awk '$1=="student1@codelab.test"{print $2}' /tmp/seed.txt)" \
+          CODELAB_ADMIN=Administrator CODELAB_ADMIN_PASSWORD=admin \
+          npm run test:e2e:certificates
+
       - name: The migration patches can be run again on a finished site (they change nothing)
         working-directory: /home/runner/frappe-bench
         run: |

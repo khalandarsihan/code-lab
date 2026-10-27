@@ -87,6 +87,30 @@ class TestDemoSeed(FrappeTestCase):
 		self.assertNotEqual(old, new)
 		self.assertEqual(check_password(demo.STUDENT_EMAILS[0], new), demo.STUDENT_EMAILS[0])
 
+	def test_the_certificate_demo_makes_a_course_with_a_final_test_and_a_finished_student_gets_a_draft(self):
+		from codelab.tests.utils import complete_course, set_signing_key, take_final_test
+
+		seeded, _ = run_seed()
+		result = demo.seed_certificates()
+		self.assertEqual(result["class"], seeded["class"])
+		course = frappe.get_doc("Lab Course", demo.CERT_COURSE)
+		self.assertEqual((course.certificate_enabled, course.final_test, course.certificate_pass_percentage), (1, result["test"], 50))
+		test = frappe.get_doc("Lab Test", result["test"])
+		self.assertEqual(len(test.items), 4)
+		self.assertEqual(test.total_marks, 4)
+		self.assertEqual(frappe.db.get_value("Lab Class", result["class"], "issuing_organisation"), result["organisation"])
+		self.assertEqual(frappe.db.get_value("Lab Organisation", result["organisation"], "title"), "TechEthica Islamic Tech Academy")
+
+		again = demo.seed_certificates()  # safe to repeat: nothing is made twice
+		self.assertEqual(again, result)
+		self.assertEqual(frappe.db.count("Lab Test", {"title": "Certificate Demo final test"}), 1)
+
+		set_signing_key()
+		student = demo.STUDENT_EMAILS[0]
+		complete_course(student, [demo.CERT_LESSON])
+		take_final_test(student, test, 4)
+		self.assertEqual(frappe.db.get_value("Lab Certificate", {"student": student, "course": demo.CERT_COURSE}, "status"), "Draft")
+
 	def test_a_missing_student_is_added_back_to_the_class(self):
 		result, _ = run_seed()
 		cls = frappe.get_doc("Lab Class", result["class"])

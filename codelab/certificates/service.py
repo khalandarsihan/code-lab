@@ -141,8 +141,10 @@ def grade_label(class_name: str | None) -> str:
 	return f"Grade {int(grade)}" if grade else ""
 
 
-def evaluate(course: frappe._dict, student: str, *, passed=None, attempt=None, total_tasks=None) -> frappe._dict:
-	"""Everything about one student's standing for one course: what is missing (empty = eligible) and the result."""
+def evaluate(course: frappe._dict, student: str, *, passed=None, attempt=None, total_tasks=None, placement=None) -> frappe._dict:
+	"""Everything about one student's standing for one course: what is missing (empty = eligible) and the result.
+
+	`passed`, `attempt`, `total_tasks` and `placement` ((class, organisation)) can be handed in when many students are evaluated at once."""
 	cfg = settings()
 	if total_tasks is None:
 		total_tasks = course_task_total(course.name)
@@ -150,7 +152,7 @@ def evaluate(course: frappe._dict, student: str, *, passed=None, attempt=None, t
 		passed = tasks_passed(course.name, [student]).get(student, (0, None))
 	if attempt is None and course.final_test:
 		attempt = final_attempts(course.final_test, [student]).get(student)
-	class_name, organisation = class_and_organisation(student, course.final_test)
+	class_name, organisation = placement or class_and_organisation(student, course.final_test)
 	obtained = attempt.total_score if attempt else 0
 	total = attempt.max_score if attempt else 0
 	pass_percentage = course.certificate_pass_percentage

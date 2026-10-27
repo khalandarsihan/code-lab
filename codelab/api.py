@@ -24,7 +24,7 @@ from codelab.exceptions import InvalidAttempt
 from codelab.guards import int_arg as _int
 from codelab.guards import require_user as _require_user
 from codelab.guards import text_arg as _text
-from codelab.install import STUDENT_ROLE, TEACHER_ROLE
+from codelab.install import CERTIFICATE_MANAGER_ROLE, STUDENT_ROLE, TEACHER_ROLE
 from codelab.lessons import (
 	decode_code,
 	decode_solution,
@@ -34,7 +34,12 @@ from codelab.lessons import (
 	sql_replay,
 	task_view_fields,
 )
-from codelab.permissions import ADMIN_ROLE, is_admin, is_teacher, student_ids_taught_by
+from codelab.permissions import (
+	ADMIN_ROLE,
+	is_admin,
+	is_teacher,
+	student_ids_taught_by,
+)
 from codelab.rewards_rules import task_stars
 from codelab.taskspec import is_activity, public_spec
 from codelab.translations_util import has_translation, pick, request_language
@@ -122,6 +127,9 @@ def _role_of(user: str) -> str:
 		return "admin"
 	if is_teacher(user):
 		return "teacher"
+	roles = frappe.get_roles(user)
+	if CERTIFICATE_MANAGER_ROLE in roles and STUDENT_ROLE not in roles:
+		return "manager"  # someone who only approves certificates: they land on the certificates page
 	return "student"
 
 
@@ -133,7 +141,7 @@ def get_session():
 	return {
 		"user": user,
 		"full_name": frappe.db.get_value("User", user, "full_name") or user,
-		"roles": sorted(roles & {STUDENT_ROLE, TEACHER_ROLE, ADMIN_ROLE}),
+		"roles": sorted(roles & {STUDENT_ROLE, TEACHER_ROLE, ADMIN_ROLE, CERTIFICATE_MANAGER_ROLE}),
 		"role": _role_of(user),
 		"image": frappe.db.get_value("User", user, "user_image") or None,
 		"language": frappe.db.get_value("User", user, "language") or None,
@@ -1323,5 +1331,20 @@ from codelab.assess.teacher import (  # noqa: E402,F401
 	set_attempt_comment,
 	unpublish_test,
 	update_test,
+)
+from codelab.certificates.api import (  # noqa: E402,F401
+	approve_certificates,
+	download_certificate,
+	download_class_zip,
+	get_certificate_overview,
+	get_class_certificates,
+	get_eligibility_report,
+	get_my_certificates,
+	list_certificates,
+	preview_certificate,
+	reissue_certificate,
+	revoke_certificate,
+	send_certificate_email,
+	verify_certificate,
 )
 from codelab.class_heatmap import get_class_heatmap, get_heatmap_cell  # noqa: E402,F401

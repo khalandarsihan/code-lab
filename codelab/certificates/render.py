@@ -79,6 +79,7 @@ class CertificateData:
 	verify_url: str
 	organisation: Organisation
 	specimen: bool = False
+	label: str = ""  # a small line bottom left, for a Draft preview ("not valid until approved"); empty on real certificates
 
 
 @dataclass
@@ -234,7 +235,8 @@ def build_html(data: CertificateData) -> str:
 	footer_bits = [org.footer_text.strip()] if (org.footer_text or "").strip() else []
 	footer_bits.append(f"Verify at {esc(domain_of(data.verify_url))}")
 	footer = " · ".join([esc(b) if i < len(footer_bits) - 1 else b for i, b in enumerate(footer_bits)])
-	specimen = f'<div class="specimen">{esc(SPECIMEN_LABEL)}</div>' if data.specimen else ""
+	label = data.label or (SPECIMEN_LABEL if data.specimen else "")
+	specimen = f'<div class="specimen">{esc(label)}</div>' if label else ""
 	grade = esc(data.grade_label) if (data.grade_label or "").strip() else "—"
 
 	return f"""<!doctype html>
@@ -279,7 +281,14 @@ class RendererUnavailable(RuntimeError):
 
 
 def launch_options(executable_path: str | None = None) -> dict:
-	options: dict = {"args": ["--font-render-hinting=none", "--disable-gpu"]}
+	# Nothing but our own page may be loaded, and the browser itself must not phone home (updates, safe browsing, sync).
+	options: dict = {
+		"args": [
+			"--font-render-hinting=none", "--disable-gpu", "--disable-background-networking", "--disable-component-update", "--disable-sync",
+			"--disable-default-apps", "--no-first-run", "--metrics-recording-only", "--disable-client-side-phishing-detection",
+			"--disable-features=OptimizationHints,Translate,MediaRouter,AutofillServerCommunication",
+		]
+	}  # fmt: skip
 	path = executable_path or os.environ.get("CODELAB_CHROMIUM_PATH")
 	if path:
 		options["executable_path"] = path

@@ -16,6 +16,19 @@ def pdf_text(content: bytes) -> str:
 	return PdfReader(io.BytesIO(content)).pages[0].extract_text()
 
 
+class _Shared:
+	"""Stands in for a Renderer that is already open: entering gives it back, leaving does not close it."""
+
+	def __init__(self, renderer):
+		self.renderer = renderer
+
+	def __enter__(self):
+		return self.renderer
+
+	def __exit__(self, *exc):
+		return False
+
+
 class ServiceCase(CertificateCase):
 	@classmethod
 	def setUpClass(cls):
@@ -31,6 +44,11 @@ class ServiceCase(CertificateCase):
 	def renderer(self):
 		if self._renderer is None:
 			self._renderer = service.new_renderer().__enter__()
+			# approve / reissue / preview called without a renderer reuse this one browser instead of starting another
+			shared = _Shared(self._renderer)
+			patcher = mock.patch.object(service, "new_renderer", lambda: shared)
+			patcher.start()
+			self.addCleanup(patcher.stop)
 		return self._renderer
 
 	def close_renderer(self):
@@ -245,6 +263,19 @@ class TestEmail(ServiceCase):
 
 
 class TestFileAccess(ServiceCase):
+	def test_the_private_files_cannot_be_opened_through_frappes_own_file_routes_by_other_students(self):
+		name = self.draft(self.students[0])
+		self.approve(name)
+		doc = self.row(name)
+		for field in ("pdf_file", "png_file"):
+			file = frappe.get_doc("File", doc.get(field))
+			self.assertEqual(file.is_private, 1)
+			for user in (self.students[0], self.students[1], self.t2):
+				with as_user(user):
+					self.assertFalse(file.has_permission("read"), (field, user))  # only the certificate API hands them out
+			with as_user(self.t1):
+				self.assertTrue(file.has_permission("read"))  # a teacher of the class may read it, like the certificate itself
+
 	def test_file_content_gives_the_pdf_and_the_png_and_nothing_for_a_draft(self):
 		name = self.draft()
 		with self.assertRaises(frappe.DoesNotExistError):

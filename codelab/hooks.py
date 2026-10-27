@@ -15,6 +15,8 @@ after_migrate = "codelab.install.after_migrate"
 # It routes with the URL hash, so every /codelab/... path renders the same page.
 website_route_rules = [
 	{"from_route": "/codelab/<path:app_path>", "to_route": "codelab"},
+	# A certificate's public verification page (what its QR code opens). It is the same app shell; see www/verify.py.
+	{"from_route": "/verify/<certificate_id>", "to_route": "verify"},
 ]
 
 # After any login (also on Frappe's own /login page) these roles land in the React app.
