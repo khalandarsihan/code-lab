@@ -269,5 +269,36 @@
       "Explain that people and organisations are responsible for automated systems, and ask simple fairness and privacy questions",
       "Choose a robot for a local problem and justify the choice"
     ]
+  },
+  {
+    "slug": "smart-systems",
+    "title": "Smart Systems and Automation",
+    "description": "How machines sense, decide and act. Read and complete flowcharts, trace programs, then write control programs for a lamp, a fan, a traffic junction, a smart greenhouse, an automatic door, an alarm and an irrigation system. Watch each run on a simulated machine, with graphs and hidden situations to test your program.",
+    "grade_band": "Grades 9-11",
+    "category": "Robotics",
+    "icon": "server",
+    "accent_color": "green",
+    "estimated_hours": 8,
+    "sequence": 11,
+    "tracks": [
+      "smart-systems-and-automation"
+    ],
+    "ar": {
+      "title": "الأنظمة الذكية والأتمتة",
+      "description": "كيف تستشعر الآلات وتقرّر وتتصرّف. اقرأ المخططات الانسيابية وأكملها، وتتبّع البرامج، ثم اكتب برامج تحكّم لمصباح ومروحة وتقاطع مروري وبيت زجاجي ذكي وباب آلي وجهاز إنذار ونظام ري. شاهد كل تشغيل على آلة محاكاة مع رسوم بيانية ومواقف مخفية لاختبار برنامجك."
+    },
+    "curriculum_tags": [
+      "Topics related to Cambridge IGCSE Computer Science (automated and emerging technologies: sensors, microprocessors and actuators), at a basic level",
+      "Topics related to Cambridge IGCSE Computer Science (algorithm design: flowcharts, pseudocode and trace tables), at a basic level",
+      "Topics related to CBSE secondary computer applications (algorithms, flowcharts and control programs)"
+    ],
+    "learning_objectives": [
+      "Name the input, process and output parts of a smart system and tell a sensor from an actuator",
+      "Read, complete and write flowcharts, and follow a program with a trace table",
+      "Write control programs with sensors, thresholds, timers and variables",
+      "Fix flicker with hysteresis and state a safety rule",
+      "Balance keeping a system safe against saving energy and water",
+      "Test a program in situations it was not written for"
+    ]
   }
 ]

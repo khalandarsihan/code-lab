@@ -1,0 +1,496 @@
+{
+  "id": "sm-03-thresholds-and-control",
+  "track": "Smart Systems and Automation",
+  "course": "smart-systems",
+  "runtime": "activity",
+  "title": "Thresholds and control",
+  "grade": 10,
+  "story": "A **threshold** is a limit a program checks: \"if the temperature is above 28, switch the fan on\". A single threshold has a problem. Right at the limit the reading wobbles up and down, so the fan switches on and off again and again (**flicker**), which wears real machines out. The fix is **hysteresis**: use two limits, switch on above a high one and off below a low one, and let a **variable** remember which state you are in.",
+  "skills": [
+    "thresholds",
+    "feedback",
+    "hysteresis",
+    "variables"
+  ],
+  "learning_objectives": [
+    "Use a threshold to control a machine",
+    "See flicker on a graph and explain why it happens",
+    "Fix flicker with hysteresis and a variable",
+    "Trace a program that remembers its state"
+  ],
+  "curriculum_tags": [
+    "Topics related to Cambridge IGCSE Computer Science (automated and emerging technologies: sensors, microprocessors and actuators), at a basic level"
+  ],
+  "tasks": [
+    {
+      "id": "what-threshold",
+      "type": "mcq",
+      "instruction": "A threshold is a limit.",
+      "hints": [
+        "Think about the 28 in \"above 28 degrees\"."
+      ],
+      "spec": {
+        "question": "What is a threshold in a control program?",
+        "options": [
+          "A value the program compares a reading with to decide what to do",
+          "A kind of sensor",
+          "The speed of the controller",
+          "A button that stops the program"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A threshold is a limit, such as 28 degrees. The program compares the reading with it."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "العتبة حدّ."
+      }
+    },
+    {
+      "id": "fan-threshold",
+      "type": "automation",
+      "instruction": "Switch the fan on when the workshop is hotter than 27 °C and off otherwise. Keep the temperature between 22 and 30 °C. Look at the graph afterwards.",
+      "hints": [
+        "Run it and look at the bars under the graph."
+      ],
+      "spec": {
+        "env": {
+          "id": "fan-room",
+          "title": "Warm workshop",
+          "scene": "greenhouse",
+          "dt": 30,
+          "duration": 21600,
+          "start": 36000,
+          "seed": 8,
+          "vars": {
+            "temperature": {
+              "min": 10,
+              "max": 45,
+              "init": 24,
+              "unit": "°C",
+              "safe": [
+                22,
+                29
+              ],
+              "label": "temperature",
+              "ar": "درجة الحرارة"
+            },
+            "outside": {
+              "min": -10,
+              "max": 50,
+              "init": 34,
+              "unit": "°C",
+              "label": "outside",
+              "ar": "الخارج"
+            }
+          },
+          "sensors": [
+            {
+              "name": "temperature",
+              "var": "temperature",
+              "label": "temperature sensor",
+              "ar": "مستشعر الحرارة",
+              "noise": 0.3,
+              "round": 0.1
+            }
+          ],
+          "actuators": [
+            {
+              "name": "fan",
+              "kind": "onoff",
+              "label": "fan",
+              "ar": "المروحة",
+              "effects": [
+                {
+                  "var": "temperature",
+                  "toward": 18,
+                  "rate": 0.0012
+                }
+              ],
+              "cost": {
+                "energy": 0.05
+              }
+            }
+          ],
+          "dynamics": [
+            {
+              "id": "warming",
+              "kind": "drift",
+              "var": "temperature",
+              "toward": {
+                "var": "outside"
+              },
+              "rate": 0.0004
+            }
+          ],
+          "keyVars": [
+            "temperature"
+          ]
+        },
+        "hiddenScenarios": [
+          {
+            "label": "hotter day",
+            "vars": {
+              "outside": {
+                "init": 38
+              }
+            },
+            "seed": 3
+          },
+          {
+            "label": "warm start",
+            "vars": {
+              "temperature": {
+                "init": 27
+              }
+            },
+            "seed": 4
+          }
+        ],
+        "allowedBlocks": [
+          "sense",
+          "turn_on",
+          "turn_off",
+          "forever",
+          "if",
+          "if_else",
+          "compare",
+          "number",
+          "bool",
+          "not",
+          "and_or"
+        ],
+        "mode": "both",
+        "starter": {
+          "text": "while True:\n    pass\n"
+        },
+        "graph": [
+          "temperature"
+        ],
+        "goals": [
+          {
+            "rule": "inRange",
+            "id": "cool",
+            "var": "temperature",
+            "min": 22,
+            "max": 30,
+            "atLeast": 95
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while True:\n    if read_sensor(\"temperature\") > 27:\n        turn_on(\"fan\")\n    else:\n        turn_off(\"fan\")\n"
+      },
+      "ar": {
+        "instruction": "شغّل المروحة عندما تزيد الحرارة على 27 وأطفئها وإلا. أبقِ الحرارة بين 22 و30."
+      }
+    },
+    {
+      "id": "fix-flicker",
+      "type": "automation",
+      "instruction": "The fan in this program works, but it switches on and off all the time. Fix it with hysteresis: switch on above 28 °C, off below 25 °C, and use a variable to remember. The fan may change at most 60 times.",
+      "hints": [
+        "A variable like cooling remembers if the fan should be on.",
+        "Between 25 and 28 the variable keeps its old value."
+      ],
+      "spec": {
+        "env": {
+          "id": "fan-room",
+          "title": "Warm workshop",
+          "scene": "greenhouse",
+          "dt": 30,
+          "duration": 21600,
+          "start": 36000,
+          "seed": 8,
+          "vars": {
+            "temperature": {
+              "min": 10,
+              "max": 45,
+              "init": 24,
+              "unit": "°C",
+              "safe": [
+                22,
+                29
+              ],
+              "label": "temperature",
+              "ar": "درجة الحرارة"
+            },
+            "outside": {
+              "min": -10,
+              "max": 50,
+              "init": 34,
+              "unit": "°C",
+              "label": "outside",
+              "ar": "الخارج"
+            }
+          },
+          "sensors": [
+            {
+              "name": "temperature",
+              "var": "temperature",
+              "label": "temperature sensor",
+              "ar": "مستشعر الحرارة",
+              "noise": 0.3,
+              "round": 0.1
+            }
+          ],
+          "actuators": [
+            {
+              "name": "fan",
+              "kind": "onoff",
+              "label": "fan",
+              "ar": "المروحة",
+              "effects": [
+                {
+                  "var": "temperature",
+                  "toward": 18,
+                  "rate": 0.0012
+                }
+              ],
+              "cost": {
+                "energy": 0.05
+              }
+            }
+          ],
+          "dynamics": [
+            {
+              "id": "warming",
+              "kind": "drift",
+              "var": "temperature",
+              "toward": {
+                "var": "outside"
+              },
+              "rate": 0.0004
+            }
+          ],
+          "keyVars": [
+            "temperature"
+          ]
+        },
+        "hiddenScenarios": [
+          {
+            "label": "hotter day",
+            "vars": {
+              "outside": {
+                "init": 38
+              }
+            },
+            "seed": 3
+          },
+          {
+            "label": "warm start",
+            "vars": {
+              "temperature": {
+                "init": 27
+              }
+            },
+            "seed": 4
+          }
+        ],
+        "allowedBlocks": [
+          "sense",
+          "turn_on",
+          "turn_off",
+          "forever",
+          "if",
+          "if_else",
+          "compare",
+          "number",
+          "bool",
+          "not",
+          "and_or",
+          "set",
+          "var"
+        ],
+        "mode": "both",
+        "starter": {
+          "text": "while True:\n    if read_sensor(\"temperature\") > 27:\n        turn_on(\"fan\")\n    else:\n        turn_off(\"fan\")\n"
+        },
+        "graph": [
+          "temperature"
+        ],
+        "goals": [
+          {
+            "rule": "inRange",
+            "id": "cool",
+            "var": "temperature",
+            "min": 22,
+            "max": 30,
+            "atLeast": 95
+          },
+          {
+            "rule": "maxSwitches",
+            "actuator": "fan",
+            "atMost": 60
+          },
+          {
+            "rule": "mustUseVariable"
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "cooling = False\nwhile True:\n    t = read_sensor(\"temperature\")\n    if t > 28:\n        cooling = True\n    elif t < 25:\n        cooling = False\n    if cooling:\n        turn_on(\"fan\")\n    else:\n        turn_off(\"fan\")\n"
+      },
+      "ar": {
+        "instruction": "يعمل هذا البرنامج لكن المروحة تتبدّل باستمرار. أصلحه بالتخلّف: شغّل فوق 28 وأوقف تحت 25 واستخدم متغيّرًا ليتذكّر."
+      }
+    },
+    {
+      "id": "why-flicker",
+      "type": "mcq",
+      "instruction": "Think about what the temperature does near the limit.",
+      "hints": [
+        "Look at the graph near the limit."
+      ],
+      "spec": {
+        "question": "Why does a single threshold make the fan switch on and off so often?",
+        "options": [
+          "The temperature hovers around the limit, so tiny changes keep crossing it",
+          "The fan is broken",
+          "The program runs too slowly",
+          "Sensors only work when the fan is off"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Near the limit the temperature wobbles above and below it, so the program changes its mind again and again. Two limits (hysteresis) leave a gap in the middle where nothing changes."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "فكّر فيما تفعله الحرارة قرب الحد."
+      }
+    },
+    {
+      "id": "trace-hysteresis",
+      "type": "trace_table",
+      "instruction": "Fill in the table. Watch when fan changes: it keeps its value between the two limits.",
+      "hints": [
+        "Go one line at a time. Only the variable on that line changes."
+      ],
+      "spec": {
+        "program": "temp = 24\nfan = False\nfor i in range(6):\n    if fan:\n        temp = temp - 2\n    else:\n        temp = temp + 2\n    if temp > 27:\n        fan = True\n    elif temp < 25:\n        fan = False\n"
+      },
+      "solution": {
+        "cells": {
+          "0.temp": "24",
+          "1.temp": "24",
+          "1.fan": "False",
+          "2.temp": "24",
+          "2.fan": "False",
+          "2.i": "0",
+          "3.temp": "26",
+          "3.fan": "False",
+          "3.i": "0",
+          "4.temp": "26",
+          "4.fan": "False",
+          "4.i": "1",
+          "5.temp": "28",
+          "5.fan": "False",
+          "5.i": "1",
+          "6.temp": "28",
+          "6.fan": "True",
+          "6.i": "1",
+          "7.temp": "28",
+          "7.fan": "True",
+          "7.i": "2",
+          "8.temp": "26",
+          "8.fan": "True",
+          "8.i": "2",
+          "9.temp": "26",
+          "9.fan": "True",
+          "9.i": "3",
+          "10.temp": "24",
+          "10.fan": "True",
+          "10.i": "3",
+          "11.temp": "24",
+          "11.fan": "False",
+          "11.i": "3",
+          "12.temp": "24",
+          "12.fan": "False",
+          "12.i": "4",
+          "13.temp": "26",
+          "13.fan": "False",
+          "13.i": "4",
+          "14.temp": "26",
+          "14.fan": "False",
+          "14.i": "5",
+          "15.temp": "28",
+          "15.fan": "False",
+          "15.i": "5",
+          "16.temp": "28",
+          "16.fan": "True",
+          "16.i": "5"
+        }
+      },
+      "ar": {
+        "instruction": "املأ الجدول. لاحظ متى يتغيّر fan: إنه يحتفظ بقيمته بين الحدّين."
+      }
+    },
+    {
+      "id": "hysteresis-words",
+      "type": "fillblanks",
+      "instruction": "Finish the sentences about hysteresis.",
+      "hints": [
+        "There is a gap between the two limits."
+      ],
+      "spec": {
+        "text": "With hysteresis the fan switches on above the {blank:hi} limit and off below the {blank:lo} limit. In between, the program {blank:keep} what it was doing.",
+        "blanks": {
+          "hi": {
+            "answers": [
+              "high"
+            ],
+            "options": [
+              "high",
+              "low"
+            ]
+          },
+          "lo": {
+            "answers": [
+              "low"
+            ],
+            "options": [
+              "high",
+              "low"
+            ]
+          },
+          "keep": {
+            "answers": [
+              "keeps"
+            ],
+            "options": [
+              "keeps",
+              "changes",
+              "stops"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "hi": "high",
+          "lo": "low",
+          "keep": "keeps"
+        }
+      },
+      "ar": {
+        "instruction": "أكمل الجمل عن التخلّف."
+      }
+    }
+  ],
+  "ar": {
+    "title": "العتبات والتحكّم",
+    "story": "**العتبة** حدّ يفحصه البرنامج: «إذا زادت الحرارة على 28 فشغّل المروحة». للعتبة الواحدة مشكلة: عند الحد تتأرجح القراءة صعودًا وهبوطًا فتتبدّل المروحة بين التشغيل والإيقاف باستمرار (**الوميض**)، وهذا يُتلف الآلات الحقيقية. الحل **التخلّف**: حدّان، تشغيل فوق الأعلى وإيقاف تحت الأدنى، و**متغيّر** يتذكّر الحالة."
+  }
+}

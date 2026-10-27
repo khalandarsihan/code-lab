@@ -1,6 +1,7 @@
 // Drives a task's workspace through the real page, the way a student would, from the lesson's canonical answer.
 // Used by tests/activities.spec.js and by the screenshot scripts.
 import { expect } from '@playwright/test'
+import { skeleton } from '../../src/tasks/checkers/trace_table.js'
 import { buildFlatProgram } from './blockly.js'
 
 /** Fill in an activity (the task must be showing). `spec` and `solution` come from the lesson JSON. */
@@ -83,6 +84,19 @@ export async function solveTask(page, type, spec, solution) {
       await page.getByRole('button', { name: 'Python text' }).click()
       await page.locator('.cm-content').fill(solution.text)
       break
+    case 'automation':
+      // the Python-like text, typed into the code editor (control programs have loops, variables and timers)
+      await page.getByRole('button', { name: 'Python text' }).click()
+      await page.locator('.cm-content').fill(solution.text)
+      break
+    case 'trace_table': {
+      const sk = skeleton(spec)
+      for (const [key, value] of Object.entries(solution.cells)) {
+        const [row, name] = key.split('.')
+        await workspace.getByLabel(`Step ${Number(row) + 1}, after line ${sk.lines[Number(row)]}: the value of ${name}`, { exact: true }).fill(value)
+      }
+      break
+    }
     case 'typing':
       await workspace.getByLabel(/^Type here$/).pressSequentially(solution.typed)
       break

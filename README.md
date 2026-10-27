@@ -68,6 +68,7 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [Robot challenges, sumo and leaderboards](#robot-challenges-sumo-and-leaderboards) (tiers and stars, the class leaderboard and its privacy, the sumo push rule, the course)
 * [Robotics and Society](#robotics-and-society-robotics-society-grades-6-12-theory) (five calm, balanced lessons for Grades 6-12, the justification task, a teacher discussion guide)
 * [The automation engine](#the-automation-engine-checkersauto) (environments, the tick, the program language, guarantees, goal rules), [the `automation` task type](#the-automation-task-type) and [`trace_table` and flowcharts](#the-trace_table-task-type-and-flowcharts)
+* [Smart Systems and Automation](#smart-systems-and-automation-smart-systems-grades-9-11) (the course outline, a teacher guide for real kit, deploy steps)
 * [Themes, motion, sound, Bit and rewards](#themes-motion-sound-bit-and-rewards) (dark mode, reduced motion, sound, stars / badges / levels, bundle sizes)
 * [Demo data](#demo-data)
 * [Developing](#developing)
@@ -2842,6 +2843,49 @@ The student writes a control program, watches the machine run it, and has to mee
 **Trace table.** The lesson shows a short program (the same Python-like language, but only assignments, `if`, `for` and `while`) and a table. A row is one **step**: an assignment, or the counter of a `for` loop being set. The student writes what each variable holds after that step; a variable that has no value yet is left empty. **The expected table is computed from the program** by `checkers/auto/trace.js` every time (in the browser, in `verify-lessons`, on the marker), so it cannot be wrong; the lesson's `solution` is only a copy (it feeds "Show solution") that `npm run trace-solutions` writes and `verify-lessons` compares with the computed table. A program is limited to 30 steps and 6 columns (`columns` chooses which variables to show); an infinite loop or a division by zero is reported as an authoring problem. After Check each cell says only whether it is right. The grid works with the keyboard (Tab and the arrow keys along a row, Enter and the arrows between rows), the page announces the line each row belongs to, and the code and numbers stay left to right in an Arabic page. Nothing is secret here (the program is on the screen), so a student could run the program in the console; the table is an exercise, and the marker computes it again for tests.
 
 **Flowcharts.** There is **no flowchart task type**. A `mcq`, `sort` or `fillblanks` task may carry a `figure`: `{ "type": "flowchart", "title", "nodes": [{ "id", "type": "start|end|process|input|decision", "text" or "missing": "A" }], "edges": [{ "from", "to", "label" }] }`. A read-only SVG renderer (`tasks/FlowchartView.jsx`) lays it out automatically (the main line down the left, a decision's second edge to the right, a loop round the right-hand side) and offers the same chart as a numbered **text alternative**. A box with `missing` is drawn dashed with a "?" and its tag; it has **no text in the spec**, so the answer (kept in the fillblanks `blanks`) cannot leak. "Read and complete a flowchart" is therefore a `fillblanks` task ("Box A is: ...") or a `sort` task (put the steps of the chart in order) over a flowchart.
+
+## Smart Systems and Automation (`smart-systems`, Grades 9-11)
+
+A practical course in the category **Robotics** built on the [automation engine](#the-automation-engine-checkersauto): students read and complete flowcharts, trace programs, then write control programs for a lamp, a fan, a traffic junction, a greenhouse, a door, an alarm and an irrigation system, watching each run on a simulated machine with gauges and a graph. Six lessons of 5 to 6 tasks (32 in all) mix `automation` and `trace_table` with `mcq`, `match`, `sort` and `fillblanks`. Every environment is invented (a "Warm workshop", a "Smart greenhouse") and has English and Arabic names for its sensors and machines. The course appears in the grade dropdown for Grades 9, 10 and 11, under the *Robotics* chip, and in the test builder's course picker.
+
+| # | Lesson | Tasks |
+| --- | --- | --- |
+| 1 | Inputs, processes, outputs | match parts to roles, sort items into input / process / output, sensor or actuator (quiz), a thermostat sentence (fill in), **a first control program: the lamp comes on when it is dark** (2 hidden situations: a cloudy day, a short winter day) |
+| 2 | Algorithms and flowcharts | **complete a flowchart** (fill in boxes A, B, C), **put the chart's steps in order**, which shape is the question (quiz), **write the same logic as a program** (a fan), **two trace tables** (a `while` loop; a `for` loop with an `if`) |
+| 3 | Thresholds and control | what a threshold is (quiz), **an automatic fan with a threshold** (2 hidden situations), **fix the flicker with hysteresis** (starter that works but flickers; at most 60 changes), why it flickers (quiz), **a trace table of hysteresis**, finish the hysteresis sentences |
+| 4 | Traffic light controller | order the lights, the safety rule (quiz), **a timed sequence** (never both roads green; no queue over 15 cars; 2 hidden traffic patterns), **a pedestrian button** (never walk with a green light; wait at most 45 s), safety sentences (fill in) |
+| 5 | Smart greenhouse | match problems to sensors, **temperature** (heater and fan, hysteresis, an energy budget), **watering** (a pump, a water budget, at most 6 starts, a rain event), **the whole greenhouse with a grow lamp and hidden weather** (a cloudy cool day, a cold day, a warm dry day), why the program must work on days you did not test (quiz) |
+| 6 | Smart mini-projects | **an automatic door with a safety stop** (open within 2 s, never close on someone, end closed), **a burglar alarm with arm and disarm** (sounds within 2 s, silent when off), **smart irrigation that saves water** (a starter that wastes it with a timer), real doors have more than one sensor (quiz), a testing plan (quiz) |
+
+* **Flowcharts** are pictures over `fillblanks`, `sort` and `mcq` (see [flowcharts](#the-trace_table-task-type-and-flowcharts)); nothing new to learn for the student, and every chart has a text alternative.
+* **Hidden situations.** Lessons 1, 3, 4, 5 and 6 add hidden scenarios (other weather, other seeds, other times for events). Some hidden scenarios loosen a budget that cannot be met in extreme weather (the energy budget on a cold day, the water budget on a hot dry day) through a goal `id`; those thresholds stay on the server.
+* **Checked by `verify-lessons`:** every scenario (hidden ones too) is solved by the canonical solution with at least 2% to spare, the solution still passes with three other random seeds, every starter fails, flowchart specs are valid, and the trace tables equal the tables computed from their programs.
+* **Curriculum tags** are cautious and listed in [docs/curriculum-notes.md](docs/curriculum-notes.md); the Arabic titles, stories and machine names are a developer's draft in [docs/translation-review.md](docs/translation-review.md).
+
+### From simulation to real kit: a guide for teachers (smart systems)
+
+*Written for teachers. It has not been reviewed by an electronics teacher or a safety officer: **a teacher should review it, and the school's own risk assessment comes first.** All real-kit work needs adult supervision and low-voltage supplies only.*
+
+The simulation hides things real kit does not: wiring, power, noisy and slow sensors, wear, and water. Use it to learn the **ideas** (inputs and outputs, thresholds, flicker, hysteresis, timers, safety rules) and let the class compare with a small physical build. Stay at **low voltage (at most 5 V from batteries or a USB power bank), never mains electricity**, and let a teacher do or check every connection.
+
+| Lesson | A real activity | You need |
+| --- | --- | --- |
+| 1 Inputs, processes, outputs | A light sensor and an LED on a microcontroller board your school already uses: the LED comes on when you cover the sensor. | the board, an LDR or light sensor, an LED with a resistor |
+| 2 Algorithms and flowcharts | Act out a flowchart with a person as the controller (cards for sensor readings), then run it on the board. | cards, the board |
+| 3 Thresholds and control | A temperature sensor and a small 5 V fan from a supervised kit, or just an LED standing in for the fan. Watch the LED flicker near the limit, then add hysteresis. **Use an LED instead of any heater.** | a temperature sensor, an LED (a small 5 V fan only with a teacher) |
+| 4 Traffic light controller | Three LEDs (red, amber, green) per road on a breadboard, a push button for the crossing. | 6 LEDs, resistors, a push button |
+| 5 Smart greenhouse | A soil moisture sensor in a pot of soil, with a **LED instead of a pump**, or a tiny 3 V submersible pump run from batteries with a teacher. **Keep water away from every connection**; use a sealed sensor. | a soil moisture sensor, an LED, (optional) a small pump |
+| 6 Mini-projects | An alarm with a magnetic door switch and a buzzer, a cardboard door moved by a small servo, an irrigation controller with an LED for the pump. | a reed switch, a buzzer, a small servo |
+
+**Safety notes.** The simulation's numbers (heating rates, how fast soil dries, how fast cars arrive) are **teaching numbers, not measurements**: real heaters, pumps and sensors differ, so use datasheets for real values. Do not use mains-powered heaters, lamps, pumps or relays with students. Do not use coin (button) cells with young children (a swallowing hazard), lithium or rechargeable packs, or anything that gets hot enough to burn. Water and electricity do not mix: set up any water demonstration so a spill cannot reach a connection. A door model that closes must be small and weak enough that it cannot trap a finger. Tell students that **a real safety stop is designed and tested by professionals with more than one sensor**, and that their simulated door is a lesson in ideas, not a product.
+
+### Deploying the new courses and task types
+
+1. **Pull the new code**, then `bench --site <site> migrate`: the two new task types are new choices on *Lab Task*.
+2. **Build the front end:** `cd frontend && npm ci && npm run build:frappe` then `npm run check-no-solutions` (it also looks for the hidden scenarios).
+3. **Import the lessons:** `bench --site <site> codelab-import-lessons` (idempotent: it adds the two courses with their 11 lessons and changes nothing else; student progress is left alone).
+4. **Rebuild the marker image** (`docker build -f marker/Dockerfile -t codelab-marker .` from the repository root) and restart it: both new task types are marked there, and it needs the new `auto/` checker folder. `cd marker && npm run verify-lessons` shows all reference solutions pass through the sandbox.
+5. `bench restart`.
 
 ## Themes, motion, sound, Bit and rewards
 

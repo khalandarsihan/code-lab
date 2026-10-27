@@ -1,0 +1,772 @@
+{
+  "id": "sm-06-mini-projects",
+  "track": "Smart Systems and Automation",
+  "course": "smart-systems",
+  "runtime": "activity",
+  "title": "Smart mini-projects",
+  "grade": 11,
+  "story": "Three projects that look like real products. An **automatic door** must open for people and must never close on someone. A **burglar alarm** must sound when the door opens while the alarm is switched on, and stay quiet when it is switched off. A **smart irrigation system** waters the garden only when it is dry, to save water. Each has goals you can check. These are simulations: real doors and alarms need professional safety design.",
+  "skills": [
+    "projects",
+    "safety",
+    "events",
+    "saving resources"
+  ],
+  "learning_objectives": [
+    "Combine sensors, variables, timers and safety rules in a complete control program",
+    "Write a program that reacts to events within a time limit",
+    "Save a resource by reacting to a sensor instead of a timer"
+  ],
+  "curriculum_tags": [
+    "Topics related to Cambridge IGCSE Computer Science (automated and emerging technologies: sensors, microprocessors and actuators), at a basic level",
+    "Topics related to CBSE secondary computer applications (algorithms, flowcharts and control programs)"
+  ],
+  "tasks": [
+    {
+      "id": "automatic-door",
+      "type": "automation",
+      "instruction": "Make the door open when someone walks up (within 2 seconds), stay open while anyone is near or in the doorway, and close when nobody is there. The safety stop: the door must never close while someone is in the doorway. It must end closed, and the motor should not keep changing its mind.",
+      "hints": [
+        "The doorway beam sensor is called blocked.",
+        "When blocked, open (or stop), never close."
+      ],
+      "spec": {
+        "env": {
+          "id": "door",
+          "title": "Automatic door",
+          "scene": "door",
+          "dt": 0.5,
+          "duration": 120,
+          "seed": 2,
+          "vars": {
+            "door_pos": {
+              "min": 0,
+              "max": 100,
+              "init": 0,
+              "unit": "%",
+              "label": "how open the door is",
+              "ar": "مقدار انفتاح الباب"
+            },
+            "person_near": {
+              "min": 0,
+              "max": 1,
+              "init": 0,
+              "label": "someone near the door",
+              "ar": "شخص قرب الباب",
+              "int": true
+            },
+            "person": {
+              "min": 0,
+              "max": 1,
+              "init": 0,
+              "label": "someone in the doorway",
+              "ar": "شخص في المدخل",
+              "int": true
+            }
+          },
+          "sensors": [
+            {
+              "name": "near",
+              "var": "person_near",
+              "label": "approach sensor",
+              "ar": "مستشعر الاقتراب",
+              "bool": true
+            },
+            {
+              "name": "blocked",
+              "var": "person",
+              "label": "doorway beam",
+              "ar": "شعاع المدخل",
+              "bool": true
+            },
+            {
+              "name": "pos",
+              "var": "door_pos",
+              "label": "door position",
+              "ar": "موضع الباب",
+              "round": 1
+            }
+          ],
+          "actuators": [
+            {
+              "name": "door_motor",
+              "kind": "choice",
+              "label": "door motor",
+              "ar": "محرّك الباب",
+              "states": [
+                "stop",
+                "open",
+                "close"
+              ],
+              "init": "stop",
+              "effects": [
+                {
+                  "var": "door_pos",
+                  "perSecond": 20,
+                  "when": "open"
+                },
+                {
+                  "var": "door_pos",
+                  "perSecond": -20,
+                  "when": "close"
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "id": "approach",
+              "at": 10,
+              "label": "Someone walks up to the door",
+              "set": {
+                "person_near": 1
+              },
+              "duration": 12
+            },
+            {
+              "id": "step",
+              "at": 20,
+              "label": "Someone is in the doorway",
+              "set": {
+                "person": 1
+              },
+              "duration": 8
+            },
+            {
+              "id": "approach2",
+              "at": 70,
+              "label": "Someone walks up to the door",
+              "set": {
+                "person_near": 1
+              },
+              "duration": 20
+            }
+          ],
+          "keyVars": [
+            "door_pos",
+            "person_near",
+            "person"
+          ]
+        },
+        "hiddenScenarios": [
+          {
+            "label": "other times",
+            "events": [
+              {
+                "id": "approach",
+                "at": 20,
+                "label": "Someone walks up to the door",
+                "set": {
+                  "person_near": 1
+                },
+                "duration": 12
+              },
+              {
+                "id": "step",
+                "at": 30,
+                "label": "Someone is in the doorway",
+                "set": {
+                  "person": 1
+                },
+                "duration": 8
+              },
+              {
+                "id": "approach2",
+                "at": 60,
+                "label": "Someone walks up to the door",
+                "set": {
+                  "person_near": 1
+                },
+                "duration": 25
+              }
+            ]
+          }
+        ],
+        "allowedBlocks": [
+          "sense",
+          "turn_on",
+          "turn_off",
+          "forever",
+          "if",
+          "if_else",
+          "compare",
+          "number",
+          "bool",
+          "not",
+          "and_or",
+          "set",
+          "var",
+          "wait",
+          "every",
+          "hour",
+          "set_state",
+          "set_level"
+        ],
+        "mode": "both",
+        "starter": {
+          "text": "while True:\n    if read_sensor(\"near\"):\n        set_state(\"door_motor\", \"open\")\n    else:\n        set_state(\"door_motor\", \"close\")\n"
+        },
+        "graph": [
+          "door_pos",
+          "person_near",
+          "person"
+        ],
+        "goals": [
+          {
+            "rule": "respondsWithin",
+            "event": "approach",
+            "actuator": "door_motor",
+            "is": "open",
+            "seconds": 2
+          },
+          {
+            "rule": "never",
+            "when": [
+              {
+                "actuator": "door_motor",
+                "is": "close"
+              },
+              {
+                "var": "person",
+                "op": ">",
+                "value": 0.5
+              }
+            ],
+            "label": "The door never closes while someone is in the doorway (safety stop).",
+            "ar": "لا يُغلق الباب أبدًا بينما يوجد شخص في المدخل (إيقاف السلامة)."
+          },
+          {
+            "rule": "endsInRange",
+            "var": "door_pos",
+            "min": -1,
+            "max": 5
+          },
+          {
+            "rule": "maxSwitches",
+            "actuator": "door_motor",
+            "atMost": 12
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while True:\n    near = read_sensor(\"near\")\n    blocked = read_sensor(\"blocked\")\n    pos = read_sensor(\"pos\")\n    if near or blocked:\n        if pos < 100:\n            set_state(\"door_motor\", \"open\")\n        else:\n            set_state(\"door_motor\", \"stop\")\n    elif pos > 0:\n        set_state(\"door_motor\", \"close\")\n    else:\n        set_state(\"door_motor\", \"stop\")\n"
+      },
+      "ar": {
+        "instruction": "اجعل الباب يفتح عند اقتراب شخص ويبقى مفتوحًا ما دام أحد قربه ويُغلق عندما لا يوجد أحد. قاعدة السلامة: لا يُغلق أبدًا بينما يوجد شخص في المدخل."
+      }
+    },
+    {
+      "id": "burglar-alarm",
+      "type": "automation",
+      "instruction": "Build an alarm with arm and disarm. When it is armed and the door opens, the siren must sound within 2 seconds and keep sounding. The siren must never sound while the alarm is switched off, so switching it off must silence the siren.",
+      "hints": [
+        "A variable that remembers the alarm was triggered keeps the siren on after the door closes.",
+        "Check armed first."
+      ],
+      "spec": {
+        "env": {
+          "id": "alarm",
+          "title": "Burglar alarm",
+          "scene": "alarm",
+          "dt": 0.5,
+          "duration": 150,
+          "seed": 2,
+          "vars": {
+            "armed": {
+              "min": 0,
+              "max": 1,
+              "init": 0,
+              "label": "alarm switched on",
+              "ar": "الإنذار مفعّل",
+              "int": true
+            },
+            "door_open": {
+              "min": 0,
+              "max": 1,
+              "init": 0,
+              "label": "door open",
+              "ar": "الباب مفتوح",
+              "int": true
+            }
+          },
+          "sensors": [
+            {
+              "name": "armed",
+              "var": "armed",
+              "label": "arm switch",
+              "ar": "مفتاح التفعيل",
+              "bool": true
+            },
+            {
+              "name": "door",
+              "var": "door_open",
+              "label": "door sensor",
+              "ar": "مستشعر الباب",
+              "bool": true
+            }
+          ],
+          "actuators": [
+            {
+              "name": "siren",
+              "kind": "onoff",
+              "label": "siren",
+              "ar": "الصافرة",
+              "cost": {
+                "energy": 1
+              }
+            }
+          ],
+          "events": [
+            {
+              "id": "early",
+              "at": 4,
+              "label": "The door opens (alarm still off)",
+              "set": {
+                "door_open": 1
+              },
+              "duration": 4
+            },
+            {
+              "id": "arm",
+              "at": 15,
+              "label": "The alarm is switched on",
+              "set": {
+                "armed": 1
+              }
+            },
+            {
+              "id": "open1",
+              "at": 40,
+              "label": "The door opens",
+              "set": {
+                "door_open": 1
+              },
+              "duration": 10
+            },
+            {
+              "id": "disarm",
+              "at": 80,
+              "label": "The alarm is switched off",
+              "set": {
+                "armed": 0
+              }
+            },
+            {
+              "id": "open2",
+              "at": 100,
+              "label": "The door opens (alarm off)",
+              "set": {
+                "door_open": 1
+              },
+              "duration": 8
+            }
+          ],
+          "keyVars": [
+            "armed",
+            "door_open"
+          ]
+        },
+        "hiddenScenarios": [
+          {
+            "label": "other times",
+            "events": [
+              {
+                "id": "early",
+                "at": 6,
+                "label": "The door opens (alarm still off)",
+                "set": {
+                  "door_open": 1
+                },
+                "duration": 3
+              },
+              {
+                "id": "arm",
+                "at": 20,
+                "label": "The alarm is switched on",
+                "set": {
+                  "armed": 1
+                }
+              },
+              {
+                "id": "open1",
+                "at": 55,
+                "label": "The door opens",
+                "set": {
+                  "door_open": 1
+                },
+                "duration": 6
+              },
+              {
+                "id": "disarm",
+                "at": 90,
+                "label": "The alarm is switched off",
+                "set": {
+                  "armed": 0
+                }
+              },
+              {
+                "id": "open2",
+                "at": 110,
+                "label": "The door opens (alarm off)",
+                "set": {
+                  "door_open": 1
+                },
+                "duration": 8
+              }
+            ]
+          }
+        ],
+        "allowedBlocks": [
+          "sense",
+          "turn_on",
+          "turn_off",
+          "forever",
+          "if",
+          "if_else",
+          "compare",
+          "number",
+          "bool",
+          "not",
+          "and_or",
+          "set",
+          "var"
+        ],
+        "mode": "both",
+        "starter": {
+          "text": "while True:\n    if read_sensor(\"door\"):\n        turn_on(\"siren\")\n    else:\n        turn_off(\"siren\")\n"
+        },
+        "graph": [
+          "armed",
+          "door_open"
+        ],
+        "goals": [
+          {
+            "rule": "respondsWithin",
+            "event": "open1",
+            "actuator": "siren",
+            "is": "on",
+            "seconds": 2
+          },
+          {
+            "rule": "never",
+            "when": [
+              {
+                "var": "armed",
+                "op": "<",
+                "value": 0.5
+              },
+              {
+                "actuator": "siren",
+                "is": "on"
+              }
+            ],
+            "label": "The siren never sounds while the alarm is switched off.",
+            "ar": "لا تصدر الصافرة صوتًا أبدًا بينما الإنذار مطفأ."
+          },
+          {
+            "rule": "maxSwitches",
+            "actuator": "siren",
+            "atMost": 4
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "ringing = False\nwhile True:\n    if not read_sensor(\"armed\"):\n        ringing = False\n    elif read_sensor(\"door\"):\n        ringing = True\n    if ringing:\n        turn_on(\"siren\")\n    else:\n        turn_off(\"siren\")\n"
+      },
+      "ar": {
+        "instruction": "ابنِ إنذارًا بالتفعيل وإلغاء التفعيل. عندما يكون مفعّلًا ويُفتح الباب يجب أن تصدر الصافرة خلال ثانيتين وتستمر."
+      }
+    },
+    {
+      "id": "smart-irrigation",
+      "type": "automation",
+      "instruction": "Water the garden only when it is dry. Keep the soil moisture between 35 and 75 percent for at least 95 percent of the day, use at most 220 litres of water, and start the pump at most 8 times.",
+      "hints": [
+        "Read the moisture sensor instead of using a timer.",
+        "Start watering below 40, stop above 55."
+      ],
+      "spec": {
+        "env": {
+          "id": "irrigation",
+          "title": "Garden irrigation",
+          "scene": "greenhouse",
+          "dt": 60,
+          "duration": 86400,
+          "start": 0,
+          "seed": 5,
+          "vars": {
+            "cloud": {
+              "min": 0,
+              "max": 100,
+              "init": 0,
+              "unit": "%",
+              "label": "clouds",
+              "ar": "الغيوم"
+            },
+            "sun": {
+              "min": 0,
+              "max": 100,
+              "init": 0,
+              "unit": "%",
+              "label": "sunlight",
+              "ar": "ضوء الشمس"
+            },
+            "moisture": {
+              "min": 0,
+              "max": 100,
+              "init": 45,
+              "unit": "%",
+              "safe": [
+                35,
+                75
+              ],
+              "label": "soil moisture",
+              "ar": "رطوبة التربة"
+            },
+            "tank": {
+              "min": 0,
+              "max": 500,
+              "init": 450,
+              "unit": "L",
+              "label": "water in the tank",
+              "ar": "الماء في الخزان"
+            },
+            "rain": {
+              "min": 0,
+              "max": 1,
+              "init": 0,
+              "label": "raining",
+              "ar": "تمطر",
+              "int": true
+            }
+          },
+          "sensors": [
+            {
+              "name": "moisture",
+              "var": "moisture",
+              "label": "soil moisture sensor",
+              "ar": "مستشعر رطوبة التربة",
+              "noise": 0.6,
+              "round": 1
+            },
+            {
+              "name": "tank",
+              "var": "tank",
+              "label": "tank level sensor",
+              "ar": "مستشعر مستوى الخزان",
+              "round": 1
+            }
+          ],
+          "actuators": [
+            {
+              "name": "pump",
+              "kind": "onoff",
+              "label": "water pump",
+              "ar": "مضخة الماء",
+              "effects": [
+                {
+                  "var": "moisture",
+                  "perSecond": 0.03,
+                  "needs": "tank"
+                },
+                {
+                  "var": "tank",
+                  "perSecond": -0.1
+                }
+              ],
+              "cost": {
+                "water": 0.1
+              }
+            }
+          ],
+          "dynamics": [
+            {
+              "id": "daylight",
+              "kind": "daylight",
+              "var": "sun",
+              "sunrise": 6,
+              "sunset": 19,
+              "peak": 100,
+              "dimBy": "cloud"
+            },
+            {
+              "id": "evaporation",
+              "kind": "rate",
+              "var": "moisture",
+              "perSecond": -0.0018,
+              "scaleBy": "sun",
+              "scaleRef": 100
+            },
+            {
+              "id": "dry-air",
+              "kind": "rate",
+              "var": "moisture",
+              "perSecond": -0.00024
+            }
+          ],
+          "events": [
+            {
+              "id": "rain1",
+              "at": 43200,
+              "label": "It starts to rain",
+              "set": {
+                "rain": 1
+              },
+              "duration": 1800,
+              "rate": {
+                "moisture": 0.01
+              }
+            }
+          ],
+          "keyVars": [
+            "moisture",
+            "tank"
+          ]
+        },
+        "hiddenScenarios": [
+          {
+            "label": "hot dry day",
+            "dynamics": {
+              "evaporation": {
+                "perSecond": -0.0027
+              }
+            },
+            "seed": 8,
+            "goals": {
+              "water": {
+                "atMost": 380
+              }
+            }
+          },
+          {
+            "label": "cloudy day",
+            "vars": {
+              "cloud": {
+                "init": 60
+              }
+            },
+            "seed": 7
+          }
+        ],
+        "allowedBlocks": [
+          "sense",
+          "turn_on",
+          "turn_off",
+          "forever",
+          "if",
+          "if_else",
+          "compare",
+          "number",
+          "bool",
+          "not",
+          "and_or",
+          "set",
+          "var",
+          "wait",
+          "every",
+          "hour"
+        ],
+        "mode": "both",
+        "starter": {
+          "text": "# A timer waters even when it rains.\nwhile True:\n    every(10800):\n        turn_on(\"pump\")\n        wait(300)\n        turn_off(\"pump\")\n"
+        },
+        "graph": [
+          "moisture",
+          "tank"
+        ],
+        "goals": [
+          {
+            "rule": "inRange",
+            "id": "moist",
+            "var": "moisture",
+            "min": 35,
+            "max": 75,
+            "atLeast": 95
+          },
+          {
+            "rule": "maxResource",
+            "id": "water",
+            "resource": "water",
+            "atMost": 220
+          },
+          {
+            "rule": "maxStarts",
+            "actuator": "pump",
+            "atMost": 8
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "watering = False\nwhile True:\n    m = read_sensor(\"moisture\")\n    if m < 40:\n        watering = True\n    elif m > 55:\n        watering = False\n    if watering:\n        turn_on(\"pump\")\n    else:\n        turn_off(\"pump\")\n"
+      },
+      "ar": {
+        "instruction": "اسقِ الحديقة فقط عندما تكون جافة. أبقِ رطوبة التربة بين 35 و75 بالمئة واستخدم 220 لترًا على الأكثر."
+      }
+    },
+    {
+      "id": "real-door",
+      "type": "mcq",
+      "instruction": "Real doors are built with care.",
+      "hints": [
+        "What if the sensor breaks?"
+      ],
+      "spec": {
+        "question": "Why do real automatic doors have more than one safety sensor?",
+        "options": [
+          "If one sensor fails or misses someone, another can still stop the door from closing on a person",
+          "To look more modern",
+          "Because one sensor is too heavy",
+          "They do not"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Safety systems are built so that one failure does not cause harm. Real doors and alarms are designed and tested by professionals; this is only a simulation."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "تُبنى الأبواب الحقيقية بعناية."
+      }
+    },
+    {
+      "id": "testing-plan",
+      "type": "mcq",
+      "instruction": "Testing is part of the job.",
+      "hints": [
+        "Test the case where nothing should happen too."
+      ],
+      "spec": {
+        "question": "You wrote the alarm program. Which test is the most useful?",
+        "options": [
+          "Try it with the alarm on, off, and the door opening at different times, and check the siren each time",
+          "Run it once and hope",
+          "Only test when the door is closed",
+          "Do not test, just trust the code"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A control program should be tested in many situations, including the ones where it must stay quiet."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "الاختبار جزء من العمل."
+      }
+    }
+  ],
+  "ar": {
+    "title": "مشاريع ذكية صغيرة",
+    "story": "ثلاثة مشاريع تشبه المنتجات الحقيقية. **الباب الآلي** يجب أن يفتح للناس وألا يُغلق على أحد أبدًا. و**إنذار اللصوص** يجب أن يصدر صوتًا عندما يُفتح الباب والإنذار مفعّل وأن يصمت عندما يكون مطفأ. و**الري الذكي** يسقي الحديقة عندما تكون جافة فقط لتوفير الماء. هذه محاكاة: تحتاج الأبواب وأجهزة الإنذار الحقيقية إلى تصميم سلامة احترافي."
+  }
+}

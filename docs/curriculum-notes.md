@@ -65,3 +65,16 @@ To change a tag: edit `curriculum_tags` in `codelab/data/courses.json` (courses)
 * The course is flagged `teacher_review_recommended`: the **safety wording** (lesson 2) and the **ethics lessons** (3 and 4) have not been reviewed by a teacher or ethicist.
 * Lessons 3 and 4 carry the first tag only where it clearly overlaps (lesson 3: jobs; lesson 4 both tags).
 * Nothing is claimed for Omani or Saudi (KSA) curricula, as before. The grade band (6-12) says how hard the reading is, not where a board teaches the topics.
+
+## Added with Smart Systems and Automation (Job 6)
+
+| Course | Tag | Why it is there | What is NOT claimed |
+| --- | --- | --- | --- |
+| Smart Systems and Automation | Topics related to Cambridge IGCSE Computer Science (automated and emerging technologies: sensors, microprocessors and actuators), at a basic level | Lessons 1, 3, 4, 5 and 6 use sensors, a controller and actuators, thresholds and feedback in simulated systems | That it covers any syllabus section; the simulated physics is a teaching toy. **No section number is given**; a teacher should check the current syllabus |
+| Smart Systems and Automation | Topics related to Cambridge IGCSE Computer Science (algorithm design: flowcharts, pseudocode and trace tables), at a basic level | Lesson 2 reads and completes flowcharts and uses trace tables; later lessons write the same logic in a Python-like language | That the pseudocode matches the exam board's pseudocode conventions: it is a Python-like language of this app |
+| Smart Systems and Automation | Topics related to CBSE secondary computer applications (algorithms, flowcharts and control programs) | Lessons 2 and 6 use algorithms, flowcharts and a complete control program | That it follows any CBSE unit, textbook or grade split |
+
+* Lessons 1, 3, 4 and 5 carry the sensors tag; lesson 2 carries the algorithms and CBSE tags; lesson 6 carries the sensors and CBSE tags; no tag is given where the content does not clearly overlap.
+* **Grade bands** (9-11) say how hard the tasks are, not where a board teaches the topics.
+* **Nothing is claimed for Omani or Saudi (KSA) curricula**, as before.
+* **The simulated physics is not engineering.** Heating, cooling, evaporation, daylight and traffic are straight-line or half-sine toys with numbers chosen to make an idea visible. A teacher should decide whether a task matches a unit, and should treat the numbers in the lessons (28 degrees, 220 litres) as invented.

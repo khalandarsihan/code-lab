@@ -1,0 +1,376 @@
+{
+  "id": "sm-01-inputs-processes-outputs",
+  "track": "Smart Systems and Automation",
+  "course": "smart-systems",
+  "runtime": "activity",
+  "title": "Inputs, processes, outputs",
+  "grade": 9,
+  "story": "Every smart system does three jobs. It **senses** the world with **inputs** (sensors and buttons). A **controller** runs a program that **processes** the readings and decides. Then **outputs** (actuators such as a lamp, a fan or a motor) act on the world. In this lesson you sort the parts of smart systems and write your first control program: a lamp that switches on when it gets dark.",
+  "skills": [
+    "inputs",
+    "processes",
+    "outputs",
+    "sensors",
+    "actuators"
+  ],
+  "learning_objectives": [
+    "Name the input, process and output parts of a smart system",
+    "Tell a sensor from an actuator",
+    "Write a first control program that reads a sensor and switches a lamp"
+  ],
+  "curriculum_tags": [
+    "Topics related to Cambridge IGCSE Computer Science (automated and emerging technologies: sensors, microprocessors and actuators), at a basic level"
+  ],
+  "tasks": [
+    {
+      "id": "parts-and-roles",
+      "type": "match",
+      "instruction": "Match each part of a smart system to its job.",
+      "hints": [
+        "Sensors measure, the controller decides, actuators act."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "Light sensor",
+            "right": "Measures how bright it is"
+          },
+          {
+            "left": "Push button",
+            "right": "Lets a person tell the system something"
+          },
+          {
+            "left": "Controller",
+            "right": "Runs the program and decides what to do"
+          },
+          {
+            "left": "Heater",
+            "right": "Turns a decision into heat"
+          },
+          {
+            "left": "Buzzer",
+            "right": "Turns a decision into sound"
+          }
+        ],
+        "distractors": [
+          "Stores the photos"
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Measures how bright it is",
+          "1": "Lets a person tell the system something",
+          "2": "Runs the program and decides what to do",
+          "3": "Turns a decision into heat",
+          "4": "Turns a decision into sound"
+        }
+      },
+      "ar": {
+        "instruction": "طابق كل جزء من النظام الذكي مع عمله."
+      }
+    },
+    {
+      "id": "input-process-output",
+      "type": "sort",
+      "instruction": "Sort each item into input, process or output.",
+      "hints": [
+        "Inputs bring information in. Outputs change the world."
+      ],
+      "spec": {
+        "buckets": {
+          "Input": [
+            "Temperature sensor",
+            "Door switch",
+            "Rain sensor"
+          ],
+          "Process": [
+            "Compare the reading with a limit",
+            "Count how many cars are waiting",
+            "Decide whether to open the door"
+          ],
+          "Output": [
+            "Fan",
+            "Siren",
+            "Lamp"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "Temperature sensor": "Input",
+          "Door switch": "Input",
+          "Rain sensor": "Input",
+          "Compare the reading with a limit": "Process",
+          "Count how many cars are waiting": "Process",
+          "Decide whether to open the door": "Process",
+          "Fan": "Output",
+          "Siren": "Output",
+          "Lamp": "Output"
+        }
+      },
+      "ar": {
+        "instruction": "صنّف كل عنصر: إدخال أو معالجة أو إخراج."
+      }
+    },
+    {
+      "id": "sensor-or-actuator",
+      "type": "mcq",
+      "instruction": "Think about which way the information goes.",
+      "hints": [
+        "A thermometer is a sensor. A heater is an actuator."
+      ],
+      "spec": {
+        "question": "What is the difference between a sensor and an actuator?",
+        "options": [
+          "A sensor measures the world and sends a reading in; an actuator is told what to do and acts on the world",
+          "A sensor is always electric and an actuator never is",
+          "A sensor makes a decision and an actuator measures",
+          "There is no difference"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A sensor measures something (light, heat, a pressed button). An actuator does something (heats, spins, lights up, makes a sound)."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "فكّر في اتجاه المعلومات."
+      }
+    },
+    {
+      "id": "thermostat-sentence",
+      "type": "fillblanks",
+      "instruction": "Finish the sentence about a thermostat.",
+      "hints": [
+        "It is about warmth."
+      ],
+      "spec": {
+        "text": "A thermostat reads the {blank:a} (input), compares it with a limit (process), and switches the {blank:b} on or off (output).",
+        "blanks": {
+          "a": {
+            "answers": [
+              "temperature"
+            ],
+            "options": [
+              "temperature",
+              "wall",
+              "colour"
+            ]
+          },
+          "b": {
+            "answers": [
+              "heater"
+            ],
+            "options": [
+              "heater",
+              "window",
+              "sensor"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "a": "temperature",
+          "b": "heater"
+        }
+      },
+      "ar": {
+        "instruction": "أكمل الجملة عن منظّم الحرارة."
+      }
+    },
+    {
+      "id": "lamp-when-dark",
+      "type": "automation",
+      "instruction": "Write a program that switches the lamp on when it is dark outside and off when it is light. Press Run and watch the day go by. Dark means the outside light is below about 25 percent.",
+      "hints": [
+        "read_sensor(\"light\") gives the outside light from 0 to 100.",
+        "Use if / else inside while True."
+      ],
+      "spec": {
+        "env": {
+          "id": "lamp-room",
+          "title": "Classroom lamp",
+          "scene": "greenhouse",
+          "dt": 60,
+          "duration": 86400,
+          "start": 0,
+          "seed": 3,
+          "vars": {
+            "cloud": {
+              "min": 0,
+              "max": 100,
+              "init": 0,
+              "unit": "%",
+              "label": "clouds",
+              "ar": "الغيوم"
+            },
+            "sun": {
+              "min": 0,
+              "max": 100,
+              "init": 0,
+              "unit": "%",
+              "label": "daylight outside",
+              "ar": "ضوء النهار في الخارج"
+            },
+            "room_light": {
+              "min": 0,
+              "max": 160,
+              "init": 0,
+              "unit": "%",
+              "safe": [
+                30,
+                160
+              ],
+              "label": "light in the room",
+              "ar": "الضوء في الغرفة"
+            }
+          },
+          "sensors": [
+            {
+              "name": "light",
+              "var": "sun",
+              "label": "outside light sensor",
+              "ar": "مستشعر الضوء الخارجي",
+              "noise": 2,
+              "round": 1
+            }
+          ],
+          "actuators": [
+            {
+              "name": "lamp",
+              "kind": "onoff",
+              "label": "lamp",
+              "ar": "المصباح",
+              "cost": {
+                "energy": 0.01
+              }
+            }
+          ],
+          "dynamics": [
+            {
+              "id": "daylight",
+              "kind": "daylight",
+              "var": "sun",
+              "sunrise": 6,
+              "sunset": 18,
+              "peak": 100,
+              "dimBy": "cloud"
+            },
+            {
+              "kind": "sum",
+              "var": "room_light",
+              "parts": [
+                {
+                  "var": "sun",
+                  "gain": 0.9
+                },
+                {
+                  "actuator": "lamp",
+                  "gain": 60
+                }
+              ]
+            }
+          ],
+          "keyVars": [
+            "sun",
+            "room_light"
+          ]
+        },
+        "hiddenScenarios": [
+          {
+            "label": "cloudy day",
+            "vars": {
+              "cloud": {
+                "init": 70
+              }
+            },
+            "seed": 5
+          },
+          {
+            "label": "short winter day",
+            "dynamics": {
+              "daylight": {
+                "sunrise": 7.5,
+                "sunset": 16.5
+              }
+            },
+            "seed": 6
+          }
+        ],
+        "allowedBlocks": [
+          "sense",
+          "turn_on",
+          "turn_off",
+          "forever",
+          "if",
+          "if_else",
+          "compare",
+          "number",
+          "bool",
+          "not",
+          "and_or"
+        ],
+        "mode": "both",
+        "starter": {
+          "text": "# Read the light sensor, then turn the lamp on or off.\nwhile True:\n    pass\n"
+        },
+        "graph": [
+          "sun",
+          "room_light"
+        ],
+        "goals": [
+          {
+            "rule": "never",
+            "when": [
+              {
+                "var": "sun",
+                "op": "<",
+                "value": 25
+              },
+              {
+                "actuator": "lamp",
+                "is": "off"
+              }
+            ],
+            "maxSeconds": 1800,
+            "label": "The lamp is on whenever it is dark (for at most 30 minutes when it is not).",
+            "ar": "المصباح يعمل كلما كان الظلام (إلا نصف ساعة على الأكثر)."
+          },
+          {
+            "rule": "never",
+            "when": [
+              {
+                "var": "sun",
+                "op": ">",
+                "value": 60
+              },
+              {
+                "actuator": "lamp",
+                "is": "on"
+              }
+            ],
+            "maxSeconds": 900,
+            "label": "The lamp is off in bright daylight.",
+            "ar": "المصباح مطفأ في ضوء النهار الساطع."
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while True:\n    if read_sensor(\"light\") < 40:\n        turn_on(\"lamp\")\n    else:\n        turn_off(\"lamp\")\n"
+      },
+      "ar": {
+        "instruction": "اكتب برنامجًا يشغّل المصباح عندما يحلّ الظلام في الخارج ويطفئه عندما يكون الضوء ساطعًا."
+      }
+    }
+  ],
+  "ar": {
+    "title": "المدخلات والمعالجة والمخرجات",
+    "story": "لكل نظام ذكي ثلاث مهام. يستشعر العالم عبر **المدخلات** (المستشعرات والأزرار). ثم يشغّل **المتحكّم** برنامجًا **يعالج** القراءات ويقرّر. ثم تعمل **المخرجات** (المشغّلات كالمصباح والمروحة والمحرك) على العالم. في هذا الدرس تصنّف أجزاء الأنظمة الذكية وتكتب أول برنامج تحكّم: مصباح يعمل عندما يحلّ الظلام."
+  }
+}

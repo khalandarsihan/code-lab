@@ -12,6 +12,7 @@ const lessonsOf = (slug) => readdirSync(join(root, 'src', 'lessons')).filter((f)
 
 const NEW = {
   'robotics-society': { band: 'Grades 6-12', grades: [6, 7, 8, 9, 10, 11, 12], lessons: 5, tasks: [3, 5], types: ['mcq', 'match', 'sort', 'hotspot', 'scenario', 'fillblanks'] },
+  'smart-systems': { band: 'Grades 9-11', grades: [9, 10, 11], lessons: 6, tasks: [4, 6], types: ['mcq', 'match', 'sort', 'fillblanks', 'automation', 'trace_table'] },
 }
 
 for (const [slug, want] of Object.entries(NEW)) {
@@ -52,6 +53,25 @@ test('robotics-society: flagged for teacher review, safety note, balanced wordin
   assert.match(safe.story, /low-voltage/i)
   // tags are cautious: every one starts "Topics related to" and none claims alignment
   for (const tag of [...courses.find((c) => c.slug === 'robotics-society').curriculum_tags, ...lessons.flatMap((l) => l.curriculum_tags ?? [])]) {
+    assert.match(tag, /^Topics related to /)
+    assert.doesNotMatch(tag, /aligned|official|approved|endorsed/i)
+  }
+})
+
+test('smart-systems: the lesson mix, the hidden scenarios and the figures', () => {
+  const lessons = lessonsOf('smart-systems')
+  const tasks = lessons.flatMap((l) => l.tasks)
+  assert.ok(tasks.filter((t) => t.type === 'automation').length >= 10)
+  assert.ok(tasks.filter((t) => t.type === 'trace_table').length >= 3)
+  assert.ok(tasks.filter((t) => t.spec?.figure?.type === 'flowchart').length >= 3)
+  // lesson 5 (the greenhouse) and lesson 6 test generality with hidden scenarios
+  for (const id of ['sm-05-smart-greenhouse', 'sm-06-mini-projects']) {
+    const l = lessons.find((x) => x.id === id)
+    assert.ok(l.tasks.filter((t) => t.type === 'automation').every((t) => (t.spec.hiddenScenarios ?? []).length >= 1), id)
+  }
+  assert.ok(lessons.find((l) => l.id === 'sm-05-smart-greenhouse').tasks.some((t) => (t.spec.hiddenScenarios ?? []).length >= 3))
+  // cautious tags
+  for (const tag of [...courses.find((c) => c.slug === 'smart-systems').curriculum_tags, ...lessons.flatMap((l) => l.curriculum_tags ?? [])]) {
     assert.match(tag, /^Topics related to /)
     assert.doesNotMatch(tag, /aligned|official|approved|endorsed/i)
   }

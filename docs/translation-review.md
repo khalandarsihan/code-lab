@@ -2028,6 +2028,8 @@ Source: `codelab/data/courses.json` (`ar` object).
 | `robot-challenges` | description | حسّن برامجك أمام درجة. اهرب من المتاهات بأقل عدد من الخطوات أو الكتل، وخطّط جولات التوصيل، وتسابق على خط، واعبر مضمار عوائق دون اصطدام، وواجه خصومًا مبرمجين في السومو. لكل تحدٍّ علامات برونزية وفضية وذهبية بقيمة نجمة إلى ثلاث نجوم. |
 | `robotics-society` | title | الروبوتات والمجتمع |
 | `robotics-society` | description | أين تساعد الروبوتات اليوم، وكيف نحمي الناس من حولها، وكيف يتغيّر العمل، ومن المسؤول عندما تخطئ الأنظمة الآلية، وكيف يمكن للروبوتات أن تفعل الخير. نقاشات هادئة ومتوازنة بأمثلة مُختلقة ودون حاجة إلى البرمجة. |
+| `smart-systems` | title | الأنظمة الذكية والأتمتة |
+| `smart-systems` | description | كيف تستشعر الآلات وتقرّر وتتصرّف. اقرأ المخططات الانسيابية وأكملها، وتتبّع البرامج، ثم اكتب برامج تحكّم لمصباح ومروحة وتقاطع مروري وبيت زجاجي ذكي وباب آلي وجهاز إنذار ونظام ري. شاهد كل تشغيل على آلة محاكاة مع رسوم بيانية ومواقف مخفية لاختبار برنامجك. |
 
 ## 4. Lesson and task text
 
@@ -2267,6 +2269,50 @@ Source: `frontend/src/lessons/*.json` (`ar` objects of lessons and tasks: title,
 | `rs-05-robots-for-good/plan-steps` (instruction) | رتّب خطوات تخطيط روبوت مفيد ترتيبًا معقولًا. |
 | `rs-05-robots-for-good/choose-a-robot` (instruction) | اختر مشكلة محلية وروبوتًا مساعدًا، ثم اشرح تفكيرك. لا توجد إجابة واحدة صحيحة. كل اختيار نقطة في التفكير، وننظر إلى تفكيرك كله. |
 | `rs-05-robots-for-good/always-a-robot` (instruction) | الروبوت أداة واحدة. |
+| `sm-01-inputs-processes-outputs` (title) | المدخلات والمعالجة والمخرجات |
+| `sm-01-inputs-processes-outputs` (story) | لكل نظام ذكي ثلاث مهام. يستشعر العالم عبر **المدخلات** (المستشعرات والأزرار). ثم يشغّل **المتحكّم** برنامجًا **يعالج** القراءات ويقرّر. ثم تعمل **المخرجات** (المشغّلات كالمصباح والمروحة والمحرك) على العالم. في هذا الدرس تصنّف أجزاء الأنظمة الذكية وتكتب أول برنامج تحكّم: مصباح يعمل عندما يحلّ الظلام. |
+| `sm-01-inputs-processes-outputs/parts-and-roles` (instruction) | طابق كل جزء من النظام الذكي مع عمله. |
+| `sm-01-inputs-processes-outputs/input-process-output` (instruction) | صنّف كل عنصر: إدخال أو معالجة أو إخراج. |
+| `sm-01-inputs-processes-outputs/sensor-or-actuator` (instruction) | فكّر في اتجاه المعلومات. |
+| `sm-01-inputs-processes-outputs/thermostat-sentence` (instruction) | أكمل الجملة عن منظّم الحرارة. |
+| `sm-01-inputs-processes-outputs/lamp-when-dark` (instruction) | اكتب برنامجًا يشغّل المصباح عندما يحلّ الظلام في الخارج ويطفئه عندما يكون الضوء ساطعًا. |
+| `sm-02-algorithms-and-flowcharts` (title) | الخوارزميات والمخططات الانسيابية |
+| `sm-02-algorithms-and-flowcharts` (story) | **الخوارزمية** قائمة خطوات تحلّ مشكلة. و**المخطط الانسيابي** يرسمها: صناديق مستديرة للبداية والنهاية، ومائلة للقراءة والكتابة، وعادية لتنفيذ شيء، و**معيّن** يطرح سؤال نعم/لا. في هذا الدرس تقرأ المخططات وتكملها وتكتب المنطق نفسه كبرنامج، وتستخدم **جداول التتبّع** لتتبّع البرنامج خطوة بخطوة. |
+| `sm-02-algorithms-and-flowcharts/complete-the-chart` (instruction) | بعض صناديق هذا المخطط مخفية. قل ما الذي يوضع في كل صندوق. |
+| `sm-02-algorithms-and-flowcharts/chart-order` (instruction) | رتّب خطوات حلقة المخطط الرئيسية بالترتيب الذي يتبعه. |
+| `sm-02-algorithms-and-flowcharts/which-shape` (instruction) | انظر إلى المخطط وأشكاله. |
+| `sm-02-algorithms-and-flowcharts/chart-to-program` (instruction) | اكتب المنطق نفسه كبرنامج: اقرأ الحرارة وشغّل المروحة إذا زادت على 28 وإلا فأوقفها، وكرّر. |
+| `sm-02-algorithms-and-flowcharts/trace-loop` (instruction) | املأ الجدول: ماذا يحمل count وtotal بعد كل خطوة؟ |
+| `sm-02-algorithms-and-flowcharts/trace-if` (instruction) | املأ الجدول. تبقى الخانة فارغة حتى يأخذ المتغيّر قيمة. |
+| `sm-03-thresholds-and-control` (title) | العتبات والتحكّم |
+| `sm-03-thresholds-and-control` (story) | **العتبة** حدّ يفحصه البرنامج: «إذا زادت الحرارة على 28 فشغّل المروحة». للعتبة الواحدة مشكلة: عند الحد تتأرجح القراءة صعودًا وهبوطًا فتتبدّل المروحة بين التشغيل والإيقاف باستمرار (**الوميض**)، وهذا يُتلف الآلات الحقيقية. الحل **التخلّف**: حدّان، تشغيل فوق الأعلى وإيقاف تحت الأدنى، و**متغيّر** يتذكّر الحالة. |
+| `sm-03-thresholds-and-control/what-threshold` (instruction) | العتبة حدّ. |
+| `sm-03-thresholds-and-control/fan-threshold` (instruction) | شغّل المروحة عندما تزيد الحرارة على 27 وأطفئها وإلا. أبقِ الحرارة بين 22 و30. |
+| `sm-03-thresholds-and-control/fix-flicker` (instruction) | يعمل هذا البرنامج لكن المروحة تتبدّل باستمرار. أصلحه بالتخلّف: شغّل فوق 28 وأوقف تحت 25 واستخدم متغيّرًا ليتذكّر. |
+| `sm-03-thresholds-and-control/why-flicker` (instruction) | فكّر فيما تفعله الحرارة قرب الحد. |
+| `sm-03-thresholds-and-control/trace-hysteresis` (instruction) | املأ الجدول. لاحظ متى يتغيّر fan: إنه يحتفظ بقيمته بين الحدّين. |
+| `sm-03-thresholds-and-control/hysteresis-words` (instruction) | أكمل الجمل عن التخلّف. |
+| `sm-04-traffic-light-controller` (title) | متحكّم إشارات المرور |
+| `sm-04-traffic-light-controller` (story) | إشارة المرور متحكّم له **تتابع زمني**: أخضر فكهرماني فأحمر ثم الطريق الآخر. وأهم قاعدة هي **قاعدة السلامة**: يجب ألا يكون الطريقان أخضرين في الوقت نفسه **أبدًا**. في هذا الدرس تبني التتابع ثم تضيف زرًّا لمن يريد العبور. قاعدة السلامة هدف يجب أن يتحقق في **كل** ثانية. |
+| `sm-04-traffic-light-controller/light-sequence` (instruction) | رتّب ألوان إشارة طريق واحد بالترتيب الذي تتغيّر به. |
+| `sm-04-traffic-light-controller/never-both` (instruction) | قاعدة السلامة شيء يجب أن يكون صحيحًا دائمًا. |
+| `sm-04-traffic-light-controller/timed-sequence` (instruction) | اجعل الإشارات تعمل بتتابع متكرر: شمال-جنوب أخضر 20 ثانية ثم كهرماني 3، ثم شرق-غرب أخضر 20 ثم كهرماني 3. |
+| `sm-04-traffic-light-controller/pedestrian-button` (instruction) | أضف معبرًا للمشاة. عندما يضغط شخص الزر أظهر إشارة العبور 10 ثوانٍ بينما الطريقان أحمران. |
+| `sm-04-traffic-light-controller/safety-words` (instruction) | أكمل الجمل عن التقاطع. |
+| `sm-05-smart-greenhouse` (title) | البيت الزجاجي الذكي |
+| `sm-05-smart-greenhouse` (story) | يُبقي البيت الزجاجي النباتات سعيدة: ليس باردًا ولا حارًّا، مع ماء وضوء كافيين. و**البيت الذكي** يفعل هذا وحده بالمستشعرات والآلات، ويحاول ألا يهدر **الطاقة** و**الماء**. يجب أن يعمل برنامجك ليس اليوم فقط بل في أيام أخرى: غائمة وباردة وحارة وجافة. بعض هذه الأيام **مواقف مخفية** لا تراها. البرنامج العام يقرأ المستشعرات بدل أن يفترض الطقس. |
+| `sm-05-smart-greenhouse/sensor-for-problem` (instruction) | طابق كل مشكلة مع المستشعر الذي يساعد في حلّها. |
+| `sm-05-smart-greenhouse/greenhouse-temperature` (instruction) | أبقِ البيت الزجاجي بين 18 و28 درجة لما لا يقل عن 90 بالمئة من اليوم بالمدفأة والمروحة. |
+| `sm-05-smart-greenhouse/greenhouse-water` (instruction) | أبقِ رطوبة التربة بين 35 و70 بالمئة لما لا يقل عن 90 بالمئة من اليوم بالمضخة، دون إهدار الماء. |
+| `sm-05-smart-greenhouse/greenhouse-full` (instruction) | الآن البيت الزجاجي كله. أضف مصباح النمو: بين 7 و19 تحتاج النباتات إلى ضوء 40 بالمئة على الأقل دون إهدار الطاقة. |
+| `sm-05-smart-greenhouse/why-hidden` (instruction) | فكّر في أيام لا تراها. |
+| `sm-06-mini-projects` (title) | مشاريع ذكية صغيرة |
+| `sm-06-mini-projects` (story) | ثلاثة مشاريع تشبه المنتجات الحقيقية. **الباب الآلي** يجب أن يفتح للناس وألا يُغلق على أحد أبدًا. و**إنذار اللصوص** يجب أن يصدر صوتًا عندما يُفتح الباب والإنذار مفعّل وأن يصمت عندما يكون مطفأ. و**الري الذكي** يسقي الحديقة عندما تكون جافة فقط لتوفير الماء. هذه محاكاة: تحتاج الأبواب وأجهزة الإنذار الحقيقية إلى تصميم سلامة احترافي. |
+| `sm-06-mini-projects/automatic-door` (instruction) | اجعل الباب يفتح عند اقتراب شخص ويبقى مفتوحًا ما دام أحد قربه ويُغلق عندما لا يوجد أحد. قاعدة السلامة: لا يُغلق أبدًا بينما يوجد شخص في المدخل. |
+| `sm-06-mini-projects/burglar-alarm` (instruction) | ابنِ إنذارًا بالتفعيل وإلغاء التفعيل. عندما يكون مفعّلًا ويُفتح الباب يجب أن تصدر الصافرة خلال ثانيتين وتستمر. |
+| `sm-06-mini-projects/smart-irrigation` (instruction) | اسقِ الحديقة فقط عندما تكون جافة. أبقِ رطوبة التربة بين 35 و75 بالمئة واستخدم 220 لترًا على الأكثر. |
+| `sm-06-mini-projects/real-door` (instruction) | تُبنى الأبواب الحقيقية بعناية. |
+| `sm-06-mini-projects/testing-plan` (instruction) | الاختبار جزء من العمل. |
 | `sql-select-columns` (title) | SELECT والأعمدة |
 | `sql-where` (title) | WHERE وعوامل المقارنة |
 | `sql-order-limit` (title) | ORDER BY وLIMIT |

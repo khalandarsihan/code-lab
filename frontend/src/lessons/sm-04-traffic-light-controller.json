@@ -1,0 +1,662 @@
+{
+  "id": "sm-04-traffic-light-controller",
+  "track": "Smart Systems and Automation",
+  "course": "smart-systems",
+  "runtime": "activity",
+  "title": "Traffic light controller",
+  "grade": 10,
+  "story": "A traffic light is a controller with a **timed sequence**: green, amber, red, and then the other road. The most important rule is a **safety rule**: the two roads must **never** be green at the same time. In this lesson you build the sequence, then add a button for people who want to cross. A safety rule is a goal that must hold *every* second, not just on average.",
+  "skills": [
+    "sequences",
+    "timers",
+    "safety rules"
+  ],
+  "learning_objectives": [
+    "Write a timed sequence with wait()",
+    "State a safety rule and check a program against it",
+    "Add an input (a button) that changes the sequence",
+    "Explain why traffic lights have an amber light and a gap before the other road goes green"
+  ],
+  "curriculum_tags": [
+    "Topics related to Cambridge IGCSE Computer Science (automated and emerging technologies: sensors, microprocessors and actuators), at a basic level"
+  ],
+  "tasks": [
+    {
+      "id": "light-sequence",
+      "type": "sort",
+      "instruction": "Put the lights of one road in the order they change.",
+      "hints": [
+        "Think of a real junction."
+      ],
+      "spec": {
+        "items": [
+          "Green",
+          "Amber",
+          "Red"
+        ],
+        "order": [
+          0,
+          1,
+          2
+        ]
+      },
+      "solution": {
+        "order": [
+          "Green",
+          "Amber",
+          "Red"
+        ]
+      },
+      "ar": {
+        "instruction": "رتّب ألوان إشارة طريق واحد بالترتيب الذي تتغيّر به."
+      }
+    },
+    {
+      "id": "never-both",
+      "type": "mcq",
+      "instruction": "A safety rule is something that must always be true.",
+      "hints": [
+        "Think about what could go wrong."
+      ],
+      "spec": {
+        "question": "Which is the most important safety rule for a two-road junction?",
+        "options": [
+          "The two roads are never green at the same time",
+          "The lights change as fast as possible",
+          "Both roads are green when it is quiet",
+          "Amber is always shorter than one second"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "If both roads are green, cars can crash. A safety rule must hold every second."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "قاعدة السلامة شيء يجب أن يكون صحيحًا دائمًا."
+      }
+    },
+    {
+      "id": "timed-sequence",
+      "type": "automation",
+      "instruction": "Make the lights run a repeating sequence: north-south green for 20 seconds, amber for 3, then east-west green for 20, amber for 3. The roads must never be green together, and no queue may grow beyond 15 cars.",
+      "hints": [
+        "wait(20) lets 20 seconds pass.",
+        "Set the other road to red first."
+      ],
+      "spec": {
+        "env": {
+          "id": "junction",
+          "title": "Traffic junction",
+          "scene": "junction",
+          "dt": 1,
+          "duration": 240,
+          "seed": 4,
+          "vars": {
+            "cars_ns": {
+              "min": 0,
+              "max": 60,
+              "init": 3,
+              "unit": "cars",
+              "label": "cars waiting (north-south)",
+              "ar": "السيارات المنتظرة (شمال-جنوب)",
+              "int": true
+            },
+            "cars_ew": {
+              "min": 0,
+              "max": 60,
+              "init": 2,
+              "unit": "cars",
+              "label": "cars waiting (east-west)",
+              "ar": "السيارات المنتظرة (شرق-غرب)",
+              "int": true
+            }
+          },
+          "sensors": [
+            {
+              "name": "cars_ns",
+              "var": "cars_ns",
+              "label": "north-south queue sensor",
+              "ar": "مستشعر طابور شمال-جنوب"
+            },
+            {
+              "name": "cars_ew",
+              "var": "cars_ew",
+              "label": "east-west queue sensor",
+              "ar": "مستشعر طابور شرق-غرب"
+            }
+          ],
+          "actuators": [
+            {
+              "name": "ns_light",
+              "kind": "choice",
+              "label": "north-south light",
+              "ar": "إشارة شمال-جنوب",
+              "states": [
+                "red",
+                "amber",
+                "green"
+              ],
+              "init": "red"
+            },
+            {
+              "name": "ew_light",
+              "kind": "choice",
+              "label": "east-west light",
+              "ar": "إشارة شرق-غرب",
+              "states": [
+                "red",
+                "amber",
+                "green"
+              ],
+              "init": "red"
+            }
+          ],
+          "dynamics": [
+            {
+              "id": "ns_arrive",
+              "kind": "arrivals",
+              "var": "cars_ns",
+              "perSecond": 0.12
+            },
+            {
+              "id": "ew_arrive",
+              "kind": "arrivals",
+              "var": "cars_ew",
+              "perSecond": 0.08
+            },
+            {
+              "kind": "drain",
+              "var": "cars_ns",
+              "perSecond": 0.5,
+              "whenActuator": {
+                "name": "ns_light",
+                "state": "green"
+              }
+            },
+            {
+              "kind": "drain",
+              "var": "cars_ew",
+              "perSecond": 0.5,
+              "whenActuator": {
+                "name": "ew_light",
+                "state": "green"
+              }
+            }
+          ],
+          "keyVars": [
+            "cars_ns",
+            "cars_ew"
+          ]
+        },
+        "hiddenScenarios": [
+          {
+            "label": "busy day",
+            "seed": 9
+          },
+          {
+            "label": "rush hour north-south",
+            "seed": 10,
+            "dynamics": {
+              "ns_arrive": {
+                "perSecond": 0.15
+              }
+            }
+          }
+        ],
+        "allowedBlocks": [
+          "sense",
+          "turn_on",
+          "turn_off",
+          "forever",
+          "if",
+          "if_else",
+          "compare",
+          "number",
+          "bool",
+          "not",
+          "and_or",
+          "set",
+          "var",
+          "wait",
+          "every",
+          "hour",
+          "set_state",
+          "wait"
+        ],
+        "mode": "both",
+        "starter": {
+          "text": "# Use set_state(\"ns_light\", \"green\") and wait(20).\nwhile True:\n    pass\n"
+        },
+        "graph": [
+          "cars_ns",
+          "cars_ew"
+        ],
+        "goals": [
+          {
+            "rule": "never",
+            "when": [
+              {
+                "actuator": "ns_light",
+                "is": "green"
+              },
+              {
+                "actuator": "ew_light",
+                "is": "green"
+              }
+            ],
+            "label": "The two directions are never green at the same time.",
+            "ar": "لا يكون الاتجاهان أخضرين في الوقت نفسه."
+          },
+          {
+            "rule": "never",
+            "when": [
+              {
+                "actuator": "ns_light",
+                "is": "green"
+              },
+              {
+                "actuator": "ew_light",
+                "is": "amber"
+              }
+            ]
+          },
+          {
+            "rule": "never",
+            "when": [
+              {
+                "actuator": "ew_light",
+                "is": "green"
+              },
+              {
+                "actuator": "ns_light",
+                "is": "amber"
+              }
+            ]
+          },
+          {
+            "rule": "maxValue",
+            "id": "queue_ns",
+            "var": "cars_ns",
+            "atMost": 15
+          },
+          {
+            "rule": "maxValue",
+            "id": "queue_ew",
+            "var": "cars_ew",
+            "atMost": 15
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while True:\n    set_state(\"ew_light\", \"red\")\n    set_state(\"ns_light\", \"green\")\n    wait(20)\n    set_state(\"ns_light\", \"amber\")\n    wait(3)\n    set_state(\"ns_light\", \"red\")\n    set_state(\"ew_light\", \"green\")\n    wait(20)\n    set_state(\"ew_light\", \"amber\")\n    wait(3)\n"
+      },
+      "ar": {
+        "instruction": "اجعل الإشارات تعمل بتتابع متكرر: شمال-جنوب أخضر 20 ثانية ثم كهرماني 3، ثم شرق-غرب أخضر 20 ثم كهرماني 3."
+      }
+    },
+    {
+      "id": "pedestrian-button",
+      "type": "automation",
+      "instruction": "Add a crossing. When someone presses the button, show the walk signal for 10 seconds while both roads are red. The walk signal must never be on while any road is green, and the person must wait at most 45 seconds.",
+      "hints": [
+        "Check read_sensor(\"button\") when both roads are red.",
+        "set_state(\"walk\", \"walk\") shows the signal."
+      ],
+      "spec": {
+        "env": {
+          "id": "junction",
+          "title": "Traffic junction",
+          "scene": "junction",
+          "dt": 1,
+          "duration": 240,
+          "seed": 4,
+          "vars": {
+            "cars_ns": {
+              "min": 0,
+              "max": 60,
+              "init": 3,
+              "unit": "cars",
+              "label": "cars waiting (north-south)",
+              "ar": "السيارات المنتظرة (شمال-جنوب)",
+              "int": true
+            },
+            "cars_ew": {
+              "min": 0,
+              "max": 60,
+              "init": 2,
+              "unit": "cars",
+              "label": "cars waiting (east-west)",
+              "ar": "السيارات المنتظرة (شرق-غرب)",
+              "int": true
+            },
+            "ped_wait": {
+              "min": 0,
+              "max": 1,
+              "init": 0,
+              "label": "someone waiting to cross",
+              "ar": "شخص ينتظر العبور",
+              "int": true
+            }
+          },
+          "sensors": [
+            {
+              "name": "cars_ns",
+              "var": "cars_ns",
+              "label": "north-south queue sensor",
+              "ar": "مستشعر طابور شمال-جنوب"
+            },
+            {
+              "name": "cars_ew",
+              "var": "cars_ew",
+              "label": "east-west queue sensor",
+              "ar": "مستشعر طابور شرق-غرب"
+            },
+            {
+              "name": "button",
+              "var": "ped_wait",
+              "label": "crossing button",
+              "ar": "زر العبور",
+              "bool": true
+            }
+          ],
+          "actuators": [
+            {
+              "name": "ns_light",
+              "kind": "choice",
+              "label": "north-south light",
+              "ar": "إشارة شمال-جنوب",
+              "states": [
+                "red",
+                "amber",
+                "green"
+              ],
+              "init": "red"
+            },
+            {
+              "name": "ew_light",
+              "kind": "choice",
+              "label": "east-west light",
+              "ar": "إشارة شرق-غرب",
+              "states": [
+                "red",
+                "amber",
+                "green"
+              ],
+              "init": "red"
+            },
+            {
+              "name": "walk",
+              "kind": "choice",
+              "label": "walk signal",
+              "ar": "إشارة المشاة",
+              "states": [
+                "stop",
+                "walk"
+              ],
+              "init": "stop",
+              "effects": [
+                {
+                  "var": "ped_wait",
+                  "toward": 0,
+                  "rate": 1,
+                  "when": "walk"
+                }
+              ]
+            }
+          ],
+          "dynamics": [
+            {
+              "id": "ns_arrive",
+              "kind": "arrivals",
+              "var": "cars_ns",
+              "perSecond": 0.12
+            },
+            {
+              "id": "ew_arrive",
+              "kind": "arrivals",
+              "var": "cars_ew",
+              "perSecond": 0.08
+            },
+            {
+              "kind": "drain",
+              "var": "cars_ns",
+              "perSecond": 0.5,
+              "whenActuator": {
+                "name": "ns_light",
+                "state": "green"
+              }
+            },
+            {
+              "kind": "drain",
+              "var": "cars_ew",
+              "perSecond": 0.5,
+              "whenActuator": {
+                "name": "ew_light",
+                "state": "green"
+              }
+            }
+          ],
+          "keyVars": [
+            "cars_ns",
+            "cars_ew",
+            "ped_wait"
+          ],
+          "events": [
+            {
+              "id": "press",
+              "at": 30,
+              "label": "Someone presses the crossing button",
+              "set": {
+                "ped_wait": 1
+              },
+              "repeatEvery": 90
+            }
+          ]
+        },
+        "hiddenScenarios": [
+          {
+            "label": "busy day",
+            "seed": 9
+          },
+          {
+            "label": "rush hour north-south",
+            "seed": 10,
+            "dynamics": {
+              "ns_arrive": {
+                "perSecond": 0.15
+              }
+            }
+          }
+        ],
+        "allowedBlocks": [
+          "sense",
+          "turn_on",
+          "turn_off",
+          "forever",
+          "if",
+          "if_else",
+          "compare",
+          "number",
+          "bool",
+          "not",
+          "and_or",
+          "set",
+          "var",
+          "wait",
+          "every",
+          "hour",
+          "set_state"
+        ],
+        "mode": "both",
+        "starter": {
+          "text": "while True:\n    set_state(\"ew_light\", \"red\")\n    set_state(\"ns_light\", \"green\")\n    wait(20)\n    set_state(\"ns_light\", \"amber\")\n    wait(3)\n    set_state(\"ns_light\", \"red\")\n    set_state(\"ew_light\", \"green\")\n    wait(20)\n    set_state(\"ew_light\", \"amber\")\n    wait(3)\n"
+        },
+        "graph": [
+          "cars_ns",
+          "cars_ew",
+          "ped_wait"
+        ],
+        "goals": [
+          {
+            "rule": "never",
+            "when": [
+              {
+                "actuator": "ns_light",
+                "is": "green"
+              },
+              {
+                "actuator": "ew_light",
+                "is": "green"
+              }
+            ],
+            "label": "The two directions are never green at the same time.",
+            "ar": "لا يكون الاتجاهان أخضرين في الوقت نفسه."
+          },
+          {
+            "rule": "never",
+            "when": [
+              {
+                "actuator": "ns_light",
+                "is": "green"
+              },
+              {
+                "actuator": "ew_light",
+                "is": "amber"
+              }
+            ]
+          },
+          {
+            "rule": "never",
+            "when": [
+              {
+                "actuator": "ew_light",
+                "is": "green"
+              },
+              {
+                "actuator": "ns_light",
+                "is": "amber"
+              }
+            ]
+          },
+          {
+            "rule": "never",
+            "when": [
+              {
+                "actuator": "walk",
+                "is": "walk"
+              },
+              {
+                "actuator": "ns_light",
+                "is": "green"
+              }
+            ]
+          },
+          {
+            "rule": "never",
+            "when": [
+              {
+                "actuator": "walk",
+                "is": "walk"
+              },
+              {
+                "actuator": "ew_light",
+                "is": "green"
+              }
+            ],
+            "label": "People never cross while cars have a green light.",
+            "ar": "لا يعبر الناس بينما السيارات لديها إشارة خضراء."
+          },
+          {
+            "rule": "respondsWithin",
+            "event": "press",
+            "actuator": "walk",
+            "is": "walk",
+            "seconds": 45
+          },
+          {
+            "rule": "maxValue",
+            "id": "queue_ns",
+            "var": "cars_ns",
+            "atMost": 18
+          },
+          {
+            "rule": "maxValue",
+            "id": "queue_ew",
+            "var": "cars_ew",
+            "atMost": 18
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while True:\n    set_state(\"ns_light\", \"green\")\n    wait(15)\n    set_state(\"ns_light\", \"amber\")\n    wait(3)\n    set_state(\"ns_light\", \"red\")\n    if read_sensor(\"button\"):\n        set_state(\"walk\", \"walk\")\n        wait(10)\n        set_state(\"walk\", \"stop\")\n    set_state(\"ew_light\", \"green\")\n    wait(15)\n    set_state(\"ew_light\", \"amber\")\n    wait(3)\n    set_state(\"ew_light\", \"red\")\n    if read_sensor(\"button\"):\n        set_state(\"walk\", \"walk\")\n        wait(10)\n        set_state(\"walk\", \"stop\")\n"
+      },
+      "ar": {
+        "instruction": "أضف معبرًا للمشاة. عندما يضغط شخص الزر أظهر إشارة العبور 10 ثوانٍ بينما الطريقان أحمران."
+      }
+    },
+    {
+      "id": "safety-words",
+      "type": "fillblanks",
+      "instruction": "Finish the sentences about a junction.",
+      "hints": [
+        "Safety first."
+      ],
+      "spec": {
+        "text": "The roads must {blank:a} be green together. The {blank:b} light warns drivers that red is coming, and both roads being red for a moment gives {blank:c} time to clear the junction.",
+        "blanks": {
+          "a": {
+            "answers": [
+              "never"
+            ],
+            "options": [
+              "never",
+              "always",
+              "sometimes"
+            ]
+          },
+          "b": {
+            "answers": [
+              "amber"
+            ],
+            "options": [
+              "amber",
+              "blue",
+              "white"
+            ]
+          },
+          "c": {
+            "answers": [
+              "cars"
+            ],
+            "options": [
+              "cars",
+              "lamps",
+              "sensors"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "a": "never",
+          "b": "amber",
+          "c": "cars"
+        }
+      },
+      "ar": {
+        "instruction": "أكمل الجمل عن التقاطع."
+      }
+    }
+  ],
+  "ar": {
+    "title": "متحكّم إشارات المرور",
+    "story": "إشارة المرور متحكّم له **تتابع زمني**: أخضر فكهرماني فأحمر ثم الطريق الآخر. وأهم قاعدة هي **قاعدة السلامة**: يجب ألا يكون الطريقان أخضرين في الوقت نفسه **أبدًا**. في هذا الدرس تبني التتابع ثم تضيف زرًّا لمن يريد العبور. قاعدة السلامة هدف يجب أن يتحقق في **كل** ثانية."
+  }
+}

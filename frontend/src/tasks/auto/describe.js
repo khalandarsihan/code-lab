@@ -110,8 +110,8 @@ export function explainRun(run, lang = 'en') {
         key: `auto.explain.${x < safe[0] ? 'below' : 'above'}${allOff ? 'Off' : someOn ? 'On' : ''}`,
         values: { thing, limit: x < safe[0] ? safe[0] : safe[1], unit, time: clockText(env, series.t[first]), machine: helps.length ? actLabel(env, helps[0], lang) : '' },
       })
+      out.push({ key: 'auto.explain.share', values: { thing, percent: Math.round((100 * inside) / Math.max(1, n)) } })
     } else out.push({ key: 'auto.explain.stayed', values: { thing } })
-    out.push({ key: 'auto.explain.share', values: { thing, percent: Math.round((100 * inside) / Math.max(1, n)) } })
   }
   for (const a of env.actuators) {
     const count = run.metrics.switches[a.name]

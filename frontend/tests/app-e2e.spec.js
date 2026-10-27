@@ -271,17 +271,17 @@ test.describe('student journey', () => {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Courses' }).click()
     await expect(page).toHaveURL(/#\/courses$/)
     const cards = page.getByRole('article')
-    await expect(cards).toHaveCount(10)
+    await expect(cards).toHaveCount(11)
     await expect(page.getByLabel('Grade')).toBeVisible()
-    await expect(page.getByRole('status').filter({ hasText: 'courses' })).toHaveText('10 courses')
+    await expect(page.getByRole('status').filter({ hasText: 'courses' })).toHaveText('11 courses')
     await page.getByRole('button', { name: /^Computer Basics/ }).click()
     await expect(cards).toHaveCount(1)
     await expect(cards.first()).toContainText('Computer Basics and Digital Literacy')
     await page.getByRole('button', { name: 'All', exact: true }).click()
-    await page.getByRole('button', { name: /^Robotics/ }).click() // the five robotics courses share a category
-    await expect(cards).toHaveCount(5)
+    await page.getByRole('button', { name: /^Robotics/ }).click() // the six robotics courses share a category
+    await expect(cards).toHaveCount(6)
     await expect(cards.first()).toContainText('Robot Grid World')
-    for (const title of ['Circuits and Electronics Basics', 'Robot Navigation: Sensors and Control', 'Robot Challenges', 'Robotics and Society']) await expect(cards.filter({ hasText: title })).toHaveCount(1)
+    for (const title of ['Circuits and Electronics Basics', 'Robot Navigation: Sensors and Control', 'Robot Challenges', 'Robotics and Society', 'Smart Systems and Automation']) await expect(cards.filter({ hasText: title })).toHaveCount(1)
     await page.getByRole('button', { name: 'All', exact: true }).click()
     await page.getByRole('button', { name: /^Databases/ }).click()
     await expect(cards).toHaveCount(1)
@@ -293,7 +293,7 @@ test.describe('student journey', () => {
     await page.getByRole('searchbox', { name: 'Search courses' }).fill('zzzz')
     await expect(page.getByRole('heading', { name: 'No courses match' })).toBeVisible()
     await page.getByRole('button', { name: 'Clear filters' }).click()
-    await expect(cards).toHaveCount(10)
+    await expect(cards).toHaveCount(11)
   })
 
   test('an unknown course shows a friendly page, and a failed load can be retried', async ({ page }) => {

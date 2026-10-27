@@ -1,0 +1,1174 @@
+{
+  "id": "sm-05-smart-greenhouse",
+  "track": "Smart Systems and Automation",
+  "course": "smart-systems",
+  "runtime": "activity",
+  "title": "Smart greenhouse",
+  "grade": 10,
+  "story": "A greenhouse keeps plants happy: not too cold, not too hot, enough water, enough light. A **smart** greenhouse does this by itself with sensors and machines, and tries not to waste **energy** and **water**. Your program must work not only today but on other days too: cloudy, cold, hot and dry. Some of those days are **hidden scenarios** that you cannot see. A program that works in general reads the sensors instead of assuming the weather.",
+  "skills": [
+    "control",
+    "resources",
+    "testing"
+  ],
+  "learning_objectives": [
+    "Control temperature, soil moisture and light with several machines",
+    "Balance keeping plants safe against using energy and water",
+    "Explain why a program must work in situations it was not tested on"
+  ],
+  "curriculum_tags": [
+    "Topics related to Cambridge IGCSE Computer Science (automated and emerging technologies: sensors, microprocessors and actuators), at a basic level"
+  ],
+  "tasks": [
+    {
+      "id": "sensor-for-problem",
+      "type": "match",
+      "instruction": "Match each problem to the sensor that helps solve it.",
+      "hints": [
+        "What does each sensor measure?"
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "The soil is too dry",
+            "right": "Soil moisture sensor"
+          },
+          {
+            "left": "The air is too hot",
+            "right": "Temperature sensor"
+          },
+          {
+            "left": "Plants need more light on a cloudy day",
+            "right": "Light sensor"
+          },
+          {
+            "left": "The water tank may run empty",
+            "right": "Tank level sensor"
+          }
+        ],
+        "distractors": [
+          "Door switch"
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Soil moisture sensor",
+          "1": "Temperature sensor",
+          "2": "Light sensor",
+          "3": "Tank level sensor"
+        }
+      },
+      "ar": {
+        "instruction": "طابق كل مشكلة مع المستشعر الذي يساعد في حلّها."
+      }
+    },
+    {
+      "id": "greenhouse-temperature",
+      "type": "automation",
+      "instruction": "Keep the greenhouse between 18 and 28 °C for at least 90 percent of the day with the heater and the fan. Use hysteresis so the machines do not flicker, and do not waste energy.",
+      "hints": [
+        "Two variables can remember two states: heating and cooling."
+      ],
+      "spec": {
+        "env": {
+          "id": "greenhouse",
+          "title": "Smart greenhouse",
+          "scene": "greenhouse",
+          "dt": 30,
+          "duration": 86400,
+          "start": 0,
+          "seed": 6,
+          "vars": {
+            "temperature": {
+              "min": -5,
+              "max": 50,
+              "init": 18,
+              "unit": "°C",
+              "safe": [
+                18,
+                28
+              ],
+              "label": "temperature",
+              "ar": "درجة الحرارة"
+            },
+            "outside": {
+              "min": -20,
+              "max": 50,
+              "init": 16,
+              "unit": "°C",
+              "label": "outside temperature",
+              "ar": "الحرارة في الخارج"
+            },
+            "moisture": {
+              "min": 0,
+              "max": 100,
+              "init": 50,
+              "unit": "%",
+              "safe": [
+                35,
+                70
+              ],
+              "label": "soil moisture",
+              "ar": "رطوبة التربة"
+            },
+            "cloud": {
+              "min": 0,
+              "max": 100,
+              "init": 0,
+              "unit": "%",
+              "label": "clouds",
+              "ar": "الغيوم"
+            },
+            "sun": {
+              "min": 0,
+              "max": 100,
+              "init": 0,
+              "unit": "%",
+              "label": "sunlight",
+              "ar": "ضوء الشمس"
+            },
+            "light": {
+              "min": 0,
+              "max": 160,
+              "init": 0,
+              "unit": "%",
+              "safe": [
+                40,
+                160
+              ],
+              "label": "light on the plants",
+              "ar": "الضوء على النباتات"
+            },
+            "tank": {
+              "min": 0,
+              "max": 500,
+              "init": 200,
+              "unit": "L",
+              "label": "water in the tank",
+              "ar": "الماء في الخزان"
+            },
+            "rain": {
+              "min": 0,
+              "max": 1,
+              "init": 0,
+              "label": "raining",
+              "ar": "تمطر",
+              "int": true
+            }
+          },
+          "sensors": [
+            {
+              "name": "temperature",
+              "var": "temperature",
+              "label": "temperature sensor",
+              "ar": "مستشعر الحرارة",
+              "noise": 0.3,
+              "round": 0.1
+            },
+            {
+              "name": "moisture",
+              "var": "moisture",
+              "label": "soil moisture sensor",
+              "ar": "مستشعر رطوبة التربة",
+              "noise": 0.6,
+              "round": 1
+            },
+            {
+              "name": "sunlight",
+              "var": "sun",
+              "label": "outdoor light sensor",
+              "ar": "مستشعر الضوء الخارجي",
+              "noise": 1.5,
+              "round": 1
+            },
+            {
+              "name": "light",
+              "var": "light",
+              "label": "plant light sensor",
+              "ar": "مستشعر ضوء النباتات",
+              "noise": 1.5,
+              "round": 1
+            },
+            {
+              "name": "tank",
+              "var": "tank",
+              "label": "tank level sensor",
+              "ar": "مستشعر مستوى الخزان",
+              "round": 1
+            }
+          ],
+          "actuators": [
+            {
+              "name": "heater",
+              "kind": "onoff",
+              "label": "heater",
+              "ar": "المدفأة",
+              "effects": [
+                {
+                  "var": "temperature",
+                  "perSecond": 0.012
+                }
+              ],
+              "cost": {
+                "energy": 0.04
+              }
+            },
+            {
+              "name": "fan",
+              "kind": "onoff",
+              "label": "fan",
+              "ar": "المروحة",
+              "effects": [
+                {
+                  "var": "temperature",
+                  "toward": {
+                    "var": "outside"
+                  },
+                  "rate": 0.0016
+                }
+              ],
+              "cost": {
+                "energy": 0.01
+              }
+            }
+          ],
+          "dynamics": [
+            {
+              "id": "weather",
+              "kind": "cycle",
+              "var": "outside",
+              "mean": 16,
+              "amplitude": 7,
+              "peakHour": 15
+            },
+            {
+              "id": "daylight",
+              "kind": "daylight",
+              "var": "sun",
+              "sunrise": 6,
+              "sunset": 19,
+              "peak": 100,
+              "dimBy": "cloud"
+            },
+            {
+              "kind": "sum",
+              "var": "light",
+              "parts": [
+                {
+                  "var": "sun",
+                  "gain": 1.0
+                }
+              ]
+            },
+            {
+              "id": "inside",
+              "kind": "drift",
+              "var": "temperature",
+              "toward": {
+                "var": "outside"
+              },
+              "rate": 0.0003
+            },
+            {
+              "id": "solar",
+              "kind": "rate",
+              "var": "temperature",
+              "perSecond": 0.002,
+              "scaleBy": "sun",
+              "scaleRef": 100
+            },
+            {
+              "id": "evaporation",
+              "kind": "rate",
+              "var": "moisture",
+              "perSecond": -0.0012,
+              "scaleBy": "sun",
+              "scaleRef": 100
+            },
+            {
+              "id": "dry-air",
+              "kind": "rate",
+              "var": "moisture",
+              "perSecond": -0.00015
+            }
+          ],
+          "events": [
+            {
+              "id": "rain1",
+              "at": 36000,
+              "label": "It starts to rain",
+              "set": {
+                "rain": 1
+              },
+              "duration": 1800,
+              "rate": {
+                "moisture": 0.01
+              }
+            }
+          ],
+          "keyVars": [
+            "temperature",
+            "moisture",
+            "light"
+          ]
+        },
+        "hiddenScenarios": [
+          {
+            "label": "cold day",
+            "dynamics": {
+              "weather": {
+                "mean": 6
+              }
+            },
+            "seed": 13,
+            "goals": {
+              "energy": {
+                "atMost": 1900
+              }
+            }
+          },
+          {
+            "label": "warm day",
+            "dynamics": {
+              "weather": {
+                "mean": 19
+              }
+            },
+            "seed": 14
+          }
+        ],
+        "allowedBlocks": [
+          "sense",
+          "turn_on",
+          "turn_off",
+          "forever",
+          "if",
+          "if_else",
+          "compare",
+          "number",
+          "bool",
+          "not",
+          "and_or",
+          "set",
+          "var",
+          "wait",
+          "every"
+        ],
+        "api": {
+          "sensors": [
+            "temperature"
+          ],
+          "actuators": [
+            "heater",
+            "fan"
+          ]
+        },
+        "mode": "both",
+        "starter": {
+          "text": "# Heater below 19, off above 22. Fan above 27, off below 24.\nwhile True:\n    pass\n"
+        },
+        "graph": [
+          "temperature"
+        ],
+        "goals": [
+          {
+            "rule": "inRange",
+            "id": "temp",
+            "var": "temperature",
+            "min": 18,
+            "max": 28,
+            "atLeast": 90
+          },
+          {
+            "rule": "maxResource",
+            "id": "energy",
+            "resource": "energy",
+            "atMost": 900
+          },
+          {
+            "rule": "maxSwitches",
+            "actuator": "*",
+            "atMost": 150
+          },
+          {
+            "rule": "mustUseVariable"
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "heating = False\ncooling = False\nwhile True:\n    t = read_sensor(\"temperature\")\n    if t < 19:\n        heating = True\n    elif t > 22:\n        heating = False\n    if t > 27:\n        cooling = True\n    elif t < 24:\n        cooling = False\n    if heating:\n        turn_on(\"heater\")\n    else:\n        turn_off(\"heater\")\n    if cooling:\n        turn_on(\"fan\")\n    else:\n        turn_off(\"fan\")\n"
+      },
+      "ar": {
+        "instruction": "أبقِ البيت الزجاجي بين 18 و28 درجة لما لا يقل عن 90 بالمئة من اليوم بالمدفأة والمروحة."
+      }
+    },
+    {
+      "id": "greenhouse-water",
+      "type": "automation",
+      "instruction": "Keep the soil moisture between 35 and 70 percent for at least 90 percent of the day with the pump. It rains once; do not waste water, and the pump may run at most 6 times.",
+      "hints": [
+        "Water when it is dry; stop when it is wet enough.",
+        "Hysteresis again: start below 42, stop above 55."
+      ],
+      "spec": {
+        "env": {
+          "id": "greenhouse",
+          "title": "Smart greenhouse",
+          "scene": "greenhouse",
+          "dt": 30,
+          "duration": 86400,
+          "start": 0,
+          "seed": 6,
+          "vars": {
+            "temperature": {
+              "min": -5,
+              "max": 50,
+              "init": 18,
+              "unit": "°C",
+              "safe": [
+                18,
+                28
+              ],
+              "label": "temperature",
+              "ar": "درجة الحرارة"
+            },
+            "outside": {
+              "min": -20,
+              "max": 50,
+              "init": 16,
+              "unit": "°C",
+              "label": "outside temperature",
+              "ar": "الحرارة في الخارج"
+            },
+            "moisture": {
+              "min": 0,
+              "max": 100,
+              "init": 50,
+              "unit": "%",
+              "safe": [
+                35,
+                70
+              ],
+              "label": "soil moisture",
+              "ar": "رطوبة التربة"
+            },
+            "cloud": {
+              "min": 0,
+              "max": 100,
+              "init": 0,
+              "unit": "%",
+              "label": "clouds",
+              "ar": "الغيوم"
+            },
+            "sun": {
+              "min": 0,
+              "max": 100,
+              "init": 0,
+              "unit": "%",
+              "label": "sunlight",
+              "ar": "ضوء الشمس"
+            },
+            "light": {
+              "min": 0,
+              "max": 160,
+              "init": 0,
+              "unit": "%",
+              "safe": [
+                40,
+                160
+              ],
+              "label": "light on the plants",
+              "ar": "الضوء على النباتات"
+            },
+            "tank": {
+              "min": 0,
+              "max": 500,
+              "init": 200,
+              "unit": "L",
+              "label": "water in the tank",
+              "ar": "الماء في الخزان"
+            },
+            "rain": {
+              "min": 0,
+              "max": 1,
+              "init": 0,
+              "label": "raining",
+              "ar": "تمطر",
+              "int": true
+            }
+          },
+          "sensors": [
+            {
+              "name": "temperature",
+              "var": "temperature",
+              "label": "temperature sensor",
+              "ar": "مستشعر الحرارة",
+              "noise": 0.3,
+              "round": 0.1
+            },
+            {
+              "name": "moisture",
+              "var": "moisture",
+              "label": "soil moisture sensor",
+              "ar": "مستشعر رطوبة التربة",
+              "noise": 0.6,
+              "round": 1
+            },
+            {
+              "name": "sunlight",
+              "var": "sun",
+              "label": "outdoor light sensor",
+              "ar": "مستشعر الضوء الخارجي",
+              "noise": 1.5,
+              "round": 1
+            },
+            {
+              "name": "light",
+              "var": "light",
+              "label": "plant light sensor",
+              "ar": "مستشعر ضوء النباتات",
+              "noise": 1.5,
+              "round": 1
+            },
+            {
+              "name": "tank",
+              "var": "tank",
+              "label": "tank level sensor",
+              "ar": "مستشعر مستوى الخزان",
+              "round": 1
+            }
+          ],
+          "actuators": [
+            {
+              "name": "pump",
+              "kind": "onoff",
+              "label": "water pump",
+              "ar": "مضخة الماء",
+              "effects": [
+                {
+                  "var": "moisture",
+                  "perSecond": 0.04,
+                  "needs": "tank"
+                },
+                {
+                  "var": "tank",
+                  "perSecond": -0.1
+                }
+              ],
+              "cost": {
+                "water": 0.1
+              }
+            }
+          ],
+          "dynamics": [
+            {
+              "id": "weather",
+              "kind": "cycle",
+              "var": "outside",
+              "mean": 16,
+              "amplitude": 7,
+              "peakHour": 15
+            },
+            {
+              "id": "daylight",
+              "kind": "daylight",
+              "var": "sun",
+              "sunrise": 6,
+              "sunset": 19,
+              "peak": 100,
+              "dimBy": "cloud"
+            },
+            {
+              "kind": "sum",
+              "var": "light",
+              "parts": [
+                {
+                  "var": "sun",
+                  "gain": 1.0
+                }
+              ]
+            },
+            {
+              "id": "inside",
+              "kind": "drift",
+              "var": "temperature",
+              "toward": {
+                "var": "outside"
+              },
+              "rate": 0.0003
+            },
+            {
+              "id": "solar",
+              "kind": "rate",
+              "var": "temperature",
+              "perSecond": 0.002,
+              "scaleBy": "sun",
+              "scaleRef": 100
+            },
+            {
+              "id": "evaporation",
+              "kind": "rate",
+              "var": "moisture",
+              "perSecond": -0.0012,
+              "scaleBy": "sun",
+              "scaleRef": 100
+            },
+            {
+              "id": "dry-air",
+              "kind": "rate",
+              "var": "moisture",
+              "perSecond": -0.00015
+            }
+          ],
+          "events": [
+            {
+              "id": "rain1",
+              "at": 36000,
+              "label": "It starts to rain",
+              "set": {
+                "rain": 1
+              },
+              "duration": 1800,
+              "rate": {
+                "moisture": 0.01
+              }
+            }
+          ],
+          "keyVars": [
+            "temperature",
+            "moisture",
+            "light"
+          ]
+        },
+        "hiddenScenarios": [
+          {
+            "label": "hot dry day",
+            "dynamics": {
+              "evaporation": {
+                "perSecond": -0.0018
+              }
+            },
+            "seed": 14,
+            "goals": {
+              "water": {
+                "atMost": 300
+              }
+            }
+          },
+          {
+            "label": "cloudy day",
+            "vars": {
+              "cloud": {
+                "init": 70
+              }
+            },
+            "seed": 15
+          }
+        ],
+        "allowedBlocks": [
+          "sense",
+          "turn_on",
+          "turn_off",
+          "forever",
+          "if",
+          "if_else",
+          "compare",
+          "number",
+          "bool",
+          "not",
+          "and_or",
+          "set",
+          "var"
+        ],
+        "api": {
+          "sensors": [
+            "moisture"
+          ],
+          "actuators": [
+            "pump"
+          ]
+        },
+        "mode": "both",
+        "starter": {
+          "text": "while True:\n    pass\n"
+        },
+        "graph": [
+          "moisture",
+          "tank"
+        ],
+        "goals": [
+          {
+            "rule": "inRange",
+            "id": "moist",
+            "var": "moisture",
+            "min": 35,
+            "max": 70,
+            "atLeast": 90
+          },
+          {
+            "rule": "maxResource",
+            "id": "water",
+            "resource": "water",
+            "atMost": 200
+          },
+          {
+            "rule": "maxStarts",
+            "actuator": "pump",
+            "atMost": 6
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "watering = False\nwhile True:\n    m = read_sensor(\"moisture\")\n    if m < 42:\n        watering = True\n    elif m > 55:\n        watering = False\n    if watering:\n        turn_on(\"pump\")\n    else:\n        turn_off(\"pump\")\n"
+      },
+      "ar": {
+        "instruction": "أبقِ رطوبة التربة بين 35 و70 بالمئة لما لا يقل عن 90 بالمئة من اليوم بالمضخة، دون إهدار الماء."
+      }
+    },
+    {
+      "id": "greenhouse-full",
+      "type": "automation",
+      "instruction": "Now the whole greenhouse. The temperature and the watering are done for you. Add the grow lamp: between 07:00 and 19:00 the plants need light of at least 40 percent, but do not waste energy at night or in bright sun. It must work on the other days too.",
+      "hints": [
+        "read_sensor(\"sunlight\") measures the daylight outside.",
+        "hour() gives the time of day, from 0 to 24."
+      ],
+      "spec": {
+        "env": {
+          "id": "greenhouse",
+          "title": "Smart greenhouse",
+          "scene": "greenhouse",
+          "dt": 30,
+          "duration": 86400,
+          "start": 0,
+          "seed": 6,
+          "vars": {
+            "temperature": {
+              "min": -5,
+              "max": 50,
+              "init": 18,
+              "unit": "°C",
+              "safe": [
+                18,
+                28
+              ],
+              "label": "temperature",
+              "ar": "درجة الحرارة"
+            },
+            "outside": {
+              "min": -20,
+              "max": 50,
+              "init": 16,
+              "unit": "°C",
+              "label": "outside temperature",
+              "ar": "الحرارة في الخارج"
+            },
+            "moisture": {
+              "min": 0,
+              "max": 100,
+              "init": 50,
+              "unit": "%",
+              "safe": [
+                35,
+                70
+              ],
+              "label": "soil moisture",
+              "ar": "رطوبة التربة"
+            },
+            "cloud": {
+              "min": 0,
+              "max": 100,
+              "init": 0,
+              "unit": "%",
+              "label": "clouds",
+              "ar": "الغيوم"
+            },
+            "sun": {
+              "min": 0,
+              "max": 100,
+              "init": 0,
+              "unit": "%",
+              "label": "sunlight",
+              "ar": "ضوء الشمس"
+            },
+            "light": {
+              "min": 0,
+              "max": 160,
+              "init": 0,
+              "unit": "%",
+              "safe": [
+                40,
+                160
+              ],
+              "label": "light on the plants",
+              "ar": "الضوء على النباتات"
+            },
+            "tank": {
+              "min": 0,
+              "max": 500,
+              "init": 200,
+              "unit": "L",
+              "label": "water in the tank",
+              "ar": "الماء في الخزان"
+            },
+            "rain": {
+              "min": 0,
+              "max": 1,
+              "init": 0,
+              "label": "raining",
+              "ar": "تمطر",
+              "int": true
+            }
+          },
+          "sensors": [
+            {
+              "name": "temperature",
+              "var": "temperature",
+              "label": "temperature sensor",
+              "ar": "مستشعر الحرارة",
+              "noise": 0.3,
+              "round": 0.1
+            },
+            {
+              "name": "moisture",
+              "var": "moisture",
+              "label": "soil moisture sensor",
+              "ar": "مستشعر رطوبة التربة",
+              "noise": 0.6,
+              "round": 1
+            },
+            {
+              "name": "sunlight",
+              "var": "sun",
+              "label": "outdoor light sensor",
+              "ar": "مستشعر الضوء الخارجي",
+              "noise": 1.5,
+              "round": 1
+            },
+            {
+              "name": "light",
+              "var": "light",
+              "label": "plant light sensor",
+              "ar": "مستشعر ضوء النباتات",
+              "noise": 1.5,
+              "round": 1
+            },
+            {
+              "name": "tank",
+              "var": "tank",
+              "label": "tank level sensor",
+              "ar": "مستشعر مستوى الخزان",
+              "round": 1
+            }
+          ],
+          "actuators": [
+            {
+              "name": "heater",
+              "kind": "onoff",
+              "label": "heater",
+              "ar": "المدفأة",
+              "effects": [
+                {
+                  "var": "temperature",
+                  "perSecond": 0.012
+                }
+              ],
+              "cost": {
+                "energy": 0.04
+              }
+            },
+            {
+              "name": "fan",
+              "kind": "onoff",
+              "label": "fan",
+              "ar": "المروحة",
+              "effects": [
+                {
+                  "var": "temperature",
+                  "toward": {
+                    "var": "outside"
+                  },
+                  "rate": 0.0016
+                }
+              ],
+              "cost": {
+                "energy": 0.01
+              }
+            },
+            {
+              "name": "pump",
+              "kind": "onoff",
+              "label": "water pump",
+              "ar": "مضخة الماء",
+              "effects": [
+                {
+                  "var": "moisture",
+                  "perSecond": 0.04,
+                  "needs": "tank"
+                },
+                {
+                  "var": "tank",
+                  "perSecond": -0.1
+                }
+              ],
+              "cost": {
+                "water": 0.1
+              }
+            },
+            {
+              "name": "lamp",
+              "kind": "onoff",
+              "label": "grow lamp",
+              "ar": "مصباح النمو",
+              "cost": {
+                "energy": 0.02
+              }
+            }
+          ],
+          "dynamics": [
+            {
+              "id": "weather",
+              "kind": "cycle",
+              "var": "outside",
+              "mean": 16,
+              "amplitude": 7,
+              "peakHour": 15
+            },
+            {
+              "id": "daylight",
+              "kind": "daylight",
+              "var": "sun",
+              "sunrise": 6,
+              "sunset": 19,
+              "peak": 100,
+              "dimBy": "cloud"
+            },
+            {
+              "kind": "sum",
+              "var": "light",
+              "parts": [
+                {
+                  "var": "sun",
+                  "gain": 1.0
+                },
+                {
+                  "actuator": "lamp",
+                  "gain": 50
+                }
+              ]
+            },
+            {
+              "id": "inside",
+              "kind": "drift",
+              "var": "temperature",
+              "toward": {
+                "var": "outside"
+              },
+              "rate": 0.0003
+            },
+            {
+              "id": "solar",
+              "kind": "rate",
+              "var": "temperature",
+              "perSecond": 0.002,
+              "scaleBy": "sun",
+              "scaleRef": 100
+            },
+            {
+              "id": "evaporation",
+              "kind": "rate",
+              "var": "moisture",
+              "perSecond": -0.0012,
+              "scaleBy": "sun",
+              "scaleRef": 100
+            },
+            {
+              "id": "dry-air",
+              "kind": "rate",
+              "var": "moisture",
+              "perSecond": -0.00015
+            }
+          ],
+          "events": [
+            {
+              "id": "rain1",
+              "at": 36000,
+              "label": "It starts to rain",
+              "set": {
+                "rain": 1
+              },
+              "duration": 1800,
+              "rate": {
+                "moisture": 0.01
+              }
+            }
+          ],
+          "keyVars": [
+            "temperature",
+            "moisture",
+            "light"
+          ]
+        },
+        "hiddenScenarios": [
+          {
+            "label": "cloudy, cool day",
+            "vars": {
+              "cloud": {
+                "init": 70
+              }
+            },
+            "dynamics": {
+              "weather": {
+                "mean": 12
+              }
+            },
+            "seed": 12,
+            "goals": {
+              "energy": {
+                "atMost": 1900
+              }
+            }
+          },
+          {
+            "label": "cold day",
+            "dynamics": {
+              "weather": {
+                "mean": 6
+              }
+            },
+            "seed": 13,
+            "goals": {
+              "energy": {
+                "atMost": 1900
+              }
+            }
+          },
+          {
+            "label": "warm dry day",
+            "dynamics": {
+              "weather": {
+                "mean": 19
+              },
+              "evaporation": {
+                "perSecond": -0.0018
+              }
+            },
+            "seed": 14
+          }
+        ],
+        "allowedBlocks": [
+          "sense",
+          "turn_on",
+          "turn_off",
+          "forever",
+          "if",
+          "if_else",
+          "compare",
+          "number",
+          "bool",
+          "not",
+          "and_or",
+          "set",
+          "var",
+          "wait",
+          "every",
+          "hour",
+          "set_state",
+          "set_level"
+        ],
+        "mode": "both",
+        "starter": {
+          "text": "heating = False\ncooling = False\nwatering = False\nwhile True:\n    m = read_sensor(\"moisture\")\n    if m < 42:\n        watering = True\n    elif m > 55:\n        watering = False\n    if watering:\n        turn_on(\"pump\")\n    else:\n        turn_off(\"pump\")\n    t = read_sensor(\"temperature\")\n    if t < 19:\n        heating = True\n    elif t > 22:\n        heating = False\n    if t > 27:\n        cooling = True\n    elif t < 24:\n        cooling = False\n    if heating:\n        turn_on(\"heater\")\n    else:\n        turn_off(\"heater\")\n    if cooling:\n        turn_on(\"fan\")\n    else:\n        turn_off(\"fan\")\n"
+        },
+        "graph": [
+          "temperature",
+          "moisture",
+          "light"
+        ],
+        "goals": [
+          {
+            "rule": "inRange",
+            "id": "temp",
+            "var": "temperature",
+            "min": 18,
+            "max": 28,
+            "atLeast": 90
+          },
+          {
+            "rule": "inRange",
+            "id": "moist",
+            "var": "moisture",
+            "min": 35,
+            "max": 70,
+            "atLeast": 90
+          },
+          {
+            "rule": "inRange",
+            "id": "light",
+            "var": "light",
+            "min": 40,
+            "max": 160,
+            "atLeast": 85,
+            "from": 7,
+            "to": 19,
+            "label": "Between 07:00 and 19:00 keep the plants' light at 40 or more for at least 85 percent of the time.",
+            "ar": "بين الساعة 7 و19 أبقِ ضوء النباتات 40 أو أكثر لما لا يقل عن 85 بالمئة من الوقت."
+          },
+          {
+            "rule": "maxResource",
+            "id": "energy",
+            "resource": "energy",
+            "atMost": 900
+          },
+          {
+            "rule": "maxSwitches",
+            "actuator": "*",
+            "atMost": 200
+          }
+        ]
+      },
+      "solution": {
+        "mode": "text",
+        "text": "heating = False\ncooling = False\nwatering = False\nwhile True:\n    m = read_sensor(\"moisture\")\n    if m < 42:\n        watering = True\n    elif m > 55:\n        watering = False\n    if watering:\n        turn_on(\"pump\")\n    else:\n        turn_off(\"pump\")\n    if read_sensor(\"sunlight\") < 35 and hour() > 6 and hour() < 20:\n        turn_on(\"lamp\")\n    else:\n        turn_off(\"lamp\")\n    t = read_sensor(\"temperature\")\n    if t < 19:\n        heating = True\n    elif t > 22:\n        heating = False\n    if t > 27:\n        cooling = True\n    elif t < 24:\n        cooling = False\n    if heating:\n        turn_on(\"heater\")\n    else:\n        turn_off(\"heater\")\n    if cooling:\n        turn_on(\"fan\")\n    else:\n        turn_off(\"fan\")\n"
+      },
+      "ar": {
+        "instruction": "الآن البيت الزجاجي كله. أضف مصباح النمو: بين 7 و19 تحتاج النباتات إلى ضوء 40 بالمئة على الأقل دون إهدار الطاقة."
+      }
+    },
+    {
+      "id": "why-hidden",
+      "type": "mcq",
+      "instruction": "Think about days you cannot see.",
+      "hints": [
+        "Is tomorrow always the same as today?"
+      ],
+      "spec": {
+        "question": "Why does the greenhouse program also have to work on cloudy, cold and hot days that you did not test?",
+        "options": [
+          "Real weather changes, so a program that reads its sensors keeps working while one that assumes today's weather fails",
+          "Because the hidden days are always the same as today",
+          "Because sensors never change",
+          "It does not have to"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A good control program reacts to what the sensors say. If you wrote times or numbers that only suit today's weather, another day breaks it."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "فكّر في أيام لا تراها."
+      }
+    }
+  ],
+  "ar": {
+    "title": "البيت الزجاجي الذكي",
+    "story": "يُبقي البيت الزجاجي النباتات سعيدة: ليس باردًا ولا حارًّا، مع ماء وضوء كافيين. و**البيت الذكي** يفعل هذا وحده بالمستشعرات والآلات، ويحاول ألا يهدر **الطاقة** و**الماء**. يجب أن يعمل برنامجك ليس اليوم فقط بل في أيام أخرى: غائمة وباردة وحارة وجافة. بعض هذه الأيام **مواقف مخفية** لا تراها. البرنامج العام يقرأ المستشعرات بدل أن يفترض الطقس."
+  }
+}
