@@ -1,6 +1,7 @@
 import { useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { shuffled } from '../checkers/util.js'
+import FlowchartView from '../FlowchartView.jsx'
 import RichText from '../RichText.jsx'
 import { Live, useAnnouncer, useSeed } from '../common.jsx'
 
@@ -25,6 +26,7 @@ export default function McqWorkspace({ spec, answer, onChange, feedback, seed: s
   const labelId = `${name}-q`
   return (
     <div className="task-body">
+      {spec.figure && <FlowchartView figure={spec.figure} />}
       <div id={labelId} className="task-question"><RichText text={spec.question} /></div>
       <p className="task-hint-line">{spec.multiple ? t('tasks.mcq.chooseMany') : t('tasks.mcq.chooseOne')}</p>
       <div role={spec.multiple ? 'group' : 'radiogroup'} aria-labelledby={labelId} className="task-options">

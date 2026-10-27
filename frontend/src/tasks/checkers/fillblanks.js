@@ -1,9 +1,10 @@
 // fillblanks: a paragraph or small piece of pseudocode with dropdown or typed blanks.
 // spec: { prompt?, code?: bool, text: "A {blank:cpu} runs ...", blanks: { cpu: { answers: ["CPU"], options?: [..], caseSensitive?: bool } } }
 // answer: { blanks: { cpu: "CPU" } }
+import { publicFigure, validateFlowchart } from './flowchart.js'
 import { ID, isNonEmptyText, isObject, normalizeLoose, onlyKeys, result, unique } from './util.js'
 
-export const FIELDS = ['prompt', 'code', 'text', 'blanks']
+export const FIELDS = ['prompt', 'code', 'text', 'blanks', 'figure']
 export const TOKEN = /\{blank:([A-Za-z0-9-]+)\}/g
 
 export const blankIds = (text) => [...String(text).matchAll(TOKEN)].map((m) => m[1])
@@ -30,13 +31,14 @@ export function publicSpec(spec) {
     blanks[id] = b.options ? { options: [...b.options] } : {}
     if (b.caseSensitive === true) blanks[id].caseSensitive = true
   }
-  return { prompt: spec.prompt ?? '', code: spec.code === true, text: spec.text, blanks }
+  return { prompt: spec.prompt ?? '', code: spec.code === true, text: spec.text, blanks, ...(spec.figure ? { figure: publicFigure(spec.figure) } : {}) }
 }
 
 export function validateSpec(spec, solution) {
   const problems = []
   if (!isObject(spec)) return ['spec must be an object']
   onlyKeys(spec, FIELDS, 'spec', problems)
+  if (spec.figure !== undefined) problems.push(...validateFlowchart(spec.figure, 'spec.figure'))
   if (!isNonEmptyText(spec.text)) return [...problems, 'spec.text is required']
   const ids = blankIds(spec.text)
   if (ids.length === 0) problems.push('spec.text has no {blank:id} placeholder')

@@ -13,7 +13,7 @@ import re
 import unicodedata
 
 CODE = "code"
-TASK_TYPES = ("mcq", "match", "sort", "hotspot", "scenario", "typing", "fileexplorer", "spreadsheet", "fillblanks", "passwordmeter", "robot_grid", "robot_nav", "robot_sumo", "circuit")
+TASK_TYPES = ("mcq", "match", "sort", "hotspot", "scenario", "typing", "fileexplorer", "spreadsheet", "fillblanks", "passwordmeter", "robot_grid", "robot_nav", "robot_sumo", "circuit", "automation", "trace_table")
 BLANK = re.compile(r"\{blank:([A-Za-z0-9-]+)\}")
 
 
@@ -26,12 +26,18 @@ def normalize_passage(text) -> str:
 	return unicodedata.normalize("NFC", str(text or "")).replace("\r\n", "\n").replace("\r", "\n")
 
 
+def _figure(spec):
+	"""An optional picture (a flowchart) that comes with a quiz, sort or fill-in task. A missing box carries no text, so it is already free of answers."""
+	return {"figure": copy.deepcopy(spec["figure"])} if spec.get("figure") else {}
+
+
 def _mcq(spec):
 	return {
 		"question": spec["question"],
 		"options": list(spec["options"]),
 		"multiple": len(spec["correct"]) > 1,
 		"shuffle": spec.get("shuffle") is not False,
+		**_figure(spec),
 	}
 
 
@@ -43,8 +49,8 @@ def _match(spec):
 def _sort(spec):
 	if isinstance(spec.get("buckets"), dict):
 		items = [item for members in spec["buckets"].values() for item in members]
-		return {"prompt": spec.get("prompt") or "", "mode": "buckets", "buckets": list(spec["buckets"]), "items": sorted(items)}
-	return {"prompt": spec.get("prompt") or "", "mode": "order", "items": sorted(spec["items"])}
+		return {"prompt": spec.get("prompt") or "", "mode": "buckets", "buckets": list(spec["buckets"]), "items": sorted(items), **_figure(spec)}
+	return {"prompt": spec.get("prompt") or "", "mode": "order", "items": sorted(spec["items"]), **_figure(spec)}
 
 
 def _hotspot(spec):
@@ -99,7 +105,7 @@ def _fillblanks(spec):
 		if definition.get("caseSensitive") is True:
 			entry["caseSensitive"] = True
 		blanks[blank_id] = entry
-	return {"prompt": spec.get("prompt") or "", "code": spec.get("code") is True, "text": spec["text"], "blanks": blanks}
+	return {"prompt": spec.get("prompt") or "", "code": spec.get("code") is True, "text": spec["text"], "blanks": blanks, **_figure(spec)}
 
 
 def _passwordmeter(spec):
@@ -190,6 +196,33 @@ def _circuit(spec):
 	}
 
 
+def _automation(spec):
+	"""The machine and the scenario the student can see (the environment and its schedule), the blocks on offer, the starter, the graph and
+	the goal rules (their checklist). The hidden scenarios are never sent: only how many there are. The solution is not part of the spec."""
+	return {
+		"prompt": spec.get("prompt") or "",
+		"env": copy.deepcopy(spec["env"]),
+		"schedule": copy.deepcopy(spec.get("schedule") or []),
+		"allowedBlocks": copy.deepcopy(spec.get("allowedBlocks") or []),
+		"api": copy.deepcopy(spec.get("api") or {}),
+		"mode": spec.get("mode") or "blocks",
+		"starter": copy.deepcopy(spec.get("starter") or {}),
+		"graph": copy.deepcopy(spec.get("graph") or []),
+		"goals": copy.deepcopy(spec.get("goals") or []),
+		"hiddenCount": len(spec.get("hiddenScenarios") or []),
+	}
+
+
+def _trace_table(spec):
+	"""The program and its starting values. Nothing here is secret: the expected table is worked out from the program by the checker."""
+	return {
+		"prompt": spec.get("prompt") or "",
+		"program": spec["program"],
+		"inputs": copy.deepcopy(spec.get("inputs") or {}),
+		"columns": list(spec.get("columns") or []),
+	}
+
+
 _PUBLIC = {
 	"mcq": _mcq,
 	"match": _match,
@@ -205,6 +238,8 @@ _PUBLIC = {
 	"robot_nav": _robot_nav,
 	"robot_sumo": _robot_sumo,
 	"circuit": _circuit,
+	"automation": _automation,
+	"trace_table": _trace_table,
 }
 
 

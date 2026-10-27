@@ -54,7 +54,7 @@ function thingField(block, field, c, what) {
   }
   return name
 }
-const ARITH = ['+', '-', '*', '/']
+const ARITH = ['+', '-', '*', '/', '%', '//']
 
 function expr(block, c, depth) {
   if (!isObj(block) || typeof block.type !== 'string') {

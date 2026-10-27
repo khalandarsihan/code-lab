@@ -5,6 +5,8 @@ import { measure } from './checkers/typing.js'
 import { displayValue, evaluateSheet } from './checkers/formula.js'
 import { mergedCells } from './checkers/spreadsheet.js'
 import { hasAnswer } from './checkers/index.js'
+import AutoAnswerView from './auto/AutoAnswerView.jsx'
+import TraceAnswerView from './auto/TraceAnswerView.jsx'
 import CircuitAnswerView from './circuit/CircuitAnswerView.jsx'
 import NavAnswerView from './nav/NavAnswerView.jsx'
 import RobotAnswerView from './robot/RobotAnswerView.jsx'
@@ -114,6 +116,8 @@ const VIEWS = {
   robot_nav: ({ spec, answer }) => <NavAnswerView spec={spec} answer={answer} />,
   robot_sumo: ({ spec, answer }) => <NavAnswerView spec={spec} answer={answer} />,
   circuit: ({ spec, answer }) => <CircuitAnswerView spec={spec} answer={answer} />,
+  automation: ({ spec, answer }) => <AutoAnswerView spec={spec} answer={answer} />,
+  trace_table: ({ spec, answer }) => <TraceAnswerView spec={spec} answer={answer} />,
   fillblanks: ({ spec, answer }) => {
     const parts = []
     let last = 0

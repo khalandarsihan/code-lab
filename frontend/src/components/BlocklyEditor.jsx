@@ -4,6 +4,7 @@ import * as BlocklyEn from 'blockly/msg/en'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { withStart } from '../blocks/catalog.js'
+import { defineAutoBlocks } from '../blocks/autoBlocks.js'
 import { defineNavBlocks } from '../blocks/navBlocks.js'
 import { defineRobotBlocks } from '../blocks/robotBlocks.js'
 import { codelabTheme } from '../blocks/theme.js'
@@ -25,7 +26,7 @@ const START_SCALE = 1.1
  *   renderText   (state) => string, the read-only "Show as Python" panel; omit to hide the panel
  *   highlightId  id of the block that is running now
  *   readOnly     shows the blocks, nothing can be changed (teacher view)
- *   blockSet     which blocks exist: "robot" (the grid robot) or "nav" (the navigation robot)
+ *   blockSet     which blocks exist: "robot" (the grid robot), "nav" (the navigation robot) or "auto" (automation: control programs)
  */
 export default function BlocklyEditor({ toolbox, value, starter, onChange, renderText, highlightId = null, readOnly = false, compact = false, blockSet = 'robot' }) {
   const { t, i18n } = useTranslation()
@@ -78,6 +79,7 @@ export default function BlocklyEditor({ toolbox, value, starter, onChange, rende
     if (!host) return undefined
     Blockly.setLocale(i18n.language === 'ar' ? BlocklyAr : BlocklyEn)
     if (blockSet === 'nav') defineNavBlocks(t)
+    else if (blockSet === 'auto') defineAutoBlocks(t)
     else defineRobotBlocks(t)
     const ws = Blockly.inject(host, {
       toolbox: readOnly ? undefined : toolbox,

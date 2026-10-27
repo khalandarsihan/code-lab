@@ -1474,6 +1474,65 @@
         "heading": "اتجاه البوصلة",
         "time": "الزمن (ث)"
       }
+    },
+    "auto": {
+      "turn_on": "شغّل",
+      "turn_off": "أوقف",
+      "set_level_a": "اضبط",
+      "set_level_b": "على المستوى",
+      "set_state_a": "اضبط",
+      "set_state_b": "على",
+      "wait": "انتظر %1 ثانية",
+      "every": "كل %1 ثانية",
+      "forever": "إلى الأبد (مرة كل نبضة)",
+      "repeat": "كرّر %1 مرات",
+      "and": "و",
+      "or": "أو",
+      "clamp": "أبقِ %1 بين %2 و%3",
+      "abs": "حجم %1",
+      "min_max": "%1 من %2 و%3",
+      "smaller": "الأصغر",
+      "bigger": "الأكبر",
+      "hour": "ساعة اليوم",
+      "elapsed": "الثواني حتى الآن",
+      "sense": "اقرأ المستشعر",
+      "category": {
+        "machines": "الآلات",
+        "sensing": "المستشعرات",
+        "loops": "الحلقات والمؤقتات",
+        "decisions": "القرارات",
+        "functions": "الدوال",
+        "variables": "الأرقام"
+      },
+      "name": {
+        "turn_on": "شغّل",
+        "turn_off": "أوقف",
+        "set_level": "اضبط المستوى",
+        "set_state": "اضبط الحالة",
+        "wait": "انتظر",
+        "every": "كل",
+        "forever": "إلى الأبد",
+        "repeat": "كرّر",
+        "repeat_until": "كرّر حتى",
+        "if": "إذا",
+        "if_else": "إذا / وإلا",
+        "define": "عرّف",
+        "call": "نفّذ",
+        "sense": "اقرأ المستشعر",
+        "hour": "ساعة اليوم",
+        "elapsed": "الثواني حتى الآن",
+        "set": "اضبط",
+        "var": "متغيّر",
+        "bool": "صحيح / خطأ",
+        "compare": "قارن",
+        "arith": "حساب",
+        "not": "ليس",
+        "and_or": "و / أو",
+        "clamp": "أبقِ بين",
+        "abs": "حجم",
+        "min_max": "الأصغر / الأكبر",
+        "number": "رقم"
+      }
     }
   },
   "robot": {
@@ -2011,5 +2070,180 @@
     "on": "مفعّل",
     "off": "متوقف",
     "darkMode": "الوضع الداكن"
+  },
+  "auto": {
+    "brokenEnv": "تعذّر عرض آلة هذه المهمة. أخبر معلّمك.",
+    "tabs": {
+      "label": "الآلة أو الرسم البياني",
+      "machine": "الآلة",
+      "graph": "الرسم البياني"
+    },
+    "scene": {
+      "label": "{{title}}، بعد {{time}} ثانية من التشغيل",
+      "focusLabel": "الآلة. لوحة المفاتيح: المسافة للتشغيل أو الإيقاف المؤقت، النقطة لخطوة واحدة، R للإعادة، زرّا الزائد والناقص للسرعة، والسهمان لتصفّح الإعادة.",
+      "keys": "لوحة المفاتيح: المسافة تشغيل/إيقاف مؤقت · . خطوة · R إعادة · + − السرعة · ← → الإعادة",
+      "greenhouse": "بيت زجاجي",
+      "junction": "تقاطع مروري",
+      "door": "باب آلي",
+      "alarm": "جهاز إنذار"
+    },
+    "controls": {
+      "label": "تشغيل برنامج التحكم",
+      "replayAt": "{{time}} على الساعة"
+    },
+    "counters": {
+      "label": "أعداد هذا التشغيل",
+      "switches": "{{machine}}: تغيّر {{count}} مرة",
+      "resource": "{{resource}} المستخدم: {{value}}"
+    },
+    "live": {
+      "started": "البرنامج يعمل.",
+      "wasReset": "أُعيد ضبط الآلة.",
+      "event": "{{time}}: {{label}}.",
+      "on": "{{time}}: تم تشغيل {{machine}}.",
+      "off": "{{time}}: تم إيقاف {{machine}}.",
+      "level": "{{time}}: ضُبط {{machine}} على {{level}} بالمئة.",
+      "state": "{{time}}: تغيّر {{machine}} إلى {{state}}.",
+      "backIn": "{{time}}: عاد {{thing}} إلى نطاقه الآمن.",
+      "below": "{{time}}: انخفض {{thing}} عن {{limit}} {{unit}}.",
+      "above": "{{time}}: ارتفع {{thing}} فوق {{limit}} {{unit}}.",
+      "more_other": "وحدث {{count}} من الأمور الأخرى."
+    },
+    "explain": {
+      "title": "ماذا حدث",
+      "error": "توقّف البرنامج: {{message}}",
+      "below": "انخفض {{thing}} عن {{limit}} {{unit}} عند {{time}}.",
+      "belowOff": "انخفض {{thing}} عن {{limit}} {{unit}} عند {{time}} لأن {{machine}} كان متوقفًا.",
+      "belowOn": "انخفض {{thing}} عن {{limit}} {{unit}} عند {{time}} مع أن {{machine}} كان يعمل.",
+      "above": "ارتفع {{thing}} فوق {{limit}} {{unit}} عند {{time}}.",
+      "aboveOff": "ارتفع {{thing}} فوق {{limit}} {{unit}} عند {{time}} لأن {{machine}} كان متوقفًا.",
+      "aboveOn": "ارتفع {{thing}} فوق {{limit}} {{unit}} عند {{time}} مع أن {{machine}} كان يعمل.",
+      "stayed": "بقي {{thing}} في نطاقه الآمن طوال الوقت.",
+      "share": "كان {{thing}} في نطاقه الآمن {{percent}} بالمئة من الوقت.",
+      "flicker_other": "تبدّل {{machine}} {{count}} مرة. كثرة التشغيل والإيقاف تُتلف الآلات الحقيقية."
+    },
+    "gauge": {
+      "low": "{{value}} {{unit}}، أقل من النطاق الآمن من {{lo}} إلى {{hi}}",
+      "high": "{{value}} {{unit}}، أعلى من النطاق الآمن من {{lo}} إلى {{hi}}",
+      "ok": "{{value}} {{unit}}، داخل النطاق الآمن من {{lo}} إلى {{hi}}",
+      "state": {
+        "low": "منخفض جدًا",
+        "high": "مرتفع جدًا",
+        "ok": "آمن"
+      }
+    },
+    "clock": {
+      "label": "وقت اليوم في التشغيل",
+      "day": "نهار",
+      "night": "ليل"
+    },
+    "machines": {
+      "label": "الآلات وما تفعله",
+      "on": "تعمل",
+      "off": "متوقفة",
+      "level": "تعمل بنسبة {{level}} بالمئة"
+    },
+    "graph": {
+      "title": "رسم بياني للتشغيل",
+      "summary": "تغيّر {{thing}} من {{lo}} إلى {{hi}} {{unit}}.",
+      "note": "الشريط الأخضر: النطاق الآمن. الأشرطة تحت الرسم: متى كانت كل آلة تعمل. كثرة الأشرطة القصيرة تعني أن الآلة تُشغَّل وتُوقَف كثيرًا.",
+      "empty": "شغّل البرنامج لترى الرسم البياني."
+    },
+    "goals": {
+      "hidden_other": "يجب أن يعمل برنامجك أيضًا في {{count}} من المواقف الأخرى التي لا تراها (طقس آخر أو حظ آخر)."
+    },
+    "feedback": {
+      "hiddenScenario": "الموقف المخفي {{number}}",
+      "yourScenario": "الموقف الذي تراه",
+      "passed": "نجح",
+      "failed": "لم يحقق كل الأهداف",
+      "error": "توقّف البرنامج بخطأ"
+    },
+    "state": {
+      "on": "تعمل",
+      "off": "متوقفة"
+    },
+    "op": {
+      "lt": "أقل من",
+      "le": "لا يزيد على",
+      "gt": "أكبر من",
+      "ge": "لا يقل عن",
+      "eq": "يساوي تمامًا",
+      "ne": "لا يساوي"
+    },
+    "cond": {
+      "and": " وفي الوقت نفسه ",
+      "machine": "{{machine}} {{state}}",
+      "var": "{{thing}} {{op}} {{value}} {{unit}}"
+    },
+    "resource": {
+      "water": "الماء",
+      "energy": "الطاقة"
+    },
+    "goal": {
+      "window": " بين الساعة {{from}}:00 و{{to}}:00",
+      "inRange": "أبقِ {{thing}} بين {{min}} و{{max}} {{unit}} لما لا يقل عن {{percent}} بالمئة من الوقت{{window}}.",
+      "maxValue": "لا يرتفع {{thing}} فوق {{value}} {{unit}} أبدًا.",
+      "minValue": "لا ينخفض {{thing}} عن {{value}} {{unit}} أبدًا.",
+      "maxOvershoot": "قد يرتفع {{thing}} على الأكثر {{value}} {{unit}} فوق {{above}}.",
+      "endsInRange": "في النهاية يكون {{thing}} بين {{min}} و{{max}} {{unit}}.",
+      "maxStarts_other": "يبدأ {{machine}} على الأكثر {{count}} مرة.",
+      "maxSwitches_other": "يتغيّر {{machine}} على الأكثر {{count}} مرة (دون وميض).",
+      "maxSwitchesAll_other": "تتغيّر الآلات كلها معًا على الأكثر {{count}} مرة (دون وميض).",
+      "maxResource": "استخدم على الأكثر {{value}} وحدة من {{resource}}.",
+      "never": "أبدًا: {{what}}.",
+      "neverFor_other": "أبدًا لأكثر من {{count}} ثانية: {{what}}.",
+      "respondsWithin_other": "بعد «{{event}}» يكون {{machine}} {{state}} خلال {{count}} ثانية.",
+      "maxBlocks_other": "استخدم على الأكثر {{count}} كتلة.",
+      "mustUseLoop": "استخدم حلقة.",
+      "mustUseConditional": "استخدم «إذا».",
+      "mustUseFunction": "عرّف دالة واستخدمها.",
+      "mustUseTimer": "استخدم مؤقتًا (كل أو انتظر).",
+      "mustUseVariable": "استخدم متغيّرًا لتتذكّر شيئًا.",
+      "mustUseSensors": "اقرأ: {{names}}."
+    },
+    "error": {
+      "unknown_sensor": "السطر {{line}}: لا يوجد مستشعر اسمه «{{word}}». المستشعرات هنا {{list}}. {{guess}}",
+      "unknown_actuator": "السطر {{line}}: لا توجد آلة اسمها «{{word}}». الآلات هنا {{list}}. {{guess}}",
+      "sensor_not_allowed": "السطر {{line}}: المستشعر «{{word}}» ليس جزءًا من هذه المهمة. يمكنك استخدام {{list}}.",
+      "actuator_not_allowed": "السطر {{line}}: الآلة «{{word}}» ليست جزءًا من هذه المهمة. يمكنك استخدام {{list}}.",
+      "unknown_state": "السطر {{line}}: «{{machine}}» ليس لها حالة «{{word}}». حالاتها {{list}}.",
+      "wrong_kind_no_states": "السطر {{line}}: «{{word}}» ليست لها حالات. استخدم turn_on أو turn_off أو set_level.",
+      "wrong_kind_only_onoff": "السطر {{line}}: «{{word}}» إما تعمل أو تتوقف فقط. استخدم turn_on أو turn_off.",
+      "wrong_kind_has_states": "السطر {{line}}: «{{word}}» لها حالات. استخدم set_state(\"{{word}}\", \"{{state}}\")."
+    },
+    "view": {
+      "replayTitle": "إعادة التشغيل",
+      "replayScenario": "هذا هو البرنامج وهو يعمل في الموقف الذي رآه الطالب."
+    }
+  },
+  "trace": {
+    "broken": "تعذّر عرض جدول التتبّع هذا. أخبر معلّمك.",
+    "howTo": "اقرأ البرنامج ثم املأ الجدول. كل صف خطوة واحدة: اكتب القيمة التي يحملها كل متغيّر بعد تلك الخطوة. اترك الخانة فارغة إذا لم تكن للمتغيّر قيمة بعد.",
+    "program": "البرنامج",
+    "startWith": "نبدأ بـ:",
+    "table": "جدول التتبّع",
+    "step": "الخطوة",
+    "line": "السطر",
+    "start": "البداية",
+    "focus": "الخطوة {{step}}، بعد السطر {{line}}، المتغيّر {{variable}}",
+    "cell": "الخطوة {{step}}، بعد السطر {{line}}: قيمة {{variable}}",
+    "blankHint": "أرقام مثل 5 أو 2.5. للقيم نعم/لا اكتب True أو False.",
+    "allRight": "كل الخانات صحيحة. أحسنت!",
+    "someWrong_other": "{{count}} من الخانات ليست صحيحة بعد. انظر إلى أسطر البرنامج مرة أخرى وحاول ثانية."
+  },
+  "flowchart": {
+    "title": "مخطط انسيابي",
+    "textAlt": "اقرأ هذا المخطط الانسيابي كقائمة",
+    "missingBox": "الصندوق {{tag}} (ناقص: تسأل المهمة ماذا يُكتب هنا)",
+    "type": {
+      "start": "البداية",
+      "end": "النهاية",
+      "process": "نفّذ",
+      "input": "إدخال أو إخراج",
+      "decision": "سؤال"
+    },
+    "goes": "انتقل إلى الخطوة {{step}}",
+    "goesLabel": "إذا كان الجواب {{label}}، انتقل إلى الخطوة {{step}}"
   }
 }

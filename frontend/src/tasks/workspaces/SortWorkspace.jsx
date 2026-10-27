@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { shuffled } from '../checkers/util.js'
+import FlowchartView from '../FlowchartView.jsx'
 import { Live, Prompt, Verdict, useAnnouncer, useSeed } from '../common.jsx'
 
 /** sort: put items in the right order (move up / down, or drag), or into named buckets (choose an item, then a bucket). */
@@ -31,6 +32,7 @@ function Order({ spec, answer, onChange, feedback, seed: seedProp }) {
   return (
     <div className="task-body">
       <Prompt text={spec.prompt} />
+      {spec.figure && <FlowchartView figure={spec.figure} />}
       <p className="task-hint-line">{t('tasks.sort.howToOrder')}</p>
       <ol className="task-list task-ordered">
         {order.map((item, i) => (
@@ -104,6 +106,7 @@ function Buckets({ spec, answer, onChange, feedback, seed: seedProp }) {
   return (
     <div className="task-body">
       <Prompt text={spec.prompt} />
+      {spec.figure && <FlowchartView figure={spec.figure} />}
       <p className="task-hint-line">{t('tasks.sort.howToBuckets')}</p>
       <section className="task-pile" aria-label={t('tasks.sort.pile')} onDragOver={(e) => e.preventDefault()} onDrop={drop(null)}>
         <h3>{t('tasks.sort.pile')}</h3>

@@ -3,9 +3,10 @@
 //                 answer { order: [text, ...] }
 //   bucket mode:  spec { prompt?, buckets: { "Input": [text], "Output": [text] } }
 //                 answer { placement: { "<item text>": "<bucket name>" } }
+import { publicFigure, validateFlowchart } from './flowchart.js'
 import { byCodePoint, isInt, isNonEmptyText, isObject, onlyKeys, result, unique } from './util.js'
 
-export const FIELDS = ['prompt', 'items', 'order', 'buckets']
+export const FIELDS = ['prompt', 'items', 'order', 'buckets', 'figure']
 // (the public spec has mode: 'buckets' and a list of bucket names; the full spec has the buckets object)
 export const isBuckets = (spec) => spec.mode === 'buckets' || isObject(spec.buckets)
 
@@ -28,18 +29,21 @@ export function check(spec, answer) {
   return result(right === wanted.length && given.length === wanted.length, right / wanted.length, { positions })
 }
 
+const figure = (spec) => (spec.figure ? { figure: publicFigure(spec.figure) } : {})
+
 /** Items sorted by text (never in the right order); in bucket mode, only the bucket names and the items. */
 export function publicSpec(spec) {
   if (isBuckets(spec)) {
-    return { prompt: spec.prompt ?? '', mode: 'buckets', buckets: Object.keys(spec.buckets), items: Object.values(spec.buckets).flat().sort(byCodePoint) }
+    return { prompt: spec.prompt ?? '', mode: 'buckets', buckets: Object.keys(spec.buckets), items: Object.values(spec.buckets).flat().sort(byCodePoint), ...figure(spec) }
   }
-  return { prompt: spec.prompt ?? '', mode: 'order', items: [...spec.items].sort(byCodePoint) }
+  return { prompt: spec.prompt ?? '', mode: 'order', items: [...spec.items].sort(byCodePoint), ...figure(spec) }
 }
 
 export function validateSpec(spec, solution) {
   const problems = []
   if (!isObject(spec)) return ['spec must be an object']
   onlyKeys(spec, FIELDS, 'spec', problems)
+  if (spec.figure !== undefined) problems.push(...validateFlowchart(spec.figure, 'spec.figure'))
   if (isBuckets(spec)) {
     if (spec.items !== undefined || spec.order !== undefined) problems.push('use either buckets, or items with order (not both)')
     const names = Object.keys(spec.buckets)

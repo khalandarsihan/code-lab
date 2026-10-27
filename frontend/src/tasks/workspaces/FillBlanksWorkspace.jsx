@@ -2,6 +2,7 @@ import { Fragment, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { shuffled } from '../checkers/util.js'
 import { TOKEN } from '../checkers/fillblanks.js'
+import FlowchartView from '../FlowchartView.jsx'
 import { Prompt, Verdict, useSeed } from '../common.jsx'
 import { renderInline } from '../RichText.jsx'
 
@@ -56,6 +57,7 @@ export default function FillBlanksWorkspace({ spec, answer, onChange, feedback, 
   return (
     <div className="task-body">
       <Prompt text={spec.prompt} />
+      {spec.figure && <FlowchartView figure={spec.figure} />}
       {spec.code ? <pre className="task-code" dir="ltr">{body}</pre> : <p className="task-paragraph">{body}</p>}
     </div>
   )

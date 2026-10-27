@@ -16,6 +16,7 @@
     "lesson-index": "node scripts/lesson-index.mjs",
     "preview": "vite preview",
     "verify-lessons": "node scripts/verify-lessons.mjs",
+    "trace-solutions": "node scripts/trace-solutions.mjs",
     "test:smoke": "playwright test",
     "screenshots": "node scripts/screenshots.mjs",
     "test:app": "playwright test -c playwright.app.config.js",

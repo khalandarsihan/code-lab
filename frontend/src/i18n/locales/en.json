@@ -1353,6 +1353,65 @@
         "heading": "compass heading",
         "time": "time (s)"
       }
+    },
+    "auto": {
+      "turn_on": "turn on",
+      "turn_off": "turn off",
+      "set_level_a": "set",
+      "set_level_b": "to level",
+      "set_state_a": "set",
+      "set_state_b": "to",
+      "wait": "wait %1 seconds",
+      "every": "every %1 seconds",
+      "forever": "forever (once every tick)",
+      "repeat": "repeat %1 times",
+      "and": "and",
+      "or": "or",
+      "clamp": "keep %1 between %2 and %3",
+      "abs": "size of %1",
+      "min_max": "%1 of %2 and %3",
+      "smaller": "smaller",
+      "bigger": "bigger",
+      "hour": "hour of the day",
+      "elapsed": "seconds so far",
+      "sense": "read sensor",
+      "category": {
+        "machines": "Machines",
+        "sensing": "Sensors",
+        "loops": "Loops and timers",
+        "decisions": "Decisions",
+        "functions": "Functions",
+        "variables": "Numbers"
+      },
+      "name": {
+        "turn_on": "turn on",
+        "turn_off": "turn off",
+        "set_level": "set level",
+        "set_state": "set state",
+        "wait": "wait",
+        "every": "every",
+        "forever": "forever",
+        "repeat": "repeat",
+        "repeat_until": "repeat until",
+        "if": "if",
+        "if_else": "if / else",
+        "define": "define",
+        "call": "run",
+        "sense": "read sensor",
+        "hour": "hour of the day",
+        "elapsed": "seconds so far",
+        "set": "set",
+        "var": "variable",
+        "bool": "true / false",
+        "compare": "compare",
+        "arith": "arithmetic",
+        "not": "not",
+        "and_or": "and / or",
+        "clamp": "keep between",
+        "abs": "size of",
+        "min_max": "smaller / bigger",
+        "number": "number"
+      }
     }
   },
   "robot": {
@@ -1878,5 +1937,190 @@
     "on": "On",
     "off": "Off",
     "darkMode": "Dark mode"
+  },
+  "auto": {
+    "brokenEnv": "This task's machine could not be shown. Tell your teacher.",
+    "tabs": {
+      "label": "The machine or the graph",
+      "machine": "Machine",
+      "graph": "Graph"
+    },
+    "scene": {
+      "label": "{{title}}, {{time}} seconds into the run",
+      "focusLabel": "The machine. Keyboard: space to run or pause, full stop for a step, R to reset, plus and minus for speed, arrows to move through the replay.",
+      "keys": "Keyboard: Space run/pause · . step · R reset · + − speed · ← → replay",
+      "greenhouse": "Greenhouse",
+      "junction": "Traffic junction",
+      "door": "Automatic door",
+      "alarm": "Alarm"
+    },
+    "controls": {
+      "label": "Run the control program",
+      "replayAt": "{{time}} on the clock"
+    },
+    "counters": {
+      "label": "Counts for this run",
+      "switches": "{{machine}}: changed {{count}} times",
+      "resource": "{{resource}} used: {{value}}"
+    },
+    "live": {
+      "started": "The program is running.",
+      "wasReset": "The machine was reset.",
+      "event": "{{time}}: {{label}}.",
+      "on": "{{time}}: {{machine}} switched on.",
+      "off": "{{time}}: {{machine}} switched off.",
+      "level": "{{time}}: {{machine}} set to {{level}} percent.",
+      "state": "{{time}}: {{machine}} changed to {{state}}.",
+      "backIn": "{{time}}: the {{thing}} is back in its safe range.",
+      "below": "{{time}}: the {{thing}} dropped below {{limit}} {{unit}}.",
+      "above": "{{time}}: the {{thing}} rose above {{limit}} {{unit}}.",
+      "more_one": "And {{count}} more thing happened.",
+      "more_other": "And {{count}} more things happened."
+    },
+    "explain": {
+      "title": "What happened",
+      "error": "The program stopped: {{message}}",
+      "below": "The {{thing}} dropped below {{limit}} {{unit}} at {{time}}.",
+      "belowOff": "The {{thing}} dropped below {{limit}} {{unit}} at {{time}} because the {{machine}} was off.",
+      "belowOn": "The {{thing}} dropped below {{limit}} {{unit}} at {{time}}, even though the {{machine}} was on.",
+      "above": "The {{thing}} rose above {{limit}} {{unit}} at {{time}}.",
+      "aboveOff": "The {{thing}} rose above {{limit}} {{unit}} at {{time}} because the {{machine}} was off.",
+      "aboveOn": "The {{thing}} rose above {{limit}} {{unit}} at {{time}}, even though the {{machine}} was on.",
+      "stayed": "The {{thing}} stayed in its safe range the whole time.",
+      "share": "The {{thing}} was in its safe range {{percent}} percent of the time.",
+      "flicker_one": "The {{machine}} switched {{count}} time. Switching on and off a lot wears out real machines.",
+      "flicker_other": "The {{machine}} switched {{count}} times. Switching on and off a lot wears out real machines."
+    },
+    "gauge": {
+      "low": "{{value}} {{unit}}, below the safe range of {{lo}} to {{hi}}",
+      "high": "{{value}} {{unit}}, above the safe range of {{lo}} to {{hi}}",
+      "ok": "{{value}} {{unit}}, inside the safe range of {{lo}} to {{hi}}",
+      "state": {
+        "low": "too low",
+        "high": "too high",
+        "ok": "safe"
+      }
+    },
+    "clock": {
+      "label": "Time of day in the run",
+      "day": "day",
+      "night": "night"
+    },
+    "machines": {
+      "label": "The machines and what they are doing",
+      "on": "on",
+      "off": "off",
+      "level": "on at {{level}} percent"
+    },
+    "graph": {
+      "title": "Graph of the run",
+      "summary": "{{thing}} went from {{lo}} to {{hi}} {{unit}}.",
+      "note": "Green band: the safe range. Bars under the graph: when each machine was on. Many short bars mean the machine is switching on and off a lot.",
+      "empty": "Run the program to see the graph."
+    },
+    "goals": {
+      "hidden_one": "Your program must also work in {{count}} other situation you cannot see (other weather or other luck).",
+      "hidden_other": "Your program must also work in {{count}} other situations you cannot see (other weather or other luck)."
+    },
+    "feedback": {
+      "hiddenScenario": "Hidden situation {{number}}",
+      "yourScenario": "The situation you see",
+      "passed": "worked",
+      "failed": "did not meet every goal",
+      "error": "the program stopped with an error"
+    },
+    "state": {
+      "on": "on",
+      "off": "off"
+    },
+    "op": {
+      "lt": "is below",
+      "le": "is at most",
+      "gt": "is above",
+      "ge": "is at least",
+      "eq": "is exactly",
+      "ne": "is not"
+    },
+    "cond": {
+      "and": " and at the same time ",
+      "machine": "the {{machine}} is {{state}}",
+      "var": "the {{thing}} {{op}} {{value}} {{unit}}"
+    },
+    "resource": {
+      "water": "water",
+      "energy": "energy"
+    },
+    "goal": {
+      "window": " between {{from}}:00 and {{to}}:00",
+      "inRange": "Keep the {{thing}} between {{min}} and {{max}} {{unit}} for at least {{percent}} percent of the time{{window}}.",
+      "maxValue": "The {{thing}} never goes above {{value}} {{unit}}.",
+      "minValue": "The {{thing}} never goes below {{value}} {{unit}}.",
+      "maxOvershoot": "The {{thing}} may rise at most {{value}} {{unit}} above {{above}}.",
+      "endsInRange": "At the end the {{thing}} is between {{min}} and {{max}} {{unit}}.",
+      "maxStarts_one": "The {{machine}} starts at most {{count}} time.",
+      "maxStarts_other": "The {{machine}} starts at most {{count}} times.",
+      "maxSwitches_one": "The {{machine}} changes at most {{count}} time (no flicker).",
+      "maxSwitches_other": "The {{machine}} changes at most {{count}} times (no flicker).",
+      "maxSwitchesAll_one": "All the machines together change at most {{count}} time (no flicker).",
+      "maxSwitchesAll_other": "All the machines together change at most {{count}} times (no flicker).",
+      "maxResource": "Use at most {{value}} units of {{resource}}.",
+      "never": "Never: {{what}}.",
+      "neverFor_one": "Never for more than {{count}} second: {{what}}.",
+      "neverFor_other": "Never for more than {{count}} seconds: {{what}}.",
+      "respondsWithin_one": "After \"{{event}}\", the {{machine}} is {{state}} within {{count}} second.",
+      "respondsWithin_other": "After \"{{event}}\", the {{machine}} is {{state}} within {{count}} seconds.",
+      "maxBlocks_one": "Use at most {{count}} block.",
+      "maxBlocks_other": "Use at most {{count}} blocks.",
+      "mustUseLoop": "Use a loop.",
+      "mustUseConditional": "Use an if.",
+      "mustUseFunction": "Define and use a function.",
+      "mustUseTimer": "Use a timer (every or wait).",
+      "mustUseVariable": "Use a variable to remember something.",
+      "mustUseSensors": "Read: {{names}}."
+    },
+    "error": {
+      "unknown_sensor": "line {{line}}: There is no sensor called \"{{word}}\". The sensors here are {{list}}. {{guess}}",
+      "unknown_actuator": "line {{line}}: There is no machine called \"{{word}}\". The machines here are {{list}}. {{guess}}",
+      "sensor_not_allowed": "line {{line}}: The sensor \"{{word}}\" is not part of this task. You can use {{list}}.",
+      "actuator_not_allowed": "line {{line}}: The machine \"{{word}}\" is not part of this task. You can use {{list}}.",
+      "unknown_state": "line {{line}}: \"{{machine}}\" has no state \"{{word}}\". Its states are {{list}}.",
+      "wrong_kind_no_states": "line {{line}}: \"{{word}}\" has no states. Use turn_on, turn_off or set_level.",
+      "wrong_kind_only_onoff": "line {{line}}: \"{{word}}\" is only on or off. Use turn_on or turn_off.",
+      "wrong_kind_has_states": "line {{line}}: \"{{word}}\" has states. Use set_state(\"{{word}}\", \"{{state}}\")."
+    },
+    "view": {
+      "replayTitle": "Replay of the run",
+      "replayScenario": "This is the program running in the situation the student saw."
+    }
+  },
+  "trace": {
+    "broken": "This trace table could not be shown. Tell your teacher.",
+    "howTo": "Read the program, then fill in the table. Each row is one step: write the value each variable has after that step. Leave a box empty if the variable has no value yet.",
+    "program": "The program",
+    "startWith": "Start with:",
+    "table": "Trace table",
+    "step": "Step",
+    "line": "Line",
+    "start": "Start",
+    "focus": "Step {{step}}, after line {{line}}, variable {{variable}}",
+    "cell": "Step {{step}}, after line {{line}}: the value of {{variable}}",
+    "blankHint": "Numbers like 5 or 2.5. For yes/no values write True or False.",
+    "allRight": "Every box is right. Well done!",
+    "someWrong_one": "{{count}} box is not right yet. Look at the program line again and try once more.",
+    "someWrong_other": "{{count}} boxes are not right yet. Look at the program lines again and try once more."
+  },
+  "flowchart": {
+    "title": "Flowchart",
+    "textAlt": "Read this flowchart as a list",
+    "missingBox": "box {{tag}} (missing: the task asks what goes here)",
+    "type": {
+      "start": "Start",
+      "end": "End",
+      "process": "Do",
+      "input": "Input or output",
+      "decision": "Question"
+    },
+    "goes": "go to step {{step}}",
+    "goesLabel": "if {{label}}, go to step {{step}}"
   }
 }

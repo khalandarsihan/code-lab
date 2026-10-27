@@ -1,8 +1,9 @@
 // mcq: one or several correct options. spec: { question, options[], correct[], explanation, shuffle? }
 // answer: { selected: [optionIndex, ...] }   (indexes into spec.options, whatever order the page showed them in)
+import { publicFigure, validateFlowchart } from './flowchart.js'
 import { isInt, isNonEmptyText, isObject, onlyKeys, result, unique } from './util.js'
 
-export const FIELDS = ['question', 'options', 'correct', 'explanation', 'shuffle']
+export const FIELDS = ['question', 'options', 'correct', 'explanation', 'shuffle', 'figure']
 
 export const emptyAnswer = () => ({ selected: [] })
 export const hasAnswer = (_spec, answer) => Array.isArray(answer?.selected) && answer.selected.length > 0
@@ -21,13 +22,14 @@ export function check(spec, answer) {
 
 /** What the student's page gets: no correct[] and no explanation. */
 export function publicSpec(spec) {
-  return { question: spec.question, options: [...spec.options], multiple: spec.correct.length > 1, shuffle: spec.shuffle !== false }
+  return { question: spec.question, options: [...spec.options], multiple: spec.correct.length > 1, shuffle: spec.shuffle !== false, ...(spec.figure ? { figure: publicFigure(spec.figure) } : {}) }
 }
 
 export function validateSpec(spec, solution) {
   const problems = []
   if (!isObject(spec)) return ['spec must be an object']
   onlyKeys(spec, FIELDS, 'spec', problems)
+  if (spec.figure !== undefined) problems.push(...validateFlowchart(spec.figure, 'spec.figure'))
   if (!isNonEmptyText(spec.question)) problems.push('spec.question is required')
   const options = spec.options
   if (!Array.isArray(options) || options.length < 2 || options.length > 8 || !options.every(isNonEmptyText)) problems.push('spec.options must be 2 to 8 non-empty texts')

@@ -49,8 +49,8 @@ export function checkNames(program, env, api = null) {
   const checkExpr = (e, id) => {
     if (e.k === 'sense' && !sensors.includes(e.name)) {
       const guess = nearest(e.name, sensors)
-      add(id, 'unknown_sensor', `There is no sensor called "${e.name}". The sensors here are ${list(sensors)}.${guess ? ` Did you mean "${guess}"?` : ''}`, { word: e.name })
-    } else if (e.k === 'sense' && !allowedSensors.includes(e.name)) add(id, 'sensor_not_allowed', `The sensor "${e.name}" is not part of this task. You can use ${list(allowedSensors)}.`, { word: e.name })
+      add(id, 'unknown_sensor', `There is no sensor called "${e.name}". The sensors here are ${list(sensors)}.${guess ? ` Did you mean "${guess}"?` : ''}`, { word: e.name, list: list(sensors), guess })
+    } else if (e.k === 'sense' && !allowedSensors.includes(e.name)) add(id, 'sensor_not_allowed', `The sensor "${e.name}" is not part of this task. You can use ${list(allowedSensors)}.`, { word: e.name, list: list(allowedSensors) })
     for (const sub of [e.a, e.b, ...(e.args ?? [])]) if (sub) checkExpr(sub, id)
   }
   const visit = (stmts) => {
@@ -61,12 +61,12 @@ export function checkNames(program, env, api = null) {
         const a = env.actuators.find((x) => x.name === st.actuator)
         if (!a) {
           const guess = nearest(st.actuator, actuators)
-          add(st.id, 'unknown_actuator', `There is no machine called "${st.actuator}". The machines here are ${list(actuators)}.${guess ? ` Did you mean "${guess}"?` : ''}`, { word: st.actuator })
-        } else if (!allowedActuators.includes(st.actuator)) add(st.id, 'actuator_not_allowed', `The machine "${st.actuator}" is not part of this task. You can use ${list(allowedActuators)}.`, { word: st.actuator })
-        else if (st.op === 'set_state' && a.kind !== 'choice') add(st.id, 'wrong_kind', `"${a.name}" has no states. Use turn_on, turn_off${a.kind === 'level' ? ' or set_level' : ''}.`)
-        else if (st.op === 'set_state' && !a.states.includes(st.state)) add(st.id, 'unknown_state', `"${a.name}" has no state "${st.state}". Its states are ${list(a.states)}.`, { word: st.state })
-        else if (st.op === 'set_level' && a.kind !== 'level') add(st.id, 'wrong_kind', a.kind === 'onoff' ? `"${a.name}" is only on or off. Use turn_on or turn_off.` : `"${a.name}" has states. Use set_state("${a.name}", "${a.states[0]}").`)
-        else if ((st.op === 'turn_on' || st.op === 'turn_off') && a.kind === 'choice') add(st.id, 'wrong_kind', `"${a.name}" has states. Use set_state("${a.name}", "${a.states[0]}").`)
+          add(st.id, 'unknown_actuator', `There is no machine called "${st.actuator}". The machines here are ${list(actuators)}.${guess ? ` Did you mean "${guess}"?` : ''}`, { word: st.actuator, list: list(actuators), guess })
+        } else if (!allowedActuators.includes(st.actuator)) add(st.id, 'actuator_not_allowed', `The machine "${st.actuator}" is not part of this task. You can use ${list(allowedActuators)}.`, { word: st.actuator, list: list(allowedActuators) })
+        else if (st.op === 'set_state' && a.kind !== 'choice') add(st.id, 'wrong_kind', `"${a.name}" has no states. Use turn_on, turn_off${a.kind === 'level' ? ' or set_level' : ''}.`, { word: a.name, sub: 'no_states', level: a.kind === 'level' })
+        else if (st.op === 'set_state' && !a.states.includes(st.state)) add(st.id, 'unknown_state', `"${a.name}" has no state "${st.state}". Its states are ${list(a.states)}.`, { word: st.state, machine: a.name, list: list(a.states) })
+        else if (st.op === 'set_level' && a.kind !== 'level') add(st.id, 'wrong_kind', a.kind === 'onoff' ? `"${a.name}" is only on or off. Use turn_on or turn_off.` : `"${a.name}" has states. Use set_state("${a.name}", "${a.states[0]}").`, { word: a.name, sub: a.kind === 'onoff' ? 'only_onoff' : 'has_states', state: a.states?.[0] })
+        else if ((st.op === 'turn_on' || st.op === 'turn_off') && a.kind === 'choice') add(st.id, 'wrong_kind', `"${a.name}" has states. Use set_state("${a.name}", "${a.states[0]}").`, { word: a.name, sub: 'has_states', state: a.states[0] })
       }
       if (st.body) visit(st.body)
       if (st.op === 'if') { for (const b of st.branches) visit(b.body); if (st.orelse) visit(st.orelse) }
@@ -160,7 +160,7 @@ export function runProgram(program, envInput, options = {}) {
         else if (e.op === '-') r = a - b
         else if (e.op === '*') r = a * b
         else if (b === 0) { stats.notes.add('div_zero'); r = 0 } // dividing by zero gives 0 (and a note), it never stops the machine
-        else r = a / b
+        else r = e.op === '/' ? a / b : e.op === '//' ? Math.floor(a / b) : a - b * Math.floor(a / b) // // and % round down, like Python
         return clamp(r, -MAX_NUMBER * 1000, MAX_NUMBER * 1000)
       }
       case 'fn': {

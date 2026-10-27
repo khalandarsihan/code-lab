@@ -8,11 +8,13 @@ import McqWorkspace from './workspaces/McqWorkspace.jsx'
 import ScenarioWorkspace from './workspaces/ScenarioWorkspace.jsx'
 import SortWorkspace from './workspaces/SortWorkspace.jsx'
 import SpreadsheetWorkspace from './workspaces/SpreadsheetWorkspace.jsx'
+import TraceTableWorkspace from './workspaces/TraceTableWorkspace.jsx'
 import TypingWorkspace from './workspaces/TypingWorkspace.jsx'
 import { LazyBoundary, lazyComponent } from '../ui/lazy.jsx'
 import './tasks.css'
 
 // The robot and circuit workspaces bring the simulators and the code editor: fetched only when such a task opens.
+const AutomationWorkspace = lazyComponent(() => import('./workspaces/AutomationWorkspace.jsx'))
 const CircuitWorkspace = lazyComponent(() => import('./workspaces/CircuitWorkspace.jsx'))
 const RobotGridWorkspace = lazyComponent(() => import('./workspaces/RobotGridWorkspace.jsx'))
 const RobotNavWorkspace = lazyComponent(() => import('./workspaces/RobotNavWorkspace.jsx'))
@@ -33,6 +35,8 @@ export const WORKSPACES = {
   robot_nav: RobotNavWorkspace,
   robot_sumo: RobotNavWorkspace,
   circuit: CircuitWorkspace,
+  automation: AutomationWorkspace,
+  trace_table: TraceTableWorkspace,
 }
 
 /** Fetches the code of a task type's workspace ahead of time (a no-op for the types that are always loaded). */

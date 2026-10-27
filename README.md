@@ -67,7 +67,7 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [Robot navigation: the continuous engine and the `robot_nav` task](#robot-navigation-the-continuous-engine-and-the-robot_nav-task) (units, sensors, the language, limits, rules, authoring)
 * [Robot challenges, sumo and leaderboards](#robot-challenges-sumo-and-leaderboards) (tiers and stars, the class leaderboard and its privacy, the sumo push rule, the course)
 * [Robotics and Society](#robotics-and-society-robotics-society-grades-6-12-theory) (five calm, balanced lessons for Grades 6-12, the justification task, a teacher discussion guide)
-* [The automation engine](#the-automation-engine-checkersauto) (environments, the tick, the program language, guarantees, goal rules)
+* [The automation engine](#the-automation-engine-checkersauto) (environments, the tick, the program language, guarantees, goal rules), [the `automation` task type](#the-automation-task-type) and [`trace_table` and flowcharts](#the-trace_table-task-type-and-flowcharts)
 * [Themes, motion, sound, Bit and rewards](#themes-motion-sound-bit-and-rewards) (dark mode, reduced motion, sound, stars / badges / levels, bundle sizes)
 * [Demo data](#demo-data)
 * [Developing](#developing)
@@ -1044,7 +1044,7 @@ SQL lesson may also hold activities.
 
 | Task field | Meaning |
 | --- | --- |
-| `type` | `mcq`, `match`, `sort`, `hotspot`, `scenario`, `typing`, `fileexplorer`, `spreadsheet`, `fillblanks`, `passwordmeter`, `robot_grid` or `circuit` (omitted or `"code"` = a program) |
+| `type` | `mcq`, `match`, `sort`, `hotspot`, `scenario`, `typing`, `fileexplorer`, `spreadsheet`, `fillblanks`, `passwordmeter`, `robot_grid`, `robot_nav`, `robot_sumo`, `circuit`, `automation` or `trace_table` (omitted or `"code"` = a program) |
 | `spec` | The activity itself, **including the correct answers**. See the examples below |
 | `solution` | The canonical answer (the same JSON shape a student's answer has). It is what "Show solution" shows and what `verify-lessons` feeds to the checker |
 | `instruction`, `hints`, `ar` | As for code tasks. Text goes through a safe Markdown subset (paragraphs, `- ` lists, `**bold**`, `*italic*`, `` `code` ``); there are no links, no images and no HTML |
@@ -1071,7 +1071,7 @@ so a test marked on the server uses exactly the logic the student saw.
   existing code answers are untouched. Teachers see it put into words (in an attempt, the heatmap click-through, a student's
   panel, and the student's own result after release).
 
-### The fourteen types
+### The sixteen types
 
 Positions in `correct`/`order` count from 0. Text that appears in an answer (match, sort, blanks) must be unique within its task.
 
@@ -1091,6 +1091,8 @@ Positions in `correct`/`order` count from 0. Text that appears in an answer (mat
 | `robot_nav` | `world` (a continuous arena: walls, obstacles, painted lines, zones, a light field, the robot's sensors), `hiddenWorlds?` (kept on the server), `allowedBlocks?`, `mode`, `starter?`, `graph?`, `rules {reachGoal, finishWithin, maxLineError, maxLineErrorPeak, noCollisions, maxCollisions, stopGap, endInZone, finalHeading, minDistance, maxDistance, lampRule, programEnds, maxBlocks, mustUseLoop, mustUseConditional, mustUseFunction, mustUseProportional, mustUseSensors}` | `{ "mode": "blocks", "blocks": <Blockly JSON> }` or `{ "mode": "text", "text": "..." }` | the program, run on the world and on every hidden world, meets every rule. See [Robot navigation](#robot-navigation-the-continuous-engine-and-the-robot_nav-task) |
 | `robot_sumo` | `world` (a round ring with the student's robot, sensors and a painted edge, plus the **sparring partner** students practise against), `opponents` (kept on the server: the scripted opponents of the real matches), `beat` (how many of them to beat), `allowedBlocks?`, `mode`, `starter?`, `rules {maxBlocks, mustUseLoop, mustUseConditional, mustUseFunction, mustUseSensors}`, `challenge?` | the same as `robot_nav` | the program beats at least `beat` of the opponents. See [Robot challenges and sumo](#robot-challenges-sumo-and-leaderboards) |
 | `circuit` | `parts` (most of each), `fixed?`, `starter?`, `batteryVolts?`, `resistorOhms?`, `states` (a table of situations with what must be true), `rules?` | `{ "parts": [...], "wires": [...], "inputs": {...} }` | the circuit, solved again for every row of the table, behaves as required, with no short circuit and nothing burned out |
+| `automation` | `env` (the machine: variables, sensors, machines, dynamics, events), `schedule?` (more events), `hiddenScenarios?` (kept on the server), `allowedBlocks?`, `api?`, `mode`, `starter?`, `graph?`, `goals[]` (inRange, maxValue, maxOvershoot, maxStarts, maxSwitches, maxResource, never, respondsWithin, ...) | `{ "mode": "blocks", "blocks": <Blockly JSON> }` or `{ "mode": "text", "text": "..." }` | the control program, run in the scenario and in every hidden scenario, meets every goal. See [The `automation` task type](#the-automation-task-type) |
+| `trace_table` | `prompt?`, `program` (a short program), `inputs?`, `columns?` | `{ "cells": { "3.total": "6" } }` | every cell equals the value **computed from the program**. See [The `trace_table` task type](#the-trace_table-task-type-and-flowcharts) |
 
 * **`mcq`** shuffles its options for each visit; the answer holds positions in `options`, so the order shown does not matter.
 * **`match`/`sort` input** works with the keyboard (choose an item, then its place) and by dragging; sort items can also be moved with buttons.
@@ -1948,6 +1950,175 @@ Each example below is checked by a unit test (`tests/unit/readmeExamples.test.mj
 }
 ```
 
+**Control program (`automation`)**
+
+<!-- task-example:automation -->
+```json
+{
+  "spec": {
+    "prompt": "Keep the room warm: the temperature must stay between 20 and 26 degrees, without the heater flickering on and off.",
+    "env": {
+      "title": "Cold room",
+      "scene": "greenhouse",
+      "dt": 60,
+      "duration": 3600,
+      "seed": 5,
+      "vars": {
+        "temperature": {
+          "unit": "°C",
+          "min": 0,
+          "max": 50,
+          "init": 15,
+          "safe": [
+            20,
+            26
+          ]
+        },
+        "outside": {
+          "unit": "°C",
+          "min": -20,
+          "max": 50,
+          "init": 5
+        }
+      },
+      "sensors": [
+        {
+          "name": "temperature",
+          "var": "temperature",
+          "noise": 0.2,
+          "round": 0.1
+        }
+      ],
+      "actuators": [
+        {
+          "name": "heater",
+          "kind": "onoff",
+          "effects": [
+            {
+              "var": "temperature",
+              "perSecond": 0.02
+            }
+          ],
+          "cost": {
+            "energy": 2
+          }
+        }
+      ],
+      "dynamics": [
+        {
+          "id": "cooling",
+          "kind": "drift",
+          "var": "temperature",
+          "toward": {
+            "var": "outside"
+          },
+          "rate": 0.0005
+        }
+      ],
+      "keyVars": [
+        "temperature"
+      ]
+    },
+    "hiddenScenarios": [
+      {
+        "label": "colder day",
+        "seed": 11,
+        "vars": {
+          "outside": {
+            "init": -5
+          }
+        }
+      },
+      {
+        "label": "cold start",
+        "seed": 12,
+        "vars": {
+          "temperature": {
+            "init": 10
+          }
+        },
+        "goals": {
+          "warm": {
+            "atLeast": 70
+          }
+        }
+      }
+    ],
+    "allowedBlocks": [
+      "sense",
+      "turn_on",
+      "turn_off",
+      "forever",
+      "if",
+      "if_else",
+      "compare",
+      "set",
+      "var",
+      "bool",
+      "number"
+    ],
+    "mode": "both",
+    "starter": {
+      "text": "while True:\n    pass\n"
+    },
+    "graph": [
+      "temperature"
+    ],
+    "goals": [
+      {
+        "rule": "inRange",
+        "id": "warm",
+        "var": "temperature",
+        "min": 20,
+        "max": 26,
+        "atLeast": 80
+      },
+      {
+        "rule": "maxSwitches",
+        "actuator": "*",
+        "atMost": 20
+      },
+      {
+        "rule": "mustUseVariable"
+      }
+    ]
+  },
+  "solution": {
+    "mode": "text",
+    "text": "heating = True\nwhile True:\n    t = read_sensor(\"temperature\")\n    if t < 21:\n        heating = True\n    elif t > 24:\n        heating = False\n    if heating:\n        turn_on(\"heater\")\n    else:\n        turn_off(\"heater\")\n"
+  }
+}
+```
+
+**Trace table (`trace_table`)** (the `solution` is a copy that `npm run trace-solutions` writes from the program; `verify-lessons` fails if it differs from the computed table)
+
+<!-- task-example:trace_table -->
+```json
+{
+  "spec": {
+    "prompt": "Fill in the table: what does each variable hold after each step?",
+    "program": "total = 0\nfor i in range(3):\n    total = total + i * 2\n"
+  },
+  "solution": {
+    "cells": {
+      "0.total": "0",
+      "1.total": "0",
+      "1.i": "0",
+      "2.total": "0",
+      "2.i": "0",
+      "3.total": "0",
+      "3.i": "1",
+      "4.total": "2",
+      "4.i": "1",
+      "5.total": "2",
+      "5.i": "2",
+      "6.total": "6",
+      "6.i": "2"
+    }
+  }
+}
+```
+
 #### Screenshots of each task type
 
 Taken from the local demo after the task was done and **Check** pressed (`npm run screenshots:tasks`; the hotspot is half done so its "Why?" list shows).
@@ -2633,6 +2804,44 @@ Names of sensors, machines and states are text in quotes; they are checked **aga
 ### Goal rules and metrics
 
 `inRange` (percent of ticks inside a band, optionally between two hours), `maxValue`, `minValue`, `maxOvershoot`, `endsInRange`, `maxStarts` (off-to-on runs), `maxSwitches` (every change of a command; use `"*"` for all machines: this is what punishes flicker), `maxResource`, `never` (a safety rule: conditions that must never be true together, counted in seconds; for example heater on **and** door open), and `respondsWithin` (after every scheduled event the machine reaches a state within N seconds). Each judgement also returns a **slack**, how far inside the limit the run is, which `verify-lessons` uses to refuse fragile tasks.
+
+### The `automation` task type
+
+The student writes a control program, watches the machine run it, and has to meet the **goals** in the situation shown **and** in hidden situations (other weather, other random seeds), so the program must work in general.
+
+| Spec field | Meaning |
+| --- | --- |
+| `env` | The machine (see [the environment](#the-environment)). Public: the student needs it to practise. |
+| `schedule` | More scheduled events, added to `env.events` (rain at 10:00, the door opens at 40 s). Public. |
+| `hiddenScenarios` | Up to 5 other situations the program must also handle: `{ label, seed, start, vars: { name: { init } }, dynamics: { id: { ... } }, sensors, actuators, events (replaces the schedule), addEvents, goals: { goalId: { atLeast: 70 } } }`. A hidden scenario changes the weather, the seed or the starting state and may **loosen or tighten a threshold** of a goal that has an `id`. **Kept on the server**: a student's page gets only how many there are. |
+| `goals` | The checklist. Every goal is judged in every scenario, hidden ones too (see [goal rules](#goal-rules-and-metrics)). Program goals: `maxBlocks`, `mustUseLoop`, `mustUseConditional`, `mustUseFunction`, `mustUseTimer`, `mustUseVariable`, `mustUseSensors { names }`. A goal may have an `id`, a `label` and an `ar` label of its own. |
+| `allowedBlocks`, `api` | The blocks on offer (`turn_on turn_off set_level set_state wait every forever repeat repeat_until if if_else define call sense hour elapsed set var number bool compare arith not and_or clamp abs min_max`), and `api: { sensors, actuators }` to limit the names the program may use (the checker also holds text programs to both lists). |
+| `mode`, `starter`, `graph` | `blocks`, `text` or `both`; the program to start from (a starter that fails is a "fix this" task); the variables to plot (up to 4). |
+
+**How it is checked.** The answer is `{ "mode": "blocks", "blocks": ... }` or `{ "mode": "text", "text": ... }`. The checker compiles it, checks the names against the machine, runs the scenario and every hidden scenario, and judges every goal in each. The score is the share of checks passed. The feedback says, per goal, whether it held and, for the visible scenario, the measured value; for a hidden scenario it says **that** a goal failed, never the numbers, the threshold or the situation. The marker runs the same code with its usual time limit, and no code sandbox is needed because the program is data. The page also runs the same engine for practice, so the student sees the machine, gauges, a graph with the safe range shaded and plain-language sentences ("The temperature dropped below 22 °C at 14:10 because the heater was off.").
+
+**Students never receive** the hidden scenarios or the solution: the public spec leaves them out (Python and JavaScript versions are compared on every lesson), the Frappe build contains no lesson JSON (`npm run check-no-solutions` looks for the hidden scenarios), and the solution is only given by `reveal_solution` after an attempt. The goal thresholds that are shown are the ones for the visible scenario; **a hidden scenario's own thresholds stay on the server**.
+
+**Answer storage.** The answer JSON (the program, plus a small `metrics` object from the last practice run) is stored in the existing field (`Lab Task Attempt.code`, `Lab Test Answer.answer`). The metrics are for the teacher's eyes only: the marker works everything out again and ignores them. A teacher sees the program as read-only blocks or numbered text, and **a replay of the run** on the scenario the student saw (machine, gauges, graph, a slider).
+
+**The workspace.** An original SVG picture of the machine (a greenhouse with plants, a spinning fan, a glowing lamp, a heater, a pump with flowing water and a tank; a traffic junction with lights, cars and a crossing; an automatic door; an alarm), live gauges with the safe range shaded, a clock with day and night, a time-series graph with a ribbon per machine, **Run / Pause / Step / Reset**, speeds, a replay slider, and the running block or line outlined. **Step** jumps to the next moment something happens (a machine switches or an event fires). It respects `prefers-reduced-motion` (a stepped replay, no spinning or flowing), announces key events in an `aria-live` region, and every control is a button or a keyboard shortcut (Space, `.`, R, plus, minus, arrows). Every machine is also named in words ("heater: on"), so nothing depends on colour or motion.
+**Not verified:** screen-reader behaviour and touch use.
+
+**How to author an environment and a task.**
+
+1. Pick the `dt` and `duration` that make the idea visible: a greenhouse day is `dt: 30`, `duration: 86400` (2,880 ticks); a door is `dt: 0.25`, `duration: 120`. At most 20,000 ticks.
+2. List the **variables** with units, ranges, starting values and `safe` bands. List the **sensors** that read them (add `noise` and `round` to make the readings imperfect; a `bool` sensor says whether a variable is above a threshold). List the **machines** and what each does to the variables (`effects`), and what they cost (`cost`).
+3. Add the **dynamics** that happen on their own (cooling, evaporation, day and night, cars arriving), and the **events** (a door opening, rain). Event times must be multiples of `dt`.
+4. Write the **goals**. Give a goal an `id` if a hidden scenario should change its threshold.
+5. Write the canonical `solution` (text, even for a blocks task; it must be showable as blocks).
+6. Add 1 to 3 `hiddenScenarios`: a colder day, a cloudy day, a different seed.
+7. Run `npm run verify-lessons`: it checks the schema, that **every scenario (hidden ones too) is solved by the canonical solution**, that **the starter fails**, that the solution can be shown as blocks, that no goal is met by a **hair's breadth** (every judged goal must be at least 2% inside its limit), that the solution still passes with **three other random seeds**, and that the public spec holds no hidden scenario.
+
+### The `trace_table` task type and flowcharts
+
+**Trace table.** The lesson shows a short program (the same Python-like language, but only assignments, `if`, `for` and `while`) and a table. A row is one **step**: an assignment, or the counter of a `for` loop being set. The student writes what each variable holds after that step; a variable that has no value yet is left empty. **The expected table is computed from the program** by `checkers/auto/trace.js` every time (in the browser, in `verify-lessons`, on the marker), so it cannot be wrong; the lesson's `solution` is only a copy (it feeds "Show solution") that `npm run trace-solutions` writes and `verify-lessons` compares with the computed table. A program is limited to 30 steps and 6 columns (`columns` chooses which variables to show); an infinite loop or a division by zero is reported as an authoring problem. After Check each cell says only whether it is right. The grid works with the keyboard (Tab and the arrow keys along a row, Enter and the arrows between rows), the page announces the line each row belongs to, and the code and numbers stay left to right in an Arabic page. Nothing is secret here (the program is on the screen), so a student could run the program in the console; the table is an exercise, and the marker computes it again for tests.
+
+**Flowcharts.** There is **no flowchart task type**. A `mcq`, `sort` or `fillblanks` task may carry a `figure`: `{ "type": "flowchart", "title", "nodes": [{ "id", "type": "start|end|process|input|decision", "text" or "missing": "A" }], "edges": [{ "from", "to", "label" }] }`. A read-only SVG renderer (`tasks/FlowchartView.jsx`) lays it out automatically (the main line down the left, a decision's second edge to the right, a loop round the right-hand side) and offers the same chart as a numbered **text alternative**. A box with `missing` is drawn dashed with a "?" and its tag; it has **no text in the spec**, so the answer (kept in the fillblanks `blanks`) cannot leak. "Read and complete a flowchart" is therefore a `fillblanks` task ("Box A is: ...") or a `sort` task (put the steps of the chart in order) over a flowchart.
 
 ## Themes, motion, sound, Bit and rewards
 

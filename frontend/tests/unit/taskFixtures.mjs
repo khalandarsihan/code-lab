@@ -213,4 +213,45 @@ export const FIXTURES = {
     ],
     secrets: ['"expect"', '"ledMa"', '"resistorInSeriesWithLed"', '"totalMa"'],
   },
+  automation: {
+    spec: {
+      prompt: 'Keep the room warm: the temperature must stay between 20 and 26 degrees, without the heater flickering on and off.',
+      env: {
+        id: 'room', title: 'Cold room', scene: 'greenhouse', dt: 60, duration: 3600, seed: 5,
+        vars: { temperature: { unit: '°C', min: 0, max: 50, init: 15, safe: [20, 26] }, outside: { unit: '°C', min: -20, max: 50, init: 5 } },
+        sensors: [{ name: 'temperature', var: 'temperature', noise: 0.2, round: 0.1 }],
+        actuators: [{ name: 'heater', kind: 'onoff', effects: [{ var: 'temperature', perSecond: 0.02 }], cost: { energy: 2 } }],
+        dynamics: [{ id: 'cooling', kind: 'drift', var: 'temperature', toward: { var: 'outside' }, rate: 0.0005 }],
+        keyVars: ['temperature'],
+      },
+      hiddenScenarios: [
+        { label: 'colder day', seed: 11, vars: { outside: { init: -5 } } },
+        { label: 'cold start', seed: 12, vars: { temperature: { init: 10 } }, goals: { warm: { atLeast: 70 } } },
+      ],
+      allowedBlocks: ['sense', 'turn_on', 'turn_off', 'forever', 'if', 'if_else', 'compare', 'set', 'var', 'bool', 'number'],
+      mode: 'both',
+      starter: { text: 'while True:\n    pass\n' },
+      graph: ['temperature'],
+      goals: [
+        { rule: 'inRange', id: 'warm', var: 'temperature', min: 20, max: 26, atLeast: 80 },
+        { rule: 'maxSwitches', actuator: '*', atMost: 20 },
+        { rule: 'mustUseVariable' },
+      ],
+    },
+    solution: { mode: 'text', text: 'heating = True\nwhile True:\n    t = read_sensor("temperature")\n    if t < 21:\n        heating = True\n    elif t > 24:\n        heating = False\n    if heating:\n        turn_on("heater")\n    else:\n        turn_off("heater")\n' },
+    wrong: [
+      { mode: 'text', text: 'while True:\n    if read_sensor("temperature") < 22:\n        turn_on("heater")\n    else:\n        turn_off("heater")\n' }, // flickers: too many switches, and no variable
+      { mode: 'text', text: 'turn_on("heater")\nwhile True:\n    pass\n' }, // far too hot
+      { mode: 'text', text: 'while True:\n    turn_on("heeter")\n' },
+      { mode: 'text', text: 'while True\n    pass\n' },
+      { mode: 'blocks', blocks: { blocks: { blocks: [] } } },
+    ],
+    secrets: ['"hiddenScenarios"', 'colder day', 'cold start', '"init":-5'],
+  },
+  trace_table: {
+    spec: { prompt: 'Fill in the table: what does each variable hold after each step?', program: 'total = 0\nfor i in range(3):\n    total = total + i * 2\n' },
+    solution: { cells: { '0.total': '0', '1.total': '0', '1.i': '0', '2.total': '0', '2.i': '0', '3.total': '0', '3.i': '1', '4.total': '2', '4.i': '1', '5.total': '2', '5.i': '2', '6.total': '6', '6.i': '2' } },
+    wrong: [{ cells: { '0.total': '0' } }, { cells: { '0.total': '1', '1.total': '0', '1.i': '0' } }, { cells: {} }],
+    secrets: [],
+  },
 }

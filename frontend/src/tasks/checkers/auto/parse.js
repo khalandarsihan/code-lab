@@ -55,8 +55,8 @@ function tokenize(text, line) {
       tokens.push({ t: 'num', v }); i += m.length; continue
     }
     const two = text.slice(i, i + 2)
-    if (['==', '!=', '<=', '>=', '+=', '-=', '*=', '/='].includes(two)) { tokens.push({ t: 'op', v: two }); i += 2; continue }
-    if ('+-*/<>='.includes(ch)) { tokens.push({ t: 'op', v: ch }); i++; continue }
+    if (['==', '!=', '<=', '>=', '+=', '-=', '*=', '/=', '//'].includes(two)) { tokens.push({ t: 'op', v: two }); i += 2; continue }
+    if ('+-*/%<>='.includes(ch)) { tokens.push({ t: 'op', v: ch }); i++; continue }
     if (ch === '"' || ch === "'") {
       const end = text.indexOf(ch, i + 1)
       if (end < 0) throw new ParseError(line, 'bad_text', 'This text in quotes has no closing quote.')
@@ -128,7 +128,7 @@ class LineParser {
     let left = this.unary()
     for (;;) {
       const tok = this.peek()
-      if (tok && tok.t === 'op' && (tok.v === '*' || tok.v === '/')) { this.next(); left = { k: 'bin', op: tok.v, a: left, b: this.unary() } } else return left
+      if (tok && tok.t === 'op' && (tok.v === '*' || tok.v === '/' || tok.v === '%' || tok.v === '//')) { this.next(); left = { k: 'bin', op: tok.v, a: left, b: this.unary() } } else return left
     }
   }
   unary() {
