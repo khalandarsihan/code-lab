@@ -51,6 +51,11 @@ function checkTranslation(where, node, allowed) {
 }
 
 // ---- structure -------------------------------------------------------------
+const FLAKY = [
+  [/\b(?:datetime\.now|date\.today|datetime\.today|\.utcnow|time\.time|time\.sleep|time\.localtime|perf_counter|monotonic)\b|\.today\(\)|\.now\(\)/, 'uses the clock (now / today / time): the result would change from run to run'],
+  [/\b(?:urllib|requests|socket|http\.client|urlopen|subprocess|os\.system)\b/, 'uses the network or another program (nothing outside the standard library, no network)'],
+  [/\b(?:pip|ctypes|importlib)\b|\bos\.environ\b|\bgetpass\b/, 'uses something a lesson must not depend on'],
+]
 const ids = new Set()
 for (const { file, data: l } of lessons) {
   const name = l.id ?? file
@@ -246,6 +251,15 @@ for (const { data: l } of lessons) {
   const check =
     l.runtime === 'python' ? pythonCheck : l.runtime === 'sql' ? (code, tests, i) => sqlCheck(l, i, code, tests) : webCheck
   if (l.runtime === 'python' && typeof l.starter !== 'string') problem(l.id, 'python starter must be a string')
+  // Python lessons must be repeatable: no wall clock, no network, no unseeded random numbers (Pyodide has no network, but a lesson must not ask).
+  if (l.runtime === 'python') {
+    for (const [where, text] of [['starter', l.starter], ...l.tasks.flatMap((t) => (t.type && t.type !== 'code' ? [] : [[`${t.id} solution`, t.solution], ...(t.tests ?? []).map((x) => [`${t.id} test "${x.label}"`, x.assert ?? ''])]))]) {
+      if (typeof text !== 'string') continue
+      const bad = FLAKY.find(([re]) => re.test(text))
+      if (bad) problem(`${l.id}/${where}`, bad[1])
+      if (/\brandom\b/.test(text) && /\brandom\.(randint|random|choice|shuffle|sample|randrange|uniform)\b/.test(text) && !/random\.seed\(/.test(text)) problem(`${l.id}/${where}`, 'uses random without random.seed(...): the result would change from run to run')
+    }
+  }
   if (l.runtime === 'sql' && typeof l.starter !== 'string') problem(l.id, 'sql starter must be a string')
   if (l.runtime === 'web' && typeof l.starter !== 'object') problem(l.id, 'web starter must be {html, css, js}')
 
@@ -259,6 +273,10 @@ for (const { data: l } of lessons) {
     }
     try {
       const { results, runError } = await check(asCode(l, t.solution), t.tests, taskIndex)
+      if (l.runtime === 'python') {
+        const again = await check(asCode(l, t.solution), t.tests, taskIndex)
+        if (JSON.stringify(again.results) !== JSON.stringify(results)) problem(`${l.id}/${t.id}`, 'the solution gives different test results on a second run (flaky)')
+      }
       const failed = results.filter((r) => !r.pass)
       for (const r of failed) problem(`${l.id}/${t.id}`, `solution fails test "${r.label}"${runError ? ` (${runError})` : ''}`)
     } catch (e) {
@@ -266,6 +284,20 @@ for (const { data: l } of lessons) {
     }
   }
 
+  // Python: the code a student has when a task opens (the lesson's starter, or the previous code task's solution) must not already pass that task.
+  if (l.runtime === 'python') {
+    let before = l.starter
+    for (const [taskIndex, t] of l.tasks.entries()) {
+      if (t.type && t.type !== 'code') continue
+      try {
+        const { results } = await check(before, t.tests, taskIndex)
+        if (results.every((r) => r.pass)) problem(`${l.id}/${t.id}`, 'the code the student starts this task with already passes every test')
+      } catch (e) {
+        problem(`${l.id}/${t.id}`, `checker crashed on the starting code: ${e.message}`)
+      }
+      before = t.solution
+    }
+  }
   // The starter must not already pass the first task (unless the first task is an activity).
   if (l.tasks[0].type && l.tasks[0].type !== 'code') { console.log(`checked ${l.id} (${l.tasks.length} tasks)`); continue }
   try {

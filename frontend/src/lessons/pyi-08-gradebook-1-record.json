@@ -1,0 +1,206 @@
+{
+  "id": "pyi-gradebook-1",
+  "track": "Python",
+  "course": "python-intermediate",
+  "runtime": "python",
+  "title": "Mini-project: grade book, part 1 (record and grade)",
+  "ar": {
+    "title": "مشروع صغير: دفتر الدرجات، الجزء 1 (التسجيل والتقدير)"
+  },
+  "grade": 10,
+  "story": "Over three lessons you will build a real program: a **grade book** for a class. It stores marks, works out averages and letter grades, ranks the students, and saves everything to a file.\n\nPart 1 stores the marks and grades them. Each step has tests, so you always know whether the part you just wrote works before you build on it. The program you finish in each part is the starting point of the next.\n\nWorked example of the plan: the data is a dictionary whose keys are names and whose values are lists of marks, `{\"Asha\": [72, 85, 90]}`. One small function does one job: `average(marks)` finds the average, `letter(avg)` turns it into a grade.",
+  "learning_objectives": [
+    "Plan a program as data plus small functions",
+    "Store records in a dictionary of lists",
+    "Write and test average and letter functions",
+    "Print a formatted report with a loop and an f-string"
+  ],
+  "starter": "# Grade book, part 1\n# Step by step: data, average, grade, report.\n",
+  "tasks": [
+    {
+      "id": "data",
+      "instruction": "Step 1: the data. Make a dictionary `gradebook` with three students, each with a list of three marks: Asha `[72, 85, 90]`, Ravi `[64, 70, 58]`, Meena `[91, 88, 95]`. Print `Students: 3` using `len(gradebook)`.",
+      "example": "gradebook = {\"Asha\": [72, 85, 90]}",
+      "hints": [
+        "A dictionary of lists: `{\"name\": [mark, mark, mark], ...}`.",
+        "Put each student on its own line inside the curly brackets, with a comma after each.",
+        "`print(\"Students:\", len(gradebook))` shows Students: 3."
+      ],
+      "solution": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n",
+      "tests": [
+        {
+          "label": "gradebook has Asha, Ravi and Meena",
+          "assert": "set(gradebook) == {\"Asha\", \"Ravi\", \"Meena\"}",
+          "hint": "Use the names as keys: \"Asha\", \"Ravi\", \"Meena\"."
+        },
+        {
+          "label": "Asha's marks are 72, 85, 90",
+          "assert": "gradebook[\"Asha\"] == [72, 85, 90]",
+          "hint": "Each value is a list: [72, 85, 90]"
+        },
+        {
+          "label": "Every student has three marks",
+          "assert": "all(len(m) == 3 for m in gradebook.values())",
+          "hint": "Give Ravi and Meena three marks each."
+        },
+        {
+          "label": "It prints Students: 3",
+          "stdoutMatches": "^Students: 3$",
+          "hint": "print(\"Students:\", len(gradebook))"
+        }
+      ]
+    },
+    {
+      "id": "average",
+      "instruction": "Step 2: write `average(marks)` that returns the average of a list of marks **rounded to 1 decimal place** (use `round(..., 1)`). Print Asha's average.",
+      "example": "print(round(2.666, 1))   # 2.7",
+      "hints": [
+        "Total divided by count: `sum(marks) / len(marks)`.",
+        "`round(number, 1)` keeps one decimal place.",
+        "`return round(sum(marks) / len(marks), 1)`"
+      ],
+      "solution": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n",
+      "tests": [
+        {
+          "label": "average([72, 85, 90]) is 82.3",
+          "assert": "average([72, 85, 90]) == 82.3",
+          "hint": "sum(marks) / len(marks), then round to 1 decimal."
+        },
+        {
+          "label": "average([60]) is 60",
+          "assert": "average([60]) == 60",
+          "hint": "A single mark is its own average."
+        },
+        {
+          "label": "average([64, 70, 58]) is 64.0",
+          "assert": "average([64, 70, 58]) == 64.0",
+          "hint": "The exact sum 192 divided by 3 is 64."
+        },
+        {
+          "label": "It prints Asha's average",
+          "stdoutMatches": "^82\\.3$",
+          "hint": "print(average(gradebook[\"Asha\"]))"
+        }
+      ]
+    },
+    {
+      "id": "trace-average",
+      "type": "trace_table",
+      "instruction": "Before writing the grade function, trace the idea of an average. Fill in the table for this little program (the three marks are the inputs).",
+      "hints": [
+        "`total` adds the three inputs: 70 + 80 + 90.",
+        "The average is the total divided by 3."
+      ],
+      "spec": {
+        "prompt": "Fill in the table: what does each variable hold after each step?",
+        "program": "total = a + b + c\naverage = total / 3",
+        "inputs": {
+          "a": 70,
+          "b": 80,
+          "c": 90
+        }
+      },
+      "solution": {
+        "cells": {
+          "0.a": "70",
+          "0.b": "80",
+          "0.c": "90",
+          "0.total": "240",
+          "1.a": "70",
+          "1.b": "80",
+          "1.c": "90",
+          "1.total": "240",
+          "1.average": "80"
+        }
+      }
+    },
+    {
+      "id": "letter",
+      "instruction": "Step 3: write `letter(avg)` that returns `\"A\"` for 80 or more, `\"B\"` for 65 or more, `\"C\"` for 50 or more and `\"D\"` for anything lower. Print Asha's letter.",
+      "example": "letter(70)   # \"B\"",
+      "hints": [
+        "Test from the highest grade down, like `grade_letter` earlier.",
+        "Four branches: `if`, two `elif`, one `else`.",
+        "Each branch returns its letter."
+      ],
+      "solution": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n\ndef letter(avg):\n    if avg >= 80:\n        return \"A\"\n    elif avg >= 65:\n        return \"B\"\n    elif avg >= 50:\n        return \"C\"\n    else:\n        return \"D\"\n\nprint(letter(average(gradebook[\"Asha\"])))\n",
+      "tests": [
+        {
+          "label": "80 is an A and 79.9 is a B",
+          "assert": "letter(80) == \"A\" and letter(79.9) == \"B\"",
+          "hint": "Use >= 80 for A."
+        },
+        {
+          "label": "65 is a B and 64.9 is a C",
+          "assert": "letter(65) == \"B\" and letter(64.9) == \"C\"",
+          "hint": "Use >= 65 for B."
+        },
+        {
+          "label": "50 is a C and 49.9 is a D",
+          "assert": "letter(50) == \"C\" and letter(49.9) == \"D\"",
+          "hint": "Use >= 50 for C, else D."
+        },
+        {
+          "label": "It prints Asha's letter, A",
+          "stdoutMatches": "^A$",
+          "hint": "print(letter(average(gradebook[\"Asha\"])))"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "instruction": "Step 4: print a line for every student like `Asha: 82.3 (A)`. Use a loop over `gradebook`, `average` and `letter`, and an f-string.",
+      "example": "print(f\"{name}: {avg}\")",
+      "hints": [
+        "Loop over the dictionary: `for name in gradebook:`.",
+        "Inside: `avg = average(gradebook[name])`.",
+        "`print(f\"{name}: {avg} ({letter(avg)})\")`"
+      ],
+      "solution": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n\ndef letter(avg):\n    if avg >= 80:\n        return \"A\"\n    elif avg >= 65:\n        return \"B\"\n    elif avg >= 50:\n        return \"C\"\n    else:\n        return \"D\"\n\nprint(letter(average(gradebook[\"Asha\"])))\n\nfor name in gradebook:\n    avg = average(gradebook[name])\n    print(f\"{name}: {avg} ({letter(avg)})\")\n",
+      "tests": [
+        {
+          "label": "Asha: 82.3 (A)",
+          "stdoutMatches": "^Asha: 82\\.3 \\(A\\)$",
+          "hint": "f\"{name}: {avg} ({letter(avg)})\""
+        },
+        {
+          "label": "Ravi: 64.0 (C)",
+          "stdoutMatches": "^Ravi: 64\\.0 \\(C\\)$",
+          "hint": "Ravi averages exactly 64.0, which is below 65."
+        },
+        {
+          "label": "Meena: 91.3 (A)",
+          "stdoutMatches": "^Meena: 91\\.3 \\(A\\)$",
+          "hint": "Meena averages 91.3."
+        }
+      ]
+    },
+    {
+      "id": "why-dict",
+      "type": "mcq",
+      "instruction": "Think about the design before part 2.",
+      "hints": [
+        "Think about how you look a student up.",
+        "What does each value hold?"
+      ],
+      "spec": {
+        "question": "Why is a dictionary of lists a good way to store the grade book?",
+        "options": [
+          "It stops marks from being changed",
+          "A student is found by name and keeps several marks in order",
+          "It makes the program run faster than any other choice",
+          "It saves the marks to a file automatically"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "A dictionary finds a student by name, and a list keeps that student's marks together in order. It does not lock the marks, speed things up by itself, or save a file."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    }
+  ]
+}

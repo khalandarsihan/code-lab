@@ -1,0 +1,233 @@
+{
+  "id": "pyi-functions",
+  "track": "Python",
+  "course": "python-intermediate",
+  "runtime": "python",
+  "title": "Functions: parameters, return values and scope",
+  "ar": {
+    "title": "الدوال: المعاملات وقيم الإرجاع والنطاق"
+  },
+  "grade": 8,
+  "story": "A cricket scorer does the same sums again and again: total the runs, work out a strike rate, give a grade. A function is a small named machine you build once and use as often as you like.\n\nIn this lesson you will build functions that take values in (parameters) and hand a value back (return). You will also meet `if`, `elif` and `else`, because a function often has to make a decision.\n\nWorked example: `def double(n):` starts the machine, the indented line `return n * 2` is what it hands back, and `print(double(4))` uses it and shows 8.",
+  "learning_objectives": [
+    "Define a function with parameters and call it",
+    "Return a value and tell return from print",
+    "Choose a result with if, elif and else",
+    "Explain local variables (scope)"
+  ],
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "define",
+      "instruction": "Make a function called `greet` with one parameter, `name`. It should print `Hello, ` then the name and `!`. Then call it with `\"Asha\"`.\n\nThe lines inside a function are indented, just like inside a loop.",
+      "example": "def double(n):\n    return n * 2\n\nprint(double(4))   # shows 8",
+      "hints": [
+        "A function starts with `def`, its name, brackets with the parameter inside, and a colon.",
+        "The body is indented. Inside it, `print(\"Hello, \" + name + \"!\")` joins the pieces of text.",
+        "Write the whole function first, then on a new line with no indent call it: `greet(\"Asha\")`."
+      ],
+      "solution": "def greet(name):\n    print(\"Hello, \" + name + \"!\")\n\ngreet(\"Asha\")\n",
+      "tests": [
+        {
+          "label": "You defined a function called greet",
+          "sourceIncludes": "def greet(name",
+          "hint": "Start with: def greet(name):"
+        },
+        {
+          "label": "greet(\"Asha\") shows Hello, Asha!",
+          "stdoutMatches": "^Hello, Asha!$",
+          "hint": "Call the function after you define it: greet(\"Asha\")"
+        },
+        {
+          "label": "It uses the parameter, not a fixed name",
+          "sourceIncludes": "+ name",
+          "hint": "Inside the function, print \"Hello, \" + name + \"!\" so any name works."
+        }
+      ]
+    },
+    {
+      "id": "area",
+      "instruction": "Add a function `area(length, width)` that **returns** length times width (do not print inside it). Then print `area(4, 5)`.\n\nReturn hands a value back to the line that called the function, so you can print it or keep it.",
+      "example": "def total(a, b):\n    return a + b\n\nsum_value = total(2, 3)   # sum_value is now 5",
+      "hints": [
+        "`def area(length, width):` has two parameters separated by a comma.",
+        "The body is one line: `return length * width`.",
+        "Use it with `print(area(4, 5))`. It shows 20."
+      ],
+      "solution": "def greet(name):\n    print(\"Hello, \" + name + \"!\")\n\ngreet(\"Asha\")\n\ndef area(length, width):\n    return length * width\n\nprint(area(4, 5))\n",
+      "tests": [
+        {
+          "label": "area(3, 4) gives 12",
+          "assert": "area(3, 4) == 12",
+          "hint": "Return length * width."
+        },
+        {
+          "label": "area(0, 7) gives 0",
+          "assert": "area(0, 7) == 0",
+          "hint": "Multiplying by 0 gives 0, no special case needed."
+        },
+        {
+          "label": "You used return",
+          "sourceIncludes": "return length * width",
+          "hint": "The function should use the word return, not print."
+        },
+        {
+          "label": "It printed 20",
+          "stdoutMatches": "^20$",
+          "hint": "After the function, write print(area(4, 5))."
+        }
+      ]
+    },
+    {
+      "id": "print-or-return",
+      "type": "mcq",
+      "instruction": "A function can show something with `print` or hand it back with `return`. Which is which?",
+      "hints": [
+        "Which function gives a value back to the line that called it?",
+        "A function with no `return` hands back None."
+      ],
+      "spec": {
+        "question": "Look at `def one():  print(5)` and `def two():  return 5`. After `x = one()` and `y = two()`, what are x and y?",
+        "options": [
+          "x is 5 and y is 5",
+          "x is None and y is 5",
+          "x is 5 and y is None",
+          "Both are None"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "`print` only shows text on the screen; the function then hands back nothing (None). `return 5` really gives the value 5 to the caller, so y is 5."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "grade-letter",
+      "instruction": "Teach Python to give a grade. Write `grade_letter(marks)` that **returns** `\"A\"` for 75 or more, `\"B\"` for 50 to 74, and `\"C\"` for anything lower. Then print `grade_letter(82)`.\n\nUse `if`, `elif` and `else`. Only one branch runs.",
+      "example": "def sign(n):\n    if n > 0:\n        return \"positive\"\n    elif n < 0:\n        return \"negative\"\n    else:\n        return \"zero\"",
+      "hints": [
+        "Check the highest grade first: `if marks >= 75:`.",
+        "Then `elif marks >= 50:` for B, and `else:` for C. Each branch has an indented `return`.",
+        "Finish with `print(grade_letter(82))`."
+      ],
+      "solution": "def greet(name):\n    print(\"Hello, \" + name + \"!\")\n\ngreet(\"Asha\")\n\ndef area(length, width):\n    return length * width\n\nprint(area(4, 5))\n\ndef grade_letter(marks):\n    if marks >= 75:\n        return \"A\"\n    elif marks >= 50:\n        return \"B\"\n    else:\n        return \"C\"\n\nprint(grade_letter(82))\n",
+      "tests": [
+        {
+          "label": "75 is an A",
+          "assert": "grade_letter(75) == \"A\"",
+          "hint": "The boundary counts: use >= 75."
+        },
+        {
+          "label": "74 is a B",
+          "assert": "grade_letter(74) == \"B\"",
+          "hint": "74 is below 75 but at least 50."
+        },
+        {
+          "label": "50 is a B",
+          "assert": "grade_letter(50) == \"B\"",
+          "hint": "Use >= 50 for the elif branch."
+        },
+        {
+          "label": "49 is a C",
+          "assert": "grade_letter(49) == \"C\"",
+          "hint": "else catches everything below 50."
+        },
+        {
+          "label": "It printed A for 82",
+          "stdoutMatches": "^A$",
+          "hint": "Add print(grade_letter(82)) at the end."
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "type": "fillblanks",
+      "instruction": "Variables made inside a function are **local**: they only exist while the function runs. Fill in the blanks.",
+      "hints": [
+        "The function should hand back the number it just worked out.",
+        "double(4) is 4 times 2.",
+        "A variable that only exists inside the function is called local."
+      ],
+      "spec": {
+        "prompt": "Complete the code and its comments.",
+        "code": true,
+        "text": "def double(n):\n    answer = n * 2\n    return {blank:ret}\n\nvalue = double(4)\nprint(value)      # shows {blank:out}\n# print(answer) would be an error: answer is a {blank:kind} variable of double()",
+        "blanks": {
+          "ret": {
+            "answers": [
+              "answer"
+            ],
+            "options": [
+              "answer",
+              "n",
+              "double"
+            ],
+            "caseSensitive": true
+          },
+          "out": {
+            "answers": [
+              "8"
+            ],
+            "caseSensitive": true
+          },
+          "kind": {
+            "answers": [
+              "local"
+            ],
+            "options": [
+              "local",
+              "global",
+              "list"
+            ],
+            "caseSensitive": true
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "ret": "answer",
+          "out": "8",
+          "kind": "local"
+        }
+      }
+    },
+    {
+      "id": "trace-square",
+      "type": "trace_table",
+      "instruction": "A function runs one line at a time, like this loop that adds up squares (the kind of work a `sum_of_squares` function would do). Fill in the table.",
+      "hints": [
+        "Each row is one step. `total` starts at 0.",
+        "`i` counts 0, 1, 2, 3. Each trip adds i * i: 0, then 1, then 4, then 9."
+      ],
+      "spec": {
+        "prompt": "Fill in the table: what does each variable hold after each step?",
+        "program": "total = 0\nfor i in range(4):\n    total = total + i * i"
+      },
+      "solution": {
+        "cells": {
+          "0.total": "0",
+          "1.total": "0",
+          "1.i": "0",
+          "2.total": "0",
+          "2.i": "0",
+          "3.total": "0",
+          "3.i": "1",
+          "4.total": "1",
+          "4.i": "1",
+          "5.total": "1",
+          "5.i": "2",
+          "6.total": "5",
+          "6.i": "2",
+          "7.total": "5",
+          "7.i": "3",
+          "8.total": "14",
+          "8.i": "3"
+        }
+      }
+    }
+  ]
+}

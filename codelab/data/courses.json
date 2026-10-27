@@ -302,5 +302,33 @@
       "Balance keeping a system safe against saving energy and water",
       "Test a program in situations it was not written for"
     ]
+  },
+  {
+    "slug": "python-intermediate",
+    "title": "Python Intermediate",
+    "description": "Functions, lists, dictionaries, strings, files and errors, the standard library, comprehensions and debugging, finished with a grade book you build in steps.",
+    "grade_band": "Grades 8-10",
+    "category": "Python",
+    "path": "python",
+    "level": "intermediate",
+    "recommended_prerequisite": "python-basics",
+    "icon": "terminal",
+    "accent_color": "indigo",
+    "estimated_hours": 8,
+    "sequence": 12,
+    "tracks": [],
+    "ar": {
+      "title": "بايثون المتوسط",
+      "description": "الدوال والقوائم والقواميس والنصوص والملفات والأخطاء والمكتبة القياسية والتجميعات وتصحيح الأخطاء، وتنتهي بدفتر درجات تبنيه خطوة بخطوة."
+    },
+    "learning_objectives": [
+      "Write functions with parameters and return values, and explain local variables",
+      "Store data in lists, tuples, dictionaries and sets and loop over them",
+      "Format and clean text with string methods and f-strings",
+      "Read and write text files and handle errors with try and except",
+      "Use math, random (with a seed) and datetime from the standard library",
+      "Write list and dictionary comprehensions",
+      "Find and fix bugs, then build a grade book program step by step"
+    ]
   }
 ]

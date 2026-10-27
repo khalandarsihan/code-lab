@@ -3,7 +3,7 @@
 // so lessons are verified with exactly the code students use.
 
 const SETUP = `
-import sys, io
+import sys, io, os, shutil, tempfile
 # 0 = no limit (the browser). The marker service sets a limit so a runaway print cannot fill memory.
 _CL_OUTPUT_LIMIT = 0
 class _CodeLabOutputLimit(BaseException):
@@ -26,7 +26,20 @@ class _CodeLabCapture(io.TextIOBase):
     def isatty(self):
         return False
 
+_cl_home = os.getcwd()
+
 def _cl_exec(code, ns):
+    # Every run starts in a new, empty working folder (the in-browser file system) that is removed afterwards:
+    # a file one run writes is never there for the next run, so file lessons and tests cannot depend on earlier runs.
+    work = tempfile.mkdtemp(prefix='cl_')
+    os.chdir(work)
+    try:
+        return _cl_run(code, ns)
+    finally:
+        os.chdir(_cl_home)
+        shutil.rmtree(work, ignore_errors=True)
+
+def _cl_run(code, ns):
     # Runs the student's code. Returns None, or (message, line) for the child.
     try:
         exec(compile(code, '<your code>', 'exec'), ns)
