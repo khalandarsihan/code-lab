@@ -1176,6 +1176,29 @@ copy of the lesson's database, after the earlier tasks' `solution`s have been re
 | `sourceIncludes` | The code contains this keyword, or all keywords in a list (`"JOIN"`, `"GROUP BY"`). Case-insensitive; comments and the inside of quoted text are ignored |
 | `sourceExcludes` | The code contains none of these keywords (e.g. `"LIMIT"` when every row is needed) |
 | `afterQuery` | For `INSERT`/`UPDATE`/`DELETE`/`CREATE` tasks: `{ "query": "SELECT ...", "expected": [[2021]], "ignoreRowOrder": true }`. The read-only `query` is run after the student's statements and its rows must equal `expected` (column names are ignored) |
+| `afterQuery` (a list) | The same, with several `{ query, expected }` objects: every one must match. Use it after `CREATE TABLE`/`INSERT`/`ROLLBACK` to look at the student's resulting database |
+| `schemaHas` | The structure of the student's database after their statements (see below) |
+| `rowsChanged` | The student's `INSERT`/`UPDATE`/`DELETE` statements changed this many rows in total: `3`, or `{ "min": 1, "max": 5 }` |
+| `dataUnchanged` | These tables hold exactly what they held before (`"students"` or a list): for "look first, change nothing" tasks |
+| `planIncludes` / `planExcludes` | The `EXPLAIN QUERY PLAN` of the student's last `SELECT` contains / does not contain this text (a string or a list, case-insensitive): `"USING INDEX idx_marks_student"`, `"SCAN"` |
+
+`schemaHas` looks at the database the student's statements left behind (`sqlite_master` and the `PRAGMA`s), all names case-insensitive. Every key is optional:
+
+| Key | Passes when |
+| --- | --- |
+| `tables`, `views`, `triggers` | Each of these exists |
+| `columns` | `{ "pupil": ["id", "name"] }`: the table has at least these columns |
+| `types` | `{ "pupil": { "age": "integer" } }`: the declared type contains this word |
+| `primaryKey` | `{ "enrolments": ["student_id", "class_id"] }`: exactly this primary key (order ignored) |
+| `notNull`, `unique` | `{ "pupil": ["name"] }` are `NOT NULL`; `{ "pupil": [["email"]] }` has a `UNIQUE` constraint or unique index on these columns |
+| `foreignKeys` | `[{ "table": "pet", "column": "pupil_id", "references": "pupil.id" }]` |
+| `indexes` | `[{ "table": "pet", "columns": ["pupil_id"], "unique": false }]`: an index created with `CREATE INDEX` |
+| `checkOn` | These tables have a `CHECK (...)` constraint |
+| `minTables`, `maxTables`, `everyTableHasPrimaryKey`, `minForeignKeys` | Design checks for tasks where the student chooses the tables and names |
+
+Messages name only what the task asked for (`There is no table called clubs`), never a reference answer.
+
+**Limits.** Every run of the student's code stops with a friendly message if a statement returns more than 20,000 rows or keeps producing rows for 3 seconds (an accidental cross join, a recursive CTE with no end). The browser also restarts its worker after 5 seconds, and the marker kills a job after its wall-clock limit, for a single step that never returns a row (for example `COUNT(*)` over a huge join). **Reset database** on a task rebuilds the lesson's database and applies the earlier tasks' solutions again, so it is back to how that task starts. All of this runs in `sqlEngine.js`, shared by the browser, `verify-lessons` and the marker; nothing uses the network.
 
 Examples:
 

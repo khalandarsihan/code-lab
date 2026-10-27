@@ -21,7 +21,7 @@ for (const lesson of lessons) {
       return
     }
     const base = { runtime: lesson.runtime, tests: task.tests }
-    if (lesson.runtime === 'sql') jobs.push({ name: `${lesson.id}/${task.id}`, job: { ...base, database: lesson.database, prior: lesson.tasks.slice(0, index).map((t) => t.solution), code: task.solution } })
+    if (lesson.runtime === 'sql') jobs.push({ name: `${lesson.id}/${task.id}`, job: { ...base, database: lesson.database, prior: lesson.tasks.slice(0, index).map((t) => t.solution).filter((p) => typeof p === 'string'), code: task.solution } })
     else jobs.push({ name: `${lesson.id}/${task.id}`, job: { ...base, code: lesson.runtime === 'web' ? { html: '', css: '', js: '', ...task.solution } : task.solution } })
   })
 }

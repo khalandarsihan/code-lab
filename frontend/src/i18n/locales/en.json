@@ -1072,6 +1072,7 @@
     "loadingSql": "⏳ Loading SQL (first time only)…",
     "results": "Results",
     "dbReset": "Database reset. All tables are back to how the lesson started.",
+    "dbResetTask": "Database reset for this task. The tables are back to how this task starts (the earlier tasks are applied).",
     "queryTooLong": "Your query took too long. Check for a join without a condition. The database was reset.",
     "queryResult": "Query result",
     "rows_one": "{{count}} row",

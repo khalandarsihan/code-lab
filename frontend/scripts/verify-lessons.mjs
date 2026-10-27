@@ -21,7 +21,7 @@ const problem = (lesson, msg) => problems.push(`${lesson}: ${msg}`)
 
 const PY_KEYS = ['label', 'hint', 'stdin', 'stdoutEquals', 'stdoutIncludes', 'stdoutMatches', 'minLines', 'assert', 'sourceIncludes']
 const PY_CONDITIONS = PY_KEYS.filter((k) => !['label', 'hint', 'stdin'].includes(k))
-const SQL_KEYS = ['label', 'hint', 'resultEquals', 'columnsEqual', 'rowCount', 'sourceIncludes', 'sourceExcludes', 'afterQuery']
+const SQL_KEYS = ['label', 'hint', 'resultEquals', 'columnsEqual', 'rowCount', 'sourceIncludes', 'sourceExcludes', 'afterQuery', 'schemaHas', 'planIncludes', 'planExcludes', 'rowsChanged', 'dataUnchanged']
 const SQL_CONDITIONS = SQL_KEYS.filter((k) => !['label', 'hint'].includes(k))
 const RUNTIMES = ['python', 'web', 'sql', 'activity'] // "activity": a lesson made of non-code tasks (quiz, match, sort, ...)
 const TASK_FIELDS = ['id', 'type', 'instruction', 'hints', 'example', 'spec', 'solution', 'skills', 'ar']
@@ -99,9 +99,11 @@ for (const { file, data: l } of lessons) {
       if (l.runtime === 'sql') {
         if (!SQL_CONDITIONS.some((k) => test[k] !== undefined)) problem(where, 'has no condition')
         if (test.resultEquals && typeof test.resultEquals.solutionQuery !== 'string') problem(where, 'resultEquals needs a solutionQuery')
-        const a = test.afterQuery
-        if (a && (typeof a.query !== 'string' || !/^\s*(SELECT|WITH|PRAGMA)\b/i.test(a.query))) problem(where, 'afterQuery.query must be a read-only SELECT')
-        if (a && !Array.isArray(a.expected)) problem(where, 'afterQuery.expected must be a list of rows')
+        for (const a of [test.afterQuery].flat().filter(Boolean)) {
+          if (typeof a.query !== 'string' || !/^\s*(SELECT|WITH|PRAGMA)\b/i.test(a.query)) problem(where, 'afterQuery.query must be a read-only SELECT')
+          if (!Array.isArray(a.expected)) problem(where, 'afterQuery.expected must be a list of rows')
+        }
+        if (test.schemaHas !== undefined && (!test.schemaHas || typeof test.schemaHas !== 'object' || Array.isArray(test.schemaHas))) problem(where, 'schemaHas must be an object')
       }
     }
   }
@@ -222,7 +224,7 @@ async function sqlCheck(lesson, taskIndex, code, tests) {
     sqlEngine = await import(pathToFileURL(join(root, 'src/runners/sqlEngine.js')).href)
   }
   const dbSql = readFileSync(join(root, 'src', 'databases', `${lesson.database}.sql`), 'utf8')
-  const prior = lesson.tasks.slice(0, taskIndex).map((t) => t.solution)
+  const prior = lesson.tasks.slice(0, taskIndex).map((t) => t.solution).filter((p) => typeof p === 'string')
   return sqlEngine.checkSql(SQL, { dbSql, prior, code, tests })
 }
 
@@ -236,6 +238,25 @@ async function webCheck(code, tests) {
 }
 
 const asCode = (l, v) => (typeof v === 'string' ? v : { html: '', css: '', js: '', ...v })
+
+// SQL extras: the answer is the same every time, and no reference query depends on how ties or an unordered LIMIT fall.
+// Every task's starter must fail the task (only enforced for the Intermediate and Advanced courses).
+const STRICT_SQL_COURSES = new Set(['sql-intermediate', 'sql-advanced'])
+async function sqlExtraChecks(l, t, taskIndex, firstResults) {
+  const where = `${l.id}/${t.id}`
+  const again = await sqlCheck(l, taskIndex, t.solution, t.tests)
+  if (JSON.stringify(again.results) !== JSON.stringify(firstResults)) problem(where, 'checking the solution twice gave different results (not deterministic)')
+  const dbSql = readFileSync(join(root, 'src', 'databases', `${l.database}.sql`), 'utf8')
+  const prior = l.tasks.slice(0, taskIndex).map((x) => x.solution).filter((p) => typeof p === 'string')
+  for (const test of t.tests) {
+    if (!test.resultEquals) continue
+    if (!sqlEngine.resultIsStable(SQL, dbSql, prior, test.resultEquals.solutionQuery)) problem(where, `test "${test.label}": the reference query's rows depend on ties or an unordered LIMIT; add a full ORDER BY`)
+  }
+  if (STRICT_SQL_COURSES.has(l.course)) {
+    const { results } = await sqlCheck(l, taskIndex, l.starter, t.tests)
+    if (results.every((r) => r.pass)) problem(where, 'the starter code already passes this task')
+  }
+}
 
 let taskCount = 0
 for (const { data: l } of lessons) {
@@ -258,6 +279,7 @@ for (const { data: l } of lessons) {
       const { results, runError } = await check(asCode(l, t.solution), t.tests, taskIndex)
       const failed = results.filter((r) => !r.pass)
       for (const r of failed) problem(`${l.id}/${t.id}`, `solution fails test "${r.label}"${runError ? ` (${runError})` : ''}`)
+      if (l.runtime === 'sql') await sqlExtraChecks(l, t, taskIndex, results)
     } catch (e) {
       problem(`${l.id}/${t.id}`, `checker crashed: ${e.message}`)
     }

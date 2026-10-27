@@ -109,23 +109,23 @@ export class SqlRunner {
     return next
   }
 
-  async loadNow(databaseId) {
+  async loadNow(databaseId, prior = []) {
     const sql = databaseSql(databaseId)
     if (!sql) {
       this.schema = []
       this.notify()
       return { failed: `Database "${databaseId}" was not found.` }
     }
-    const res = await this.call({ type: 'load', sql }, CHECK_LIMIT_MS)
+    const res = await this.call({ type: 'load', sql, prior }, CHECK_LIMIT_MS)
     this.schema = res.schema ?? []
     this.notify()
     return res
   }
 
-  /** Build the lesson's database fresh. Called when a lesson opens and by "Reset database". */
-  loadDatabase(databaseId) {
+  /** Build the lesson's database fresh. Called when a lesson opens and by "Reset database" (`prior`: earlier tasks' solutions to apply). */
+  loadDatabase(databaseId, prior = []) {
     this.databaseId = databaseId
-    return this.enqueue(() => this.loadNow(databaseId))
+    return this.enqueue(() => this.loadNow(databaseId, prior))
   }
 
   prepare(lesson) {
@@ -157,7 +157,7 @@ export class SqlRunner {
     return this.enqueue(async () => {
       const { lesson, taskIndex } = context
       // Local lessons carry `solution`; Frappe lessons carry `replay` (only for tasks that change data and are done).
-      const prior = lesson.tasks.slice(0, taskIndex).map((t) => t.solution ?? t.replay).filter(Boolean)
+      const prior = lesson.tasks.slice(0, taskIndex).map((t) => t.solution ?? t.replay).filter((p) => typeof p === 'string' && p) // (an activity's solution is an answer object, not SQL)
       const res = await this.call({ type: 'check', dbSql: databaseSql(lesson.database), prior, code, tests }, CHECK_LIMIT_MS)
       if (res.timedOut || res.failed) {
         const why = res.timedOut ? TOO_LONG : res.failed

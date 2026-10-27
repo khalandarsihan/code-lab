@@ -81,7 +81,7 @@ function DatabasePanel({ schema, onPreview, preview, open, onToggle }) {
   )
 }
 
-export default function SqlWorkspace({ code, onCodeChange, runner, toolbar, lesson }) {
+export default function SqlWorkspace({ code, onCodeChange, runner, toolbar, lesson, taskIndex = 0 }) {
   const { t } = useTranslation()
   const { status, running, lastRun, run, runner: sql } = runner
   const schema = sql.getSchema()
@@ -102,8 +102,10 @@ export default function SqlWorkspace({ code, onCodeChange, runner, toolbar, less
   }
   const doReset = async () => {
     setPreview(null)
-    await sql.loadDatabase(lesson.database)
-    setNotice(t('lab.dbReset'))
+    // Reset for this task: the lesson's database with the earlier tasks' solutions applied, as Check does.
+    const prior = (lesson.tasks ?? []).slice(0, taskIndex).map((x) => x.solution ?? x.replay).filter((p) => typeof p === 'string' && p)
+    await sql.loadDatabase(lesson.database, prior)
+    setNotice(taskIndex > 0 ? t('lab.dbResetTask') : t('lab.dbReset'))
   }
   const doPreview = async (table) => {
     const data = await sql.preview(table)

@@ -1,6 +1,6 @@
 // Runs inside a Web Worker so the page never freezes while SQLite works.
 import initSqlJs from 'sql.js/dist/sql-wasm.js'
-import { createDatabase, describeSchema, previewTable, runForDisplay, checkSql } from './sqlEngine.js'
+import { createDatabase, describeSchema, previewTable, runForDisplay, runStatements, checkSql } from './sqlEngine.js'
 
 let SQL = null
 let db = null // the student's live database for the current lesson
@@ -15,6 +15,7 @@ self.onmessage = async ({ data }) => {
     } else if (type === 'load') {
       db?.close()
       db = createDatabase(SQL, data.sql)
+      for (const p of data.prior ?? []) runStatements(db, p) // per-task reset: the earlier tasks' solutions are applied again
       self.postMessage({ id, type: 'result', schema: describeSchema(db) })
     } else if (type === 'run') {
       self.postMessage({ id, type: 'result', ...runForDisplay(db, data.code) })

@@ -281,6 +281,7 @@ function Lab() {
               code={activeCode}
               onCodeChange={setActiveCode}
               lesson={lesson}
+              taskIndex={taskIndex}
               runner={runner}
               fullscreen={fullscreen}
               onToggleFullscreen={() => setFullscreen((f) => !f)}
