@@ -2476,6 +2476,8 @@ Source: `codelab/data/courses.json` (`ar` object).
 | `smart-systems` | description | كيف تستشعر الآلات وتقرّر وتتصرّف. اقرأ المخططات الانسيابية وأكملها، وتتبّع البرامج، ثم اكتب برامج تحكّم لمصباح ومروحة وتقاطع مروري وبيت زجاجي ذكي وباب آلي وجهاز إنذار ونظام ري. شاهد كل تشغيل على آلة محاكاة مع رسوم بيانية ومواقف مخفية لاختبار برنامجك. |
 | `web-intermediate` | title | HTML وCSS - المستوى المتوسط |
 | `web-intermediate` | description | ابنِ صفحة لمشروع صغير: بنية دلالية ونماذج تتحقق بنفسها وجداول وإمكانية الوصول وفلكس بوكس ومتغيرات CSS وتصميم متجاوب وانتقالات. |
+| `web-advanced` | title | HTML وCSS - المستوى المتقدم |
+| `web-advanced` | description | CSS الحديث للمشاريع الحقيقية: الشبكة واستعلامات الحاويات وحركات تحترم تقليل الحركة ومكوّنات يمكن الوصول إليها بلا سكربت ووضع داكن والأداء ومشروع صفحة هبوط. |
 
 ## 4. Lesson and task text
 
@@ -2767,6 +2769,15 @@ Source: `frontend/src/lessons/*.json` (`ar` objects of lessons and tasks: title,
 | `sql-inner-join` (title) | INNER JOIN |
 | `sql-insert-update-delete` (title) | INSERT وUPDATE وDELETE |
 | `sql-create-table` (title) | إنشاء جدول |
+| `wa-css-grid` (title) | شبكة CSS |
+| `wa-grid-areas` (title) | تخطيط الصفحة بمناطق الشبكة |
+| `wa-container-queries` (title) | استعلامات الحاوية |
+| `wa-keyframes` (title) | حركات الإطارات المفتاحية |
+| `wa-accordion-tabs` (title) | أكورديون وتبويبات يمكن الوصول إليها |
+| `wa-popover-skip` (title) | نافذة منبثقة ورابط التخطي |
+| `wa-dark-mode` (title) | الوضع الداكن |
+| `wa-performance` (title) | أساسيات الأداء |
+| `wa-landing-page` (title) | المشروع النهائي: صفحة هبوط |
 | `web-my-school` (title) | صفحة مدرستي |
 | `web-colours-fonts` (title) | الألوان والخطوط |
 | `web-image-link-box` (title) | صورة ورابط وصندوق منسّق |

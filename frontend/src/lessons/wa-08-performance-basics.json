@@ -1,0 +1,263 @@
+{
+  "id": "wa-performance",
+  "track": "HTML/CSS",
+  "course": "web-advanced",
+  "runtime": "web",
+  "title": "Performance basics",
+  "ar": {
+    "title": "أساسيات الأداء"
+  },
+  "grade": 12,
+  "story": "A fast page feels better and uses less data. A page that **jumps** while it loads is annoying: you go to tap a button and the text moves, so you tap the wrong thing. This is called *layout shift*. Pictures and embedded boxes are the usual cause, because the browser does not know their size until they arrive. Here you will reserve space and load wisely. (Everything in this course is served from the app itself: never load pictures or fonts from other sites.)",
+  "learning_objectives": [
+    "Give images width and height so space is reserved",
+    "Load images that are off screen lazily and decode them off the main thread",
+    "Reserve space for embeds with aspect-ratio",
+    "Keep images no bigger than they need to be"
+  ],
+  "starter": {
+    "html": "<header><h1>Plant Studio</h1></header>\n<main>\n  <img class=\"hero-img\" src=\"images/bakery-wide.svg\" alt=\"A wide picture of three loaves\">\n  <h2>Gallery</h2>\n  <section class=\"gallery\">\n    <img src=\"images/bakery.svg\" alt=\"Round loaf one\">\n    <img src=\"images/bakery.svg\" alt=\"Round loaf two\">\n    <img src=\"images/bakery.svg\" alt=\"Round loaf three\">\n  </section>\n  <div class=\"video-slot\">Video loading&hellip;</div>\n  <p>Thanks for visiting.</p>\n</main>\n",
+    "css": "img { max-width: 100%; height: auto; }\n.gallery { display: flex; gap: 8px; }\n.video-slot { background: #e5e7eb; text-align: center; padding: 1rem; }\n",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "size",
+      "instruction": "Give every image its real size with the `width` and `height` attributes (they set the *shape*: the browser reserves the right amount of space before the picture arrives, and CSS `height: auto` keeps it responsive). The wide picture is `1200` by `400`; the loaf is `240` by `160`.",
+      "hints": [
+        "`<img width=\"1200\" height=\"400\" ...>`. These are numbers without `px`.",
+        "Your CSS already has `max-width: 100%; height: auto;` so the pictures still shrink."
+      ],
+      "solution": {
+        "html": "<header><h1>Plant Studio</h1></header>\n<main>\n  <img class=\"hero-img\" src=\"images/bakery-wide.svg\" alt=\"A wide picture of three loaves\" width=\"1200\" height=\"400\">\n  <h2>Gallery</h2>\n  <section class=\"gallery\">\n    <img src=\"images/bakery.svg\" alt=\"Round loaf one\" width=\"240\" height=\"160\">\n    <img src=\"images/bakery.svg\" alt=\"Round loaf two\" width=\"240\" height=\"160\">\n    <img src=\"images/bakery.svg\" alt=\"Round loaf three\" width=\"240\" height=\"160\">\n  </section>\n  <div class=\"video-slot\">Video loading&hellip;</div>\n  <p>Thanks for visiting.</p>\n</main>\n",
+        "css": "img { max-width: 100%; height: auto; }\n.gallery { display: flex; gap: 8px; }\n.video-slot { background: #e5e7eb; text-align: center; padding: 1rem; }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The wide picture has width and height",
+          "selector": "img.hero-img[width=\"1200\"][height=\"400\"]",
+          "hint": "Add width=\"1200\" height=\"400\"."
+        },
+        {
+          "label": "Every gallery picture has width and height",
+          "selector": ".gallery img[width=\"240\"][height=\"160\"]",
+          "minCount": 3,
+          "hint": "Add width=\"240\" height=\"160\" to the three pictures."
+        },
+        {
+          "label": "They still shrink on a phone",
+          "selector": "body",
+          "at": {
+            "width": 360
+          },
+          "noHorizontalScroll": true,
+          "hint": "Keep max-width: 100%; height: auto;"
+        },
+        {
+          "label": "Alt texts are still there",
+          "selector": "body",
+          "a11y": "img-alt",
+          "hint": "Keep the alt text."
+        }
+      ]
+    },
+    {
+      "id": "lazy",
+      "instruction": "Load what people can't see yet later. The big picture at the top is the first thing seen, so load it early: `fetchpriority=\"high\"` (and **never** `loading=\"lazy\"` on it). The gallery is further down, so add `loading=\"lazy\"` and `decoding=\"async\"` to each gallery picture: the browser fetches them as they come near the screen.",
+      "hints": [
+        "Lazy loading is for pictures below the first screen.",
+        "`decoding=\"async\"` lets the browser prepare the picture without freezing the page."
+      ],
+      "solution": {
+        "html": "<header><h1>Plant Studio</h1></header>\n<main>\n  <img class=\"hero-img\" fetchpriority=\"high\" src=\"images/bakery-wide.svg\" alt=\"A wide picture of three loaves\" width=\"1200\" height=\"400\">\n  <h2>Gallery</h2>\n  <section class=\"gallery\">\n    <img src=\"images/bakery.svg\" loading=\"lazy\" decoding=\"async\" alt=\"Round loaf one\" width=\"240\" height=\"160\">\n    <img src=\"images/bakery.svg\" loading=\"lazy\" decoding=\"async\" alt=\"Round loaf two\" width=\"240\" height=\"160\">\n    <img src=\"images/bakery.svg\" loading=\"lazy\" decoding=\"async\" alt=\"Round loaf three\" width=\"240\" height=\"160\">\n  </section>\n  <div class=\"video-slot\">Video loading&hellip;</div>\n  <p>Thanks for visiting.</p>\n</main>\n",
+        "css": "img { max-width: 100%; height: auto; }\n.gallery { display: flex; gap: 8px; }\n.video-slot { background: #e5e7eb; text-align: center; padding: 1rem; }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The top picture is loaded with high priority",
+          "selector": "img.hero-img[fetchpriority=high]",
+          "hint": "Add fetchpriority=\"high\"."
+        },
+        {
+          "label": "The top picture is not lazy",
+          "selector": "img.hero-img:not([loading=lazy])",
+          "hint": "Do not lazy-load the first picture."
+        },
+        {
+          "label": "Gallery pictures are lazy and async",
+          "selector": ".gallery img[loading=lazy][decoding=async]",
+          "minCount": 3,
+          "hint": "Add loading=\"lazy\" decoding=\"async\"."
+        }
+      ]
+    },
+    {
+      "id": "ratio",
+      "instruction": "The video box has no size until the video arrives, so the text below jumps down. Reserve its space with `aspect-ratio`: `.video-slot { aspect-ratio: 16 / 9; width: 100%; }`. The box is 16 wide for every 9 high at any width. Centre the \"Video loading\" text in it: `display: grid; place-items: center;`.",
+      "hints": [
+        "`aspect-ratio: 16 / 9` works out the height from the width.",
+        "`width: 100%` makes the box as wide as its container."
+      ],
+      "solution": {
+        "html": "<header><h1>Plant Studio</h1></header>\n<main>\n  <img class=\"hero-img\" fetchpriority=\"high\" src=\"images/bakery-wide.svg\" alt=\"A wide picture of three loaves\" width=\"1200\" height=\"400\">\n  <h2>Gallery</h2>\n  <section class=\"gallery\">\n    <img src=\"images/bakery.svg\" loading=\"lazy\" decoding=\"async\" alt=\"Round loaf one\" width=\"240\" height=\"160\">\n    <img src=\"images/bakery.svg\" loading=\"lazy\" decoding=\"async\" alt=\"Round loaf two\" width=\"240\" height=\"160\">\n    <img src=\"images/bakery.svg\" loading=\"lazy\" decoding=\"async\" alt=\"Round loaf three\" width=\"240\" height=\"160\">\n  </section>\n  <div class=\"video-slot\">Video loading&hellip;</div>\n  <p>Thanks for visiting.</p>\n</main>\n",
+        "css": "img { max-width: 100%; height: auto; }\n.gallery { display: flex; gap: 8px; }\n.video-slot { background: #e5e7eb; text-align: center; padding: 1rem; }\n.video-slot {\n  aspect-ratio: 16 / 9;\n  width: 100%;\n  display: grid;\n  place-items: center;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The box has a 16:9 shape",
+          "selector": ".video-slot",
+          "computed": {
+            "property": "aspect-ratio",
+            "pattern": "^16 ?/ ?9$"
+          },
+          "hint": "Add aspect-ratio: 16 / 9;"
+        },
+        {
+          "label": "The box is as wide as its container",
+          "selector": ".video-slot",
+          "computed": {
+            "property": "width",
+            "value": "100%"
+          },
+          "hint": "Add width: 100%;"
+        },
+        {
+          "label": "The text is centred",
+          "selector": ".video-slot",
+          "computed": [
+            {
+              "property": "display",
+              "value": "grid"
+            },
+            {
+              "property": "align-items",
+              "value": "center"
+            }
+          ],
+          "hint": "Add display: grid; place-items: center;"
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "instruction": "Make the gallery adapt without a media query and never overflow: `.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }` (replace the flex rule). Pictures fill their cells: `.gallery img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }` so that they all have the same shape even if the files differ.",
+      "hints": [
+        "`object-fit: cover` crops a picture to fill its box without squashing it.",
+        "Remove the old `display: flex;` rule for `.gallery`."
+      ],
+      "solution": {
+        "html": "<header><h1>Plant Studio</h1></header>\n<main>\n  <img class=\"hero-img\" fetchpriority=\"high\" src=\"images/bakery-wide.svg\" alt=\"A wide picture of three loaves\" width=\"1200\" height=\"400\">\n  <h2>Gallery</h2>\n  <section class=\"gallery\">\n    <img src=\"images/bakery.svg\" loading=\"lazy\" decoding=\"async\" alt=\"Round loaf one\" width=\"240\" height=\"160\">\n    <img src=\"images/bakery.svg\" loading=\"lazy\" decoding=\"async\" alt=\"Round loaf two\" width=\"240\" height=\"160\">\n    <img src=\"images/bakery.svg\" loading=\"lazy\" decoding=\"async\" alt=\"Round loaf three\" width=\"240\" height=\"160\">\n  </section>\n  <div class=\"video-slot\">Video loading&hellip;</div>\n  <p>Thanks for visiting.</p>\n</main>\n",
+        "css": "img { max-width: 100%; height: auto; }\n.video-slot {\n  background: #e5e7eb;\n  aspect-ratio: 16 / 9;\n  width: 100%;\n  display: grid;\n  place-items: center;\n}\n.gallery {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));\n  gap: 8px;\n}\n.gallery img {\n  width: 100%;\n  aspect-ratio: 3 / 2;\n  object-fit: cover;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The gallery is an auto-fit grid",
+          "selector": ".gallery",
+          "computed": [
+            {
+              "property": "display",
+              "value": "grid"
+            },
+            {
+              "property": "grid-template-columns",
+              "pattern": "auto-(fit|fill), minmax\\(140px, 1fr\\)"
+            }
+          ],
+          "hint": "Use display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));"
+        },
+        {
+          "label": "Pictures have one shape",
+          "selector": ".gallery img",
+          "computed": [
+            {
+              "property": "aspect-ratio",
+              "pattern": "^3 ?/ ?2$"
+            },
+            {
+              "property": "object-fit",
+              "value": "cover"
+            },
+            {
+              "property": "width",
+              "value": "100%"
+            }
+          ],
+          "hint": "Add width: 100%; aspect-ratio: 3 / 2; object-fit: cover;"
+        },
+        {
+          "label": "Nothing scrolls sideways on a phone",
+          "selector": "body",
+          "at": {
+            "width": 360
+          },
+          "noHorizontalScroll": true,
+          "hint": "Check at 360px."
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "instruction": "Run a **performance audit** on your page. Rules: (1) every `img` has `width`, `height` and `alt`; (2) the first picture is not lazy and the others are; (3) every space that is filled later has a reserved size; (4) nothing is wider than the screen at 360, 800 and 1280; (5) all files come from the app: no web addresses starting `http` in `src`. Your page should already follow all five: add the `<p>` text `Thanks for visiting.` a `min-height: 3rem` so even a late-loading line leaves room: `main p:last-child { min-height: 3rem; }`.",
+      "hints": [
+        "`min-height` reserves room even if the content is not there yet.",
+        "Check the list above against your HTML one rule at a time."
+      ],
+      "solution": {
+        "html": "<header><h1>Plant Studio</h1></header>\n<main>\n  <img class=\"hero-img\" fetchpriority=\"high\" src=\"images/bakery-wide.svg\" alt=\"A wide picture of three loaves\" width=\"1200\" height=\"400\">\n  <h2>Gallery</h2>\n  <section class=\"gallery\">\n    <img src=\"images/bakery.svg\" loading=\"lazy\" decoding=\"async\" alt=\"Round loaf one\" width=\"240\" height=\"160\">\n    <img src=\"images/bakery.svg\" loading=\"lazy\" decoding=\"async\" alt=\"Round loaf two\" width=\"240\" height=\"160\">\n    <img src=\"images/bakery.svg\" loading=\"lazy\" decoding=\"async\" alt=\"Round loaf three\" width=\"240\" height=\"160\">\n  </section>\n  <div class=\"video-slot\">Video loading&hellip;</div>\n  <p>Thanks for visiting.</p>\n</main>\n",
+        "css": "img { max-width: 100%; height: auto; }\n.video-slot {\n  background: #e5e7eb;\n  aspect-ratio: 16 / 9;\n  width: 100%;\n  display: grid;\n  place-items: center;\n}\n.gallery {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));\n  gap: 8px;\n}\n.gallery img {\n  width: 100%;\n  aspect-ratio: 3 / 2;\n  object-fit: cover;\n}\nmain p:last-child {\n  min-height: 3rem;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Every image has width and height",
+          "selector": "img[width][height]",
+          "minCount": 4,
+          "hint": "Add width and height to every image."
+        },
+        {
+          "label": "The last paragraph reserves space",
+          "selector": "main p:last-child",
+          "computed": {
+            "property": "min-height",
+            "value": "48px"
+          },
+          "hint": "Add min-height: 3rem;"
+        },
+        {
+          "label": "No image comes from another site",
+          "selector": "img[src^=\"images/\"]",
+          "minCount": 4,
+          "hint": "Use only the pictures in images/."
+        },
+        {
+          "label": "No sideways scroll at 360px",
+          "selector": "body",
+          "at": {
+            "width": 360
+          },
+          "noHorizontalScroll": true,
+          "hint": "Look for fixed widths."
+        },
+        {
+          "label": "No sideways scroll at 1280px",
+          "selector": "body",
+          "at": {
+            "width": 1280
+          },
+          "noHorizontalScroll": true,
+          "hint": "Look for fixed widths."
+        },
+        {
+          "label": "Alt text everywhere",
+          "selector": "body",
+          "a11y": "img-alt",
+          "hint": "Every image needs alt."
+        }
+      ]
+    }
+  ]
+}
