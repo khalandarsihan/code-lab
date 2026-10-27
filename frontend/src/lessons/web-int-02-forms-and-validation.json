@@ -8,7 +8,7 @@
     "title": "النماذج والتحقق المدمج"
   },
   "grade": 8,
-  "story": "Forms let visitors talk back to a page. The browser can already check many things for you (is it an email? is it filled in?) **before** anything is sent. You will build a sign-up form for the Bread Club and let HTML do the checking.",
+  "story": "Forms let visitors talk back to a page. The browser can already check many things for you (is it an email? is it filled in?) before anything is sent. You will build a sign-up form for the Bread Club and let HTML do the checking.",
   "learning_objectives": [
     "Build a form with labelled fields",
     "Use input types and attributes (required, min, max, pattern) for built-in validation",
@@ -149,7 +149,7 @@
       "id": "code",
       "instruction": "Members get a card code with three capital letters and two digits, such as `ABC12`. Add a text field `id=\"code\"` with a label. Use the `pattern` attribute (`[A-Z]{3}[0-9]{2}`) and a `title` that explains the rule in words, and make it `required`.",
       "hints": [
-        "`pattern` holds a *regular expression*. `[A-Z]{3}` means three capital letters, `[0-9]{2}` means two digits.",
+        "`pattern` holds a regular expression. `[A-Z]{3}` means three capital letters, `[0-9]{2}` means two digits.",
         "`title` is the sentence the browser shows when the pattern is not matched."
       ],
       "solution": {
@@ -200,7 +200,7 @@
     },
     {
       "id": "choices",
-      "instruction": "Add two more fields. A `<select>` (with a label) where the member picks a favourite bread, with at least **three** `<option>` choices. And a group of two **radio buttons** (`name=\"pickup\"`): \"Collect\" and \"Delivery\", each with its own label, inside a `<fieldset>` with a `<legend>` that says \"How will you get it?\".",
+      "instruction": "Add two more fields. A `<select>` (with a label) where the member picks a favourite bread, with at least three `<option>` choices. And a group of two radio buttons (`name=\"pickup\"`): \"Collect\" and \"Delivery\", each with its own label, inside a `<fieldset>` with a `<legend>` that says \"How will you get it?\".",
       "hints": [
         "Radio buttons that belong together share the same `name`. The `<fieldset>` and its `<legend>` give the group a question.",
         "A `<select>` needs `<option>` tags inside; label it like an input."

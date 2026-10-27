@@ -8,7 +8,7 @@
     "title": "أساسيات إمكانية الوصول"
   },
   "grade": 9,
-  "story": "Some visitors use a screen reader, some navigate with a keyboard only, some have poor eyesight or a bright screen outdoors. An accessible page works for all of them. This page has **six** problems. Fix them one at a time.",
+  "story": "Some visitors use a screen reader, some navigate with a keyboard only, some have poor eyesight or a bright screen outdoors. An accessible page works for all of them. This page has six problems. Fix them one at a time.",
   "learning_objectives": [
     "Write useful alt text",
     "Label every form control and name every button",
@@ -153,7 +153,7 @@
     },
     {
       "id": "contrast",
-      "instruction": "Problem 6: grey text on white is hard to read. WCAG asks for a contrast ratio of at least **4.5 : 1** for normal text. Change the body `color` to a darker colour so that the contrast is 4.5 or more (try `#333333`). Also, the CSS removed the keyboard focus ring with `outline: none`: delete that rule and write `a:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }` instead.",
+      "instruction": "Problem 6: grey text on white is hard to read. WCAG asks for a contrast ratio of at least 4.5 : 1 for normal text. Change the body `color` to a darker colour so that the contrast is 4.5 or more (try `#333333`). Also, the CSS removed the keyboard focus ring with `outline: none`: delete that rule and write `a:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }` instead.",
       "hints": [
         "Darker text on a white background gives more contrast. Black is 21 : 1.",
         "Keyboard users need to see where they are. `:focus-visible` shows the ring only when needed."

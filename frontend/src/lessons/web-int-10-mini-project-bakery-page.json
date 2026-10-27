@@ -8,7 +8,7 @@
     "title": "مشروع صغير: صفحة لعمل تجاري صغير"
   },
   "grade": 10,
-  "story": "Time to put it all together. You will build the **Green Hills Bakery** page in six checkpoints: structure, a contact form, style with variables, a flexbox layout, a responsive layout, and a final polish with accessibility checks. Each checkpoint builds on the one before and must still pass everything it had. Take your time, and make the text your own.",
+  "story": "Time to put it all together. You will build the Green Hills Bakery page in six checkpoints: structure, a contact form, style with variables, a flexbox layout, a responsive layout, and a final polish with accessibility checks. Each checkpoint builds on the one before and must still pass everything it had. Take your time, and make the text your own.",
   "learning_objectives": [
     "Plan a page in checkpoints",
     "Combine semantic HTML, a validated form, variables, flexbox, media queries and transitions",
@@ -22,7 +22,7 @@
   "tasks": [
     {
       "id": "cp1-structure",
-      "instruction": "**Checkpoint 1: structure.** Write the page in HTML only (no CSS yet). It needs: a `<header>` with an `<h1>` and a `<nav aria-label=\"Main\">` with a list of three links to `#menu`, `#about` and `#contact`; one `<main>` with four `<section>`s (a hero with an `<h2>` and a picture with `alt` text, then `#menu`, `#about`, `#contact`, each with an `<h2>`); in `#menu`, three `<article>`s with an `<h3>` and a `<p>`; and a `<footer>`. Use the picture `images/bakery.svg`.",
+      "instruction": "Checkpoint 1: structure. Write the page in HTML only (no CSS yet). It needs: a `<header>` with an `<h1>` and a `<nav aria-label=\"Main\">` with a list of three links to `#menu`, `#about` and `#contact`; one `<main>` with four `<section>`s (a hero with an `<h2>` and a picture with `alt` text, then `#menu`, `#about`, `#contact`, each with an `<h2>`); in `#menu`, three `<article>`s with an `<h3>` and a `<p>`; and a `<footer>`. Use the picture `images/bakery.svg`.",
       "hints": [
         "Use the same pieces as in lesson 1. Give the three sections the ids `menu`, `about` and `contact`.",
         "Headings in order: one h1, h2 for sections, h3 for articles. The contact section can just have a paragraph for now."
@@ -99,7 +99,7 @@
     },
     {
       "id": "cp2-form",
-      "instruction": "**Checkpoint 2: a contact form.** In the `#contact` section, replace the paragraph with a `<form>` that has three labelled fields: name (`type=\"text\"`, required), email (`type=\"email\"`, required) and message (a `<textarea>`, required), and a submit button that says \"Send message\". Keep everything from checkpoint 1.",
+      "instruction": "Checkpoint 2: a contact form. In the `#contact` section, replace the paragraph with a `<form>` that has three labelled fields: name (`type=\"text\"`, required), email (`type=\"email\"`, required) and message (a `<textarea>`, required), and a submit button that says \"Send message\". Keep everything from checkpoint 1.",
       "hints": [
         "Use `<label for=\"...\">` joined to each field's `id`.",
         "The button: `<button type=\"submit\">Send message</button>`."
@@ -184,7 +184,7 @@
     },
     {
       "id": "cp3-variables",
-      "instruction": "**Checkpoint 3: colours and type with variables.** In the CSS write a `:root` rule with five variables: `--brand`, `--surface`, `--text`, `--radius`, `--space` (use the values you like, as long as the text stays readable). Set the `body` background to `var(--surface)` and its text colour to `var(--text)`, with `font-family: Arial, sans-serif;`. Headings and links use `var(--brand)`; the button uses `var(--brand)` as background with white text and `var(--radius)`. All text needs a contrast of at least 4.5.",
+      "instruction": "Checkpoint 3: colours and type with variables. In the CSS write a `:root` rule with five variables: `--brand`, `--surface`, `--text`, `--radius`, `--space` (use the values you like, as long as the text stays readable). Set the `body` background to `var(--surface)` and its text colour to `var(--text)`, with `font-family: Arial, sans-serif;`. Headings and links use `var(--brand)`; the button uses `var(--brand)` as background with white text and `var(--radius)`. All text needs a contrast of at least 4.5.",
       "hints": [
         "Declare the variables once, then use `var(--name)` everywhere else.",
         "Check the contrast of the brand colour on the surface colour: a dark brand on a light surface works well."
@@ -284,7 +284,7 @@
     },
     {
       "id": "cp4-layout",
-      "instruction": "**Checkpoint 4: layout with flexbox.** Make `.site-header` a flex container that spreads the title and the menu to the two ends and centres them across. Make `nav ul` a flex row with a `gap` and no bullets. Centre `main` with a `max-width` and auto margins. Make the hero a flex column with centred items. Wrap the three menu articles in `<div class=\"cards\">` and make `.cards` a wrapping flex row with a gap, where each `.card` can grow and has a basis of about `14rem`. Add `* { box-sizing: border-box; }` and let the form's fields fill their box (`width: 100%`, `padding`). Keep it readable.",
+      "instruction": "Checkpoint 4: layout with flexbox. Make `.site-header` a flex container that spreads the title and the menu to the two ends and centres them across. Make `nav ul` a flex row with a `gap` and no bullets. Centre `main` with a `max-width` and auto margins. Make the hero a flex column with centred items. Wrap the three menu articles in `<div class=\"cards\">` and make `.cards` a wrapping flex row with a gap, where each `.card` can grow and has a basis of about `14rem`. Add `* { box-sizing: border-box; }` and let the form's fields fill their box (`width: 100%`, `padding`). Keep it readable.",
       "hints": [
         "The same ideas as lesson 6. The `.cards` wrapper `<div>` is allowed: it is a layout group, not a part with a meaning.",
         "`flex: 1 1 14rem;` is the card's grow, shrink and basis."
@@ -443,7 +443,7 @@
     },
     {
       "id": "cp5-responsive",
-      "instruction": "**Checkpoint 5: responsive.** Add the viewport `<meta>` as the first line of the HTML. Make pictures shrink (`img { max-width: 100%; height: auto; }`). Make the `h1` fluid with `clamp()` (between 24px and 40px). Mobile first: on a phone the header's title and menu are stacked in a column; from `700px` wide they are side by side in a row (`@media (min-width: 700px)`). The page must not scroll sideways at 360px, 700px or 1280px.",
+      "instruction": "Checkpoint 5: responsive. Add the viewport `<meta>` as the first line of the HTML. Make pictures shrink (`img { max-width: 100%; height: auto; }`). Make the `h1` fluid with `clamp()` (between 24px and 40px). Mobile first: on a phone the header's title and menu are stacked in a column; from `700px` wide they are side by side in a row (`@media (min-width: 700px)`). The page must not scroll sideways at 360px, 700px or 1280px.",
       "hints": [
         "`.site-header` is already a flex row; set `flex-direction: column` for small screens and put `row` in the media query.",
         "Make sure the `.site-header` rule from checkpoint 4 does not set a fixed `flex-direction: row` after the small-screen rule."
@@ -558,7 +558,7 @@
     },
     {
       "id": "cp6-polish",
-      "instruction": "**Checkpoint 6: polish and final check.** Add small transitions: links and the button change colour on hover (`transition` of about 0.2s, a darker colour on `:hover`). Everything the keyboard can reach (`a`, `button`, `input`, `textarea`) shows a 3px outline when it has `:focus-visible`. Turn the transitions off with `@media (prefers-reduced-motion: reduce)`. The finished page must pass every accessibility rule: landmarks, one h1, heading order, alt text, labels, button names, meaningful link text, unique ids, and contrast 4.5 in the normal state **and** while hovering the button.",
+      "instruction": "Checkpoint 6: polish and final check. Add small transitions: links and the button change colour on hover (`transition` of about 0.2s, a darker colour on `:hover`). Everything the keyboard can reach (`a`, `button`, `input`, `textarea`) shows a 3px outline when it has `:focus-visible`. Turn the transitions off with `@media (prefers-reduced-motion: reduce)`. The finished page must pass every accessibility rule: landmarks, one h1, heading order, alt text, labels, button names, meaningful link text, unique ids, and contrast 4.5 in the normal state and while hovering the button.",
       "hints": [
         "The same ideas as lesson 9. The darker hover colour still has to be readable (white text on it).",
         "List the four focusable elements in one rule: `a:focus-visible, button:focus-visible, ... { outline: ... }`."

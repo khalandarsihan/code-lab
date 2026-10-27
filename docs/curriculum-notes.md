@@ -79,3 +79,19 @@ To change a tag: edit `curriculum_tags` in `codelab/data/courses.json` (courses)
 * **Nothing is claimed for Omani or Saudi (KSA) curricula**, as before.
 * **The simulated physics is not engineering.** Heating, cooling, evaporation, daylight and traffic are straight-line or half-sine toys with numbers chosen to make an idea visible. A teacher should decide whether a task matches a unit, and should treat the numbers in the lessons (28 degrees, 220 litres) as invented.
 * **The tags are kept short on purpose** (they are shown as badges). The caveats live here: every tag means "the content overlaps at an introductory level", never alignment, and no syllabus section numbers are given.
+
+## Added with HTML & CSS Intermediate and Advanced (Job 9b)
+
+| Course | Tag | Why it is there | What is NOT claimed |
+| --- | --- | --- | --- |
+| HTML & CSS Intermediate | Topics related to CBSE secondary computer applications (HTML and web design) | Page structure, forms, tables and basic styling are the usual content of a school unit on HTML | That it follows any CBSE syllabus, textbook, grade split or assessment. The author's recollection that such units exist **must be checked** against the current CBSE material |
+| HTML & CSS Intermediate | Topics related to website authoring in Cambridge IGCSE ICT and Computer Science, at an introductory level | The IGCSE ICT syllabus has had a website-authoring topic (HTML structure, CSS styling); lessons 1-9 touch the same ideas | That it covers any syllabus section. **No section number is given**; the author could not check one and the syllabus names may have changed |
+| HTML & CSS Intermediate | Topics related to web accessibility basics (WCAG) taught in secondary computing | Lesson 4 and the checks use the WCAG ideas of text alternatives, labels, heading order and contrast (4.5:1) | That any course is a WCAG course. The checks are a small, simplified subset |
+| HTML & CSS Advanced | Topics related to web design and responsive layout in senior secondary computer science and computer applications | Grid, container queries, dark mode and performance are modern CSS taught in project-based web units | That a named board teaches them at this grade; much of this (container queries, `popover`) is newer than most textbooks |
+| HTML & CSS Advanced | Topics related to web accessibility (WCAG) and inclusive design | Reduced motion, keyboard-friendly components, skip links and contrast in light and dark | That the lessons are a substitute for testing with real assistive technology |
+
+* **Grade bands** (Intermediate 8-10, Advanced 10-12) say how hard the tasks are, not where a board teaches the topics.
+* **Nothing is claimed for Omani or Saudi (KSA) curricula**, as before.
+* **Rubric and marks.** The 100-point rubric for the two projects (`docs/web-project-rubric.md`) is the author's design. Weights are a suggestion.
+* **Browser support.** Container queries, `popover`, `details name=` groups and `:focus-visible` need a current browser. A school with old browsers should try the lessons first.
+* **The tags are kept short on purpose** (they are shown as badges): the caveats live here.

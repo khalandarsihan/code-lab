@@ -8,7 +8,7 @@
     "title": "أساسيات الأداء"
   },
   "grade": 12,
-  "story": "A fast page feels better and uses less data. A page that **jumps** while it loads is annoying: you go to tap a button and the text moves, so you tap the wrong thing. This is called *layout shift*. Pictures and embedded boxes are the usual cause, because the browser does not know their size until they arrive. Here you will reserve space and load wisely. (Everything in this course is served from the app itself: never load pictures or fonts from other sites.)",
+  "story": "A fast page feels better and uses less data. A page that jumps while it loads is annoying: you go to tap a button and the text moves, so you tap the wrong thing. This is called layout shift. Pictures and embedded boxes are the usual cause, because the browser does not know their size until they arrive. Here you will reserve space and load wisely. (Everything in this course is served from the app itself: never load pictures or fonts from other sites.)",
   "learning_objectives": [
     "Give images width and height so space is reserved",
     "Load images that are off screen lazily and decode them off the main thread",
@@ -23,7 +23,7 @@
   "tasks": [
     {
       "id": "size",
-      "instruction": "Give every image its real size with the `width` and `height` attributes (they set the *shape*: the browser reserves the right amount of space before the picture arrives, and CSS `height: auto` keeps it responsive). The wide picture is `1200` by `400`; the loaf is `240` by `160`.",
+      "instruction": "Give every image its real size with the `width` and `height` attributes (they set the shape: the browser reserves the right amount of space before the picture arrives, and CSS `height: auto` keeps it responsive). The wide picture is `1200` by `400`; the loaf is `240` by `160`.",
       "hints": [
         "`<img width=\"1200\" height=\"400\" ...>`. These are numbers without `px`.",
         "Your CSS already has `max-width: 100%; height: auto;` so the pictures still shrink."
@@ -64,7 +64,7 @@
     },
     {
       "id": "lazy",
-      "instruction": "Load what people can't see yet later. The big picture at the top is the first thing seen, so load it early: `fetchpriority=\"high\"` (and **never** `loading=\"lazy\"` on it). The gallery is further down, so add `loading=\"lazy\"` and `decoding=\"async\"` to each gallery picture: the browser fetches them as they come near the screen.",
+      "instruction": "Load what people can't see yet later. The big picture at the top is the first thing seen, so load it early: `fetchpriority=\"high\"` (and never `loading=\"lazy\"` on it). The gallery is further down, so add `loading=\"lazy\"` and `decoding=\"async\"` to each gallery picture: the browser fetches them as they come near the screen.",
       "hints": [
         "Lazy loading is for pictures below the first screen.",
         "`decoding=\"async\"` lets the browser prepare the picture without freezing the page."
@@ -201,7 +201,7 @@
     },
     {
       "id": "audit",
-      "instruction": "Run a **performance audit** on your page. Rules: (1) every `img` has `width`, `height` and `alt`; (2) the first picture is not lazy and the others are; (3) every space that is filled later has a reserved size; (4) nothing is wider than the screen at 360, 800 and 1280; (5) all files come from the app: no web addresses starting `http` in `src`. Your page should already follow all five: add the `<p>` text `Thanks for visiting.` a `min-height: 3rem` so even a late-loading line leaves room: `main p:last-child { min-height: 3rem; }`.",
+      "instruction": "Run a performance audit on your page. Rules: (1) every `img` has `width`, `height` and `alt`; (2) the first picture is not lazy and the others are; (3) every space that is filled later has a reserved size; (4) nothing is wider than the screen at 360, 800 and 1280; (5) all files come from the app: no web addresses starting `http` in `src`. Your page should already follow all five: add the `<p>` text `Thanks for visiting.` a `min-height: 3rem` so even a late-loading line leaves room: `main p:last-child { min-height: 3rem; }`.",
       "hints": [
         "`min-height` reserves room even if the content is not there yet.",
         "Check the list above against your HTML one rule at a time."

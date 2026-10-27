@@ -8,7 +8,7 @@
     "title": "التصميم المتجاوب واستعلامات الوسائط"
   },
   "grade": 10,
-  "story": "Your page will be opened on a phone (about 360px wide), a tablet and a big monitor. **Responsive** CSS changes the layout to fit. Start with the small screen, then add rules for bigger ones with `@media (min-width: ...)`. The preview here is as wide as its box, and the checks test your page at 360px, 800px and 1280px.",
+  "story": "Your page will be opened on a phone (about 360px wide), a tablet and a big monitor. Responsive CSS changes the layout to fit. Start with the small screen, then add rules for bigger ones with `@media (min-width: ...)`. The preview here is as wide as its box, and the checks test your page at 360px, 800px and 1280px.",
   "learning_objectives": [
     "Add the viewport meta tag",
     "Make images shrink with max-width: 100%",
@@ -89,7 +89,7 @@
     },
     {
       "id": "mobile-first",
-      "instruction": "Write the **small-screen layout first**. Make `.layout` a flex container in a column: `display: flex; flex-direction: column; gap: 1rem;`. The sidebar goes under the cards. Also remove the cards' `margin-bottom` (the gap does the spacing now).",
+      "instruction": "Write the small-screen layout first. Make `.layout` a flex container in a column: `display: flex; flex-direction: column; gap: 1rem;`. The sidebar goes under the cards. Also remove the cards' `margin-bottom` (the gap does the spacing now).",
       "hints": [
         "Small screens get a single column. This is the default, with no media query.",
         "Delete `margin-bottom: 1rem;` from `.card`."
@@ -135,7 +135,7 @@
     },
     {
       "id": "breakpoint",
-      "instruction": "On a wide screen put the cards and the sidebar side by side. Add a **media query**: `@media (min-width: 800px) { ... }`. Inside it, `.layout` becomes `flex-direction: row;`, `.cards` gets `flex: 1;` and `.side` gets `flex: 0 0 260px;` (do not grow, do not shrink, 260px wide). On a phone nothing changes.",
+      "instruction": "On a wide screen put the cards and the sidebar side by side. Add a media query: `@media (min-width: 800px) { ... }`. Inside it, `.layout` becomes `flex-direction: row;`, `.cards` gets `flex: 1;` and `.side` gets `flex: 0 0 260px;` (do not grow, do not shrink, 260px wide). On a phone nothing changes.",
       "hints": [
         "`min-width: 800px` means \"when the window is 800px wide or more\".",
         "The rules inside the braces only apply when the condition is true."

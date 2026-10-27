@@ -8,7 +8,7 @@
     "title": "الوضع الداكن"
   },
   "grade": 11,
-  "story": "Many people set their device to dark mode, at night or for comfort. CSS can read that setting with `prefers-color-scheme`. The trick is to put every colour in a **variable**, and change the variables, not every rule.",
+  "story": "Many people set their device to dark mode, at night or for comfort. CSS can read that setting with `prefers-color-scheme`. The trick is to put every colour in a variable, and change the variables, not every rule.",
   "learning_objectives": [
     "Put every colour into a custom property",
     "Redefine the properties inside @media (prefers-color-scheme: dark)",
@@ -183,7 +183,7 @@
     },
     {
       "id": "contrast",
-      "instruction": "In dark mode the light-blue `--link` is used as the **button background** with white text: white on light blue is hard to read! Give the button its own text variable. Add `--on-link: #ffffff;` to `:root` and `--on-link: #111827;` inside the dark media query, and set `button { color: var(--on-link); }`. Then both schemes must have text contrast of at least 4.5 everywhere.",
+      "instruction": "In dark mode the light-blue `--link` is used as the button background with white text: white on light blue is hard to read! Give the button its own text variable. Add `--on-link: #ffffff;` to `:root` and `--on-link: #111827;` inside the dark media query, and set `button { color: var(--on-link); }`. Then both schemes must have text contrast of at least 4.5 everywhere.",
       "hints": [
         "Pair every background variable with a text variable that works on it.",
         "Dark text on light blue is fine."

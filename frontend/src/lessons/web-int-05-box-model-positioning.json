@@ -23,7 +23,7 @@
   "tasks": [
     {
       "id": "sizing",
-      "instruction": "Give each `.card` a `width` of `300px`, `padding` of `20px` and a `2px solid` border. By default the width is only the content, so the card is wider than 300px! Add `box-sizing: border-box;` so that **300px is the whole box**.",
+      "instruction": "Give each `.card` a `width` of `300px`, `padding` of `20px` and a `2px solid` border. By default the width is only the content, so the card is wider than 300px! Add `box-sizing: border-box;` so that 300px is the whole box.",
       "hints": [
         "With `content-box` the real width is width + padding + border. `border-box` includes them.",
         "Put `box-sizing: border-box;` in the `.card` rule."
@@ -86,7 +86,7 @@
     },
     {
       "id": "centre",
-      "instruction": "Put a limit on the page width and centre it. Give `main` a `max-width` of `700px` and `margin: 0 auto;` (zero above and below, **auto** left and right). Auto side margins split the free space equally.",
+      "instruction": "Put a limit on the page width and centre it. Give `main` a `max-width` of `700px` and `margin: 0 auto;` (zero above and below, auto left and right). Auto side margins split the free space equally.",
       "hints": [
         "`max-width` stops the box from growing wider than 700px but lets it be narrower.",
         "`margin: 0 auto;` centres a block that has a width."
@@ -129,7 +129,7 @@
     },
     {
       "id": "space",
-      "instruction": "Space the cards out: add `margin-bottom: 16px;` to `.card`. Margins are the space **outside** a box; padding is the space **inside** it. Then add `margin-top: 24px;` to the `.site-header h1` so the title does not touch the top of the page.",
+      "instruction": "Space the cards out: add `margin-bottom: 16px;` to `.card`. Margins are the space outside a box; padding is the space inside it. Then add `margin-top: 24px;` to the `.site-header h1` so the title does not touch the top of the page.",
       "hints": [
         "Margin is outside the border, padding is inside it.",
         "`.card { margin-bottom: 16px; }` and `.site-header h1 { margin-top: 24px; }`"
@@ -162,7 +162,7 @@
     },
     {
       "id": "badge",
-      "instruction": "Add a \"New\" badge in the corner of the first card. Put `<span class=\"badge\">New</span>` as the first thing inside the first `<article>`. Then: `.card` gets `position: relative;` (it becomes the **anchor**), and `.badge` gets `position: absolute; top: 8px; right: 8px;`. An absolute box is placed against its nearest positioned parent.",
+      "instruction": "Add a \"New\" badge in the corner of the first card. Put `<span class=\"badge\">New</span>` as the first thing inside the first `<article>`. Then: `.card` gets `position: relative;` (it becomes the anchor), and `.badge` gets `position: absolute; top: 8px; right: 8px;`. An absolute box is placed against its nearest positioned parent.",
       "hints": [
         "Without `position: relative` on the card, the badge would sit in the corner of the whole page.",
         "`.badge { position: absolute; top: 8px; right: 8px; background: #b91c1c; color: #fff; padding: 2px 8px; }`"

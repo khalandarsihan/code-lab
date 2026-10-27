@@ -970,7 +970,16 @@ function runWebTests(doc, tests) {
     steps.forEach(function (s) {
       Array.prototype.forEach.call(doc.querySelectorAll(s.selector), function (el) {
         if (s.checked !== undefined) { var c = el.checked; el.checked = !!s.checked; undo.push(function () { el.checked = c }) }
-        if (s.open !== undefined) { var had = el.hasAttribute('open'); if (s.open) el.setAttribute('open', ''); else el.removeAttribute('open'); undo.push(function () { if (had) el.setAttribute('open', ''); else el.removeAttribute('open') }) }
+        if (s.open !== undefined) {
+          // A <details name="..."> group lets only one stay open in a real browser (jsdom does not); ungroup while the test runs so both agree.
+          var had = el.hasAttribute('open'), group = el.getAttribute('name')
+          if (group !== null) el.removeAttribute('name')
+          if (s.open) el.setAttribute('open', ''); else el.removeAttribute('open')
+          undo.push(function () {
+            if (had) el.setAttribute('open', ''); else el.removeAttribute('open')
+            if (group !== null) el.setAttribute('name', group)
+          })
+        }
         if (s.state !== undefined) {
           var marks = s.state === 'hover' || s.state === 'active' ? [[el, s.state]] : [[el, 'focus'], [el, 'focus-visible']]
           for (var up = el.parentElement; up; up = up.parentElement) marks.push([up, s.state === 'hover' || s.state === 'active' ? s.state : 'focus-within'])

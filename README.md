@@ -3343,6 +3343,89 @@ Taken from the local demo build after the student has loaded the lesson's soluti
 4. **Rebuild the marker image** (`docker build -f marker/Dockerfile -t codelab-marker .` from the repository root) and restart it: both new task types are marked there, and it needs the new `auto/` checker folder. `cd marker && npm run verify-lessons` shows all reference solutions pass through the sandbox.
 5. `bench restart`.
 
+## HTML & CSS Intermediate and Advanced (`web-intermediate`, `web-advanced`)
+
+Two courses in the category **Web** that continue *HTML & CSS Basics*, built for the learning-path idea (Basics, Intermediate, Advanced). They use the ordinary web workspace (HTML, CSS and JS tabs with a live preview) and the page-level checks described under [Page-level checks](#page-level-checks-intermediate-and-advanced-web-courses); **no lesson uses JavaScript**, because the checker never runs a student's script (the "accessible components" lesson uses `details`, radio-button tabs and `popover` instead). A gap audit written before the work is in [docs/web-gap-audit.md](docs/web-gap-audit.md).
+
+**Path metadata.** Job 9a (Python Intermediate and Advanced) defines the learning-path structure and had not reached `main` when this was written, so the courses carry two optional keys in `codelab/data/courses.json`: `"path": "web"` and `"level": "intermediate" | "advanced"`. Nothing reads them yet (Frappe ignores unknown keys when it creates a course). If 9a adds fields with other names, rename these two keys in `courses.json` when merging; the existing `html-css-basics` entry was not edited.
+
+### HTML & CSS Intermediate (Grades 8-10): 10 lessons, 57 tasks
+
+| # | Lesson | Tasks |
+| --- | --- | --- |
+| 1 | Semantic page structure | header and `h1`, `nav` with a list, `main` and `section`, `article`s, `footer`, no leftover `div` |
+| 2 | Forms and built-in validation | labels, `type=email` and `required`, number `min`/`max`, `pattern` and `title`, `select` and a radio group in a `fieldset`, `textarea` and a submit button (tested with validity cases) |
+| 3 | Tables | caption, head and body, `scope`, `colspan`, collapsed borders and padding, zebra stripes and contrast |
+| 4 | Accessibility basics | fix six problems: alt text, link text, a label, a button name, heading order, contrast and the focus ring |
+| 5 | The box model and positioning | `border-box`, centring with `max-width`, margins, a corner badge with `relative`/`absolute`, a sticky header |
+| 6 | Flexbox layouts | a menu row, a spread header, a card row, wrapping with `flex: 1 1 220px`, centring, an auto margin |
+| 7 | CSS variables | declare, use, more variables, a fallback, a scoped override, rebrand with one line |
+| 8 | Responsive design with media queries | viewport tag, fluid images, mobile-first column, `min-width` breakpoint, `clamp()`, tap targets, a three-width check |
+| 9 | Transitions | hover, `transition`, a lifting card, `:focus-visible`, `prefers-reduced-motion` |
+| 10 | Mini project: a small business page | six checkpoints: structure, a contact form, variables, flexbox, responsive, polish and an accessibility sweep |
+
+### HTML & CSS Advanced (Grades 10-12): 9 lessons, 47 tasks
+
+| # | Lesson | Tasks |
+| --- | --- | --- |
+| 1 | CSS Grid | `repeat`, `fr`, `auto-fit` with `minmax`, spanning columns and rows, `place-items` |
+| 2 | Page layout with grid areas | tracks, `grid-template-areas`, `100vh` rows, a narrow reflow, visual order versus reading order |
+| 3 | Container queries | `container-type`, `@container`, a picture that resizes, a named container, three sizes of one card |
+| 4 | Keyframe animations | fade in, a looping pulse, a spinner, a stagger with `animation-delay`, reduced motion (a spinner becomes words) |
+| 5 | Accessible accordion and tabs | `details`/`summary` groups, open styling, radio-button tabs, `:checked ~`, keyboard focus on the tabs |
+| 6 | A pop-up and a skip link | `popovertarget`, a name by `aria-labelledby`, a close button, styling and `::backdrop`, a skip link |
+| 7 | Dark mode | variables, `prefers-color-scheme`, contrast in both schemes, `color-scheme`, dimmed pictures |
+| 8 | Performance basics | image `width`/`height`, `fetchpriority` and lazy loading, `aspect-ratio`, an auto-fit gallery, an audit |
+| 9 | Final project: a landing page | six checkpoints (content, layout, components, theme, motion and container queries, performance) and a 100-point rubric ([docs/web-project-rubric.md](docs/web-project-rubric.md)) |
+
+* **Pictures** are three original SVG files in `frontend/public/images/` (`bakery.svg`, `bakery-wide.svg`, `plant.svg`); nothing is loaded from the internet. The student page runs under a Content-Security-Policy (see the test schema above) that blocks remote images and fonts.
+* **Lessons build a page task by task.** Each task's `solution` is the whole page so far; `npm run verify-lessons` checks that every solution passes its task, that the starter fails the first task, **and (new, for every web lesson) that the previous task's solution does not already pass the next task**, so no task asks for nothing.
+* **Translations.** Each lesson and course has an Arabic title (and the courses an Arabic description); all of it is a developer's draft listed in [docs/translation-review.md](docs/translation-review.md). Stories, instructions and hints are English only, as in the other code courses.
+* **Curriculum tags** ("Topics related to ..."), their caveats and the rubric's status are in [docs/curriculum-notes.md](docs/curriculum-notes.md).
+
+### Final tests (certificates)
+
+A certificate needs the course's final test (see [Certificates of completion](#certificates-of-completion)). A final test is a timed `Lab Test` owned by a teacher and given to classes, so the repository ships the **questions** (`codelab/data/final_tests.json`: 18 multiple-choice questions and 2 build tasks per course, 28 marks, 45 minutes, pass mark 50%) and a command that creates the test:
+
+```
+bench --site <site> codelab-create-final-tests --teacher teacher@school.example --class CLASS-00001 [--publish] [--enable-certificates]
+```
+
+* Safe to run again: a test with the same title and teacher is never changed, and a course that already has a final test keeps it. Without `--publish` the tests are drafts for the teacher to check and publish; `--enable-certificates` also switches *Issue Certificates* on for the two courses (pass mark 50). `--course web-advanced` limits it to one course.
+* The two build tasks of each test are the first tasks of two lessons (they start from the lesson's starter page). The later tasks build on earlier ones, so they are not used in a test.
+* `python -m unittest codelab.tests.test_final_tests` (no Frappe needed) checks that every question has a valid correct option and that every build task exists.
+
+### Deploying the web courses
+
+1. **Pull the new code**, then `bench --site <site> migrate` (no new DocType fields; nothing to migrate for these courses).
+2. **Build the front end:** `cd frontend && npm ci && npm run build:frappe`, then `npm run check-no-solutions`.
+3. **Import the lessons:** `bench --site <site> codelab-import-lessons` (adds the two courses and their 19 lessons; idempotent).
+4. **Rebuild the marker image** (`docker build -f marker/Dockerfile -t codelab-marker .` from the repository root) and restart it: `webChecksCore.js` gained the page-level checks and the marker needs the new copy. `cd marker && npm run verify-lessons` shows every reference solution passes through the sandbox.
+5. **Create the final tests** with the command above (as an administrator), then check them in the teacher's test builder.
+6. `bench restart`.
+
+### How these courses were verified
+
+| What | How | Where it runs |
+| --- | --- | --- |
+| Every solution passes its task, every starter fails, no task is already passed by the one before | `npm run verify-lessons` (jsdom, the same `webChecksCore.js`) | CI, frontend job |
+| The checker's page-level keys behave (viewport, variables, contrast, accessibility, validity, state, `noHorizontalScroll`) | `tests/unit/webChecks.test.mjs` (`npm run test:unit`) | CI |
+| The checker's computed values equal Chromium's own at 360, 700, 1000 and 1024 px; Chromium and jsdom agree on every solution of both courses; a real page of the stated width does not scroll sideways wherever a test says so; the page policy blocks remote images and fonts | `npm run test:web-checks` (`tests/web-checks-browser.spec.js`) | CI, frontend job, needs Chromium |
+| The marker marks every reference solution of every lesson in its sandbox, and a web job with the new keys | `cd marker && npm run verify-lessons`, `marker/test/service.test.mjs` | CI, marker job |
+| The first lesson of each course passes task by task in the real app | `tests/web-courses.spec.js` (`npm run test:smoke`) | CI |
+| The shipped final tests are well formed | `python -m unittest codelab.tests.test_final_tests` | CI |
+| Import twice changes nothing; the final tests are created once, linked and kept | `codelab/tests/test_web_courses.py` | **needs a bench: not run where it was written** |
+
+### Web courses: known limits
+
+* **No layout engine.** The checker works out styles with a small cascade (not Chromium's), so values that depend on layout come back as written (`margin: 0 auto` is `auto`; a grid's tracks are the text of `grid-template-columns`). `noHorizontalScroll` is a rule about fixed pixel widths, not a measurement. Student CSS that uses features outside the list in the test schema (CSS nesting, the `font` shorthand, `calc()` with percentages) is read as unknown and a `computed` test on it fails.
+* **Equivalent CSS can fail a test.** Tests are written leniently where it is easy (`1fr 1fr 1fr` or `repeat(3, 1fr)`), but a student who reaches the same look another way (for example `margin-inline: auto` instead of `margin: 0 auto`) may be marked wrong. The hints say what the check looks for.
+* **The `<head>` cannot be edited.** Students write the page body only, so `lang` and `<title>` are not taught or checked; a viewport `<meta>` typed at the top of the HTML is parsed into the page and is checked by selector. It changes nothing in the preview.
+* **CSS-only tabs are not true ARIA tabs** (no `role="tablist"`, no arrow-key rule beyond the radio group's own). They are keyboard-usable and labelled, which is the point of the lesson; the text says so. A real site would add a little JavaScript.
+* **Browser versions.** Container queries, `popover`, `details name=`, `:focus-visible` and `aspect-ratio` need a current browser. The preview and the checks ran in Chromium only.
+* **Not verified:** screen readers (NVDA, JAWS, VoiceOver, TalkBack), Firefox and Safari, touch screens, and the 360 px layouts on a real phone. The 100-point rubric and the final-test questions have not been reviewed by a teacher.
+* **The Frappe tests** in `codelab/tests/test_web_courses.py`, the import of the new lessons on a site, and `codelab-create-final-tests` against a database were **not run** (no bench was available). Run them before relying on timed tests or certificates for these courses.
+
 ## Themes, motion, sound, Bit and rewards
 
 ### Light and dark, and the person's own choices

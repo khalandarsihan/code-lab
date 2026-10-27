@@ -2769,6 +2769,9 @@ Source: `frontend/src/lessons/*.json` (`ar` objects of lessons and tasks: title,
 | `sql-inner-join` (title) | INNER JOIN |
 | `sql-insert-update-delete` (title) | INSERT وUPDATE وDELETE |
 | `sql-create-table` (title) | إنشاء جدول |
+| `web-my-school` (title) | صفحة مدرستي |
+| `web-colours-fonts` (title) | الألوان والخطوط |
+| `web-image-link-box` (title) | صورة ورابط وصندوق منسّق |
 | `wa-css-grid` (title) | شبكة CSS |
 | `wa-grid-areas` (title) | تخطيط الصفحة بمناطق الشبكة |
 | `wa-container-queries` (title) | استعلامات الحاوية |
@@ -2778,9 +2781,6 @@ Source: `frontend/src/lessons/*.json` (`ar` objects of lessons and tasks: title,
 | `wa-dark-mode` (title) | الوضع الداكن |
 | `wa-performance` (title) | أساسيات الأداء |
 | `wa-landing-page` (title) | المشروع النهائي: صفحة هبوط |
-| `web-my-school` (title) | صفحة مدرستي |
-| `web-colours-fonts` (title) | الألوان والخطوط |
-| `web-image-link-box` (title) | صورة ورابط وصندوق منسّق |
 | `wi-semantic-structure` (title) | بنية الصفحة الدلالية |
 | `wi-forms-validation` (title) | النماذج والتحقق المدمج |
 | `wi-tables` (title) | الجداول |

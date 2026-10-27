@@ -8,7 +8,7 @@
     "title": "تخطيط الصفحة بمناطق الشبكة"
   },
   "grade": 10,
-  "story": "Grid lets you **draw** a page layout with words. Name the areas, write them out like a map, and move the pieces around without touching the HTML.",
+  "story": "Grid lets you draw a page layout with words. Name the areas, write them out like a map, and move the pieces around without touching the HTML.",
   "learning_objectives": [
     "Name grid areas with grid-area",
     "Draw a layout with grid-template-areas",
@@ -23,7 +23,7 @@
   "tasks": [
     {
       "id": "tracks",
-      "instruction": "Wrap everything in a page grid. The page elements are direct children of `<body>`, so make the **body** the grid: `body { display: grid; grid-template-columns: 220px 1fr; gap: 1rem; margin: 0; }`. (Two columns: a fixed menu column and a flexible one.)",
+      "instruction": "Wrap everything in a page grid. The page elements are direct children of `<body>`, so make the body the grid: `body { display: grid; grid-template-columns: 220px 1fr; gap: 1rem; margin: 0; }`. (Two columns: a fixed menu column and a flexible one.)",
       "hints": [
         "`220px 1fr` means \"first column 220px, second column takes the rest\".",
         "The four page elements are the grid items."
@@ -212,7 +212,7 @@
     },
     {
       "id": "order",
-      "instruction": "Grid can show things in a different order from the HTML, but **keyboard and screen-reader users follow the HTML order**. If the order on screen and the order in the code disagree, they get lost. Check your narrow layout: the menu must come before the content in the map, just like in the HTML. Also give the menu list a flexible look: `.menu ul { display: grid; gap: 0.5rem; list-style: none; padding: 0; margin: 0; }`.",
+      "instruction": "Grid can show things in a different order from the HTML, but keyboard and screen-reader users follow the HTML order. If the order on screen and the order in the code disagree, they get lost. Check your narrow layout: the menu must come before the content in the map, just like in the HTML. Also give the menu list a flexible look: `.menu ul { display: grid; gap: 0.5rem; list-style: none; padding: 0; margin: 0; }`.",
       "hints": [
         "Your narrow map already lists menu before content: that matches the HTML (`nav` comes before `main`).",
         "The menu list is a grid with one column of links."

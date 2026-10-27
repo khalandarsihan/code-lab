@@ -8,7 +8,7 @@
     "title": "بنية الصفحة الدلالية"
   },
   "grade": 8,
-  "story": "A page made only of `<div>` tags works, but a screen reader, a search engine and the next programmer cannot tell which part is the menu and which is the main story. **Semantic** tags name the parts. Rebuild the Green Hills Bakery page with them.",
+  "story": "A page made only of `<div>` tags works, but a screen reader, a search engine and the next programmer cannot tell which part is the menu and which is the main story. Semantic tags name the parts. Rebuild the Green Hills Bakery page with them.",
   "learning_objectives": [
     "Use header, nav, main, section, article and footer for the parts of a page",
     "Keep headings in order (h1, then h2, then h3)",
@@ -93,7 +93,7 @@
     },
     {
       "id": "main",
-      "instruction": "Replace the `<div class=\"content\">` with `<main>` (a page has only **one** `main`: its main content). Replace the intro `<div>` with a `<section>`, and turn \"Fresh bread every morning\" into an `<h2>` heading.",
+      "instruction": "Replace the `<div class=\"content\">` with `<main>` (a page has only one `main`: its main content). Replace the intro `<div>` with a `<section>`, and turn \"Fresh bread every morning\" into an `<h2>` heading.",
       "hints": [
         "`<main>` replaces the `content` div. There must be only one `<main>` on the page.",
         "Inside it, use `<section>` for the intro, and `<h2>` for the big words."
@@ -132,7 +132,7 @@
     },
     {
       "id": "articles",
-      "instruction": "Add a second `<section id=\"menu\">` inside `<main>` with an `<h2>` \"Our menu\". Inside it add **three** `<article>` elements: each has an `<h3>` with a bread name and a `<p>` that describes it. An `<article>` makes sense on its own, like a product card.",
+      "instruction": "Add a second `<section id=\"menu\">` inside `<main>` with an `<h2>` \"Our menu\". Inside it add three `<article>` elements: each has an `<h3>` with a bread name and a `<p>` that describes it. An `<article>` makes sense on its own, like a product card.",
       "hints": [
         "Put the new `<section id=\"menu\">` after the intro section, still inside `<main>`.",
         "Each `<article>` needs an `<h3>` (the bread's name) and a `<p>` (the description)."

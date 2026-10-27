@@ -23,7 +23,7 @@
   "tasks": [
     {
       "id": "details",
-      "instruction": "Build an accordion with the native `<details>` and `<summary>` elements. Inside the section add **three** `<details>`; each has a `<summary>` (the question) and a `<p>` (the answer). Give them all the same `name=\"faq\"` so opening one closes the others. The browser provides keyboard use (Tab, Enter, Space) and the screen-reader roles for free: no script, no ARIA.",
+      "instruction": "Build an accordion with the native `<details>` and `<summary>` elements. Inside the section add three `<details>`; each has a `<summary>` (the question) and a `<p>` (the answer). Give them all the same `name=\"faq\"` so opening one closes the others. The browser provides keyboard use (Tab, Enter, Space) and the screen-reader roles for free: no script, no ARIA.",
       "hints": [
         "`<details><summary>Question</summary><p>Answer</p></details>`",
         "Use the same `name=\"faq\"` on every `<details>`."
@@ -193,7 +193,7 @@
     },
     {
       "id": "tabs-html",
-      "instruction": "Now **tabs**. Add the \"Care by season\" section (copy the structure below). Each tab is a radio button (`type=\"radio\"`, all `name=\"season\"`) with a `<label for=\"...\">` right after it, and each panel is a `<div class=\"panel\">`. Radio buttons already do the hard work: arrow keys move between them and only one can be chosen. Inside `<div class=\"tabs\">` write: input `t1` (checked) + label Spring, input `t2` + label Summer, input `t3` + label Winter, then three panels `panel1`, `panel2`, `panel3`, each with a `<p>`.",
+      "instruction": "Now tabs. Add the \"Care by season\" section (copy the structure below). Each tab is a radio button (`type=\"radio\"`, all `name=\"season\"`) with a `<label for=\"...\">` right after it, and each panel is a `<div class=\"panel\">`. Radio buttons already do the hard work: arrow keys move between them and only one can be chosen. Inside `<div class=\"tabs\">` write: input `t1` (checked) + label Spring, input `t2` + label Summer, input `t3` + label Winter, then three panels `panel1`, `panel2`, `panel3`, each with a `<p>`.",
       "hints": [
         "The order matters for the next step: the radios and labels come first, then the panels.",
         "Join each label to its radio with `for`/`id`."
@@ -240,7 +240,7 @@
     },
     {
       "id": "tabs-css",
-      "instruction": "Make the tabs work with CSS only. Hide every panel: `.panel { display: none; }`. Then, with the **general sibling combinator** `~`, show the panel next to the checked radio: `#t1:checked ~ .panel1 { display: block; }`, and the same for `#t2` with `.panel2` and `#t3` with `.panel3`. The checks tick each radio and look at the panels.",
+      "instruction": "Make the tabs work with CSS only. Hide every panel: `.panel { display: none; }`. Then, with the general sibling combinator `~`, show the panel next to the checked radio: `#t1:checked ~ .panel1 { display: block; }`, and the same for `#t2` with `.panel2` and `#t3` with `.panel3`. The checks tick each radio and look at the panels.",
       "hints": [
         "`#t1:checked ~ .panel1` means \"a .panel1 that comes after a checked #t1\".",
         "Start with `.panel { display: none; }` and then add three show rules."
@@ -318,10 +318,10 @@
     },
     {
       "id": "tabs-look",
-      "instruction": "Style the tabs so they look like tabs and stay **keyboard-friendly**. Do **not** use `display: none` on the radios (that would remove them from the keyboard!). Hide them visually instead: `.tabs input { position: absolute; opacity: 0; }`. Style the labels as buttons: `.tabs label { display: inline-block; padding: 0.5rem 1rem; cursor: pointer; border: 1px solid #94a3b8; }`. Mark the chosen tab: `.tabs input:checked + label { background-color: #166534; color: #ffffff; }`. And show a focus ring on the tab when its radio has the keyboard focus: `.tabs input:focus-visible + label { outline: 3px solid #1a5fb4; outline-offset: 2px; }`.",
+      "instruction": "Style the tabs so they look like tabs and stay keyboard-friendly. Do not use `display: none` on the radios (that would remove them from the keyboard!). Hide them visually instead: `.tabs input { position: absolute; opacity: 0; }`. Style the labels as buttons: `.tabs label { display: inline-block; padding: 0.5rem 1rem; cursor: pointer; border: 1px solid #94a3b8; }`. Mark the chosen tab: `.tabs input:checked + label { background-color: #166534; color: #ffffff; }`. And show a focus ring on the tab when its radio has the keyboard focus: `.tabs input:focus-visible + label { outline: 3px solid #1a5fb4; outline-offset: 2px; }`.",
       "hints": [
         "`opacity: 0` hides the radio but leaves it in the tab order; `display: none` would not.",
-        "`+` is the **adjacent** sibling: the label right after the input."
+        "`+` is the adjacent sibling: the label right after the input."
       ],
       "solution": {
         "html": "<main>\n  <h1>Plant care help</h1>\n  <section>\n    <h2>Common questions</h2>\n    <details name=\"faq\" open>\n      <summary>How often should I water a fern?</summary>\n      <p>Keep the soil damp, usually twice a week.</p>\n    </details>\n    <details name=\"faq\">\n      <summary>Does a cactus need light?</summary>\n      <p>Yes. Give it a sunny windowsill.</p>\n    </details>\n    <details name=\"faq\">\n      <summary>When should I repot?</summary>\n      <p>When roots come out of the bottom holes.</p>\n    </details>\n  </section>\n  <section>\n    <h2>Care by season</h2>\n    <div class=\"tabs\">\n      <input type=\"radio\" name=\"season\" id=\"t1\" checked>\n      <label for=\"t1\">Spring</label>\n      <input type=\"radio\" name=\"season\" id=\"t2\">\n      <label for=\"t2\">Summer</label>\n      <input type=\"radio\" name=\"season\" id=\"t3\">\n      <label for=\"t3\">Winter</label>\n      <div class=\"panel panel1\"><p>Repot and start feeding once a month.</p></div>\n      <div class=\"panel panel2\"><p>Water more often and keep out of harsh midday sun.</p></div>\n      <div class=\"panel panel3\"><p>Water less and keep away from cold windows.</p></div>\n    </div>\n  </section>\n</main>\n",

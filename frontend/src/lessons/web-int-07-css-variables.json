@@ -8,7 +8,7 @@
     "title": "متغيرات CSS"
   },
   "grade": 9,
-  "story": "The bakery's green is typed in four places. If the owner wants blue, you have to find all four! A CSS **custom property** (a variable) lets you write a value once and use it everywhere. Change it in one place and the whole page follows.",
+  "story": "The bakery's green is typed in four places. If the owner wants blue, you have to find all four! A CSS custom property (a variable) lets you write a value once and use it everywhere. Change it in one place and the whole page follows.",
   "learning_objectives": [
     "Declare a custom property on :root and read it with var()",
     "Give var() a fallback value",
@@ -47,7 +47,7 @@
     },
     {
       "id": "use",
-      "instruction": "Now **use** it. Replace the four `#2f6f4e` values (in `h1`, `a`, `.btn` and `.note`) with `var(--brand)`. The page must look exactly the same.",
+      "instruction": "Now use it. Replace the four `#2f6f4e` values (in `h1`, `a`, `.btn` and `.note`) with `var(--brand)`. The page must look exactly the same.",
       "hints": [
         "`color: var(--brand);`",
         "Each of the four rules has one `#2f6f4e` to replace."
@@ -160,7 +160,7 @@
     },
     {
       "id": "fallback",
-      "instruction": "A variable might be missing. `var()` can take a **fallback** after a comma: `var(--name, fallback)`. Give `.note h2` the colour `var(--note-title, #7c2d12)`. Nobody has declared `--note-title`, so the fallback is used. Then check that the title is easy to read (contrast 4.5).",
+      "instruction": "A variable might be missing. `var()` can take a fallback after a comma: `var(--name, fallback)`. Give `.note h2` the colour `var(--note-title, #7c2d12)`. Nobody has declared `--note-title`, so the fallback is used. Then check that the title is easy to read (contrast 4.5).",
       "hints": [
         "`color: var(--note-title, #7c2d12);` uses `#7c2d12` unless `--note-title` exists.",
         "A dark brown on white has plenty of contrast."
@@ -196,7 +196,7 @@
     },
     {
       "id": "scope",
-      "instruction": "Variables follow the cascade: they can be **redefined inside one part** of the page. Give the `.note` section a dark look by redefining variables only there: `.note { --surface: #1f2937; --text: #f9fafb; background-color: var(--surface); color: var(--text); }`. Then add `body { color: #1f2937; }`. Keep every piece of text readable (contrast 4.5).",
+      "instruction": "Variables follow the cascade: they can be redefined inside one part of the page. Give the `.note` section a dark look by redefining variables only there: `.note { --surface: #1f2937; --text: #f9fafb; background-color: var(--surface); color: var(--text); }`. Then add `body { color: #1f2937; }`. Keep every piece of text readable (contrast 4.5).",
       "hints": [
         "A variable declared on `.note` is only visible inside `.note`.",
         "The note's `h2` has its own colour from the last task: make it light too with `.note h2 { color: var(--text); }` so that it can be read on the dark background."
@@ -250,7 +250,7 @@
     },
     {
       "id": "rebrand",
-      "instruction": "The owner wants blue. Change **one** line: set `--brand` to `#1a5fb4`. Do not touch anything else. If you did it right, the title, link, button and note edge all turn blue by themselves.",
+      "instruction": "The owner wants blue. Change one line: set `--brand` to `#1a5fb4`. Do not touch anything else. If you did it right, the title, link, button and note edge all turn blue by themselves.",
       "hints": [
         "Only the value inside the `:root` rule needs to change.",
         "`--brand: #1a5fb4;`"

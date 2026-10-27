@@ -8,7 +8,7 @@
     "title": "الانتقالات"
   },
   "grade": 10,
-  "story": "When something changes suddenly, the eye can miss it. A **transition** makes a change take a short time, so the page feels smooth. Use them for small, helpful feedback: hovering and focusing. Used carefully, they never get in the way.",
+  "story": "When something changes suddenly, the eye can miss it. A transition makes a change take a short time, so the page feels smooth. Use them for small, helpful feedback: hovering and focusing. Used carefully, they never get in the way.",
   "learning_objectives": [
     "Change a button when the pointer is over it (:hover) and when it has keyboard focus (:focus-visible)",
     "Animate the change with transition-property, duration and timing",
@@ -212,7 +212,7 @@
     },
     {
       "id": "reduced",
-      "instruction": "Some people feel unwell from motion on screens and set their device to **reduce motion**. Respect that: add `@media (prefers-reduced-motion: reduce) { .btn, .card { transition: none; } .card:hover { transform: none; } }`. The colours still change, but nothing moves or fades.",
+      "instruction": "Some people feel unwell from motion on screens and set their device to reduce motion. Respect that: add `@media (prefers-reduced-motion: reduce) { .btn, .card { transition: none; } .card:hover { transform: none; } }`. The colours still change, but nothing moves or fades.",
       "hints": [
         "`prefers-reduced-motion: reduce` is true when the person asked for less motion.",
         "Inside it turn the transitions off and cancel the movement."

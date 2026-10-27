@@ -34,7 +34,11 @@ for (const f of readdirSync(lessonDir).filter((f) => f.endsWith('.json'))) {
     const parts = typeof task.solution === 'string' ? [task.solution] : Object.values(task.solution)
     for (const part of parts) {
       const line = part.split('\n').map((l) => l.trim()).sort((a, b) => b.length - a.length)[0]
-      if (line && line.length >= 10) prints.push({ where: `${lesson.id}/${task.id}`, line })
+      // A web page's longest line is often a plain CSS line the app's own style sheets also contain (`justify-content: space-between;`),
+      // so for web parts a short longest line is not a fingerprint: the whole part is (a copy of the lesson would hold all of it).
+      const web = typeof task.solution !== 'string'
+      const print = web && line && line.length < 40 ? part.trim() : line
+      if (print && print.length >= 10) prints.push({ where: `${lesson.id}/${task.id}`, line: print })
     }
   }
 }

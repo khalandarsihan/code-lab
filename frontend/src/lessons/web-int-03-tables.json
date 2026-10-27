@@ -8,7 +8,7 @@
     "title": "الجداول"
   },
   "grade": 9,
-  "story": "A table is the right tool when information has rows **and** columns, like a price list or a timetable. (It is the wrong tool for page layout.) Build the bakery's price list so that it makes sense to everyone, including people using a screen reader.",
+  "story": "A table is the right tool when information has rows and columns, like a price list or a timetable. (It is the wrong tool for page layout.) Build the bakery's price list so that it makes sense to everyone, including people using a screen reader.",
   "learning_objectives": [
     "Build a table with caption, header and body rows",
     "Use th with scope so cells have headings",
@@ -22,7 +22,7 @@
   "tasks": [
     {
       "id": "table",
-      "instruction": "Add a `<table>` with a `<caption>` \"Bread prices\". A `<thead>` holds one row (`<tr>`) of three column headings (`<th>`): Item, Weight, Price. A `<tbody>` holds **three** rows of `<td>` cells: for example Sourdough, 800 g, 120.",
+      "instruction": "Add a `<table>` with a `<caption>` \"Bread prices\". A `<thead>` holds one row (`<tr>`) of three column headings (`<th>`): Item, Weight, Price. A `<tbody>` holds three rows of `<td>` cells: for example Sourdough, 800 g, 120.",
       "hints": [
         "Rows are `<tr>`. Heading cells are `<th>`; normal cells are `<td>`.",
         "The `<caption>` is the first thing inside `<table>`."
@@ -169,7 +169,7 @@
     },
     {
       "id": "zebra",
-      "instruction": "Make long tables easier to read with **zebra stripes**: give the even body rows a pale background with `tbody tr:nth-child(even)`. Also align the price column to the right: `td:last-child { text-align: right; }`. Keep the text easy to read: the contrast must stay at 4.5 or more.",
+      "instruction": "Make long tables easier to read with zebra stripes: give the even body rows a pale background with `tbody tr:nth-child(even)`. Also align the price column to the right: `td:last-child { text-align: right; }`. Keep the text easy to read: the contrast must stay at 4.5 or more.",
       "hints": [
         "`:nth-child(even)` picks every second row.",
         "Use a light colour such as `#f3e8d0` and dark text (`color: #222`)."

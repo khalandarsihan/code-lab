@@ -33,6 +33,7 @@
     "screenshots:robotics": "node scripts/screenshots-robotics.mjs",
     "screenshots:automation": "node scripts/screenshots-automation.mjs",
     "screenshots:polish": "node scripts/screenshots-polish.mjs",
+    "screenshots:web": "node scripts/screenshots-web.mjs",
     "test:web-checks": "playwright test -c playwright.webchecks.config.js"
   },
   "dependencies": {

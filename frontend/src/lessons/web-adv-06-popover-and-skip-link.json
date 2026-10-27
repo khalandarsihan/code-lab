@@ -8,7 +8,7 @@
     "title": "نافذة منبثقة ورابط التخطي"
   },
   "grade": 11,
-  "story": "A pop-up (modal) is often written with a lot of script. Modern HTML has the **popover** attribute: the browser opens and closes it, closes it with the Esc key, and handles focus. A **skip link** lets keyboard users jump past the menu. Both need no JavaScript. (A real site might add a little script for extra behaviour, but you should always start from the HTML.)",
+  "story": "A pop-up (modal) is often written with a lot of script. Modern HTML has the popover attribute: the browser opens and closes it, closes it with the Esc key, and handles focus. A skip link lets keyboard users jump past the menu. Both need no JavaScript. (A real site might add a little script for extra behaviour, but you should always start from the HTML.)",
   "learning_objectives": [
     "Open and close a popover with popovertarget",
     "Give a pop-up a name and a visible close button",
@@ -64,7 +64,7 @@
     },
     {
       "id": "name",
-      "instruction": "A pop-up needs a **name** and a **heading**, so a screen-reader user knows what opened. Put an `<h2 id=\"info-title\">Delivery details</h2>` inside it, and add `aria-labelledby=\"info-title\"` to the popover. Check that every id used in an `aria-` attribute exists.",
+      "instruction": "A pop-up needs a name and a heading, so a screen-reader user knows what opened. Put an `<h2 id=\"info-title\">Delivery details</h2>` inside it, and add `aria-labelledby=\"info-title\"` to the popover. Check that every id used in an `aria-` attribute exists.",
       "hints": [
         "`aria-labelledby` points at the id of the text that names the thing.",
         "The `id` in the attribute must match the heading's `id` exactly."
@@ -126,7 +126,7 @@
     },
     {
       "id": "style",
-      "instruction": "Make it look like a dialog. `#info { padding: 1.5rem; border: 0; border-radius: 12px; max-width: min(90vw, 28rem); }` keeps it narrow on phones (90% of the screen) and never wider than 28rem on big screens. Dim the page behind it with the **backdrop**: `#info::backdrop { background-color: rgba(0, 0, 0, 0.5); }`.",
+      "instruction": "Make it look like a dialog. `#info { padding: 1.5rem; border: 0; border-radius: 12px; max-width: min(90vw, 28rem); }` keeps it narrow on phones (90% of the screen) and never wider than 28rem on big screens. Dim the page behind it with the backdrop: `#info::backdrop { background-color: rgba(0, 0, 0, 0.5); }`.",
       "hints": [
         "`min(90vw, 28rem)` picks the smaller of the two.",
         "`::backdrop` is the layer behind a popover that is open."
@@ -186,7 +186,7 @@
     },
     {
       "id": "skip",
-      "instruction": "Add a **skip link** as the very first thing on the page: `<a class=\"skip\" href=\"#main\">Skip to the main content</a>`, and give `<main>` the `id=\"main\"`. Hide it off-screen until it gets keyboard focus: `.skip { position: absolute; left: -999px; }` and `.skip:focus { left: 1rem; top: 1rem; background-color: #ffffff; color: #111111; padding: 0.5rem 1rem; }`. Only after the menu would a keyboard user have to Tab through every link.",
+      "instruction": "Add a skip link as the very first thing on the page: `<a class=\"skip\" href=\"#main\">Skip to the main content</a>`, and give `<main>` the `id=\"main\"`. Hide it off-screen until it gets keyboard focus: `.skip { position: absolute; left: -999px; }` and `.skip:focus { left: 1rem; top: 1rem; background-color: #ffffff; color: #111111; padding: 0.5rem 1rem; }`. Only after the menu would a keyboard user have to Tab through every link.",
       "hints": [
         "It must be the first focusable thing in the page.",
         "The `:focus` rule brings it on screen."

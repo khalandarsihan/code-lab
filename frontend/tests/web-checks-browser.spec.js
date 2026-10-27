@@ -135,3 +135,40 @@ test('the page policy: no remote images or fonts, but the app\'s own folder and 
   expect(without.filter((u) => u.startsWith('/remote')).length).toBeGreaterThan(0) // (shows the test can see a leak)
   server.close()
 })
+
+// ---- every canonical solution of the web courses, in a real browser --------------------------------------------------
+// For each task of the Intermediate and Advanced courses: Chromium and jsdom give the same results for the solution, all
+// pass, and wherever a test says "no horizontal scroll" at a width, a real page of that width really does not scroll sideways.
+import { readdirSync } from 'node:fs'
+
+const lessonDir = join(import.meta.dirname, '..', 'src', 'lessons')
+const webLessons = readdirSync(lessonDir)
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => JSON.parse(readFileSync(join(lessonDir, f), 'utf8')))
+  .filter((l) => l.runtime === 'web' && ['web-intermediate', 'web-advanced'].includes(l.course))
+
+for (const lesson of webLessons) {
+  test(`solutions in Chromium agree with jsdom: ${lesson.id}`, async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width: 1024, height: 768 } })
+    const problems = []
+    for (const task of lesson.tasks) {
+      const code = { html: '', css: '', js: '', ...task.solution }
+      const dom = new JSDOM(buildDocument(code))
+      const inNode = runWebTests(dom.window.document, task.tests).map((r) => r.pass)
+      dom.window.close()
+      await page.setContent(buildDocument(code))
+      await page.addScriptTag({ content: source })
+      const inBrowser = await page.evaluate((t) => runWebTests(document, t).map((r) => r.pass), task.tests)
+      if (JSON.stringify(inBrowser) !== JSON.stringify(inNode)) problems.push(`${task.id}: Chromium and jsdom disagree`)
+      if (inBrowser.some((p) => !p)) problems.push(`${task.id}: the solution fails in Chromium: ${task.tests.filter((_, i) => !inBrowser[i]).map((t) => t.label)}`)
+      for (const width of new Set(task.tests.filter((t) => t.noHorizontalScroll).map((t) => t.at.width))) {
+        await page.setViewportSize({ width, height: 768 })
+        await page.setContent(buildDocument(code))
+        const scrolls = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
+        if (scrolls) problems.push(`${task.id}: a real page ${width}px wide scrolls sideways`)
+        await page.setViewportSize({ width: 1024, height: 768 })
+      }
+    }
+    expect(problems).toEqual([])
+  })
+}

@@ -8,7 +8,7 @@
     "title": "استعلامات الحاوية"
   },
   "grade": 11,
-  "story": "A media query asks about the **window**. But a component (a card, a widget) may sit in a wide main area on one page and a narrow sidebar on another, with the same window. A **container query** asks about the space the component is *given*, so one card works everywhere.",
+  "story": "A media query asks about the window. But a component (a card, a widget) may sit in a wide main area on one page and a narrow sidebar on another, with the same window. A container query asks about the space the component is given, so one card works everywhere.",
   "learning_objectives": [
     "Make an element a container with container-type",
     "Change a component with @container",
@@ -23,7 +23,7 @@
   "tasks": [
     {
       "id": "container",
-      "instruction": "The same `.card` is placed in a wide slot (`.wide-slot`) and a narrow slot (`.narrow-slot`). To query a slot's size, make both **containers**: `.wide-slot, .narrow-slot { container-type: inline-size; }` (`inline-size` = the width). A container's children can now ask about its width.",
+      "instruction": "The same `.card` is placed in a wide slot (`.wide-slot`) and a narrow slot (`.narrow-slot`). To query a slot's size, make both containers: `.wide-slot, .narrow-slot { container-type: inline-size; }` (`inline-size` = the width). A container's children can now ask about its width.",
       "hints": [
         "Only an element marked as a container can be asked about.",
         "`container-type: inline-size` tracks the width."
@@ -57,7 +57,7 @@
     },
     {
       "id": "query",
-      "instruction": "Make the card a **row** (picture left, text right) when its container is at least `400px` wide. Add `@container (min-width: 400px) { .card { display: flex; gap: 1rem; align-items: center; } }`. Below 400px the card stays stacked (picture above the text). The checks pretend the container is 500px, then 300px wide.",
+      "instruction": "Make the card a row (picture left, text right) when its container is at least `400px` wide. Add `@container (min-width: 400px) { .card { display: flex; gap: 1rem; align-items: center; } }`. Below 400px the card stays stacked (picture above the text). The checks pretend the container is 500px, then 300px wide.",
       "hints": [
         "The syntax is just like `@media`, but with `@container`.",
         "Put `display: flex` only inside the query."
@@ -153,7 +153,7 @@
     },
     {
       "id": "named",
-      "instruction": "When there are several containers, give them **names** so a query asks about the right one. Replace the slots' `container-type` rule with the shorthand `container: slot / inline-size;` (name `slot`, type `inline-size`) and change the query to `@container slot (min-width: 400px)`.",
+      "instruction": "When there are several containers, give them names so a query asks about the right one. Replace the slots' `container-type` rule with the shorthand `container: slot / inline-size;` (name `slot`, type `inline-size`) and change the query to `@container slot (min-width: 400px)`.",
       "hints": [
         "`container: name / type` is a shorthand for `container-name` and `container-type`.",
         "The name goes between `@container` and the condition."

@@ -8,7 +8,7 @@
     "title": "المشروع النهائي: صفحة هبوط"
   },
   "grade": 12,
-  "story": "Build a landing page for **Nila Plant Studio** (or change the business to one of your own: keep the same parts). You will work in six checkpoints. Each checkpoint adds a new skill from this course and must keep passing the earlier ones. At the end, check yourself against the rubric.\n\n**Rubric (100 points).** The checks mark most of it for you; your teacher marks the rest.\n\n- Structure and meaning, 15 points: landmarks, one h1, headings in order, ids and links that make sense (checked).\n- Layout, 20 points: a grid for the plant cards and the hero, a layout that works at 360, 800 and 1280 pixels wide, nothing scrolling sideways (checked).\n- Components, 15 points: a working accordion, working CSS-only tabs and a labelled form (checked).\n- Accessibility, 20 points: alt text, labels, contrast of 4.5 in light and in dark, a visible focus ring, a skip link (checked).\n- Theme, 10 points: colours in variables and a dark mode (checked).\n- Motion and performance, 10 points: one calm animation that respects reduced motion, image sizes and lazy loading (checked).\n- Content and design, 10 points: your own words and a design someone would want to use (marked by your teacher).\n",
+  "story": "Build a landing page for Nila Plant Studio (or change the business to one of your own: keep the same parts). You will work in six checkpoints. Each checkpoint adds a new skill from this course and must keep passing the earlier ones. At the end, check yourself against the rubric.\n\nRubric (100 points). The checks mark most of it for you; your teacher marks the rest.\n\n- Structure and meaning, 15 points: landmarks, one h1, headings in order, ids and links that make sense (checked).\n- Layout, 20 points: a grid for the plant cards and the hero, a layout that works at 360, 800 and 1280 pixels wide, nothing scrolling sideways (checked).\n- Components, 15 points: a working accordion, working CSS-only tabs and a labelled form (checked).\n- Accessibility, 20 points: alt text, labels, contrast of 4.5 in light and in dark, a visible focus ring, a skip link (checked).\n- Theme, 10 points: colours in variables and a dark mode (checked).\n- Motion and performance, 10 points: one calm animation that respects reduced motion, image sizes and lazy loading (checked).\n- Content and design, 10 points: your own words and a design someone would want to use (marked by your teacher).\n",
   "learning_objectives": [
     "Plan a real page in checkpoints",
     "Combine grid, flexbox, container queries, animation, dark mode and performance",
@@ -22,7 +22,7 @@
   "tasks": [
     {
       "id": "cp1-content",
-      "instruction": "**Checkpoint 1: content and structure (HTML only).** Write the page: the viewport `<meta>`; a skip link `<a class=\"skip\" href=\"#main\">`; a `<header class=\"site-header\">` with a brand link and a `<nav aria-label=\"Main\">` list of four links; `<main id=\"main\">` with a `.hero` (a `.hero-text` with the `<h1>` and a paragraph and a link `.cta`, plus a picture), `#features` (an `<h2>`, then `.features` holding three `.slot` wrappers, each with an `<article class=\"card\">` with a picture, an `<h3>` and a `<p>`), `#care` (an `<h2>` and an ordered list of three steps), `#faq` (an `<h2>` and three `<details name=\"faq\">`, the first `open`), and `#join` (an `<h2>` and a form with a labelled name and email, both required, and a submit button); then a `<footer>`. Use `images/plant.svg` with alt text. Text can be your own.",
+      "instruction": "Checkpoint 1: content and structure (HTML only). Write the page: the viewport `<meta>`; a skip link `<a class=\"skip\" href=\"#main\">`; a `<header class=\"site-header\">` with a brand link and a `<nav aria-label=\"Main\">` list of four links; `<main id=\"main\">` with a `.hero` (a `.hero-text` with the `<h1>` and a paragraph and a link `.cta`, plus a picture), `#features` (an `<h2>`, then `.features` holding three `.slot` wrappers, each with an `<article class=\"card\">` with a picture, an `<h3>` and a `<p>`), `#care` (an `<h2>` and an ordered list of three steps), `#faq` (an `<h2>` and three `<details name=\"faq\">`, the first `open`), and `#join` (an `<h2>` and a form with a labelled name and email, both required, and a submit button); then a `<footer>`. Use `images/plant.svg` with alt text. Text can be your own.",
       "hints": [
         "Follow the shape of the lessons in this course. The `.slot` wrappers are there for the container queries in checkpoint 5.",
         "The ids to include: `main`, `features`, `care`, `faq`, `join`."
@@ -135,7 +135,7 @@
     },
     {
       "id": "cp2-layout",
-      "instruction": "**Checkpoint 2: layout.** Write the CSS for the page frame (`* { box-sizing: border-box; }`, centred `main` with a `max-width`, images that shrink, header with flex). Use **grid** for the hero: one column on a phone, two columns (`1.2fr 1fr`) from `800px`. Use **grid** for `.features`: `repeat(auto-fit, minmax(14rem, 1fr))` with a `gap`. Nothing may scroll sideways at 360, 800 or 1280 pixels.",
+      "instruction": "Checkpoint 2: layout. Write the CSS for the page frame (`* { box-sizing: border-box; }`, centred `main` with a `max-width`, images that shrink, header with flex). Use grid for the hero: one column on a phone, two columns (`1.2fr 1fr`) from `800px`. Use grid for `.features`: `repeat(auto-fit, minmax(14rem, 1fr))` with a `gap`. Nothing may scroll sideways at 360, 800 or 1280 pixels.",
       "hints": [
         "Mobile first: the single column is the default; the media query adds the second.",
         "The same ideas as lessons 1 and 2, with `auto-fit` doing the responsive work."
@@ -289,7 +289,7 @@
     },
     {
       "id": "cp3-components",
-      "instruction": "**Checkpoint 3: components.** Replace the ordered list in `#care` with CSS-only tabs (radios `c1`-`c3` named `care`, labels Light, Water, Soil, panels `panel1`-`panel3`, the first radio checked). Style: the accordion (pointer on summaries, border, a pale fill on the open one); the tabs (radios hidden with `opacity: 0`, never `display: none`; the chosen tab filled; a focus ring on the tab when its radio has focus); the skip link (off screen, visible on focus); the form fields filling their box. The tabs must work: choosing Water shows the Water panel only.",
+      "instruction": "Checkpoint 3: components. Replace the ordered list in `#care` with CSS-only tabs (radios `c1`-`c3` named `care`, labels Light, Water, Soil, panels `panel1`-`panel3`, the first radio checked). Style: the accordion (pointer on summaries, border, a pale fill on the open one); the tabs (radios hidden with `opacity: 0`, never `display: none`; the chosen tab filled; a focus ring on the tab when its radio has focus); the skip link (off screen, visible on focus); the form fields filling their box. The tabs must work: choosing Water shows the Water panel only.",
       "hints": [
         "Lesson 5 shows the tabs pattern; lesson 6 the skip link.",
         "Panels are hidden by default and shown by `#c2:checked ~ .panel2` and so on."
@@ -481,7 +481,7 @@
     },
     {
       "id": "cp4-theme",
-      "instruction": "**Checkpoint 4: theme and dark mode.** Put the colours in variables on `:root` (at least `--bg`, `--text`, `--surface`, `--brand`, `--on-brand`, `--border`) with `color-scheme: light dark;`, and redefine them inside `@media (prefers-color-scheme: dark)`. Use them for the body, links, headings, cards, buttons (including the `.cta` link), tabs and fields. In **both** schemes every piece of text must have a contrast of 4.5. Hint: a pale brand colour in dark mode needs dark text on it (`--on-brand`).",
+      "instruction": "Checkpoint 4: theme and dark mode. Put the colours in variables on `:root` (at least `--bg`, `--text`, `--surface`, `--brand`, `--on-brand`, `--border`) with `color-scheme: light dark;`, and redefine them inside `@media (prefers-color-scheme: dark)`. Use them for the body, links, headings, cards, buttons (including the `.cta` link), tabs and fields. In both schemes every piece of text must have a contrast of 4.5. Hint: a pale brand colour in dark mode needs dark text on it (`--on-brand`).",
       "hints": [
         "Lesson 7 has the whole recipe.",
         "Replace colour codes in your rules with `var(--name)`; keep the structure of the rules."
@@ -637,7 +637,7 @@
     },
     {
       "id": "cp5-motion-container",
-      "instruction": "**Checkpoint 5: motion and container queries.** Add one calm animation: a `fade-in` keyframe animation (under a second) on `.hero-text`. Add a small transition on the `.cta` link and a visible focus ring (`outline` of at least 3px on `:focus-visible`) for links, buttons and fields. Switch the animation and the transition off with `@media (prefers-reduced-motion: reduce)`. Then make each `.slot` a named **container** (`container: slot / inline-size`) and, with `@container slot (min-width: 22rem)`, turn the `.card` into a two-column grid (`6rem 1fr`, picture beside the text); otherwise the card stays stacked.",
+      "instruction": "Checkpoint 5: motion and container queries. Add one calm animation: a `fade-in` keyframe animation (under a second) on `.hero-text`. Add a small transition on the `.cta` link and a visible focus ring (`outline` of at least 3px on `:focus-visible`) for links, buttons and fields. Switch the animation and the transition off with `@media (prefers-reduced-motion: reduce)`. Then make each `.slot` a named container (`container: slot / inline-size`) and, with `@container slot (min-width: 22rem)`, turn the `.card` into a two-column grid (`6rem 1fr`, picture beside the text); otherwise the card stays stacked.",
       "hints": [
         "Lessons 4 and 3 have the pieces.",
         "Use `both` in the animation so the hero is hidden before it starts and stays visible after."
@@ -837,7 +837,7 @@
     },
     {
       "id": "cp6-performance",
-      "instruction": "**Checkpoint 6: performance and the final audit.** Give every `<img>` its `width` and `height` attributes (`240` and `160` for these pictures) and keep the alt text. The hero picture is the first thing seen: `fetchpriority=\"high\"`, never lazy. The three card pictures are lower down: `loading=\"lazy\"` and `decoding=\"async\"`. Give the pictures an `aspect-ratio` in CSS so that their space is reserved. Then run the final audit: every accessibility rule, contrast 4.5 in both schemes, no sideways scroll at three widths, and reduced motion respected. When everything passes, go through the rubric at the top of this lesson.",
+      "instruction": "Checkpoint 6: performance and the final audit. Give every `<img>` its `width` and `height` attributes (`240` and `160` for these pictures) and keep the alt text. The hero picture is the first thing seen: `fetchpriority=\"high\"`, never lazy. The three card pictures are lower down: `loading=\"lazy\"` and `decoding=\"async\"`. Give the pictures an `aspect-ratio` in CSS so that their space is reserved. Then run the final audit: every accessibility rule, contrast 4.5 in both schemes, no sideways scroll at three widths, and reduced motion respected. When everything passes, go through the rubric at the top of this lesson.",
       "hints": [
         "This is lesson 8 applied to your page.",
         "Only the hero picture is not lazy."

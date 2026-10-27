@@ -8,7 +8,7 @@
     "title": "شبكة CSS"
   },
   "grade": 10,
-  "story": "Flexbox lays things out in **one** direction. **Grid** lays them out in rows **and** columns at the same time, so it is the tool for galleries, dashboards and whole page layouts. You will build a plant gallery.",
+  "story": "Flexbox lays things out in one direction. Grid lays them out in rows and columns at the same time, so it is the tool for galleries, dashboards and whole page layouts. You will build a plant gallery.",
   "learning_objectives": [
     "Create a grid with columns and gaps",
     "Use fr units, repeat() and minmax()",
@@ -23,7 +23,7 @@
   "tasks": [
     {
       "id": "columns",
-      "instruction": "Turn `.gallery` into a grid with three equal columns and a `1rem` gap: `display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;`. `1fr` is one **fraction** of the free space.",
+      "instruction": "Turn `.gallery` into a grid with three equal columns and a `1rem` gap: `display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;`. `1fr` is one fraction of the free space.",
       "hints": [
         "`repeat(3, 1fr)` is the same as writing `1fr 1fr 1fr`.",
         "`gap` works in grid just like in flexbox."
@@ -119,7 +119,7 @@
     },
     {
       "id": "span",
-      "instruction": "Make the first tile a **featured** tile that is two columns wide: `.tile:first-child { grid-column: span 2; }`. Make the featured tile stand out with a bigger `font-size: 1.5rem;`.",
+      "instruction": "Make the first tile a featured tile that is two columns wide: `.tile:first-child { grid-column: span 2; }`. Make the featured tile stand out with a bigger `font-size: 1.5rem;`.",
       "hints": [
         "`span 2` means \"take up two grid tracks\".",
         "Select the first tile with `:first-child`."

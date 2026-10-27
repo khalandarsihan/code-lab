@@ -8,7 +8,7 @@
     "title": "حركات الإطارات المفتاحية"
   },
   "grade": 11,
-  "story": "A transition goes from one state to another. A **keyframe animation** can run a whole sequence by itself, once or forever. Motion should help (draw the eye, show that something is loading), never trap or upset anybody, so you will also learn to turn it off.",
+  "story": "A transition goes from one state to another. A keyframe animation can run a whole sequence by itself, once or forever. Motion should help (draw the eye, show that something is loading), never trap or upset anybody, so you will also learn to turn it off.",
   "learning_objectives": [
     "Define @keyframes and attach them with animation",
     "Loop an animation and set its duration, delay and fill mode",
@@ -146,7 +146,7 @@
     },
     {
       "id": "stagger",
-      "instruction": "Make the three steps appear one after another. Give `.step` the fade-in animation with a start hidden: `.step { animation: fade-in 0.5s ease-out both; }`. Then delay the second and third: `.step:nth-child(2) { animation-delay: 0.2s; }` and `.step:nth-child(3) { animation-delay: 0.4s; }`. A **stagger** like this helps the eye follow.",
+      "instruction": "Make the three steps appear one after another. Give `.step` the fade-in animation with a start hidden: `.step { animation: fade-in 0.5s ease-out both; }`. Then delay the second and third: `.step:nth-child(2) { animation-delay: 0.2s; }` and `.step:nth-child(3) { animation-delay: 0.4s; }`. A stagger like this helps the eye follow.",
       "hints": [
         "`animation-delay` waits before starting. `both` keeps the first frame (hidden) during the wait.",
         "Reuse the `fade-in` keyframes you already wrote."
@@ -198,7 +198,7 @@
     },
     {
       "id": "reduced",
-      "instruction": "Some people get dizzy or distracted by motion and ask their device for **reduced motion**. Respect it. Add `@media (prefers-reduced-motion: reduce)` with: `.hero, .badge, .step { animation: none; }` and, for the spinner (which tells people something is loading), show words instead of motion: `.spinner { animation: none; display: none; }` and `.loading-text { display: block; }`. The `.loading-text` paragraph is normally hidden by its `hidden` attribute, so in the media query also add `.loading-text[hidden] { display: block; }`.",
+      "instruction": "Some people get dizzy or distracted by motion and ask their device for reduced motion. Respect it. Add `@media (prefers-reduced-motion: reduce)` with: `.hero, .badge, .step { animation: none; }` and, for the spinner (which tells people something is loading), show words instead of motion: `.spinner { animation: none; display: none; }` and `.loading-text { display: block; }`. The `.loading-text` paragraph is normally hidden by its `hidden` attribute, so in the media query also add `.loading-text[hidden] { display: block; }`.",
       "hints": [
         "The `hidden` attribute hides things; CSS can show them again with `display: block`.",
         "Outside the media query everything keeps moving as before."
