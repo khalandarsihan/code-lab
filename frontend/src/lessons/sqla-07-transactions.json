@@ -1,0 +1,252 @@
+{
+  "id": "sqla-transactions",
+  "track": "SQL Advanced",
+  "course": "sql-advanced",
+  "runtime": "sql",
+  "database": "shop",
+  "title": "Transactions: BEGIN, COMMIT, ROLLBACK",
+  "ar": {
+    "title": "المعاملات: BEGIN وCOMMIT وROLLBACK"
+  },
+  "grade": 11,
+  "story": "Some changes only make sense **together**. Moving stock from one product to another is two `UPDATE`s; if the power fails after the first, stock has vanished. A **transaction** groups statements: `BEGIN`, then your statements, then `COMMIT` to keep them all or `ROLLBACK` to undo them all. Either everything happens or nothing does.\n\nDatabases also make sure that other users never see a half-finished transaction, and that a committed one survives a crash. In Code Lab you are the only user, but the habit matters.\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\n**MySQL/MariaDB:** use `START TRANSACTION` (or `BEGIN`). The InnoDB engine supports transactions, but some changes to table structure (`CREATE TABLE`, `ALTER TABLE`) are committed automatically there; SQLite can roll those back too.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "move",
+      "instruction": "Move 10 units of stock from product 1 (Salted chips) to product 2 (Spicy chips), inside a transaction: `BEGIN`, two `UPDATE`s (one subtracts 10, one adds 10) and `COMMIT`.",
+      "hints": [
+        "Start with `BEGIN;` and finish with `COMMIT;`.",
+        "Two UPDATE statements, each with its own WHERE product_id."
+      ],
+      "solution": "BEGIN;\nUPDATE products SET stock = stock - 10 WHERE product_id = 1;\nUPDATE products SET stock = stock + 10 WHERE product_id = 2;\nCOMMIT;",
+      "tests": [
+        {
+          "label": "You used BEGIN and COMMIT",
+          "sourceIncludes": [
+            "BEGIN",
+            "COMMIT"
+          ],
+          "hint": "Use BEGIN and COMMIT."
+        },
+        {
+          "label": "It changed 2 rows",
+          "rowsChanged": 2,
+          "hint": "Check your WHERE condition: you changed too many or too few rows."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT product_id, stock FROM products WHERE product_id IN (1, 2)",
+              "expected": [
+                [
+                  1,
+                  110
+                ],
+                [
+                  2,
+                  90
+                ]
+              ]
+            },
+            {
+              "query": "SELECT SUM(stock) FROM products",
+              "expected": [
+                [
+                  2242
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "type": "mcq",
+      "instruction": "A power cut happens between the two UPDATEs of the stock move, **without** a transaction.",
+      "hints": [
+        "Which UPDATE finished?",
+        "Where did the 10 units go?"
+      ],
+      "spec": {
+        "question": "What would be wrong afterwards?",
+        "options": [
+          "Nothing: SQLite repeats the second UPDATE on restart",
+          "10 units of stock would have disappeared: they left product 1 but never reached product 2",
+          "Both products would have no stock",
+          "The database would be deleted"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "Without a transaction the first UPDATE is already saved. A transaction makes the pair all-or-nothing, so the database would go back to before the BEGIN."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "rollback",
+      "instruction": "**Look before you commit.** Inside a transaction, delete all the order lines (`DELETE FROM order_items`), then `SELECT COUNT(*) FROM order_items` to see that it is now 0, and **`ROLLBACK`** to undo the delete. When you finish, the lines must all still be there.",
+      "hints": [
+        "`BEGIN;` first, then the DELETE, then the SELECT, then `ROLLBACK;`.",
+        "The check looks at the table after your code finished: the lines must still be there."
+      ],
+      "solution": "BEGIN;\nDELETE FROM order_items;\nSELECT COUNT(*) FROM order_items;\nROLLBACK;",
+      "tests": [
+        {
+          "label": "You used BEGIN and ROLLBACK",
+          "sourceIncludes": [
+            "BEGIN",
+            "ROLLBACK"
+          ],
+          "hint": "Use BEGIN and ROLLBACK."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT COUNT(*) FROM order_items",
+              "expected": [
+                [
+                  217
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        }
+      ]
+    },
+    {
+      "id": "predict",
+      "type": "fillblanks",
+      "instruction": "Predict the number of rows that `SELECT COUNT(*) FROM customers` shows at the end. There are **30** customers before this script runs:",
+      "hints": [
+        "The first INSERT was rolled back, so it never counts.",
+        "The other two were not in a transaction, so each is saved straight away."
+      ],
+      "spec": {
+        "prompt": "Work it out in your head or on paper first. You can try the query in a code task afterwards.",
+        "code": true,
+        "text": "BEGIN;\nINSERT INTO customers (customer_id, name, joined_on) VALUES (91, 'A', '2025-11-01');\nROLLBACK;\nINSERT INTO customers (customer_id, name, joined_on) VALUES (92, 'B', '2025-11-01');\nINSERT INTO customers (customer_id, name, joined_on) VALUES (93, 'C', '2025-11-01');\n-- The answer is: {blank:n} (rows in customers)",
+        "blanks": {
+          "n": {
+            "answers": [
+              "32"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "n": "32"
+        }
+      }
+    },
+    {
+      "id": "debug",
+      "instruction": "This transaction was meant to save the stock move for product 3 → product 4 (5 units) but the person forgot something. Finish it so the change is kept:\n\n`BEGIN; UPDATE products SET stock = stock - 5 WHERE product_id = 3; UPDATE products SET stock = stock + 5 WHERE product_id = 4;`",
+      "hints": [
+        "A transaction that is never ended keeps its changes uncommitted.",
+        "Add `COMMIT;` at the end."
+      ],
+      "solution": "BEGIN;\nUPDATE products SET stock = stock - 5 WHERE product_id = 3;\nUPDATE products SET stock = stock + 5 WHERE product_id = 4;\nCOMMIT;",
+      "tests": [
+        {
+          "label": "You used COMMIT",
+          "sourceIncludes": [
+            "COMMIT"
+          ],
+          "hint": "Use COMMIT."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT product_id, stock FROM products WHERE product_id IN (3, 4)",
+              "expected": [
+                [
+                  3,
+                  195
+                ],
+                [
+                  4,
+                  65
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "instruction": "Place an order in one transaction: add order 91 for customer 1 (`order_date` `2025-11-10`, `status` `'pending'`, not shipped), add **two lines** to `order_items` (item 300: product 1, quantity 2, price 1.2; item 301: product 3, quantity 1, price 0.9), and `COMMIT`.",
+      "hints": [
+        "Insert the order first: the lines point at it with a foreign key.",
+        "Two lines can go in one INSERT, or two INSERTs. End with `COMMIT;`."
+      ],
+      "solution": "BEGIN;\nINSERT INTO orders (order_id, customer_id, order_date, status, shipped_on) VALUES (91, 1, '2025-11-10', 'pending', NULL);\nINSERT INTO order_items (item_id, order_id, product_id, quantity, unit_price) VALUES (300, 91, 1, 2, 1.2), (301, 91, 3, 1, 0.9);\nCOMMIT;",
+      "tests": [
+        {
+          "label": "You used BEGIN and COMMIT",
+          "sourceIncludes": [
+            "BEGIN",
+            "COMMIT"
+          ],
+          "hint": "Use BEGIN and COMMIT."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT order_id, customer_id, order_date, status, shipped_on FROM orders WHERE order_id = 91",
+              "expected": [
+                [
+                  91,
+                  1,
+                  "2025-11-10",
+                  "pending",
+                  null
+                ]
+              ]
+            },
+            {
+              "query": "SELECT item_id, product_id, quantity, unit_price FROM order_items WHERE order_id = 91 ORDER BY item_id",
+              "expected": [
+                [
+                  300,
+                  1,
+                  2,
+                  1.2
+                ],
+                [
+                  301,
+                  3,
+                  1,
+                  0.9
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Group statements in BEGIN and COMMIT",
+    "Undo a change with ROLLBACK",
+    "Explain why a group of changes must succeed or fail together"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

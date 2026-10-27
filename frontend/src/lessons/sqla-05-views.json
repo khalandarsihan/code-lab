@@ -1,0 +1,274 @@
+{
+  "id": "sqla-views",
+  "track": "SQL Advanced",
+  "course": "sql-advanced",
+  "runtime": "sql",
+  "database": "shop",
+  "title": "Views",
+  "ar": {
+    "title": "العروض (Views)"
+  },
+  "grade": 11,
+  "story": "A **view** is a saved `SELECT` with a name. You use it like a table, but it stores no data of its own: each time you query it, the database runs the saved `SELECT` on the real tables. Views keep long queries in one place, give everyone the same definition of \"total\", and can **hide columns** (for example, leave out customers' emails).\n\nYour changes in Code Lab are never saved, and **Reset database** removes the views you made.\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\n**MySQL/MariaDB:** `CREATE VIEW` works the same. MySQL also has `CREATE OR REPLACE VIEW`; in SQLite you `DROP VIEW` first. A SQLite view is read-only.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "create",
+      "instruction": "Create a view `order_totals` with the columns `order_id` and `total` (`SUM(quantity * unit_price)` for each order, from `order_items`).",
+      "hints": [
+        "`CREATE VIEW order_totals AS SELECT ...`",
+        "The SELECT after AS is the one you wrote in the CTE lesson: group `order_items` by `order_id`."
+      ],
+      "solution": "CREATE VIEW order_totals AS SELECT order_id, SUM(quantity * unit_price) AS total FROM order_items GROUP BY order_id;",
+      "tests": [
+        {
+          "label": "You used CREATE VIEW",
+          "sourceIncludes": [
+            "CREATE VIEW"
+          ],
+          "hint": "Use CREATE VIEW."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT COUNT(*) FROM order_totals",
+              "expected": [
+                [
+                  90
+                ]
+              ]
+            },
+            {
+              "query": "SELECT order_id, ROUND(total, 2) FROM order_totals WHERE order_id <= 3 ORDER BY order_id",
+              "expected": [
+                [
+                  1,
+                  16.5
+                ],
+                [
+                  2,
+                  6.5
+                ],
+                [
+                  3,
+                  41.4
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        },
+        {
+          "label": "The view order_totals exists",
+          "schemaHas": {
+            "views": [
+              "order_totals"
+            ]
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        }
+      ]
+    },
+    {
+      "id": "query",
+      "instruction": "Use the view. Show the `order_id` and `ROUND(total, 2)` as `total` of the **five biggest orders**, biggest first (ties by `order_id`). Use `order_totals`, not `order_items`.",
+      "hints": [
+        "Query the view like a table: `FROM order_totals`.",
+        "`ORDER BY total DESC, order_id LIMIT 5`"
+      ],
+      "solution": "SELECT order_id, ROUND(total, 2) AS total FROM order_totals ORDER BY total DESC, order_id LIMIT 5;",
+      "tests": [
+        {
+          "label": "You used order_totals",
+          "sourceIncludes": [
+            "order_totals"
+          ],
+          "hint": "Use order_totals in your query."
+        },
+        {
+          "label": "You did not use order_items",
+          "sourceExcludes": [
+            "order_items"
+          ],
+          "hint": "This task wants a different way: leave out order_items."
+        },
+        {
+          "label": "The columns are order_id, total",
+          "columnsEqual": [
+            "order_id",
+            "total"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 5 rows",
+          "rowCount": 5,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT order_id, ROUND(total, 2) AS total FROM order_totals ORDER BY total DESC, order_id LIMIT 5"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "type": "mcq",
+      "instruction": "A view stores a `SELECT`, not rows.",
+      "hints": [
+        "Does a view keep its own copy of the rows?",
+        "What did the view store?"
+      ],
+      "spec": {
+        "question": "You add a new order and its lines to the shop, then run `SELECT COUNT(*) FROM order_totals` again. What happens?",
+        "options": [
+          "The count is the same: the view was frozen when you made it",
+          "The count is one bigger: the view runs its SELECT on the current data each time",
+          "You must DROP and CREATE the view again first",
+          "The database shows an error"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "A view runs its query every time you use it, so it always shows the current data. (That is different from a copy of the data in a new table, which would be frozen.)"
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "instruction": "Create a view `public_customers` that shows the `customer_id`, `name` and `city` of every customer but **not** the email. Then `SELECT * FROM public_customers` so you can see it.",
+      "hints": [
+        "`CREATE VIEW public_customers AS SELECT customer_id, name, city FROM customers;`",
+        "Then a second statement: `SELECT * FROM public_customers;`"
+      ],
+      "solution": "CREATE VIEW public_customers AS SELECT customer_id, name, city FROM customers;\nSELECT * FROM public_customers;",
+      "tests": [
+        {
+          "label": "You used CREATE VIEW",
+          "sourceIncludes": [
+            "CREATE VIEW"
+          ],
+          "hint": "Use CREATE VIEW."
+        },
+        {
+          "label": "The view public_customers exists",
+          "schemaHas": {
+            "views": [
+              "public_customers"
+            ]
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        },
+        {
+          "label": "The view shows customer_id, name and city",
+          "columnsEqual": [
+            "customer_id",
+            "name",
+            "city"
+          ],
+          "hint": "Leave out the email column."
+        }
+      ]
+    },
+    {
+      "id": "replace",
+      "instruction": "The shop does not count **cancelled** orders as sales. Change `order_totals` so that it leaves out orders whose `status` is `'cancelled'`. SQLite cannot replace a view directly: `DROP VIEW` it first, then create it again (join `orders` to check the status).",
+      "hints": [
+        "Two statements: `DROP VIEW order_totals;` then `CREATE VIEW order_totals AS ...`",
+        "Join `order_items` and `orders` and add `WHERE orders.status <> 'cancelled'`."
+      ],
+      "solution": "DROP VIEW order_totals;\nCREATE VIEW order_totals AS SELECT order_items.order_id, SUM(order_items.quantity * order_items.unit_price) AS total FROM order_items INNER JOIN orders ON orders.order_id = order_items.order_id WHERE orders.status <> 'cancelled' GROUP BY order_items.order_id;",
+      "tests": [
+        {
+          "label": "You used DROP VIEW and CREATE VIEW",
+          "sourceIncludes": [
+            "DROP VIEW",
+            "CREATE VIEW"
+          ],
+          "hint": "Use DROP VIEW and CREATE VIEW."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT COUNT(*) FROM order_totals",
+              "expected": [
+                [
+                  85
+                ]
+              ]
+            },
+            {
+              "query": "SELECT COUNT(*) FROM order_totals WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'cancelled')",
+              "expected": [
+                [
+                  0
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        }
+      ]
+    },
+    {
+      "id": "joinview",
+      "instruction": "Create a view `customer_spend` with `customer_id`, `name` and the total they spent as `spent` (rounded to 2 places), using `order_totals` (the new version) and joining `orders` and `customers`. Then show the **three biggest spenders**: `name` and `spent`, biggest first, ties by `customer_id`.",
+      "hints": [
+        "First `CREATE VIEW customer_spend AS ...` (join customers → orders → order_totals).",
+        "Then a SELECT from the view with `ORDER BY spent DESC, customer_id LIMIT 3`."
+      ],
+      "solution": "CREATE VIEW customer_spend AS SELECT customers.customer_id, customers.name, ROUND(SUM(order_totals.total), 2) AS spent FROM customers INNER JOIN orders ON orders.customer_id = customers.customer_id INNER JOIN order_totals ON order_totals.order_id = orders.order_id GROUP BY customers.customer_id;\nSELECT name, spent FROM customer_spend ORDER BY spent DESC, customer_id LIMIT 3;",
+      "tests": [
+        {
+          "label": "You created the view customer_spend",
+          "sourceIncludes": [
+            "CREATE VIEW",
+            "customer_spend"
+          ],
+          "hint": "Create the view, then select from it."
+        },
+        {
+          "label": "The view exists",
+          "schemaHas": {
+            "views": [
+              "customer_spend"
+            ]
+          },
+          "hint": "CREATE VIEW customer_spend AS ..."
+        },
+        {
+          "label": "The columns are name and spent",
+          "columnsEqual": [
+            "name",
+            "spent"
+          ],
+          "hint": "The last SELECT shows name and spent."
+        },
+        {
+          "label": "The three biggest spenders",
+          "resultEquals": {
+            "solutionQuery": "SELECT name, spent FROM (SELECT customers.customer_id, customers.name, ROUND(SUM(order_totals.total), 2) AS spent FROM customers INNER JOIN orders ON orders.customer_id = customers.customer_id INNER JOIN order_totals ON order_totals.order_id = orders.order_id GROUP BY customers.customer_id) ORDER BY spent DESC, customer_id LIMIT 3"
+          },
+          "hint": "Biggest spenders first, three rows."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Create, query and drop a view",
+    "Explain that a view stores the query, not the data",
+    "Use a view to hide columns"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

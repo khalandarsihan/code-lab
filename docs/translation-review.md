@@ -2477,6 +2477,8 @@ Source: `codelab/data/courses.json` (`ar` object).
 | `smart-systems` | description | كيف تستشعر الآلات وتقرّر وتتصرّف. اقرأ المخططات الانسيابية وأكملها، وتتبّع البرامج، ثم اكتب برامج تحكّم لمصباح ومروحة وتقاطع مروري وبيت زجاجي ذكي وباب آلي وجهاز إنذار ونظام ري. شاهد كل تشغيل على آلة محاكاة مع رسوم بيانية ومواقف مخفية لاختبار برنامجك. |
 | `sql-intermediate` | title | SQL المتوسط |
 | `sql-intermediate` | description | اربط الجداول وجمّع البيانات وعدّلها بأمان: الربط اليساري والاستعلامات الفرعية وNULL وCASE والتواريخ والقيود، وينتهي بمشروع صغير يجيب عن أسئلة مدرسة. |
+| `sql-advanced` | title | SQL المتقدم |
+| `sql-advanced` | description | تعابير الجداول المشتركة والاستعلامات التكرارية ودوال النوافذ والعروض والفهارس والمعاملات والمحفزات وتصميم الجداول، وينتهي بمشروع نهائي مع معيار تقييم. يُدرَّس بـ SQLite. |
 
 ## 4. Lesson and task text
 
@@ -2768,6 +2770,16 @@ Source: `frontend/src/lessons/*.json` (`ar` objects of lessons and tasks: title,
 | `sql-inner-join` (title) | INNER JOIN |
 | `sql-insert-update-delete` (title) | INSERT وUPDATE وDELETE |
 | `sql-create-table` (title) | إنشاء جدول |
+| `sqla-ctes` (title) | تعابير الجداول المشتركة (WITH) |
+| `sqla-recursive` (title) | التعابير التكرارية: الأشجار والعائلات |
+| `sqla-window-ranking` (title) | دوال النوافذ: الترقيم والترتيب |
+| `sqla-window-time` (title) | دوال النوافذ: المجاميع المتراكمة وLAG وLEAD |
+| `sqla-views` (title) | العروض (Views) |
+| `sqla-indexes` (title) | الفهارس وخطة الاستعلام |
+| `sqla-transactions` (title) | المعاملات: BEGIN وCOMMIT وROLLBACK |
+| `sqla-triggers` (title) | المحفزات (Triggers) |
+| `sqla-normalisation` (title) | تصميم الجداول والتطبيع (1NF إلى 3NF) |
+| `sqla-final-project` (title) | المشروع النهائي: تقرير متجر الشروق |
 | `sqli-joins` (title) | الربط: INNER وLEFT |
 | `sqli-group-aggregates` (title) | التجميع: GROUP BY وHAVING |
 | `sqli-subqueries` (title) | الاستعلامات الفرعية |

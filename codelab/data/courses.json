@@ -329,5 +329,34 @@
       "title": "SQL المتوسط",
       "description": "اربط الجداول وجمّع البيانات وعدّلها بأمان: الربط اليساري والاستعلامات الفرعية وNULL وCASE والتواريخ والقيود، وينتهي بمشروع صغير يجيب عن أسئلة مدرسة."
     }
+  },
+  {
+    "slug": "sql-advanced",
+    "title": "SQL Advanced",
+    "description": "CTEs, recursive queries, window functions, views, indexes, transactions, triggers and table design, ending in a final project with a rubric. Taught with SQLite.",
+    "grade_band": "Grades 10-12",
+    "category": "Databases",
+    "icon": "database",
+    "accent_color": "indigo",
+    "estimated_hours": 9,
+    "sequence": 13,
+    "tracks": [
+      "sql-advanced"
+    ],
+    "path": "sql",
+    "level": "advanced",
+    "curriculum_tags": [
+      "Topics related to relational databases and SQL"
+    ],
+    "learning_objectives": [
+      "Write common table expressions and recursive queries over a tree",
+      "Use window functions to rank, total and compare rows",
+      "Create views, indexes, transactions and triggers and explain why they matter",
+      "Design tables up to third normal form"
+    ],
+    "ar": {
+      "title": "SQL المتقدم",
+      "description": "تعابير الجداول المشتركة والاستعلامات التكرارية ودوال النوافذ والعروض والفهارس والمعاملات والمحفزات وتصميم الجداول، وينتهي بمشروع نهائي مع معيار تقييم. يُدرَّس بـ SQLite."
+    }
   }
 ]

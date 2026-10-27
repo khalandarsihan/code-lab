@@ -1,0 +1,256 @@
+{
+  "id": "sqla-triggers",
+  "track": "SQL Advanced",
+  "course": "sql-advanced",
+  "runtime": "sql",
+  "database": "shop",
+  "title": "Triggers",
+  "ar": {
+    "title": "المحفزات (Triggers)"
+  },
+  "grade": 11,
+  "story": "A **trigger** is a rule the database runs by itself when a row is inserted, updated or deleted: *\"whenever stock changes, write a line in a log\"*. A trigger says **when** (`BEFORE` or `AFTER`), **what event** (`INSERT`, `UPDATE`, `DELETE` on a table) and **what to do** (statements between `BEGIN` and `END`). Inside, `NEW.column` is the row after the change and `OLD.column` the row before.\n\nTriggers are useful for logs and for rules that must always hold, but they work behind the scenes, so use them sparingly and tell your team about them.\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\n**MySQL/MariaDB:** the idea is the same but the syntax differs: you must write `FOR EACH ROW`, usually need `DELIMITER` in the command line, and stop a bad change with `SIGNAL SQLSTATE` instead of SQLite's `RAISE(ABORT, ...)`.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "log",
+      "instruction": "Create a table `stock_log` with `log_id` (integer primary key), `product_id` (integer, cannot be empty), `old_stock` and `new_stock` (integers).",
+      "hints": [
+        "`CREATE TABLE stock_log ( ... );`",
+        "`product_id INTEGER NOT NULL`"
+      ],
+      "solution": "CREATE TABLE stock_log (log_id INTEGER PRIMARY KEY, product_id INTEGER NOT NULL, old_stock INTEGER, new_stock INTEGER);",
+      "tests": [
+        {
+          "label": "You used CREATE TABLE",
+          "sourceIncludes": [
+            "CREATE TABLE"
+          ],
+          "hint": "Use CREATE TABLE."
+        },
+        {
+          "label": "stock_log has the right columns",
+          "schemaHas": {
+            "tables": [
+              "stock_log"
+            ],
+            "primaryKey": {
+              "stock_log": [
+                "log_id"
+              ]
+            },
+            "notNull": {
+              "stock_log": [
+                "product_id"
+              ]
+            },
+            "columns": {
+              "stock_log": [
+                "product_id",
+                "old_stock",
+                "new_stock"
+              ]
+            }
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        }
+      ]
+    },
+    {
+      "id": "trigger",
+      "instruction": "Create a trigger `log_stock` that runs **AFTER UPDATE OF stock ON products** and inserts a row into `stock_log` with `OLD.product_id`, `OLD.stock` and `NEW.stock`. (Leave `log_id` out so it numbers itself.)",
+      "hints": [
+        "`CREATE TRIGGER log_stock AFTER UPDATE OF stock ON products BEGIN ... END;`",
+        "Inside: `INSERT INTO stock_log (product_id, old_stock, new_stock) VALUES (OLD.product_id, OLD.stock, NEW.stock);`"
+      ],
+      "solution": "CREATE TRIGGER log_stock AFTER UPDATE OF stock ON products BEGIN INSERT INTO stock_log (product_id, old_stock, new_stock) VALUES (OLD.product_id, OLD.stock, NEW.stock); END;",
+      "tests": [
+        {
+          "label": "You used CREATE TRIGGER and AFTER",
+          "sourceIncludes": [
+            "CREATE TRIGGER",
+            "AFTER"
+          ],
+          "hint": "Use CREATE TRIGGER and AFTER."
+        },
+        {
+          "label": "The trigger log_stock exists",
+          "schemaHas": {
+            "triggers": [
+              "log_stock"
+            ]
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "instruction": "Test the trigger: sell 3 units of product 1 (`UPDATE products SET stock = stock - 3 WHERE product_id = 1`). The log must then hold one row for product 1 with the old and new stock.",
+      "hints": [
+        "A normal UPDATE; the trigger does the logging.",
+        "Then look with `SELECT * FROM stock_log;`"
+      ],
+      "solution": "UPDATE products SET stock = stock - 3 WHERE product_id = 1;",
+      "tests": [
+        {
+          "label": "You used UPDATE",
+          "sourceIncludes": [
+            "UPDATE"
+          ],
+          "hint": "Use UPDATE."
+        },
+        {
+          "label": "It changed 1 row",
+          "rowsChanged": 1,
+          "hint": "Check your WHERE condition: you changed too many or too few rows."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT product_id, old_stock, new_stock FROM stock_log",
+              "expected": [
+                [
+                  1,
+                  120,
+                  117
+                ]
+              ]
+            },
+            {
+              "query": "SELECT stock FROM products WHERE product_id = 1",
+              "expected": [
+                [
+                  117
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        }
+      ]
+    },
+    {
+      "id": "oldnew",
+      "type": "mcq",
+      "instruction": "Think about what `OLD` and `NEW` mean.",
+      "hints": [
+        "Which one is \"before\"?",
+        "Which value does the UPDATE set?"
+      ],
+      "spec": {
+        "question": "In `log_stock`, the product had stock 120 and the UPDATE changed it to 117. What are `OLD.stock` and `NEW.stock`?",
+        "options": [
+          "OLD.stock is 117 and NEW.stock is 120",
+          "OLD.stock is 120 and NEW.stock is 117",
+          "Both are 117",
+          "Both are 120"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "OLD is the row as it was before the change, NEW is the row as it will be after."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "guard",
+      "instruction": "Create a trigger `no_negative_stock` that runs **BEFORE UPDATE OF stock ON products**, when `NEW.stock < 0`, and stops the change with `SELECT RAISE(ABORT, 'stock cannot be negative');`. (After you pass this task, try `UPDATE products SET stock = -1 WHERE product_id = 1;` yourself to see the message, then press Reset database.)",
+      "hints": [
+        "`CREATE TRIGGER no_negative_stock BEFORE UPDATE OF stock ON products WHEN NEW.stock < 0 BEGIN ... END;`",
+        "Inside: `SELECT RAISE(ABORT, 'stock cannot be negative');`"
+      ],
+      "solution": "CREATE TRIGGER no_negative_stock BEFORE UPDATE OF stock ON products WHEN NEW.stock < 0 BEGIN SELECT RAISE(ABORT, 'stock cannot be negative'); END;",
+      "tests": [
+        {
+          "label": "You used CREATE TRIGGER and RAISE",
+          "sourceIncludes": [
+            "CREATE TRIGGER",
+            "RAISE"
+          ],
+          "hint": "Use CREATE TRIGGER and RAISE."
+        },
+        {
+          "label": "The trigger no_negative_stock exists",
+          "schemaHas": {
+            "triggers": [
+              "no_negative_stock"
+            ]
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        }
+      ]
+    },
+    {
+      "id": "sale",
+      "instruction": "Make a sale reduce the stock by itself. Create a trigger `reduce_stock` **AFTER INSERT ON order_items** that does `UPDATE products SET stock = stock - NEW.quantity WHERE product_id = NEW.product_id;`. Then add one line `(302, 1, 2, 4, 1.3)` (item 302 on order 1, product 2, quantity 4, price 1.3). Product 2 must lose 4 units, and `log_stock` must record it.",
+      "hints": [
+        "Create the trigger first, then the INSERT.",
+        "One trigger can fire another: the UPDATE inside it fires `log_stock` too."
+      ],
+      "solution": "CREATE TRIGGER reduce_stock AFTER INSERT ON order_items BEGIN UPDATE products SET stock = stock - NEW.quantity WHERE product_id = NEW.product_id; END;\nINSERT INTO order_items (item_id, order_id, product_id, quantity, unit_price) VALUES (302, 1, 2, 4, 1.3);",
+      "tests": [
+        {
+          "label": "You used CREATE TRIGGER and INSERT",
+          "sourceIncludes": [
+            "CREATE TRIGGER",
+            "INSERT"
+          ],
+          "hint": "Use CREATE TRIGGER and INSERT."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT stock FROM products WHERE product_id = 2",
+              "expected": [
+                [
+                  76
+                ]
+              ]
+            },
+            {
+              "query": "SELECT product_id, old_stock, new_stock FROM stock_log ORDER BY log_id",
+              "expected": [
+                [
+                  1,
+                  120,
+                  117
+                ],
+                [
+                  2,
+                  80,
+                  76
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        },
+        {
+          "label": "The trigger reduce_stock exists",
+          "schemaHas": {
+            "triggers": [
+              "reduce_stock",
+              "log_stock"
+            ]
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Write an AFTER trigger that logs a change",
+    "Use OLD and NEW",
+    "Use a BEFORE trigger to refuse a bad change"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

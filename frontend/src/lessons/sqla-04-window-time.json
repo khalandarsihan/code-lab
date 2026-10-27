@@ -1,0 +1,257 @@
+{
+  "id": "sqla-window-time",
+  "track": "SQL Advanced",
+  "course": "sql-advanced",
+  "runtime": "sql",
+  "database": "shop",
+  "title": "Window functions: running totals, LAG and LEAD",
+  "ar": {
+    "title": "دوال النوافذ: المجاميع المتراكمة وLAG وLEAD"
+  },
+  "grade": 10,
+  "story": "Window functions are the tool for questions over time: *the running total so far*, *the change since last month*, *a moving average*. `SUM(x) OVER (ORDER BY month)` adds up row by row. `LAG(x)` reads the **previous** row and `LEAD(x)` the **next** one; at the edge they give `NULL`. A frame such as `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` chooses which rows an aggregate sees.\n\nIn this lesson, *sales* of a month means `SUM(quantity * unit_price)` of the lines of orders whose `status` is not `'cancelled'`, grouped by `strftime('%Y-%m', order_date)`. Each task builds on a CTE you write yourself.\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "monthly",
+      "instruction": "First the CTE. Write `monthly` as described above (columns `month` and `sales`), and show `month` and `ROUND(sales, 2)` as `sales`, in month order.",
+      "hints": [
+        "Join `orders` and `order_items`, filter `status <> 'cancelled'`, and group by the month.",
+        "`strftime('%Y-%m', orders.order_date) AS month`"
+      ],
+      "solution": "WITH monthly AS (SELECT strftime('%Y-%m', orders.order_date) AS month, SUM(order_items.quantity * order_items.unit_price) AS sales FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE orders.status <> 'cancelled' GROUP BY month) SELECT month, ROUND(sales, 2) AS sales FROM monthly ORDER BY month;",
+      "tests": [
+        {
+          "label": "You used WITH and strftime",
+          "sourceIncludes": [
+            "WITH",
+            "strftime"
+          ],
+          "hint": "Use WITH and strftime in your query."
+        },
+        {
+          "label": "The columns are month, sales",
+          "columnsEqual": [
+            "month",
+            "sales"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 11 rows",
+          "rowCount": 11,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "WITH monthly AS (SELECT strftime('%Y-%m', orders.order_date) AS month, SUM(order_items.quantity * order_items.unit_price) AS sales FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE orders.status <> 'cancelled' GROUP BY month) SELECT month, ROUND(sales, 2) AS sales FROM monthly ORDER BY month"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "running",
+      "instruction": "Add a **running total**: show `month`, `ROUND(sales, 2)` as `sales` and `ROUND(SUM(sales) OVER (ORDER BY month), 2)` as `running`. Keep the `monthly` CTE.",
+      "hints": [
+        "`SUM(sales) OVER (ORDER BY month)` adds the rows up in month order.",
+        "Round after adding: `ROUND(SUM(sales) OVER (ORDER BY month), 2)`."
+      ],
+      "solution": "WITH monthly AS (SELECT strftime('%Y-%m', orders.order_date) AS month, SUM(order_items.quantity * order_items.unit_price) AS sales FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE orders.status <> 'cancelled' GROUP BY month) SELECT month, ROUND(sales, 2) AS sales, ROUND(SUM(sales) OVER (ORDER BY month), 2) AS running FROM monthly ORDER BY month;",
+      "tests": [
+        {
+          "label": "You used SUM and OVER",
+          "sourceIncludes": [
+            "SUM",
+            "OVER"
+          ],
+          "hint": "Use SUM and OVER in your query."
+        },
+        {
+          "label": "The columns are month, sales, running",
+          "columnsEqual": [
+            "month",
+            "sales",
+            "running"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 11 rows",
+          "rowCount": 11,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "WITH monthly AS (SELECT strftime('%Y-%m', orders.order_date) AS month, SUM(order_items.quantity * order_items.unit_price) AS sales FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE orders.status <> 'cancelled' GROUP BY month) SELECT month, ROUND(sales, 2) AS sales, ROUND(SUM(sales) OVER (ORDER BY month), 2) AS running FROM monthly ORDER BY month"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "lag",
+      "instruction": "Show `month`, `ROUND(sales, 2)` as `sales` and the **previous month's sales** (rounded) as `previous`, using `LAG(sales) OVER (ORDER BY month)`. The first month has no previous month: it shows `NULL`.",
+      "hints": [
+        "`LAG(sales) OVER (ORDER BY month)` reads the row before.",
+        "Round the LAG value: `ROUND(LAG(sales) OVER (ORDER BY month), 2)`."
+      ],
+      "solution": "WITH monthly AS (SELECT strftime('%Y-%m', orders.order_date) AS month, SUM(order_items.quantity * order_items.unit_price) AS sales FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE orders.status <> 'cancelled' GROUP BY month) SELECT month, ROUND(sales, 2) AS sales, ROUND(LAG(sales) OVER (ORDER BY month), 2) AS previous FROM monthly ORDER BY month;",
+      "tests": [
+        {
+          "label": "You used LAG",
+          "sourceIncludes": [
+            "LAG"
+          ],
+          "hint": "Use LAG in your query."
+        },
+        {
+          "label": "The columns are month, sales, previous",
+          "columnsEqual": [
+            "month",
+            "sales",
+            "previous"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 11 rows",
+          "rowCount": 11,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "WITH monthly AS (SELECT strftime('%Y-%m', orders.order_date) AS month, SUM(order_items.quantity * order_items.unit_price) AS sales FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE orders.status <> 'cancelled' GROUP BY month) SELECT month, ROUND(sales, 2) AS sales, ROUND(LAG(sales) OVER (ORDER BY month), 2) AS previous FROM monthly ORDER BY month"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "instruction": "Show `month` and the **change since last month** as `change`: `ROUND(sales - LAG(sales) OVER (ORDER BY month), 2)`. Only for months that have a previous month (the first month is left out). Use a second CTE or a subquery to filter.",
+      "hints": [
+        "A window function cannot be used in WHERE, so calculate it in a CTE first.",
+        "Then filter `WHERE change IS NOT NULL`."
+      ],
+      "solution": "WITH monthly AS (SELECT strftime('%Y-%m', orders.order_date) AS month, SUM(order_items.quantity * order_items.unit_price) AS sales FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE orders.status <> 'cancelled' GROUP BY month) , with_change AS (SELECT month, ROUND(sales - LAG(sales) OVER (ORDER BY month), 2) AS change FROM monthly) SELECT month, change FROM with_change WHERE change IS NOT NULL ORDER BY month;",
+      "tests": [
+        {
+          "label": "You used LAG and WITH",
+          "sourceIncludes": [
+            "LAG",
+            "WITH"
+          ],
+          "hint": "Use LAG and WITH in your query."
+        },
+        {
+          "label": "The columns are month, change",
+          "columnsEqual": [
+            "month",
+            "change"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 10 rows",
+          "rowCount": 10,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "WITH monthly AS (SELECT strftime('%Y-%m', orders.order_date) AS month, SUM(order_items.quantity * order_items.unit_price) AS sales FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE orders.status <> 'cancelled' GROUP BY month) , with_change AS (SELECT month, ROUND(sales - LAG(sales) OVER (ORDER BY month), 2) AS change FROM monthly) SELECT month, change FROM with_change WHERE change IS NOT NULL ORDER BY month"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "lead",
+      "instruction": "Show `month` and the **next month's sales** (rounded) as `next_sales` with `LEAD`, for all months. The last month shows `NULL`.",
+      "hints": [
+        "`LEAD(sales) OVER (ORDER BY month)` is the same as LAG but looks forward.",
+        "Remember to round it."
+      ],
+      "solution": "WITH monthly AS (SELECT strftime('%Y-%m', orders.order_date) AS month, SUM(order_items.quantity * order_items.unit_price) AS sales FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE orders.status <> 'cancelled' GROUP BY month) SELECT month, ROUND(LEAD(sales) OVER (ORDER BY month), 2) AS next_sales FROM monthly ORDER BY month;",
+      "tests": [
+        {
+          "label": "You used LEAD",
+          "sourceIncludes": [
+            "LEAD"
+          ],
+          "hint": "Use LEAD in your query."
+        },
+        {
+          "label": "The columns are month, next_sales",
+          "columnsEqual": [
+            "month",
+            "next_sales"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 11 rows",
+          "rowCount": 11,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "WITH monthly AS (SELECT strftime('%Y-%m', orders.order_date) AS month, SUM(order_items.quantity * order_items.unit_price) AS sales FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE orders.status <> 'cancelled' GROUP BY month) SELECT month, ROUND(LEAD(sales) OVER (ORDER BY month), 2) AS next_sales FROM monthly ORDER BY month"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "moving",
+      "instruction": "Show `month` and a **3-month moving average** of sales (this month and the two before it; fewer at the start) rounded to 2 places as `moving_avg`: `AVG(sales) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)`.",
+      "hints": [
+        "The frame is written inside OVER after the ORDER BY.",
+        "`ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`"
+      ],
+      "solution": "WITH monthly AS (SELECT strftime('%Y-%m', orders.order_date) AS month, SUM(order_items.quantity * order_items.unit_price) AS sales FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE orders.status <> 'cancelled' GROUP BY month) SELECT month, ROUND(AVG(sales) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS moving_avg FROM monthly ORDER BY month;",
+      "tests": [
+        {
+          "label": "You used ROWS BETWEEN",
+          "sourceIncludes": [
+            "ROWS BETWEEN"
+          ],
+          "hint": "Use ROWS BETWEEN in your query."
+        },
+        {
+          "label": "The columns are month, moving_avg",
+          "columnsEqual": [
+            "month",
+            "moving_avg"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 11 rows",
+          "rowCount": 11,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "WITH monthly AS (SELECT strftime('%Y-%m', orders.order_date) AS month, SUM(order_items.quantity * order_items.unit_price) AS sales FROM orders INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE orders.status <> 'cancelled' GROUP BY month) SELECT month, ROUND(AVG(sales) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS moving_avg FROM monthly ORDER BY month"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Compute a running total with SUM OVER",
+    "Compare with the previous or next row using LAG and LEAD",
+    "Use a frame for a moving average"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "id": "sqla-ctes",
+  "track": "SQL Advanced",
+  "course": "sql-advanced",
+  "runtime": "sql",
+  "database": "shop",
+  "title": "Common table expressions (WITH)",
+  "ar": {
+    "title": "تعابير الجداول المشتركة (WITH)"
+  },
+  "grade": 10,
+  "story": "A **common table expression** (CTE) gives a name to a query so you can use it like a table: `WITH name AS (SELECT ...) SELECT ... FROM name`. It makes long queries readable, one step at a time, and you can use the same CTE twice. You can write several, separated by commas.\n\nThe shop database has orders and order lines. The total of one order is `SUM(quantity * unit_price)` over its lines.\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\n**MySQL/MariaDB:** CTEs need MySQL 8.0 or MariaDB 10.2.1 and later; older versions only have subqueries.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "first",
+      "instruction": "Use a CTE called `order_totals` that gives each `order_id` and its `total` (`SUM(quantity * unit_price)` over `order_items`). Then show the `order_id` and `ROUND(total, 2)` as `total` of orders worth **more than 25**, biggest first (ties by `order_id`).",
+      "hints": [
+        "`WITH order_totals AS ( ... )` goes first, then a normal SELECT.",
+        "Inside the brackets: `SELECT order_id, SUM(quantity * unit_price) AS total FROM order_items GROUP BY order_id`."
+      ],
+      "solution": "WITH order_totals AS (SELECT order_id, SUM(quantity * unit_price) AS total FROM order_items GROUP BY order_id) SELECT order_id, ROUND(total, 2) AS total FROM order_totals WHERE total > 25 ORDER BY total DESC, order_id;",
+      "tests": [
+        {
+          "label": "You used WITH",
+          "sourceIncludes": [
+            "WITH"
+          ],
+          "hint": "Use WITH in your query."
+        },
+        {
+          "label": "The columns are order_id, total",
+          "columnsEqual": [
+            "order_id",
+            "total"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 24 rows",
+          "rowCount": 24,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "WITH order_totals AS (SELECT order_id, SUM(quantity * unit_price) AS total FROM order_items GROUP BY order_id) SELECT order_id, ROUND(total, 2) AS total FROM order_totals WHERE total > 25 ORDER BY total DESC, order_id"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "instruction": "Using the same idea, show each customer's `name` and the total they have spent as `spent` (rounded to 2 places), for customers with at least one order. Use a CTE for the order totals and join it to `orders` and `customers`. Biggest spender first, ties by `customer_id`. (Guest orders have no customer: they do not appear.)",
+      "hints": [
+        "Join customers → orders → order_totals and `GROUP BY customers.customer_id`.",
+        "Add up the order totals with `SUM(order_totals.total)`."
+      ],
+      "solution": "WITH order_totals AS (SELECT order_id, SUM(quantity * unit_price) AS total FROM order_items GROUP BY order_id) SELECT customers.name, ROUND(SUM(order_totals.total), 2) AS spent FROM customers INNER JOIN orders ON orders.customer_id = customers.customer_id INNER JOIN order_totals ON order_totals.order_id = orders.order_id GROUP BY customers.customer_id ORDER BY spent DESC, customers.customer_id;",
+      "tests": [
+        {
+          "label": "You used WITH and JOIN",
+          "sourceIncludes": [
+            "WITH",
+            "JOIN"
+          ],
+          "hint": "Use WITH and JOIN in your query."
+        },
+        {
+          "label": "The columns are name, spent",
+          "columnsEqual": [
+            "name",
+            "spent"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 24 rows",
+          "rowCount": 24,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "WITH order_totals AS (SELECT order_id, SUM(quantity * unit_price) AS total FROM order_items GROUP BY order_id) SELECT customers.name, ROUND(SUM(order_totals.total), 2) AS spent FROM customers INNER JOIN orders ON orders.customer_id = customers.customer_id INNER JOIN order_totals ON order_totals.order_id = orders.order_id GROUP BY customers.customer_id ORDER BY spent DESC, customers.customer_id"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "two",
+      "instruction": "Use **two CTEs**: `totals` (each order's total) and `average` (one row, the average of the totals). Show the `order_id` of orders whose total is **above average**, in `order_id` order.",
+      "hints": [
+        "Separate the two CTEs with a comma; write WITH only once.",
+        "The second CTE can use the first one: `SELECT AVG(total) AS avg_total FROM totals`."
+      ],
+      "solution": "WITH totals AS (SELECT order_id, SUM(quantity * unit_price) AS total FROM order_items GROUP BY order_id), average AS (SELECT AVG(total) AS avg_total FROM totals) SELECT totals.order_id FROM totals, average WHERE totals.total > average.avg_total ORDER BY totals.order_id;",
+      "tests": [
+        {
+          "label": "You used WITH",
+          "sourceIncludes": [
+            "WITH"
+          ],
+          "hint": "Use WITH in your query."
+        },
+        {
+          "label": "The columns are order_id",
+          "columnsEqual": [
+            "order_id"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 33 rows",
+          "rowCount": 33,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "WITH totals AS (SELECT order_id, SUM(quantity * unit_price) AS total FROM order_items GROUP BY order_id), average AS (SELECT AVG(total) AS avg_total FROM totals) SELECT totals.order_id FROM totals, average WHERE totals.total > average.avg_total ORDER BY totals.order_id"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "debug",
+      "instruction": "This query has a mistake and gives an error. Fix it so that it shows the `order_id` of orders with a total above 25:\n\n`WITH totals AS (SELECT order_id, SUM(quantity * unit_price) AS total FROM order_items GROUP BY order_id) big AS (SELECT order_id FROM totals WHERE total > 25) SELECT order_id FROM big`",
+      "hints": [
+        "Two CTEs need something between them.",
+        "Add a comma after the first closing bracket."
+      ],
+      "solution": "WITH totals AS (SELECT order_id, SUM(quantity * unit_price) AS total FROM order_items GROUP BY order_id), big AS (SELECT order_id FROM totals WHERE total > 25) SELECT order_id FROM big;",
+      "tests": [
+        {
+          "label": "You used WITH",
+          "sourceIncludes": [
+            "WITH"
+          ],
+          "hint": "Use WITH in your query."
+        },
+        {
+          "label": "The columns are order_id",
+          "columnsEqual": [
+            "order_id"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 24 rows",
+          "rowCount": 24,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "WITH totals AS (SELECT order_id, SUM(quantity * unit_price) AS total FROM order_items GROUP BY order_id), big AS (SELECT order_id FROM totals WHERE total > 25) SELECT order_id FROM big",
+            "ignoreRowOrder": true
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "rewrite",
+      "instruction": "Rewrite this nested query with a CTE called `units` (keep the same columns: `order_id` and `units`) so that it gives the same rows:\n\n`SELECT order_id, units FROM (SELECT order_id, SUM(quantity) AS units FROM order_items GROUP BY order_id) WHERE units >= 8`",
+      "hints": [
+        "Move the inner query into `WITH units AS ( ... )`.",
+        "Then `SELECT order_id, units FROM units WHERE units >= 8`."
+      ],
+      "solution": "WITH units AS (SELECT order_id, SUM(quantity) AS units FROM order_items GROUP BY order_id) SELECT order_id, units FROM units WHERE units >= 8;",
+      "tests": [
+        {
+          "label": "You used WITH",
+          "sourceIncludes": [
+            "WITH"
+          ],
+          "hint": "Use WITH in your query."
+        },
+        {
+          "label": "You did not use FROM (",
+          "sourceExcludes": [
+            "FROM ("
+          ],
+          "hint": "This task wants a different way: leave out FROM (."
+        },
+        {
+          "label": "The columns are order_id, units",
+          "columnsEqual": [
+            "order_id",
+            "units"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 25 rows",
+          "rowCount": 25,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "WITH units AS (SELECT order_id, SUM(quantity) AS units FROM order_items GROUP BY order_id) SELECT order_id, units FROM units WHERE units >= 8"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Write a query with WITH",
+    "Use two CTEs in one query",
+    "Rewrite a nested subquery as a CTE"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

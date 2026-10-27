@@ -1,0 +1,475 @@
+{
+  "id": "sqla-normalisation",
+  "track": "SQL Advanced",
+  "course": "sql-advanced",
+  "runtime": "sql",
+  "database": "blank",
+  "title": "Table design and normalisation (1NF to 3NF)",
+  "ar": {
+    "title": "تصميم الجداول والتطبيع (1NF إلى 3NF)"
+  },
+  "grade": 11,
+  "story": "**Normalisation** means arranging data so each fact is stored **once**. A badly designed table repeats facts, and repeated facts drift apart: change a customer's city in one row and forget another, and the database now disagrees with itself.\n\nThe three normal forms in plain words:\n\n- **1NF:** one value in each cell. No lists such as `Chess, Robotics` in one cell and no repeated columns like `club1, club2`.\n- **2NF:** every column that is not part of the key depends on the **whole** key (this matters when the key has two columns).\n- **3NF:** every non-key column depends on the key and **nothing else**. A form's tutor belongs to the form, not to each pupil.\n\nA memory aid: *the key, the whole key, and nothing but the key.* The database for this lesson is empty: you build the tables.\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\n**MySQL/MariaDB:** the design rules are the same. There you would use `INT AUTO_INCREMENT` for generated keys and name an engine (`InnoDB`) so that foreign keys are enforced.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "nf1",
+      "type": "mcq",
+      "instruction": "Look at this table: `pupils(pupil_id, name, clubs)` where one row holds `3, 'Asha', 'Chess, Robotics'`.",
+      "hints": [
+        "How many values are in the one cell?",
+        "Which normal form says one value per cell?"
+      ],
+      "spec": {
+        "question": "Which rule does the `clubs` column break, and what is the fix?",
+        "options": [
+          "3NF: move clubs into the forms table",
+          "1NF: a cell holds several values; give each membership its own row in a separate table",
+          "2NF: clubs depends on only part of the key",
+          "It breaks no rule"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "A cell with a list breaks 1NF. A separate memberships table with one row per pupil and club fixes it and makes questions like \"who is in Chess?\" easy."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "nf3",
+      "type": "mcq",
+      "instruction": "Look at this table: `pupils(pupil_id, name, form, form_tutor)`. Every pupil in form 10A has the tutor `Lena Fonseca`.",
+      "hints": [
+        "What does the tutor depend on: the pupil or the form?",
+        "What happens when the tutor changes?"
+      ],
+      "spec": {
+        "question": "Which problem does this design have?",
+        "options": [
+          "The tutor is repeated for every pupil; when the tutor changes you must update many rows and may miss one (a 3NF problem)",
+          "The table has no rows",
+          "pupil_id is not unique",
+          "The name column is too long"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "form_tutor depends on form, not on the pupil. Put forms(form, tutor) in its own table and let each pupil point to a form."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "library",
+      "instruction": "**Design task 1.** A library lends books. Create three tables:\n\n- `members(member_id, name, email)`\n- `books(book_id, title, author)`\n- `loans(loan_id, member_id, book_id, loaned_on, returned_on)`\n\nEvery table needs a primary key. A loan must point at its member and its book with foreign keys. A member's `name` and a book's `title` cannot be empty. `loans` must **not** repeat the member's name or the book's title (that is what the foreign keys are for). `returned_on` stays empty while the book is out.",
+      "hints": [
+        "Three CREATE TABLE statements. Use the column names in the task.",
+        "`FOREIGN KEY (member_id) REFERENCES members(member_id)` and the same for book_id."
+      ],
+      "solution": "CREATE TABLE members (member_id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT);\nCREATE TABLE books (book_id INTEGER PRIMARY KEY, title TEXT NOT NULL, author TEXT);\nCREATE TABLE loans (loan_id INTEGER PRIMARY KEY, member_id INTEGER NOT NULL, book_id INTEGER NOT NULL, loaned_on TEXT NOT NULL, returned_on TEXT, FOREIGN KEY (member_id) REFERENCES members(member_id), FOREIGN KEY (book_id) REFERENCES books(book_id));",
+      "tests": [
+        {
+          "label": "You used CREATE TABLE",
+          "sourceIncludes": [
+            "CREATE TABLE"
+          ],
+          "hint": "Use CREATE TABLE."
+        },
+        {
+          "label": "The three tables are designed as asked",
+          "schemaHas": {
+            "tables": [
+              "members",
+              "books",
+              "loans"
+            ],
+            "columns": {
+              "members": [
+                "member_id",
+                "name",
+                "email"
+              ],
+              "books": [
+                "book_id",
+                "title",
+                "author"
+              ],
+              "loans": [
+                "loan_id",
+                "member_id",
+                "book_id",
+                "loaned_on",
+                "returned_on"
+              ]
+            },
+            "primaryKey": {
+              "members": [
+                "member_id"
+              ],
+              "books": [
+                "book_id"
+              ],
+              "loans": [
+                "loan_id"
+              ]
+            },
+            "notNull": {
+              "members": [
+                "name"
+              ],
+              "books": [
+                "title"
+              ]
+            },
+            "foreignKeys": [
+              {
+                "table": "loans",
+                "column": "member_id",
+                "references": "members.member_id"
+              },
+              {
+                "table": "loans",
+                "column": "book_id",
+                "references": "books.book_id"
+              }
+            ],
+            "lacksColumns": {
+              "loans": [
+                "name",
+                "title",
+                "author",
+                "email",
+                "member_name",
+                "book_title"
+              ]
+            },
+            "everyTableHasPrimaryKey": true
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        }
+      ]
+    },
+    {
+      "id": "bus",
+      "instruction": "**Design task 2.** A bus company has routes and stops. A route calls at many stops, and a stop is used by many routes. Create:\n\n- `routes(route_id, name)`\n- `stops(stop_id, name)`\n- `route_stops(route_id, stop_id, stop_order)` : one row for each time a route calls at a stop, with its place in the journey.\n\nThe key of `route_stops` is **both** `route_id` and `stop_id`, and each points at its own table. `route_stops` must not repeat the stop's name.",
+      "hints": [
+        "A table between two others that links them is called a junction table.",
+        "`PRIMARY KEY (route_id, stop_id)` plus two FOREIGN KEY lines."
+      ],
+      "solution": "CREATE TABLE routes (route_id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE stops (stop_id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE route_stops (route_id INTEGER NOT NULL, stop_id INTEGER NOT NULL, stop_order INTEGER NOT NULL, PRIMARY KEY (route_id, stop_id), FOREIGN KEY (route_id) REFERENCES routes(route_id), FOREIGN KEY (stop_id) REFERENCES stops(stop_id));",
+      "tests": [
+        {
+          "label": "You used CREATE TABLE and PRIMARY KEY",
+          "sourceIncludes": [
+            "CREATE TABLE",
+            "PRIMARY KEY"
+          ],
+          "hint": "Use CREATE TABLE and PRIMARY KEY."
+        },
+        {
+          "label": "The three tables are designed as asked",
+          "schemaHas": {
+            "tables": [
+              "routes",
+              "stops",
+              "route_stops"
+            ],
+            "columns": {
+              "routes": [
+                "route_id",
+                "name"
+              ],
+              "stops": [
+                "stop_id",
+                "name"
+              ],
+              "route_stops": [
+                "route_id",
+                "stop_id",
+                "stop_order"
+              ]
+            },
+            "primaryKey": {
+              "routes": [
+                "route_id"
+              ],
+              "stops": [
+                "stop_id"
+              ],
+              "route_stops": [
+                "route_id",
+                "stop_id"
+              ]
+            },
+            "foreignKeys": [
+              {
+                "table": "route_stops",
+                "column": "route_id",
+                "references": "routes.route_id"
+              },
+              {
+                "table": "route_stops",
+                "column": "stop_id",
+                "references": "stops.stop_id"
+              }
+            ],
+            "lacksColumns": {
+              "route_stops": [
+                "name",
+                "stop_name",
+                "route_name"
+              ]
+            },
+            "everyTableHasPrimaryKey": true
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        }
+      ]
+    },
+    {
+      "id": "flat",
+      "instruction": "**Fix a flat table, step 1.** This table repeats the customer's city and the product's price on every line. Copy the script below into the editor and run it to create it. You will split it in the next task.",
+      "example": "CREATE TABLE flat_orders (order_no INTEGER, order_date TEXT, customer_name TEXT, customer_city TEXT, product_name TEXT, product_price REAL, quantity INTEGER);\nINSERT INTO flat_orders VALUES\n  (1, '2025-01-05', 'Asha Rao', 'Kochi', 'Pen', 0.4, 10),\n  (1, '2025-01-05', 'Asha Rao', 'Kochi', 'Notebook', 2.4, 2),\n  (2, '2025-01-06', 'Bilal Sheikh', 'Kollam', 'Pen', 0.4, 5),\n  (3, '2025-01-09', 'Asha Rao', 'Kochi', 'Lunch box', 6.9, 1),\n  (3, '2025-01-09', 'Asha Rao', 'Kochi', 'Pen', 0.4, 3),\n  (4, '2025-01-10', 'Chitra Nair', 'Kannur', 'Notebook', 2.4, 4);",
+      "hints": [
+        "Copy the whole script, both statements.",
+        "You need no changes: the check only looks that the table has its 6 rows."
+      ],
+      "solution": "CREATE TABLE flat_orders (order_no INTEGER, order_date TEXT, customer_name TEXT, customer_city TEXT, product_name TEXT, product_price REAL, quantity INTEGER);\nINSERT INTO flat_orders VALUES\n  (1, '2025-01-05', 'Asha Rao', 'Kochi', 'Pen', 0.4, 10),\n  (1, '2025-01-05', 'Asha Rao', 'Kochi', 'Notebook', 2.4, 2),\n  (2, '2025-01-06', 'Bilal Sheikh', 'Kollam', 'Pen', 0.4, 5),\n  (3, '2025-01-09', 'Asha Rao', 'Kochi', 'Lunch box', 6.9, 1),\n  (3, '2025-01-09', 'Asha Rao', 'Kochi', 'Pen', 0.4, 3),\n  (4, '2025-01-10', 'Chitra Nair', 'Kannur', 'Notebook', 2.4, 4);",
+      "tests": [
+        {
+          "label": "You used CREATE TABLE and INSERT",
+          "sourceIncludes": [
+            "CREATE TABLE",
+            "INSERT"
+          ],
+          "hint": "Use CREATE TABLE and INSERT."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT COUNT(*) FROM flat_orders",
+              "expected": [
+                [
+                  6
+                ]
+              ]
+            },
+            {
+              "query": "SELECT COUNT(DISTINCT customer_name) FROM flat_orders",
+              "expected": [
+                [
+                  3
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        }
+      ]
+    },
+    {
+      "id": "normalise",
+      "instruction": "**Fix a flat table, step 2.** Split `flat_orders` into four tables that store each fact once, and move the data across with `INSERT ... SELECT`:\n\n- `customers(customer_id, name, city)`: one row per customer (let `customer_id` number itself)\n- `products(product_id, name, price)`: one row per product\n- `orders(order_no, order_date, customer_id)`: one row per order; `customer_id` points at `customers`\n- `order_lines(order_no, product_id, quantity)`: the key is both `order_no` and `product_id`; both point at their tables\n\nHere a customer's name identifies the customer, and a product's name identifies the product. Hint: `SELECT DISTINCT` gives each customer and product once.",
+      "hints": [
+        "Create the four tables first, then fill `customers` and `products` with `INSERT ... SELECT DISTINCT`.",
+        "Fill `orders` and `order_lines` by joining `flat_orders` to `customers` and `products` on the name, to find the new ids."
+      ],
+      "solution": "CREATE TABLE customers (customer_id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT);\nCREATE TABLE products (product_id INTEGER PRIMARY KEY, name TEXT NOT NULL, price REAL NOT NULL);\nCREATE TABLE orders (order_no INTEGER PRIMARY KEY, order_date TEXT NOT NULL, customer_id INTEGER NOT NULL, FOREIGN KEY (customer_id) REFERENCES customers(customer_id));\nCREATE TABLE order_lines (order_no INTEGER NOT NULL, product_id INTEGER NOT NULL, quantity INTEGER NOT NULL, PRIMARY KEY (order_no, product_id), FOREIGN KEY (order_no) REFERENCES orders(order_no), FOREIGN KEY (product_id) REFERENCES products(product_id));\nINSERT INTO customers (name, city) SELECT DISTINCT customer_name, customer_city FROM flat_orders;\nINSERT INTO products (name, price) SELECT DISTINCT product_name, product_price FROM flat_orders;\nINSERT INTO orders SELECT DISTINCT flat_orders.order_no, flat_orders.order_date, customers.customer_id FROM flat_orders INNER JOIN customers ON customers.name = flat_orders.customer_name;\nINSERT INTO order_lines SELECT flat_orders.order_no, products.product_id, flat_orders.quantity FROM flat_orders INNER JOIN products ON products.name = flat_orders.product_name;",
+      "tests": [
+        {
+          "label": "You used CREATE TABLE and INSERT",
+          "sourceIncludes": [
+            "CREATE TABLE",
+            "INSERT"
+          ],
+          "hint": "Use CREATE TABLE and INSERT."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT orders.order_no, customers.name, customers.city, products.name, products.price, order_lines.quantity FROM order_lines INNER JOIN orders ON orders.order_no = order_lines.order_no INNER JOIN customers ON customers.customer_id = orders.customer_id INNER JOIN products ON products.product_id = order_lines.product_id ORDER BY orders.order_no, products.name",
+              "expected": [
+                [
+                  1,
+                  "Asha Rao",
+                  "Kochi",
+                  "Notebook",
+                  2.4,
+                  2
+                ],
+                [
+                  1,
+                  "Asha Rao",
+                  "Kochi",
+                  "Pen",
+                  0.4,
+                  10
+                ],
+                [
+                  2,
+                  "Bilal Sheikh",
+                  "Kollam",
+                  "Pen",
+                  0.4,
+                  5
+                ],
+                [
+                  3,
+                  "Asha Rao",
+                  "Kochi",
+                  "Lunch box",
+                  6.9,
+                  1
+                ],
+                [
+                  3,
+                  "Asha Rao",
+                  "Kochi",
+                  "Pen",
+                  0.4,
+                  3
+                ],
+                [
+                  4,
+                  "Chitra Nair",
+                  "Kannur",
+                  "Notebook",
+                  2.4,
+                  4
+                ]
+              ]
+            },
+            {
+              "query": "SELECT COUNT(*) FROM customers",
+              "expected": [
+                [
+                  3
+                ]
+              ]
+            },
+            {
+              "query": "SELECT COUNT(*) FROM products",
+              "expected": [
+                [
+                  3
+                ]
+              ]
+            },
+            {
+              "query": "SELECT COUNT(*) FROM orders",
+              "expected": [
+                [
+                  4
+                ]
+              ]
+            },
+            {
+              "query": "SELECT COUNT(*) FROM order_lines",
+              "expected": [
+                [
+                  6
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        },
+        {
+          "label": "The four tables are designed as asked",
+          "schemaHas": {
+            "tables": [
+              "customers",
+              "products",
+              "orders",
+              "order_lines"
+            ],
+            "columns": {
+              "customers": [
+                "customer_id",
+                "name",
+                "city"
+              ],
+              "products": [
+                "product_id",
+                "name",
+                "price"
+              ],
+              "orders": [
+                "order_no",
+                "order_date",
+                "customer_id"
+              ],
+              "order_lines": [
+                "order_no",
+                "product_id",
+                "quantity"
+              ]
+            },
+            "primaryKey": {
+              "customers": [
+                "customer_id"
+              ],
+              "products": [
+                "product_id"
+              ],
+              "orders": [
+                "order_no"
+              ],
+              "order_lines": [
+                "order_no",
+                "product_id"
+              ]
+            },
+            "foreignKeys": [
+              {
+                "table": "orders",
+                "column": "customer_id",
+                "references": "customers.customer_id"
+              },
+              {
+                "table": "order_lines",
+                "column": "order_no",
+                "references": "orders.order_no"
+              },
+              {
+                "table": "order_lines",
+                "column": "product_id",
+                "references": "products.product_id"
+              }
+            ],
+            "lacksColumns": {
+              "orders": [
+                "customer_name",
+                "customer_city",
+                "city"
+              ],
+              "order_lines": [
+                "product_name",
+                "product_price",
+                "price"
+              ]
+            }
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Spot a table that breaks 1NF or 3NF",
+    "Design tables with keys and foreign keys for a scenario",
+    "Split a flat table into normalised tables and move the data"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

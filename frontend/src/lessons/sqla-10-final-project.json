@@ -1,0 +1,412 @@
+{
+  "id": "sqla-final-project",
+  "track": "SQL Advanced",
+  "course": "sql-advanced",
+  "runtime": "sql",
+  "database": "shop",
+  "title": "Final project: Sunrise Stores report",
+  "ar": {
+    "title": "المشروع النهائي: تقرير متجر الشروق"
+  },
+  "grade": 12,
+  "story": "**Final project.** Sunrise Stores wants a report and a few safe improvements. There are four checkpoints. Each uses a different tool from this course, and later checkpoints build on earlier ones. Your changes are never saved; **Reset database** starts again.\n\n**Checkpoint 1: Analyse** (recursive CTE, window function). **Checkpoint 2: Report** (view, index). **Checkpoint 3: Change safely** (trigger, transaction). **Checkpoint 4: Design** (constraints).\n\n**Rubric** (for you and your teacher; each checkpoint is worth 4 points):\n\n- **Correct (1):** the result or structure is what the task asks for. The Check button tells you this.\n- **Right tool (1):** you used the tool the checkpoint is about, not a longer way round.\n- **Safe and tidy (1):** clear names, a `WHERE` on every change, changes grouped in a transaction, nothing left half-done.\n- **Explained (1):** you can say in one sentence why you chose this approach. Your teacher asks you.\n\nA total of 16 points. The Check button can award only the first point automatically; the others need a person.\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "cp1-1",
+      "instruction": "**Checkpoint 1.1: the category tree.** Categories point at their parent (`parent_id`). Use a recursive CTE to show the full path of every **leaf** category (one that is nobody's parent) as `path`, like `Food > Snacks > Chips`. Sort by `path`.",
+      "hints": [
+        "Anchor: the top categories (`parent_id IS NULL`). Recursive part: add `' > ' || name` to the parent's path.",
+        "Leaf categories are the ones whose `category_id` is not in the list of parents. Keep NULL out of that list."
+      ],
+      "solution": "WITH RECURSIVE tree(category_id, path) AS (SELECT category_id, name FROM categories WHERE parent_id IS NULL UNION ALL SELECT categories.category_id, tree.path || ' > ' || categories.name FROM categories INNER JOIN tree ON categories.parent_id = tree.category_id) SELECT path FROM tree WHERE category_id NOT IN (SELECT parent_id FROM categories WHERE parent_id IS NOT NULL) ORDER BY path;",
+      "tests": [
+        {
+          "label": "You used WITH RECURSIVE",
+          "sourceIncludes": [
+            "WITH RECURSIVE"
+          ],
+          "hint": "Use WITH RECURSIVE in your query."
+        },
+        {
+          "label": "The columns are path",
+          "columnsEqual": [
+            "path"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 6 rows",
+          "rowCount": 6,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "WITH RECURSIVE tree(category_id, path) AS (SELECT category_id, name FROM categories WHERE parent_id IS NULL UNION ALL SELECT categories.category_id, tree.path || ' > ' || categories.name FROM categories INNER JOIN tree ON categories.parent_id = tree.category_id) SELECT path FROM tree WHERE category_id NOT IN (SELECT parent_id FROM categories WHERE parent_id IS NOT NULL) ORDER BY path"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "cp1-2",
+      "instruction": "**Checkpoint 1.2: top spenders.** Count only orders whose `status` is not `'cancelled'`. For each customer with orders, work out what they spent (`ROUND(SUM(quantity * unit_price), 2)` as `spent`), then show the customers whose `RANK()` by spending is **3 or better**: `pos`, `name`, `spent`. Sort by `pos`, then `name`.",
+      "hints": [
+        "One CTE for the spending, a second one for the RANK, then filter `pos <= 3`.",
+        "A window function cannot be filtered in the same SELECT: use the next CTE."
+      ],
+      "solution": "WITH spend AS (SELECT customers.customer_id, customers.name, ROUND(SUM(order_items.quantity * order_items.unit_price), 2) AS spent FROM customers INNER JOIN orders ON orders.customer_id = customers.customer_id INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE orders.status <> 'cancelled' GROUP BY customers.customer_id), ranked AS (SELECT name, spent, RANK() OVER (ORDER BY spent DESC) AS pos FROM spend) SELECT pos, name, spent FROM ranked WHERE pos <= 3 ORDER BY pos, name;",
+      "tests": [
+        {
+          "label": "You used RANK and OVER and WITH",
+          "sourceIncludes": [
+            "RANK",
+            "OVER",
+            "WITH"
+          ],
+          "hint": "Use RANK and OVER and WITH in your query."
+        },
+        {
+          "label": "The columns are pos, name, spent",
+          "columnsEqual": [
+            "pos",
+            "name",
+            "spent"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 3 rows",
+          "rowCount": 3,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "WITH spend AS (SELECT customers.customer_id, customers.name, ROUND(SUM(order_items.quantity * order_items.unit_price), 2) AS spent FROM customers INNER JOIN orders ON orders.customer_id = customers.customer_id INNER JOIN order_items ON order_items.order_id = orders.order_id WHERE orders.status <> 'cancelled' GROUP BY customers.customer_id), ranked AS (SELECT name, spent, RANK() OVER (ORDER BY spent DESC) AS pos FROM spend) SELECT pos, name, spent FROM ranked WHERE pos <= 3 ORDER BY pos, name"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "cp2-1",
+      "instruction": "**Checkpoint 2.1: a view.** Create a view `product_sales` with `product_id`, `name`, `units` (the sum of `quantity`) and `revenue` (`ROUND(SUM(quantity * unit_price), 2)`) for each product, counting only orders that are not cancelled. Then show the **five products with the highest revenue**: `name`, `units`, `revenue` from the view, ties broken by `name`.",
+      "hints": [
+        "Join products → order_items → orders and filter the status before grouping.",
+        "Then select from the view with `ORDER BY revenue DESC, name LIMIT 5`."
+      ],
+      "solution": "CREATE VIEW product_sales AS SELECT products.product_id, products.name, SUM(order_items.quantity) AS units, ROUND(SUM(order_items.quantity * order_items.unit_price), 2) AS revenue FROM products INNER JOIN order_items ON order_items.product_id = products.product_id INNER JOIN orders ON orders.order_id = order_items.order_id WHERE orders.status <> 'cancelled' GROUP BY products.product_id;\nSELECT name, units, revenue FROM product_sales ORDER BY revenue DESC, name LIMIT 5;",
+      "tests": [
+        {
+          "label": "You used CREATE VIEW",
+          "sourceIncludes": [
+            "CREATE VIEW"
+          ],
+          "hint": "Use CREATE VIEW."
+        },
+        {
+          "label": "The view product_sales exists",
+          "schemaHas": {
+            "views": [
+              "product_sales"
+            ]
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        },
+        {
+          "label": "The columns are name, units and revenue",
+          "columnsEqual": [
+            "name",
+            "units",
+            "revenue"
+          ],
+          "hint": "The last SELECT shows name, units, revenue."
+        },
+        {
+          "label": "The five best products",
+          "resultEquals": {
+            "solutionQuery": "SELECT products.name, SUM(order_items.quantity) AS units, ROUND(SUM(order_items.quantity * order_items.unit_price), 2) AS revenue FROM products INNER JOIN order_items ON order_items.product_id = products.product_id INNER JOIN orders ON orders.order_id = order_items.order_id WHERE orders.status <> 'cancelled' GROUP BY products.product_id ORDER BY revenue DESC, products.name LIMIT 5"
+          },
+          "hint": "Highest revenue first, five rows."
+        }
+      ]
+    },
+    {
+      "id": "cp2-2",
+      "instruction": "**Checkpoint 2.2: an index.** Reports look up sales by product all day. Create an index `idx_items_product` on `order_items(product_id)`, then run `SELECT SUM(quantity) FROM order_items WHERE product_id = 1;` so that its plan uses the index.",
+      "hints": [
+        "`CREATE INDEX idx_items_product ON order_items(product_id);`",
+        "Run the SELECT after the index exists."
+      ],
+      "solution": "CREATE INDEX idx_items_product ON order_items(product_id);\nSELECT SUM(quantity) FROM order_items WHERE product_id = 1;",
+      "tests": [
+        {
+          "label": "The index exists on order_items(product_id)",
+          "schemaHas": {
+            "indexes": [
+              {
+                "table": "order_items",
+                "columns": [
+                  "product_id"
+                ]
+              }
+            ]
+          },
+          "hint": "CREATE INDEX name ON table(column)."
+        },
+        {
+          "label": "The plan uses the index",
+          "planIncludes": "idx_items_product",
+          "hint": "Create the index first, then run the SELECT as the last statement."
+        },
+        {
+          "label": "The right total",
+          "resultEquals": {
+            "solutionQuery": "SELECT SUM(quantity) FROM order_items WHERE product_id = 1"
+          },
+          "hint": "Sum the quantity of product 1."
+        }
+      ]
+    },
+    {
+      "id": "cp3",
+      "instruction": "**Checkpoint 3: a safe price change.** Prices of products in categories 9 (Chips) and 10 (Biscuits) go up by 10%. Do it so that every change is recorded and nothing is half-done:\n\n- create `price_log` (`log_id` integer primary key, `product_id`, `old_price`, `new_price`)\n- create a trigger `log_price` that runs `AFTER UPDATE OF price ON products` and writes `OLD.product_id`, `OLD.price`, `NEW.price` into `price_log`\n- in a transaction (`BEGIN` ... `COMMIT`), `UPDATE products SET price = ROUND(price * 1.1, 2)` for those two categories",
+      "hints": [
+        "Order matters: the table, then the trigger, then the transaction.",
+        "The WHERE of the UPDATE: `category_id IN (9, 10)`."
+      ],
+      "solution": "CREATE TABLE price_log (log_id INTEGER PRIMARY KEY, product_id INTEGER NOT NULL, old_price REAL, new_price REAL);\nCREATE TRIGGER log_price AFTER UPDATE OF price ON products BEGIN INSERT INTO price_log (product_id, old_price, new_price) VALUES (OLD.product_id, OLD.price, NEW.price); END;\nBEGIN;\nUPDATE products SET price = ROUND(price * 1.1, 2) WHERE category_id IN (9, 10);\nCOMMIT;",
+      "tests": [
+        {
+          "label": "You used BEGIN and COMMIT and CREATE TRIGGER",
+          "sourceIncludes": [
+            "BEGIN",
+            "COMMIT",
+            "CREATE TRIGGER"
+          ],
+          "hint": "Use BEGIN and COMMIT and CREATE TRIGGER."
+        },
+        {
+          "label": "It changed 4 rows",
+          "rowsChanged": 4,
+          "hint": "Check your WHERE condition: you changed too many or too few rows."
+        },
+        {
+          "label": "The table holds the right data afterwards",
+          "afterQuery": [
+            {
+              "query": "SELECT product_id, old_price, new_price FROM price_log ORDER BY product_id",
+              "expected": [
+                [
+                  1,
+                  1.2,
+                  1.32
+                ],
+                [
+                  2,
+                  1.3,
+                  1.43
+                ],
+                [
+                  3,
+                  0.9,
+                  0.99
+                ],
+                [
+                  4,
+                  1.1,
+                  1.21
+                ]
+              ]
+            },
+            {
+              "query": "SELECT product_id, price FROM products ORDER BY product_id",
+              "expected": [
+                [
+                  1,
+                  1.32
+                ],
+                [
+                  2,
+                  1.43
+                ],
+                [
+                  3,
+                  0.99
+                ],
+                [
+                  4,
+                  1.21
+                ],
+                [
+                  5,
+                  3.5
+                ],
+                [
+                  6,
+                  4.8
+                ],
+                [
+                  7,
+                  2.2
+                ],
+                [
+                  8,
+                  0.8
+                ],
+                [
+                  9,
+                  0.4
+                ],
+                [
+                  10,
+                  0.4
+                ],
+                [
+                  11,
+                  3
+                ],
+                [
+                  12,
+                  5.5
+                ],
+                [
+                  13,
+                  1.7
+                ],
+                [
+                  14,
+                  2.4
+                ],
+                [
+                  15,
+                  1.9
+                ],
+                [
+                  16,
+                  4.2
+                ],
+                [
+                  17,
+                  1.5
+                ],
+                [
+                  18,
+                  6.9
+                ],
+                [
+                  19,
+                  5.2
+                ],
+                [
+                  20,
+                  12.5
+                ]
+              ]
+            }
+          ],
+          "hint": "Look at the values you used and at your WHERE condition."
+        },
+        {
+          "label": "price_log and the trigger exist",
+          "schemaHas": {
+            "tables": [
+              "price_log"
+            ],
+            "triggers": [
+              "log_price"
+            ],
+            "primaryKey": {
+              "price_log": [
+                "log_id"
+              ]
+            }
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        }
+      ]
+    },
+    {
+      "id": "cp4",
+      "instruction": "**Checkpoint 4: design.** Shoppers will be able to review products. Create a table `reviews` with:\n\n- `review_id` integer primary key\n- `product_id` and `customer_id`, both required and both foreign keys (to `products` and `customers`)\n- `rating` integer, required, with a **CHECK** that it is between 1 and 5\n- `comment` text (may be empty)\n- a rule that a customer can review a product **only once** (`UNIQUE (product_id, customer_id)`)",
+      "hints": [
+        "`rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5)`",
+        "A table-level rule: `UNIQUE (product_id, customer_id)`."
+      ],
+      "solution": "CREATE TABLE reviews (review_id INTEGER PRIMARY KEY, product_id INTEGER NOT NULL, customer_id INTEGER NOT NULL, rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5), comment TEXT, UNIQUE (product_id, customer_id), FOREIGN KEY (product_id) REFERENCES products(product_id), FOREIGN KEY (customer_id) REFERENCES customers(customer_id));",
+      "tests": [
+        {
+          "label": "You used CREATE TABLE and CHECK and UNIQUE",
+          "sourceIncludes": [
+            "CREATE TABLE",
+            "CHECK",
+            "UNIQUE"
+          ],
+          "hint": "Use CREATE TABLE and CHECK and UNIQUE."
+        },
+        {
+          "label": "reviews has the right keys and rules",
+          "schemaHas": {
+            "tables": [
+              "reviews"
+            ],
+            "columns": {
+              "reviews": [
+                "product_id",
+                "customer_id",
+                "rating",
+                "comment"
+              ]
+            },
+            "primaryKey": {
+              "reviews": [
+                "review_id"
+              ]
+            },
+            "notNull": {
+              "reviews": [
+                "product_id",
+                "customer_id",
+                "rating"
+              ]
+            },
+            "unique": {
+              "reviews": [
+                [
+                  "product_id",
+                  "customer_id"
+                ]
+              ]
+            },
+            "checkOn": [
+              "reviews"
+            ],
+            "foreignKeys": [
+              {
+                "table": "reviews",
+                "column": "product_id",
+                "references": "products.product_id"
+              },
+              {
+                "table": "reviews",
+                "column": "customer_id",
+                "references": "customers.customer_id"
+              }
+            ]
+          },
+          "hint": "Check the names, keys and constraints in the task."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Combine recursion, window functions, views, indexes, triggers and transactions to answer a real question",
+    "Make a change safely and verify it",
+    "Design a table with constraints from a written need"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

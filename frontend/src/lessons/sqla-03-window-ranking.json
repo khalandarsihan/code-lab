@@ -1,0 +1,249 @@
+{
+  "id": "sqla-window-ranking",
+  "track": "SQL Advanced",
+  "course": "sql-advanced",
+  "runtime": "sql",
+  "database": "campus",
+  "title": "Window functions: numbering and ranking",
+  "ar": {
+    "title": "دوال النوافذ: الترقيم والترتيب"
+  },
+  "grade": 10,
+  "story": "A **window function** calculates something for each row while looking at a group of related rows, without squashing the rows into one like `GROUP BY` does. You write `function() OVER (...)`. Inside `OVER`, `ORDER BY` says how to order the rows and `PARTITION BY` says how to split them into groups.\n\n`ROW_NUMBER()` numbers rows 1, 2, 3... without ties. `RANK()` gives tied rows the same number and then skips (1, 1, 3). `DENSE_RANK()` does not skip (1, 1, 2).\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\n**MySQL/MariaDB:** window functions need MySQL 8.0 or MariaDB 10.2 and later.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "rownum",
+      "instruction": "Show a numbered, alphabetical list of the pupils: `n` (from `ROW_NUMBER()` ordered by `last_name`, `first_name`, `pupil_id`) and the `first_name` and `last_name`. Show the list in the order of `n`.",
+      "hints": [
+        "`ROW_NUMBER() OVER (ORDER BY last_name, first_name, pupil_id) AS n`",
+        "The ORDER BY inside OVER decides the numbering; the one at the end decides the display order."
+      ],
+      "solution": "SELECT ROW_NUMBER() OVER (ORDER BY last_name, first_name, pupil_id) AS n, first_name, last_name FROM pupils ORDER BY n;",
+      "tests": [
+        {
+          "label": "You used ROW_NUMBER and OVER",
+          "sourceIncludes": [
+            "ROW_NUMBER",
+            "OVER"
+          ],
+          "hint": "Use ROW_NUMBER and OVER in your query."
+        },
+        {
+          "label": "The columns are n, first_name, last_name",
+          "columnsEqual": [
+            "n",
+            "first_name",
+            "last_name"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 40 rows",
+          "rowCount": 40,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT ROW_NUMBER() OVER (ORDER BY last_name, first_name, pupil_id) AS n, first_name, last_name FROM pupils ORDER BY n"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "rank",
+      "instruction": "Rank the Exam marks. For results with `assessment = 'Exam'` and a mark, show `result_id`, `mark` and `pos`, where `pos` is `RANK()` of the mark from highest to lowest. Sort by `pos`, then `result_id`.",
+      "hints": [
+        "`RANK() OVER (ORDER BY mark DESC) AS pos`",
+        "Filter the rows in WHERE: `assessment = 'Exam' AND mark IS NOT NULL`."
+      ],
+      "solution": "SELECT result_id, mark, RANK() OVER (ORDER BY mark DESC) AS pos FROM results WHERE assessment = 'Exam' AND mark IS NOT NULL ORDER BY pos, result_id;",
+      "tests": [
+        {
+          "label": "You used RANK and OVER",
+          "sourceIncludes": [
+            "RANK",
+            "OVER"
+          ],
+          "hint": "Use RANK and OVER in your query."
+        },
+        {
+          "label": "The columns are result_id, mark, pos",
+          "columnsEqual": [
+            "result_id",
+            "mark",
+            "pos"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 108 rows",
+          "rowCount": 108,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT result_id, mark, RANK() OVER (ORDER BY mark DESC) AS pos FROM results WHERE assessment = 'Exam' AND mark IS NOT NULL ORDER BY pos, result_id"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "ties",
+      "type": "mcq",
+      "instruction": "Three Exam marks are 90, 90 and 85.",
+      "hints": [
+        "Two rows share rank 1. How many rows are above 85?",
+        "RANK skips numbers after a tie; DENSE_RANK does not."
+      ],
+      "spec": {
+        "question": "With `RANK() OVER (ORDER BY mark DESC)`, what rank does the mark 85 get?",
+        "options": [
+          "2",
+          "3",
+          "1",
+          "NULL"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "RANK gives both 90s rank 1 and then skips: the next rank is 3. DENSE_RANK would give 2."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "part",
+      "instruction": "Rank pupils **inside each course**. For Exam marks (with a mark), show the course `title`, the `mark` and `pos`: `RANK()` of the mark from highest to lowest, **partitioned by the course**. Join `courses`, `enrolments` and `results`. Sort by title, then `pos`, then mark.",
+      "hints": [
+        "`RANK() OVER (PARTITION BY courses.course_id ORDER BY results.mark DESC)` restarts the ranking for every course.",
+        "Join courses → enrolments → results first."
+      ],
+      "solution": "SELECT courses.title, results.mark, RANK() OVER (PARTITION BY courses.course_id ORDER BY results.mark DESC) AS pos FROM courses INNER JOIN enrolments ON enrolments.course_id = courses.course_id INNER JOIN results ON results.enrolment_id = enrolments.enrolment_id WHERE results.assessment = 'Exam' AND results.mark IS NOT NULL ORDER BY courses.title, pos, results.mark;",
+      "tests": [
+        {
+          "label": "You used PARTITION BY",
+          "sourceIncludes": [
+            "PARTITION BY"
+          ],
+          "hint": "Use PARTITION BY in your query."
+        },
+        {
+          "label": "The columns are title, mark, pos",
+          "columnsEqual": [
+            "title",
+            "mark",
+            "pos"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 108 rows",
+          "rowCount": 108,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT courses.title, results.mark, RANK() OVER (PARTITION BY courses.course_id ORDER BY results.mark DESC) AS pos FROM courses INNER JOIN enrolments ON enrolments.course_id = courses.course_id INNER JOIN results ON results.enrolment_id = enrolments.enrolment_id WHERE results.assessment = 'Exam' AND results.mark IS NOT NULL ORDER BY courses.title, pos, results.mark"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "instruction": "Show the **best Exam mark(s) of each course**: the course `title` and the `mark`, only for rank 1 (ties all show). Use a CTE with `RANK() OVER (PARTITION BY ...)` and then filter `pos = 1`. Sort by title, then mark.",
+      "hints": [
+        "You cannot use a window function in WHERE. Put the ranking in a CTE and filter in the next SELECT.",
+        "`WITH ranked AS (...) SELECT title, mark FROM ranked WHERE pos = 1`"
+      ],
+      "solution": "WITH ranked AS (SELECT courses.title, results.mark, RANK() OVER (PARTITION BY courses.course_id ORDER BY results.mark DESC) AS pos FROM courses INNER JOIN enrolments ON enrolments.course_id = courses.course_id INNER JOIN results ON results.enrolment_id = enrolments.enrolment_id WHERE results.assessment = 'Exam' AND results.mark IS NOT NULL) SELECT title, mark FROM ranked WHERE pos = 1 ORDER BY title, mark;",
+      "tests": [
+        {
+          "label": "You used WITH and PARTITION BY",
+          "sourceIncludes": [
+            "WITH",
+            "PARTITION BY"
+          ],
+          "hint": "Use WITH and PARTITION BY in your query."
+        },
+        {
+          "label": "The columns are title, mark",
+          "columnsEqual": [
+            "title",
+            "mark"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 9 rows",
+          "rowCount": 9,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "WITH ranked AS (SELECT courses.title, results.mark, RANK() OVER (PARTITION BY courses.course_id ORDER BY results.mark DESC) AS pos FROM courses INNER JOIN enrolments ON enrolments.course_id = courses.course_id INNER JOIN results ON results.enrolment_id = enrolments.enrolment_id WHERE results.assessment = 'Exam' AND results.mark IS NOT NULL) SELECT title, mark FROM ranked WHERE pos = 1 ORDER BY title, mark"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "avgwin",
+      "instruction": "Show each Exam result next to its course average. For Exam results with a mark, show the course `title`, the `mark`, and the average mark of that course (all Exam marks, rounded to 1 place) as `course_avg`, using `AVG(...) OVER (PARTITION BY ...)`. Sort by title, then mark.",
+      "hints": [
+        "An aggregate with OVER keeps every row and adds the group value to it.",
+        "`AVG(results.mark) OVER (PARTITION BY courses.course_id)`"
+      ],
+      "solution": "SELECT courses.title, results.mark, ROUND(AVG(results.mark) OVER (PARTITION BY courses.course_id), 1) AS course_avg FROM courses INNER JOIN enrolments ON enrolments.course_id = courses.course_id INNER JOIN results ON results.enrolment_id = enrolments.enrolment_id WHERE results.assessment = 'Exam' AND results.mark IS NOT NULL ORDER BY courses.title, results.mark;",
+      "tests": [
+        {
+          "label": "You used AVG and OVER",
+          "sourceIncludes": [
+            "AVG",
+            "OVER"
+          ],
+          "hint": "Use AVG and OVER in your query."
+        },
+        {
+          "label": "The columns are title, mark, course_avg",
+          "columnsEqual": [
+            "title",
+            "mark",
+            "course_avg"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 108 rows",
+          "rowCount": 108,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "SELECT courses.title, results.mark, ROUND(AVG(results.mark) OVER (PARTITION BY courses.course_id), 1) AS course_avg FROM courses INNER JOIN enrolments ON enrolments.course_id = courses.course_id INNER JOIN results ON results.enrolment_id = enrolments.enrolment_id WHERE results.assessment = 'Exam' AND results.mark IS NOT NULL ORDER BY courses.title, results.mark"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Number and rank rows with ROW_NUMBER, RANK and DENSE_RANK",
+    "Use PARTITION BY to rank inside a group",
+    "Keep only the top rows of each group with a CTE"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

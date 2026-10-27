@@ -58,13 +58,14 @@ CREATE TRIGGER trg AFTER INSERT ON pupil BEGIN SELECT 1; END;`
     tables: ['Pupil', 'pet'], views: ['v'], triggers: ['trg'],
     columns: { pupil: ['id', 'name'] }, primaryKey: { pupil: ['id'] }, notNull: { pupil: ['name'] }, unique: { pupil: [['mail']] },
     foreignKeys: [{ table: 'pet', column: 'pupil_id', references: 'pupil.id' }], indexes: [{ table: 'pet', columns: ['pupil_id'] }],
-    checkOn: ['pupil'], types: { pupil: { age: 'integer' } }, minTables: 3, maxTables: 3, everyTableHasPrimaryKey: true, minForeignKeys: 1,
+    checkOn: ['pupil'], lacksColumns: { pet: ['pupil_name'] }, defaults: { pupil: [] }, types: { pupil: { age: 'integer' } }, minTables: 3, maxTables: 3, everyTableHasPrimaryKey: true, minForeignKeys: 1,
   }
   const full = checkSql(SQL, { dbSql: DB, code, tests: [{ label: 'ok', schemaHas: spec }] }); assert.equal(full.results[0].pass, true, full.results[0].detail ?? full.runError)
   for (const [key, bad] of Object.entries({
     tables: { tables: ['nope'] }, views: { views: ['w'] }, triggers: { triggers: ['u'] }, columns: { columns: { pupil: ['zzz'] } },
     primaryKey: { primaryKey: { pupil: ['name'] } }, notNull: { notNull: { pupil: ['mail'] } }, unique: { unique: { pupil: [['name']] } },
     foreignKeys: { foreignKeys: [{ table: 'pet', column: 'id', references: 'pupil.id' }] }, indexes: { indexes: [{ table: 'pet', columns: ['id'] }] },
+    lacksColumns: { lacksColumns: { pet: ['id'] } }, defaults: { defaults: { pupil: ['name'] } },
     checkOn: { checkOn: ['pet'] }, types: { types: { pupil: { age: 'text' } } }, minTables: { minTables: 4 }, maxTables: { maxTables: 2 },
     minFk: { minForeignKeys: 2 },
   })) assert.deepEqual(run(code, [{ label: key, schemaHas: bad }]), [false], key)
@@ -85,6 +86,8 @@ test('planIncludes and planExcludes look at EXPLAIN QUERY PLAN of the last SELEC
   assert.deepEqual(run(without, t), [false, false])
   assert.deepEqual(run('CREATE INDEX z ON t(name);', t), [false, false]) // no SELECT at all
   assert.match(queryPlan(createDatabase(SQL, DB), 'SELECT * FROM t WHERE id = 1')[0], /SEARCH/)
+  assert.match(queryPlan(createDatabase(SQL, DB), 'EXPLAIN QUERY PLAN SELECT * FROM t WHERE id = 1')[0], /SEARCH/)
+  assert.deepEqual(run("CREATE INDEX idx_name ON t(name); EXPLAIN QUERY PLAN SELECT * FROM t WHERE name = 'Asha';", [{ label: 'uses', planIncludes: 'idx_name' }]), [true])
 })
 
 test('rowsChanged and dataUnchanged', () => {

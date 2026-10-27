@@ -210,7 +210,7 @@ export function readStructure(db) {
 }
 
 /**
- * schemaHas: { tables, views, triggers, columns, types, primaryKey, notNull, unique, foreignKeys, indexes, checkOn,
+ * schemaHas: { tables, views, triggers, columns, lacksColumns, types, primaryKey, notNull, unique, foreignKeys, indexes, checkOn,
  *              minTables, maxTables, everyTableHasPrimaryKey, minForeignKeys }
  * Returns null when the structure matches, or a short message about the first thing that does not (it names what the
  * lesson asked for, never a reference answer).
@@ -226,6 +226,11 @@ export function checkStructure(db, spec) {
     if (!T(t)) return `There is no table called ${t}.`
     const missing = cols.filter((c) => !T(t).columns.includes(lower(c)))
     if (missing.length) return `Table ${t} has no column called ${missing[0]}. Its columns: ${T(t).columns.join(', ')}.`
+  }
+  for (const [t, cols] of Object.entries(spec.lacksColumns ?? {})) {
+    if (!T(t)) return `There is no table called ${t}.`
+    const found = cols.filter((c) => T(t).columns.includes(lower(c)))
+    if (found.length) return `Table ${t} should not have a column called ${found[0]}: that fact belongs in another table.`
   }
   for (const [t, types] of Object.entries(spec.types ?? {})) {
     if (!T(t)) return `There is no table called ${t}.`
@@ -282,7 +287,8 @@ export function checkStructure(db, spec) {
 
 /** The plan lines SQLite gives for a query, e.g. "SEARCH students USING INDEX idx_class (class_id=?)". */
 export function queryPlan(db, sql) {
-  return rowsOf(db, `EXPLAIN QUERY PLAN ${sql.replace(/;\s*$/, '')}`).map((r) => String(r[3]))
+  const query = sql.replace(/;\s*$/, '').replace(/^\s*EXPLAIN\s+(QUERY\s+PLAN\s+)?/i, '') // a student may have run the EXPLAIN themselves
+  return rowsOf(db, `EXPLAIN QUERY PLAN ${query}`).map((r) => String(r[3]))
 }
 
 /** Where the last top-level ORDER BY clause of a query starts and ends: [from, to], or null. */

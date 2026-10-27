@@ -1,0 +1,225 @@
+{
+  "id": "sqla-indexes",
+  "track": "SQL Advanced",
+  "course": "sql-advanced",
+  "runtime": "sql",
+  "database": "shop",
+  "title": "Indexes and EXPLAIN QUERY PLAN",
+  "ar": {
+    "title": "الفهارس وخطة الاستعلام"
+  },
+  "grade": 11,
+  "story": "Without help, finding the orders of one customer means reading **every** order and looking at each one. That is a `SCAN`. An **index** is like the index at the back of a book: a sorted list that lets the database jump straight to the right rows. That is a `SEARCH ... USING INDEX`.\n\n`EXPLAIN QUERY PLAN` in front of a query shows what SQLite plans to do, in plain words, without running it. The shop here is small, so you will not feel any difference in speed; the plan shows what would happen with a million orders. An index is not free: it takes space and makes every `INSERT`, `UPDATE` and `DELETE` a little slower, because the index must be kept up to date.\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\n**MySQL/MariaDB:** you write `EXPLAIN SELECT ...` and read a table of different columns. MySQL's InnoDB engine creates an index for every foreign key automatically; SQLite does not.",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "explain",
+      "instruction": "Run `EXPLAIN QUERY PLAN` for this query and look at the `detail` column:\n\n`SELECT * FROM orders WHERE customer_id = 7`",
+      "hints": [
+        "Put the words `EXPLAIN QUERY PLAN` in front of the whole SELECT.",
+        "Read the last column, `detail`."
+      ],
+      "solution": "EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 7;",
+      "tests": [
+        {
+          "label": "You used EXPLAIN QUERY PLAN",
+          "sourceIncludes": [
+            "EXPLAIN QUERY PLAN"
+          ],
+          "hint": "Use EXPLAIN QUERY PLAN in your query."
+        },
+        {
+          "label": "The columns are id, parent, notused, detail",
+          "columnsEqual": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 7"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "type": "mcq",
+      "instruction": "The plan for the last task says `SCAN orders`.",
+      "hints": [
+        "Look for the word SEARCH in the other plans you will see.",
+        "Which would be slower with a million orders?"
+      ],
+      "spec": {
+        "question": "What does `SCAN orders` mean?",
+        "options": [
+          "SQLite will read every row of orders and test each one",
+          "SQLite will jump straight to the matching rows",
+          "The table orders does not exist",
+          "SQLite already used an index"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "SCAN means a full read of the table. A SEARCH (with an index or the primary key) jumps to the matching rows."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "index",
+      "instruction": "Make that query use an index. Create an index `idx_orders_customer` on `orders(customer_id)`, then run the query again: `SELECT * FROM orders WHERE customer_id = 7;`. The plan should say `USING INDEX`.",
+      "hints": [
+        "`CREATE INDEX idx_orders_customer ON orders(customer_id);`",
+        "Then the SELECT as the last statement."
+      ],
+      "solution": "CREATE INDEX idx_orders_customer ON orders(customer_id);\nSELECT * FROM orders WHERE customer_id = 7;",
+      "tests": [
+        {
+          "label": "The index exists on orders(customer_id)",
+          "schemaHas": {
+            "indexes": [
+              {
+                "table": "orders",
+                "columns": [
+                  "customer_id"
+                ]
+              }
+            ]
+          },
+          "hint": "CREATE INDEX name ON table(column)."
+        },
+        {
+          "label": "The plan uses the index",
+          "planIncludes": "USING INDEX idx_orders_customer",
+          "hint": "Create the index first, then run the SELECT."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM orders WHERE customer_id = 7"
+          },
+          "hint": "The last statement is the SELECT for customer 7."
+        }
+      ]
+    },
+    {
+      "id": "items",
+      "instruction": "Order lines are looked up by order. Create an index `idx_items_order` on `order_items(order_id)`, then run `SELECT * FROM order_items WHERE order_id = 5;` so the plan uses it. (SQLite does not index foreign keys for you.)",
+      "hints": [
+        "Same pattern as the last task, with a new table and column.",
+        "`CREATE INDEX idx_items_order ON order_items(order_id);`"
+      ],
+      "solution": "CREATE INDEX idx_items_order ON order_items(order_id);\nSELECT * FROM order_items WHERE order_id = 5;",
+      "tests": [
+        {
+          "label": "The index exists on order_items(order_id)",
+          "schemaHas": {
+            "indexes": [
+              {
+                "table": "order_items",
+                "columns": [
+                  "order_id"
+                ]
+              }
+            ]
+          },
+          "hint": "CREATE INDEX name ON table(column)."
+        },
+        {
+          "label": "The plan uses the index",
+          "planIncludes": "USING INDEX idx_items_order",
+          "hint": "Create the index, then run the SELECT as the last statement."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM order_items WHERE order_id = 5"
+          },
+          "hint": "Select the lines of order 5."
+        }
+      ]
+    },
+    {
+      "id": "range",
+      "instruction": "An index on the date helps only if the query is written to use it. Create `idx_orders_date` on `orders(order_date)`. Then find the `order_id` of orders placed in **March 2025** with a **range** (`order_date >= '2025-03-01' AND order_date < '2025-04-01'`), not with `strftime`. The plan should use the index.",
+      "hints": [
+        "A function on the column (like `strftime(...)`) hides it from the index. Compare the column directly.",
+        "`WHERE order_date >= '2025-03-01' AND order_date < '2025-04-01'`"
+      ],
+      "solution": "CREATE INDEX idx_orders_date ON orders(order_date);\nSELECT order_id FROM orders WHERE order_date >= '2025-03-01' AND order_date < '2025-04-01';",
+      "tests": [
+        {
+          "label": "The index exists on orders(order_date)",
+          "schemaHas": {
+            "indexes": [
+              {
+                "table": "orders",
+                "columns": [
+                  "order_date"
+                ]
+              }
+            ]
+          },
+          "hint": "CREATE INDEX idx_orders_date ON orders(order_date);"
+        },
+        {
+          "label": "The plan uses the index",
+          "planIncludes": "idx_orders_date",
+          "planExcludes": "SCAN",
+          "hint": "Use a range on order_date, not a function."
+        },
+        {
+          "label": "The right orders",
+          "resultEquals": {
+            "solutionQuery": "SELECT order_id FROM orders WHERE order_date >= '2025-03-01' AND order_date < '2025-04-01'"
+          },
+          "hint": "Orders from 1 March up to, but not including, 1 April."
+        }
+      ]
+    },
+    {
+      "id": "cost",
+      "type": "mcq",
+      "instruction": "Think about what an index costs.",
+      "hints": [
+        "What does the database have to do to an index when a row is inserted?",
+        "Is the cost zero?"
+      ],
+      "spec": {
+        "question": "Why not put an index on every column of every table?",
+        "options": [
+          "SQLite only allows one index per database",
+          "Each index uses space and must be updated on every INSERT, UPDATE and DELETE, so writes get slower",
+          "Indexes make SELECT queries slower",
+          "An index deletes the column it is made on"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "Indexes speed up reading but cost space and slow down writing. Add them for columns that queries filter or join on often."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    }
+  ],
+  "learning_objectives": [
+    "Read SCAN and SEARCH in an EXPLAIN QUERY PLAN",
+    "Create an index and see the plan change",
+    "Explain the cost of an index"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}

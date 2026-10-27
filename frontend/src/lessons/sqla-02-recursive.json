@@ -1,0 +1,240 @@
+{
+  "id": "sqla-recursive",
+  "track": "SQL Advanced",
+  "course": "sql-advanced",
+  "runtime": "sql",
+  "database": "family",
+  "title": "Recursive CTEs: trees and families",
+  "ar": {
+    "title": "التعابير التكرارية: الأشجار والعائلات"
+  },
+  "grade": 10,
+  "story": "A family tree is stored as rows that point at their parent (`parent_id`). To follow it down several generations, a **recursive CTE** repeats itself: an **anchor** `SELECT` finds the first rows, then `UNION ALL` a second `SELECT` that joins the CTE to the table to find the next generation, again and again until nothing new is found.\n\nEvery recursive query needs a **stop rule**. Without it the query would run forever. In Code Lab a query that makes more than 20,000 rows, or runs for more than 3 seconds, is stopped with a message, so a mistake cannot freeze your browser. Real servers have limits too, but you should never rely on them: write the stop rule yourself (a `WHERE` on the depth, or a tree that ends).\n\n**This course teaches SQLite**, the database that runs in your browser. The Frappe framework behind Code Lab uses MySQL/MariaDB, which is similar but not the same: the lessons say where they differ. The course does not teach MySQL/MariaDB.\n\n**MySQL/MariaDB:** the keyword `RECURSIVE` is required in both; the limit is a setting (`cte_max_recursion_depth` in MySQL 8, `max_recursive_iterations` in MariaDB).",
+  "starter": "-- Write your SQL below\n",
+  "tasks": [
+    {
+      "id": "count",
+      "instruction": "Warm up: make the numbers 1 to 10 with a recursive CTE called `n` and a column `x`. Show `x`.",
+      "hints": [
+        "The anchor is `SELECT 1`. The recursive part is `SELECT x + 1 FROM n`.",
+        "The stop rule is `WHERE x < 10`."
+      ],
+      "solution": "WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 10) SELECT x FROM n;",
+      "tests": [
+        {
+          "label": "You used WITH RECURSIVE",
+          "sourceIncludes": [
+            "WITH RECURSIVE"
+          ],
+          "hint": "Use WITH RECURSIVE in your query."
+        },
+        {
+          "label": "The columns are x",
+          "columnsEqual": [
+            "x"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 10 rows",
+          "rowCount": 10,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 10) SELECT x FROM n"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "desc",
+      "instruction": "Ravi Verma has `person_id` 3. Show all his **descendants** (children, grandchildren, and so on) as `name` and `generation` (children are 1, grandchildren 2...). Sort by generation, then name.",
+      "hints": [
+        "The anchor: the children of person 3 (`WHERE parent_id = 3`) with generation 1.",
+        "The recursive part joins `people` to the CTE on `people.parent_id = down.person_id` and adds 1 to the generation."
+      ],
+      "solution": "WITH RECURSIVE down(person_id, name, generation) AS (SELECT person_id, name, 1 FROM people WHERE parent_id = 3 UNION ALL SELECT people.person_id, people.name, down.generation + 1 FROM people INNER JOIN down ON people.parent_id = down.person_id) SELECT name, generation FROM down ORDER BY generation, name;",
+      "tests": [
+        {
+          "label": "You used WITH RECURSIVE",
+          "sourceIncludes": [
+            "WITH RECURSIVE"
+          ],
+          "hint": "Use WITH RECURSIVE in your query."
+        },
+        {
+          "label": "The columns are name, generation",
+          "columnsEqual": [
+            "name",
+            "generation"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 8 rows",
+          "rowCount": 8,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "WITH RECURSIVE down(person_id, name, generation) AS (SELECT person_id, name, 1 FROM people WHERE parent_id = 3 UNION ALL SELECT people.person_id, people.name, down.generation + 1 FROM people INNER JOIN down ON people.parent_id = down.person_id) SELECT name, generation FROM down ORDER BY generation, name"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "anc",
+      "instruction": "Pia Verma has `person_id` 22. Show her **ancestors** (parent, grandparent, ...) as `name` and `steps` (her parent is 1, her grandparent 2...). Sort by `steps`.",
+      "hints": [
+        "This time walk **up**: start with Pia herself, then join `people.person_id = up.parent_id`.",
+        "Start `steps` at 0 for Pia and leave her out at the end with `WHERE steps > 0`."
+      ],
+      "solution": "WITH RECURSIVE up(person_id, parent_id, name, steps) AS (SELECT person_id, parent_id, name, 0 FROM people WHERE person_id = 22 UNION ALL SELECT people.person_id, people.parent_id, people.name, up.steps + 1 FROM people INNER JOIN up ON people.person_id = up.parent_id) SELECT name, steps FROM up WHERE steps > 0 ORDER BY steps;",
+      "tests": [
+        {
+          "label": "You used WITH RECURSIVE",
+          "sourceIncludes": [
+            "WITH RECURSIVE"
+          ],
+          "hint": "Use WITH RECURSIVE in your query."
+        },
+        {
+          "label": "The columns are name, steps",
+          "columnsEqual": [
+            "name",
+            "steps"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 4 rows",
+          "rowCount": 4,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "WITH RECURSIVE up(person_id, parent_id, name, steps) AS (SELECT person_id, parent_id, name, 0 FROM people WHERE person_id = 22 UNION ALL SELECT people.person_id, people.parent_id, people.name, up.steps + 1 FROM people INNER JOIN up ON people.person_id = up.parent_id) SELECT name, steps FROM up WHERE steps > 0 ORDER BY steps"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "runaway",
+      "instruction": "**Debug a runaway query.** Run this one and read the message the lab gives you:\n\n`WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n) SELECT x FROM n`\n\nIt has no stop rule. Fix it so that it shows the numbers 1 to 20 as column `x`.",
+      "hints": [
+        "The recursive part must stop making new rows.",
+        "Add `WHERE x < 20` to the recursive SELECT (the one that reads `FROM n`)."
+      ],
+      "solution": "WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 20) SELECT x FROM n;",
+      "tests": [
+        {
+          "label": "You used WITH RECURSIVE and WHERE",
+          "sourceIncludes": [
+            "WITH RECURSIVE",
+            "WHERE"
+          ],
+          "hint": "Use WITH RECURSIVE and WHERE in your query."
+        },
+        {
+          "label": "The columns are x",
+          "columnsEqual": [
+            "x"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 20 rows",
+          "rowCount": 20,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows",
+          "resultEquals": {
+            "solutionQuery": "WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 20) SELECT x FROM n"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    },
+    {
+      "id": "predict",
+      "type": "fillblanks",
+      "instruction": "Gopal Verma (`person_id` 1) is at the top of the family. Predict how many rows this query gives. Use the `people` table in the Database panel, or work it out from the tree you have seen.",
+      "hints": [
+        "Gopal is not in the answer: only his descendants are.",
+        "You can count them by running the query in the next task, or by listing the people whose ancestors include 1."
+      ],
+      "spec": {
+        "prompt": "Work it out in your head or on paper first. You can try the query in a code task afterwards.",
+        "code": true,
+        "text": "WITH RECURSIVE d(id) AS (\n  SELECT person_id FROM people WHERE parent_id = 1\n  UNION ALL\n  SELECT people.person_id\n  FROM people JOIN d ON people.parent_id = d.id\n)\nSELECT id FROM d;\n-- The answer is: {blank:n} rows",
+        "blanks": {
+          "n": {
+            "answers": [
+              "19"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "n": "19"
+        }
+      }
+    },
+    {
+      "id": "depth",
+      "instruction": "For the family tree below Gopal (`person_id` 1), show how many people live at each **depth**: `depth` (Gopal himself is depth 1) and `people`. Include Gopal. Sort by depth.",
+      "hints": [
+        "Start with Gopal at depth 1, then add 1 each generation.",
+        "Group the finished CTE by `depth` in the final SELECT."
+      ],
+      "solution": "WITH RECURSIVE tree(person_id, depth) AS (SELECT person_id, 1 FROM people WHERE person_id = 1 UNION ALL SELECT people.person_id, tree.depth + 1 FROM people INNER JOIN tree ON people.parent_id = tree.person_id) SELECT depth, COUNT(*) AS people FROM tree GROUP BY depth ORDER BY depth;",
+      "tests": [
+        {
+          "label": "You used WITH RECURSIVE and GROUP BY",
+          "sourceIncludes": [
+            "WITH RECURSIVE",
+            "GROUP BY"
+          ],
+          "hint": "Use WITH RECURSIVE and GROUP BY in your query."
+        },
+        {
+          "label": "The columns are depth, people",
+          "columnsEqual": [
+            "depth",
+            "people"
+          ],
+          "hint": "Check the column names, their order, and any AS alias."
+        },
+        {
+          "label": "The result has 5 rows",
+          "rowCount": 5,
+          "hint": "Check your conditions: you have too many or too few rows."
+        },
+        {
+          "label": "The right rows in the right order",
+          "resultEquals": {
+            "solutionQuery": "WITH RECURSIVE tree(person_id, depth) AS (SELECT person_id, 1 FROM people WHERE person_id = 1 UNION ALL SELECT people.person_id, tree.depth + 1 FROM people INNER JOIN tree ON people.parent_id = tree.person_id) SELECT depth, COUNT(*) AS people FROM tree GROUP BY depth ORDER BY depth"
+          },
+          "hint": "Compare your rows with the question again."
+        }
+      ]
+    }
+  ],
+  "learning_objectives": [
+    "Write an anchor and a recursive part",
+    "Walk down a tree to find descendants and up to find ancestors",
+    "Add a stop rule to a recursive query"
+  ],
+  "curriculum_tags": [
+    "Topics related to relational databases and SQL"
+  ]
+}
