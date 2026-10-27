@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - name: Verify lessons (every solution and every activity answer passes the real checker; automation tasks are solved in every hidden scenario with a safe margin; flowcharts and trace tables are checked; specs are checked against their schema)
         run: npm run verify-lessons
+      - name: The AI Awareness lessons are exactly what scripts/ai-awareness writes (made-up datasets from fixed seeds)
+        run: npm run build-ai-lessons -- --check
       - name: Trace table solutions in the lessons are the tables computed from their programs
         run: npm run trace-solutions -- --check
       - name: Unit tests (SQL checks, attempt queue, route guard, login errors, course progress, design-token contrast in both themes, rewards rules, preferences and sound, lesson index)

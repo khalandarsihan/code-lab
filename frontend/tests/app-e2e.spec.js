@@ -271,9 +271,9 @@ test.describe('student journey', () => {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Courses' }).click()
     await expect(page).toHaveURL(/#\/courses$/)
     const cards = page.getByRole('article')
-    await expect(cards).toHaveCount(11)
+    await expect(cards).toHaveCount(12)
     await expect(page.getByLabel('Grade')).toBeVisible()
-    await expect(page.getByRole('status').filter({ hasText: 'courses' })).toHaveText('11 courses')
+    await expect(page.getByRole('status').filter({ hasText: 'courses' })).toHaveText('12 courses')
     await page.getByRole('button', { name: /^Computer Basics/ }).click()
     await expect(cards).toHaveCount(1)
     await expect(cards.first()).toContainText('Computer Basics and Digital Literacy')
@@ -293,7 +293,7 @@ test.describe('student journey', () => {
     await page.getByRole('searchbox', { name: 'Search courses' }).fill('zzzz')
     await expect(page.getByRole('heading', { name: 'No courses match' })).toBeVisible()
     await page.getByRole('button', { name: 'Clear filters' }).click()
-    await expect(cards).toHaveCount(11)
+    await expect(cards).toHaveCount(12)
   })
 
   test('an unknown course shows a friendly page, and a failed load can be retried', async ({ page }) => {

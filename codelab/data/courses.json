@@ -330,5 +330,34 @@
       "Write list and dictionary comprehensions",
       "Find and fix bugs, then build a grade book program step by step"
     ]
+  },
+  {
+    "slug": "ai-awareness",
+    "title": "AI Awareness",
+    "description": "What is AI, and what is it not? Teach a classifier with examples, build decision trees, compare a rule-based chatbot with one that learns, and practise checking AI answers. Everything uses made-up data inside your browser: no real AI helper, no photos, no personal data.",
+    "grade_band": "Grades 5-8",
+    "category": "AI & Data",
+    "icon": "braces",
+    "accent_color": "indigo",
+    "estimated_hours": 5,
+    "sequence": 12,
+    "tracks": [
+      "ai-awareness"
+    ],
+    "ar": {
+      "title": "الوعي بالذكاء الاصطناعي",
+      "description": "ما هو الذكاء الاصطناعي وما الذي ليس هو؟ علّم مصنِّفاً بالأمثلة، وابنِ أشجار قرار، وقارن روبوت محادثة قائماً على القواعد بآخر يتعلّم، وتمرّن على التحقق من أجوبة الذكاء الاصطناعي. كل شيء يستخدم بيانات مُختلَقة داخل صفحتك: لا مساعد ذكاء اصطناعي حقيقي ولا صور ولا بيانات شخصية."
+    },
+    "curriculum_tags": [
+      "Topics related to introductory ideas about artificial intelligence in middle-school computing",
+      "Topics related to data, patterns and decisions in middle-school computing"
+    ],
+    "learning_objectives": [
+      "Tell everyday things that use AI from things that do not, and say that AI finds patterns rather than thinking like a person",
+      "Teach a classifier with examples and see how the number and choice of examples change its accuracy",
+      "Build a decision tree and compare it with a tree made by a computer",
+      "Compare keyword rules with learning from examples in a chatbot",
+      "Check an AI answer: correct, incorrect or cannot tell, and choose good ways to check"
+    ]
   }
 ]
