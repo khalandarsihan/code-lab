@@ -1,0 +1,354 @@
+{
+  "id": "wi-responsive",
+  "track": "HTML/CSS",
+  "course": "web-intermediate",
+  "runtime": "web",
+  "title": "Responsive design with media queries",
+  "ar": {
+    "title": "التصميم المتجاوب واستعلامات الوسائط"
+  },
+  "grade": 10,
+  "story": "Your page will be opened on a phone (about 360px wide), a tablet and a big monitor. **Responsive** CSS changes the layout to fit. Start with the small screen, then add rules for bigger ones with `@media (min-width: ...)`. The preview here is as wide as its box, and the checks test your page at 360px, 800px and 1280px.",
+  "learning_objectives": [
+    "Add the viewport meta tag",
+    "Make images shrink with max-width: 100%",
+    "Write mobile-first CSS and add min-width media queries",
+    "Use clamp() for fluid text and keep tap targets big enough"
+  ],
+  "starter": {
+    "html": "<header class=\"site-header\">\n  <h1>Green Hills Bakery</h1>\n  <p>Fresh bread every morning</p>\n</header>\n<main class=\"layout\">\n  <section class=\"cards\">\n    <article class=\"card\"><h2>Sourdough</h2><p>Slow-risen for eighteen hours.</p></article>\n    <article class=\"card\"><h2>Seed rolls</h2><p>Sesame, sunflower and flax.</p></article>\n    <article class=\"card\"><h2>Date cake</h2><p>Sticky, sweet and baked fresh.</p></article>\n  </section>\n  <aside class=\"side\">\n    <h2>Opening hours</h2>\n    <p>Every day, 7am to 6pm.</p>\n  </aside>\n</main>\n<img class=\"banner\" src=\"images/bakery-wide.svg\" width=\"1200\" height=\"400\" alt=\"Three loaves on a wooden counter\">\n",
+    "css": "\n .card { border: 1px solid #ccc; padding: 1rem; margin-bottom: 1rem; }\n .banner { width: 1200px; }\n ",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "viewport",
+      "instruction": "Phones pretend to be wide unless the page says otherwise. Put `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">` as the very first line of your HTML. (This preview already fits its box, but a real phone needs this line.)",
+      "hints": [
+        "It is a `<meta>` tag with `name=\"viewport\"` and a `content` text.",
+        "`content=\"width=device-width, initial-scale=1\"`"
+      ],
+      "solution": {
+        "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n <header class=\"site-header\">\n   <h1>Green Hills Bakery</h1>\n   <p>Fresh bread every morning</p>\n </header>\n <main class=\"layout\">\n   <section class=\"cards\">\n     <article class=\"card\"><h2>Sourdough</h2><p>Slow-risen for eighteen hours.</p></article>\n     <article class=\"card\"><h2>Seed rolls</h2><p>Sesame, sunflower and flax.</p></article>\n     <article class=\"card\"><h2>Date cake</h2><p>Sticky, sweet and baked fresh.</p></article>\n   </section>\n   <aside class=\"side\">\n     <h2>Opening hours</h2>\n     <p>Every day, 7am to 6pm.</p>\n   </aside>\n </main>\n <img class=\"banner\" src=\"images/bakery-wide.svg\" width=\"1200\" height=\"400\" alt=\"Three loaves on a wooden counter\">\n",
+        "css": "\n .card { border: 1px solid #ccc; padding: 1rem; margin-bottom: 1rem; }\n .banner { width: 1200px; }\n ",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The page has a viewport meta tag",
+          "selector": "meta[name=viewport]",
+          "attribute": {
+            "name": "content",
+            "includes": "width=device-width"
+          },
+          "hint": "Add <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">."
+        }
+      ]
+    },
+    {
+      "id": "fluid-image",
+      "instruction": "Look at the banner: it has `width: 1200px`, so on a 360px phone the page scrolls sideways (very annoying). Replace that rule with `.banner { max-width: 100%; height: auto; }`: the picture may be as wide as 100% of its container, never wider, and keeps its shape.",
+      "hints": [
+        "Remove the fixed `width`. `max-width: 100%` means \"never wider than the space I am in\".",
+        "`height: auto` keeps the picture's proportions."
+      ],
+      "solution": {
+        "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n <header class=\"site-header\">\n   <h1>Green Hills Bakery</h1>\n   <p>Fresh bread every morning</p>\n </header>\n <main class=\"layout\">\n   <section class=\"cards\">\n     <article class=\"card\"><h2>Sourdough</h2><p>Slow-risen for eighteen hours.</p></article>\n     <article class=\"card\"><h2>Seed rolls</h2><p>Sesame, sunflower and flax.</p></article>\n     <article class=\"card\"><h2>Date cake</h2><p>Sticky, sweet and baked fresh.</p></article>\n   </section>\n   <aside class=\"side\">\n     <h2>Opening hours</h2>\n     <p>Every day, 7am to 6pm.</p>\n   </aside>\n </main>\n <img class=\"banner\" src=\"images/bakery-wide.svg\" width=\"1200\" height=\"400\" alt=\"Three loaves on a wooden counter\">\n",
+        "css": ".card { border: 1px solid #ccc; padding: 1rem; margin-bottom: 1rem; }\n.banner { max-width: 100%; height: auto; }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "No sideways scroll at 360px",
+          "selector": "body",
+          "at": {
+            "width": 360
+          },
+          "noHorizontalScroll": true,
+          "hint": "No element may be wider than the screen: remove width: 1200px;"
+        },
+        {
+          "label": "The banner may shrink",
+          "selector": ".banner",
+          "computed": {
+            "property": "max-width",
+            "value": "100%"
+          },
+          "hint": "Use max-width: 100%;"
+        },
+        {
+          "label": "The banner keeps its shape",
+          "selector": ".banner",
+          "computed": {
+            "property": "height",
+            "value": "auto"
+          },
+          "hint": "Use height: auto;"
+        }
+      ]
+    },
+    {
+      "id": "mobile-first",
+      "instruction": "Write the **small-screen layout first**. Make `.layout` a flex container in a column: `display: flex; flex-direction: column; gap: 1rem;`. The sidebar goes under the cards. Also remove the cards' `margin-bottom` (the gap does the spacing now).",
+      "hints": [
+        "Small screens get a single column. This is the default, with no media query.",
+        "Delete `margin-bottom: 1rem;` from `.card`."
+      ],
+      "solution": {
+        "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n <header class=\"site-header\">\n   <h1>Green Hills Bakery</h1>\n   <p>Fresh bread every morning</p>\n </header>\n <main class=\"layout\">\n   <section class=\"cards\">\n     <article class=\"card\"><h2>Sourdough</h2><p>Slow-risen for eighteen hours.</p></article>\n     <article class=\"card\"><h2>Seed rolls</h2><p>Sesame, sunflower and flax.</p></article>\n     <article class=\"card\"><h2>Date cake</h2><p>Sticky, sweet and baked fresh.</p></article>\n   </section>\n   <aside class=\"side\">\n     <h2>Opening hours</h2>\n     <p>Every day, 7am to 6pm.</p>\n   </aside>\n </main>\n <img class=\"banner\" src=\"images/bakery-wide.svg\" width=\"1200\" height=\"400\" alt=\"Three loaves on a wooden counter\">\n",
+        "css": ".layout { display: flex; flex-direction: column; gap: 1rem; }\n.card { border: 1px solid #ccc; padding: 1rem; }\n.banner { max-width: 100%; height: auto; }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The layout is a column",
+          "selector": ".layout",
+          "at": {
+            "width": 360
+          },
+          "computed": [
+            {
+              "property": "display",
+              "value": "flex"
+            },
+            {
+              "property": "flex-direction",
+              "value": "column"
+            },
+            {
+              "property": "row-gap",
+              "value": "16px"
+            }
+          ],
+          "hint": "Add display: flex; flex-direction: column; gap: 1rem;"
+        },
+        {
+          "label": "Cards have no extra margin",
+          "selector": ".card",
+          "computed": {
+            "property": "margin-bottom",
+            "value": "0px"
+          },
+          "hint": "Remove the margin-bottom from .card."
+        }
+      ]
+    },
+    {
+      "id": "breakpoint",
+      "instruction": "On a wide screen put the cards and the sidebar side by side. Add a **media query**: `@media (min-width: 800px) { ... }`. Inside it, `.layout` becomes `flex-direction: row;`, `.cards` gets `flex: 1;` and `.side` gets `flex: 0 0 260px;` (do not grow, do not shrink, 260px wide). On a phone nothing changes.",
+      "hints": [
+        "`min-width: 800px` means \"when the window is 800px wide or more\".",
+        "The rules inside the braces only apply when the condition is true."
+      ],
+      "solution": {
+        "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n <header class=\"site-header\">\n   <h1>Green Hills Bakery</h1>\n   <p>Fresh bread every morning</p>\n </header>\n <main class=\"layout\">\n   <section class=\"cards\">\n     <article class=\"card\"><h2>Sourdough</h2><p>Slow-risen for eighteen hours.</p></article>\n     <article class=\"card\"><h2>Seed rolls</h2><p>Sesame, sunflower and flax.</p></article>\n     <article class=\"card\"><h2>Date cake</h2><p>Sticky, sweet and baked fresh.</p></article>\n   </section>\n   <aside class=\"side\">\n     <h2>Opening hours</h2>\n     <p>Every day, 7am to 6pm.</p>\n   </aside>\n </main>\n <img class=\"banner\" src=\"images/bakery-wide.svg\" width=\"1200\" height=\"400\" alt=\"Three loaves on a wooden counter\">\n",
+        "css": ".layout { display: flex; flex-direction: column; gap: 1rem; }\n.card { border: 1px solid #ccc; padding: 1rem; }\n.banner { max-width: 100%; height: auto; }\n@media (min-width: 800px) {\n  .layout { flex-direction: row; }\n  .cards { flex: 1; }\n  .side { flex: 0 0 260px; }\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "At 360px the layout is still a column",
+          "selector": ".layout",
+          "at": {
+            "width": 360
+          },
+          "computed": {
+            "property": "flex-direction",
+            "value": "column"
+          },
+          "hint": "Keep the column outside the media query."
+        },
+        {
+          "label": "At 799px the layout is still a column",
+          "selector": ".layout",
+          "at": {
+            "width": 799
+          },
+          "computed": {
+            "property": "flex-direction",
+            "value": "column"
+          },
+          "hint": "The query starts at 800px."
+        },
+        {
+          "label": "At 800px the layout is a row",
+          "selector": ".layout",
+          "at": {
+            "width": 800
+          },
+          "computed": {
+            "property": "flex-direction",
+            "value": "row"
+          },
+          "hint": "Add @media (min-width: 800px) { .layout { flex-direction: row; } }"
+        },
+        {
+          "label": "At 1280px the sidebar is 260px wide",
+          "selector": ".side",
+          "at": {
+            "width": 1280
+          },
+          "computed": [
+            {
+              "property": "flex-basis",
+              "value": "260px"
+            },
+            {
+              "property": "flex-grow",
+              "value": "0"
+            }
+          ],
+          "hint": "Inside the query: .side { flex: 0 0 260px; }"
+        },
+        {
+          "label": "The cards take the rest",
+          "selector": ".cards",
+          "at": {
+            "width": 1280
+          },
+          "computed": {
+            "property": "flex-grow",
+            "value": "1"
+          },
+          "hint": "Inside the query: .cards { flex: 1; }"
+        }
+      ]
+    },
+    {
+      "id": "fluid-type",
+      "instruction": "Headings that are right on a monitor are huge on a phone. `clamp(min, ideal, max)` picks a size that grows with the window but never goes below `min` or above `max`. Give `h1` `font-size: clamp(1.75rem, 4vw + 1rem, 3rem);` (28px smallest, 48px largest).",
+      "hints": [
+        "`vw` is 1% of the window width. 4vw at 360px is about 14px; plus 1rem (16px) is 30px.",
+        "On a big screen the ideal is more than 3rem, so `clamp` stops at 3rem (48px)."
+      ],
+      "solution": {
+        "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n <header class=\"site-header\">\n   <h1>Green Hills Bakery</h1>\n   <p>Fresh bread every morning</p>\n </header>\n <main class=\"layout\">\n   <section class=\"cards\">\n     <article class=\"card\"><h2>Sourdough</h2><p>Slow-risen for eighteen hours.</p></article>\n     <article class=\"card\"><h2>Seed rolls</h2><p>Sesame, sunflower and flax.</p></article>\n     <article class=\"card\"><h2>Date cake</h2><p>Sticky, sweet and baked fresh.</p></article>\n   </section>\n   <aside class=\"side\">\n     <h2>Opening hours</h2>\n     <p>Every day, 7am to 6pm.</p>\n   </aside>\n </main>\n <img class=\"banner\" src=\"images/bakery-wide.svg\" width=\"1200\" height=\"400\" alt=\"Three loaves on a wooden counter\">\n",
+        "css": ".layout { display: flex; flex-direction: column; gap: 1rem; }\n.card { border: 1px solid #ccc; padding: 1rem; }\n.banner { max-width: 100%; height: auto; }\n@media (min-width: 800px) {\n  .layout { flex-direction: row; }\n  .cards { flex: 1; }\n  .side { flex: 0 0 260px; }\n}\nh1 { font-size: clamp(1.75rem, 4vw + 1rem, 3rem); }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "On a phone the heading is between 28px and 32px",
+          "selector": "h1",
+          "at": {
+            "width": 360
+          },
+          "computed": {
+            "property": "font-size",
+            "min": 28,
+            "max": 32
+          },
+          "hint": "Use font-size: clamp(1.75rem, 4vw + 1rem, 3rem);"
+        },
+        {
+          "label": "On a big screen it stops at 48px",
+          "selector": "h1",
+          "at": {
+            "width": 1280
+          },
+          "computed": {
+            "property": "font-size",
+            "value": "48px"
+          },
+          "hint": "The largest value is 3rem = 48px."
+        }
+      ]
+    },
+    {
+      "id": "tap",
+      "instruction": "Fingers are bigger than mouse pointers. Add a link `<a class=\"order\" href=\"#\">Order now</a>` at the end of the `<aside>`, and make it a comfortable tap target: `display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem;` (44px is the usual minimum). Give it `background-color: #1a5fb4; color: #ffffff;` so that the text has enough contrast.",
+      "hints": [
+        "`min-height: 44px` makes it at least 44px tall.",
+        "`inline-flex` with `align-items: center` centres the text up and down in the taller link."
+      ],
+      "solution": {
+        "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n <header class=\"site-header\">\n   <h1>Green Hills Bakery</h1>\n   <p>Fresh bread every morning</p>\n </header>\n <main class=\"layout\">\n   <section class=\"cards\">\n     <article class=\"card\"><h2>Sourdough</h2><p>Slow-risen for eighteen hours.</p></article>\n     <article class=\"card\"><h2>Seed rolls</h2><p>Sesame, sunflower and flax.</p></article>\n     <article class=\"card\"><h2>Date cake</h2><p>Sticky, sweet and baked fresh.</p></article>\n   </section>\n   <aside class=\"side\">\n     <h2>Opening hours</h2>\n     <p>Every day, 7am to 6pm.</p>\n     <a class=\"order\" href=\"#\">Order now</a>\n   </aside>\n </main>\n <img class=\"banner\" src=\"images/bakery-wide.svg\" width=\"1200\" height=\"400\" alt=\"Three loaves on a wooden counter\">\n",
+        "css": ".layout { display: flex; flex-direction: column; gap: 1rem; }\n.card { border: 1px solid #ccc; padding: 1rem; }\n.banner { max-width: 100%; height: auto; }\n@media (min-width: 800px) {\n  .layout { flex-direction: row; }\n  .cards { flex: 1; }\n  .side { flex: 0 0 260px; }\n}\nh1 { font-size: clamp(1.75rem, 4vw + 1rem, 3rem); }\n.order {\n  display: inline-flex;\n  align-items: center;\n  min-height: 44px;\n  padding: 0 1rem;\n  background-color: #1a5fb4;\n  color: #ffffff;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is an Order now link in the sidebar",
+          "selector": "aside a.order",
+          "textIncludes": "order now",
+          "hint": "Add <a class=\"order\" href=\"#\">Order now</a> inside the aside."
+        },
+        {
+          "label": "It is at least 44px tall on a phone",
+          "selector": ".order",
+          "at": {
+            "width": 360
+          },
+          "computed": [
+            {
+              "property": "min-height",
+              "min": 44
+            },
+            {
+              "property": "display",
+              "value": "inline-flex"
+            }
+          ],
+          "hint": "Add min-height: 44px;"
+        },
+        {
+          "label": "Its text is readable",
+          "selector": ".order",
+          "contrast": 4.5,
+          "hint": "Use white text on the blue background."
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "instruction": "Test your page at three widths: 360px (phone), 800px (tablet) and 1280px (monitor). Nothing may scroll sideways at any of them. If one fails, find the element with a fixed width bigger than the screen. (Your solution so far should already pass: this is a checkpoint.) Also make the banner `display: block;` so it does not leave a gap under it.",
+      "hints": [
+        "Elements with a fixed `width` in `px` bigger than the screen cause sideways scrolling.",
+        "`img { display: block; }` removes the small gap images leave on the line below."
+      ],
+      "solution": {
+        "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n <header class=\"site-header\">\n   <h1>Green Hills Bakery</h1>\n   <p>Fresh bread every morning</p>\n </header>\n <main class=\"layout\">\n   <section class=\"cards\">\n     <article class=\"card\"><h2>Sourdough</h2><p>Slow-risen for eighteen hours.</p></article>\n     <article class=\"card\"><h2>Seed rolls</h2><p>Sesame, sunflower and flax.</p></article>\n     <article class=\"card\"><h2>Date cake</h2><p>Sticky, sweet and baked fresh.</p></article>\n   </section>\n   <aside class=\"side\">\n     <h2>Opening hours</h2>\n     <p>Every day, 7am to 6pm.</p>\n     <a class=\"order\" href=\"#\">Order now</a>\n   </aside>\n </main>\n <img class=\"banner\" src=\"images/bakery-wide.svg\" width=\"1200\" height=\"400\" alt=\"Three loaves on a wooden counter\">\n",
+        "css": ".layout { display: flex; flex-direction: column; gap: 1rem; }\n.card { border: 1px solid #ccc; padding: 1rem; }\n.banner { max-width: 100%; height: auto; }\n@media (min-width: 800px) {\n  .layout { flex-direction: row; }\n  .cards { flex: 1; }\n  .side { flex: 0 0 260px; }\n}\nh1 { font-size: clamp(1.75rem, 4vw + 1rem, 3rem); }\n.order {\n  display: inline-flex;\n  align-items: center;\n  min-height: 44px;\n  padding: 0 1rem;\n  background-color: #1a5fb4;\n  color: #ffffff;\n}\n.banner { display: block; }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "No sideways scroll at 360px",
+          "selector": "body",
+          "at": {
+            "width": 360
+          },
+          "noHorizontalScroll": true,
+          "hint": "Look for fixed widths wider than 360px."
+        },
+        {
+          "label": "No sideways scroll at 800px",
+          "selector": "body",
+          "at": {
+            "width": 800
+          },
+          "noHorizontalScroll": true,
+          "hint": "Look for fixed widths wider than 800px."
+        },
+        {
+          "label": "No sideways scroll at 1280px",
+          "selector": "body",
+          "at": {
+            "width": 1280
+          },
+          "noHorizontalScroll": true,
+          "hint": "Look for fixed widths wider than 1280px."
+        },
+        {
+          "label": "The banner is a block",
+          "selector": ".banner",
+          "computed": {
+            "property": "display",
+            "value": "block"
+          },
+          "hint": "Add .banner { display: block; }"
+        }
+      ]
+    }
+  ]
+}

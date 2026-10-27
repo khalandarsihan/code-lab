@@ -2474,6 +2474,8 @@ Source: `codelab/data/courses.json` (`ar` object).
 | `robotics-society` | description | أين تساعد الروبوتات اليوم، وكيف نحمي الناس من حولها، وكيف يتغيّر العمل، ومن المسؤول عندما تخطئ الأنظمة الآلية، وكيف يمكن للروبوتات أن تفعل الخير. نقاشات هادئة ومتوازنة بأمثلة مُختلقة ودون حاجة إلى البرمجة. |
 | `smart-systems` | title | الأنظمة الذكية والأتمتة |
 | `smart-systems` | description | كيف تستشعر الآلات وتقرّر وتتصرّف. اقرأ المخططات الانسيابية وأكملها، وتتبّع البرامج، ثم اكتب برامج تحكّم لمصباح ومروحة وتقاطع مروري وبيت زجاجي ذكي وباب آلي وجهاز إنذار ونظام ري. شاهد كل تشغيل على آلة محاكاة مع رسوم بيانية ومواقف مخفية لاختبار برنامجك. |
+| `web-intermediate` | title | HTML وCSS - المستوى المتوسط |
+| `web-intermediate` | description | ابنِ صفحة لمشروع صغير: بنية دلالية ونماذج تتحقق بنفسها وجداول وإمكانية الوصول وفلكس بوكس ومتغيرات CSS وتصميم متجاوب وانتقالات. |
 
 ## 4. Lesson and task text
 
@@ -2768,6 +2770,16 @@ Source: `frontend/src/lessons/*.json` (`ar` objects of lessons and tasks: title,
 | `web-my-school` (title) | صفحة مدرستي |
 | `web-colours-fonts` (title) | الألوان والخطوط |
 | `web-image-link-box` (title) | صورة ورابط وصندوق منسّق |
+| `wi-semantic-structure` (title) | بنية الصفحة الدلالية |
+| `wi-forms-validation` (title) | النماذج والتحقق المدمج |
+| `wi-tables` (title) | الجداول |
+| `wi-accessibility` (title) | أساسيات إمكانية الوصول |
+| `wi-box-model-positioning` (title) | نموذج الصندوق والتموضع |
+| `wi-flexbox` (title) | تخطيطات فلكس بوكس |
+| `wi-css-variables` (title) | متغيرات CSS |
+| `wi-responsive` (title) | التصميم المتجاوب واستعلامات الوسائط |
+| `wi-transitions` (title) | الانتقالات |
+| `wi-mini-project` (title) | مشروع صغير: صفحة لعمل تجاري صغير |
 
 ## 5. Arabic names and labels inside task specs (machines, variables, sensors, goals)
 

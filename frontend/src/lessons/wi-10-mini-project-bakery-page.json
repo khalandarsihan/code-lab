@@ -1,0 +1,720 @@
+{
+  "id": "wi-mini-project",
+  "track": "HTML/CSS",
+  "course": "web-intermediate",
+  "runtime": "web",
+  "title": "Mini project: a small business page",
+  "ar": {
+    "title": "مشروع صغير: صفحة لعمل تجاري صغير"
+  },
+  "grade": 10,
+  "story": "Time to put it all together. You will build the **Green Hills Bakery** page in six checkpoints: structure, a contact form, style with variables, a flexbox layout, a responsive layout, and a final polish with accessibility checks. Each checkpoint builds on the one before and must still pass everything it had. Take your time, and make the text your own.",
+  "learning_objectives": [
+    "Plan a page in checkpoints",
+    "Combine semantic HTML, a validated form, variables, flexbox, media queries and transitions",
+    "Check the finished page for accessibility"
+  ],
+  "starter": {
+    "html": "",
+    "css": "/* Checkpoint 3 is where the CSS starts */\n",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "cp1-structure",
+      "instruction": "**Checkpoint 1: structure.** Write the page in HTML only (no CSS yet). It needs: a `<header>` with an `<h1>` and a `<nav aria-label=\"Main\">` with a list of three links to `#menu`, `#about` and `#contact`; one `<main>` with four `<section>`s (a hero with an `<h2>` and a picture with `alt` text, then `#menu`, `#about`, `#contact`, each with an `<h2>`); in `#menu`, three `<article>`s with an `<h3>` and a `<p>`; and a `<footer>`. Use the picture `images/bakery.svg`.",
+      "hints": [
+        "Use the same pieces as in lesson 1. Give the three sections the ids `menu`, `about` and `contact`.",
+        "Headings in order: one h1, h2 for sections, h3 for articles. The contact section can just have a paragraph for now."
+      ],
+      "solution": {
+        "html": "<header class=\"site-header\">\n  <h1>Green Hills Bakery</h1>\n  <nav aria-label=\"Main\">\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#about\">About us</a></li>\n      <li><a href=\"#contact\">Contact</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section class=\"hero\">\n    <h2>Fresh bread every morning</h2>\n    <p>Baked with local flour in the heart of Green Hills.</p>\n    <img src=\"images/bakery.svg\" alt=\"A round loaf of bread on a board\" width=\"240\" height=\"160\">\n  </section>\n  <section id=\"menu\">\n    <h2>Our menu</h2>\n    <div class=\"cards\">\n      <article class=\"card\"><h3>Sourdough loaf</h3><p>Slow-risen for eighteen hours.</p></article>\n      <article class=\"card\"><h3>Seed rolls</h3><p>Sesame, sunflower and flax.</p></article>\n      <article class=\"card\"><h3>Date cake</h3><p>Sticky, sweet and baked fresh.</p></article>\n    </div>\n  </section>\n  <section id=\"about\">\n    <h2>About us</h2>\n    <p>We are a family bakery. Our bread is made by hand, every day, with flour from farms nearby.</p>\n  </section>\n  <section id=\"contact\">\n    <h2>Contact us</h2>\n   <p>Visit us at 12 Baker Street, Green Hills, or write to hello@greenhills.example.</p>\n  </section>\n</main>\n<footer>\n  <p>Green Hills Bakery. Open every day, 7am to 6pm.</p>\n</footer>\n",
+        "css": "/* Checkpoint 3 is where the CSS starts */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "All four landmarks are there",
+          "selector": "body",
+          "a11y": {
+            "rule": "landmarks",
+            "has": [
+              "header",
+              "nav",
+              "main",
+              "footer"
+            ]
+          },
+          "hint": "You need header, nav, one main and footer."
+        },
+        {
+          "label": "One h1, headings in order",
+          "selector": "body",
+          "a11y": [
+            "one-h1",
+            "heading-order"
+          ],
+          "hint": "Exactly one <h1>; then <h2>, then <h3>."
+        },
+        {
+          "label": "The nav links go to the three sections",
+          "selector": "nav a[href^=\"#\"]",
+          "minCount": 3,
+          "hint": "Three links: #menu, #about, #contact."
+        },
+        {
+          "label": "The three sections exist",
+          "selector": "main section#menu, main section#about, main section#contact",
+          "minCount": 3,
+          "hint": "Give the sections the ids menu, about and contact."
+        },
+        {
+          "label": "The menu has three articles",
+          "selector": "#menu article",
+          "minCount": 3,
+          "hint": "Three <article>s with an <h3> and a <p>."
+        },
+        {
+          "label": "Each article has a heading",
+          "selector": "#menu article h3",
+          "minCount": 3,
+          "hint": "Add an <h3> to each article."
+        },
+        {
+          "label": "The picture has alt text and the links make sense",
+          "selector": "body",
+          "a11y": [
+            "img-alt",
+            "link-text"
+          ],
+          "hint": "Give the image alt text and the links useful words."
+        },
+        {
+          "label": "The page uses semantic tags, not divs, for its parts",
+          "selector": "header, nav, main, section, article, footer",
+          "minCount": 9,
+          "hint": "Use the semantic tags."
+        }
+      ]
+    },
+    {
+      "id": "cp2-form",
+      "instruction": "**Checkpoint 2: a contact form.** In the `#contact` section, replace the paragraph with a `<form>` that has three labelled fields: name (`type=\"text\"`, required), email (`type=\"email\"`, required) and message (a `<textarea>`, required), and a submit button that says \"Send message\". Keep everything from checkpoint 1.",
+      "hints": [
+        "Use `<label for=\"...\">` joined to each field's `id`.",
+        "The button: `<button type=\"submit\">Send message</button>`."
+      ],
+      "solution": {
+        "html": "<header class=\"site-header\">\n  <h1>Green Hills Bakery</h1>\n  <nav aria-label=\"Main\">\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#about\">About us</a></li>\n      <li><a href=\"#contact\">Contact</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section class=\"hero\">\n    <h2>Fresh bread every morning</h2>\n    <p>Baked with local flour in the heart of Green Hills.</p>\n    <img src=\"images/bakery.svg\" alt=\"A round loaf of bread on a board\" width=\"240\" height=\"160\">\n  </section>\n  <section id=\"menu\">\n    <h2>Our menu</h2>\n    <div class=\"cards\">\n      <article class=\"card\"><h3>Sourdough loaf</h3><p>Slow-risen for eighteen hours.</p></article>\n      <article class=\"card\"><h3>Seed rolls</h3><p>Sesame, sunflower and flax.</p></article>\n      <article class=\"card\"><h3>Date cake</h3><p>Sticky, sweet and baked fresh.</p></article>\n    </div>\n  </section>\n  <section id=\"about\">\n    <h2>About us</h2>\n    <p>We are a family bakery. Our bread is made by hand, every day, with flour from farms nearby.</p>\n  </section>\n  <section id=\"contact\">\n    <h2>Contact us</h2>\n   <form>\n     <p>\n       <label for=\"cname\">Your name</label>\n       <input id=\"cname\" name=\"name\" type=\"text\" required>\n     </p>\n     <p>\n       <label for=\"cemail\">Email address</label>\n       <input id=\"cemail\" name=\"email\" type=\"email\" required>\n     </p>\n     <p>\n       <label for=\"cmessage\">Your message</label>\n       <textarea id=\"cmessage\" name=\"message\" rows=\"4\" required></textarea>\n     </p>\n     <button type=\"submit\">Send message</button>\n   </form>\n  </section>\n</main>\n<footer>\n  <p>Green Hills Bakery. Open every day, 7am to 6pm.</p>\n</footer>\n",
+        "css": "/* Checkpoint 3 is where the CSS starts */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The contact section has a form",
+          "selector": "#contact form",
+          "hint": "Add a <form> inside #contact."
+        },
+        {
+          "label": "The form has a name, an email and a message field",
+          "selector": "#contact form input[type=text][required], #contact form input[type=email][required], #contact form textarea[required]",
+          "minCount": 3,
+          "hint": "Name, email and message: all required."
+        },
+        {
+          "label": "The email field checks its input",
+          "selector": "#contact input[type=email]",
+          "validity": [
+            {
+              "value": "",
+              "flag": "valueMissing"
+            },
+            {
+              "value": "oops",
+              "flag": "typeMismatch"
+            },
+            {
+              "value": "kim@example.org",
+              "valid": true
+            }
+          ],
+          "hint": "Use type=\"email\" and required."
+        },
+        {
+          "label": "Every field is labelled and the button has words",
+          "selector": "#contact form",
+          "a11y": [
+            "label",
+            "button-name"
+          ],
+          "hint": "Join a <label> to each field."
+        },
+        {
+          "label": "There is a Send message button",
+          "selector": "#contact button[type=submit]",
+          "textIncludes": "send",
+          "hint": "Add <button type=\"submit\">Send message</button>."
+        },
+        {
+          "label": "The structure from checkpoint 1 is still right",
+          "selector": "body",
+          "a11y": [
+            {
+              "rule": "landmarks",
+              "has": [
+                "header",
+                "nav",
+                "main",
+                "footer"
+              ]
+            },
+            "heading-order",
+            "one-h1",
+            "img-alt"
+          ],
+          "hint": "Keep the landmarks and headings."
+        },
+        {
+          "label": "Two ids are not the same",
+          "selector": "body",
+          "a11y": "unique-ids",
+          "hint": "Every id must be used only once."
+        }
+      ]
+    },
+    {
+      "id": "cp3-variables",
+      "instruction": "**Checkpoint 3: colours and type with variables.** In the CSS write a `:root` rule with five variables: `--brand`, `--surface`, `--text`, `--radius`, `--space` (use the values you like, as long as the text stays readable). Set the `body` background to `var(--surface)` and its text colour to `var(--text)`, with `font-family: Arial, sans-serif;`. Headings and links use `var(--brand)`; the button uses `var(--brand)` as background with white text and `var(--radius)`. All text needs a contrast of at least 4.5.",
+      "hints": [
+        "Declare the variables once, then use `var(--name)` everywhere else.",
+        "Check the contrast of the brand colour on the surface colour: a dark brand on a light surface works well."
+      ],
+      "solution": {
+        "html": "<header class=\"site-header\">\n  <h1>Green Hills Bakery</h1>\n  <nav aria-label=\"Main\">\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#about\">About us</a></li>\n      <li><a href=\"#contact\">Contact</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section class=\"hero\">\n    <h2>Fresh bread every morning</h2>\n    <p>Baked with local flour in the heart of Green Hills.</p>\n    <img src=\"images/bakery.svg\" alt=\"A round loaf of bread on a board\" width=\"240\" height=\"160\">\n  </section>\n  <section id=\"menu\">\n    <h2>Our menu</h2>\n    <div class=\"cards\">\n      <article class=\"card\"><h3>Sourdough loaf</h3><p>Slow-risen for eighteen hours.</p></article>\n      <article class=\"card\"><h3>Seed rolls</h3><p>Sesame, sunflower and flax.</p></article>\n      <article class=\"card\"><h3>Date cake</h3><p>Sticky, sweet and baked fresh.</p></article>\n    </div>\n  </section>\n  <section id=\"about\">\n    <h2>About us</h2>\n    <p>We are a family bakery. Our bread is made by hand, every day, with flour from farms nearby.</p>\n  </section>\n  <section id=\"contact\">\n    <h2>Contact us</h2>\n   <form>\n     <p>\n       <label for=\"cname\">Your name</label>\n       <input id=\"cname\" name=\"name\" type=\"text\" required>\n     </p>\n     <p>\n       <label for=\"cemail\">Email address</label>\n       <input id=\"cemail\" name=\"email\" type=\"email\" required>\n     </p>\n     <p>\n       <label for=\"cmessage\">Your message</label>\n       <textarea id=\"cmessage\" name=\"message\" rows=\"4\" required></textarea>\n     </p>\n     <button type=\"submit\">Send message</button>\n   </form>\n  </section>\n</main>\n<footer>\n  <p>Green Hills Bakery. Open every day, 7am to 6pm.</p>\n</footer>\n",
+        "css": ":root {\n  --brand: #8a4b08;\n  --surface: #fffaf0;\n  --text: #2b2118;\n  --radius: 8px;\n  --space: 1rem;\n}\nbody {\n  margin: 0;\n  font-family: Arial, sans-serif;\n  line-height: 1.5;\n  background-color: var(--surface);\n  color: var(--text);\n}\nh1, h2, h3, a {\n  color: var(--brand);\n}\nbutton {\n  background-color: var(--brand);\n  color: #ffffff;\n  border: 0;\n  border-radius: var(--radius);\n  padding: 0.75rem 1.25rem;\n  font-size: 1rem;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The five variables are declared",
+          "selector": "html",
+          "computed": [
+            {
+              "property": "--brand",
+              "pattern": "^#"
+            },
+            {
+              "property": "--surface",
+              "pattern": "^#"
+            },
+            {
+              "property": "--text",
+              "pattern": "^#"
+            },
+            {
+              "property": "--radius",
+              "pattern": "px$"
+            },
+            {
+              "property": "--space",
+              "pattern": "rem$|px$"
+            }
+          ],
+          "hint": "Declare --brand, --surface, --text, --radius and --space in :root."
+        },
+        {
+          "label": "The body uses the variables",
+          "selector": "body",
+          "cssIncludes": [
+            "var(--surface)",
+            "var(--text)"
+          ],
+          "computed": {
+            "property": "font-family",
+            "includes": "arial"
+          },
+          "hint": "Use background-color: var(--surface); color: var(--text);"
+        },
+        {
+          "label": "Headings, links and the button use the brand",
+          "selector": "h1",
+          "cssIncludes": "var(--brand)",
+          "computed": {
+            "property": "color",
+            "pattern": "^rgb"
+          },
+          "hint": "Use color: var(--brand); and background-color: var(--brand);"
+        },
+        {
+          "label": "The button uses the radius variable",
+          "selector": "button",
+          "cssIncludes": "var(--radius)",
+          "computed": {
+            "property": "border-top-left-radius",
+            "min": 1
+          },
+          "hint": "Use border-radius: var(--radius);"
+        },
+        {
+          "label": "All the text is readable",
+          "selector": "body",
+          "contrast": 4.5,
+          "hint": "Make sure every colour has a contrast of 4.5 or more."
+        },
+        {
+          "label": "The structure and the form are still right",
+          "selector": "body",
+          "a11y": [
+            {
+              "rule": "landmarks",
+              "has": [
+                "header",
+                "nav",
+                "main",
+                "footer"
+              ]
+            },
+            "heading-order",
+            "label",
+            "img-alt"
+          ],
+          "hint": "Keep the HTML from the earlier checkpoints."
+        }
+      ]
+    },
+    {
+      "id": "cp4-layout",
+      "instruction": "**Checkpoint 4: layout with flexbox.** Make `.site-header` a flex container that spreads the title and the menu to the two ends and centres them across. Make `nav ul` a flex row with a `gap` and no bullets. Centre `main` with a `max-width` and auto margins. Make the hero a flex column with centred items. Wrap the three menu articles in `<div class=\"cards\">` and make `.cards` a wrapping flex row with a gap, where each `.card` can grow and has a basis of about `14rem`. Add `* { box-sizing: border-box; }` and let the form's fields fill their box (`width: 100%`, `padding`). Keep it readable.",
+      "hints": [
+        "The same ideas as lesson 6. The `.cards` wrapper `<div>` is allowed: it is a layout group, not a part with a meaning.",
+        "`flex: 1 1 14rem;` is the card's grow, shrink and basis."
+      ],
+      "solution": {
+        "html": "<header class=\"site-header\">\n  <h1>Green Hills Bakery</h1>\n  <nav aria-label=\"Main\">\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#about\">About us</a></li>\n      <li><a href=\"#contact\">Contact</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section class=\"hero\">\n    <h2>Fresh bread every morning</h2>\n    <p>Baked with local flour in the heart of Green Hills.</p>\n    <img src=\"images/bakery.svg\" alt=\"A round loaf of bread on a board\" width=\"240\" height=\"160\">\n  </section>\n  <section id=\"menu\">\n    <h2>Our menu</h2>\n    <div class=\"cards\">\n      <article class=\"card\"><h3>Sourdough loaf</h3><p>Slow-risen for eighteen hours.</p></article>\n      <article class=\"card\"><h3>Seed rolls</h3><p>Sesame, sunflower and flax.</p></article>\n      <article class=\"card\"><h3>Date cake</h3><p>Sticky, sweet and baked fresh.</p></article>\n    </div>\n  </section>\n  <section id=\"about\">\n    <h2>About us</h2>\n    <p>We are a family bakery. Our bread is made by hand, every day, with flour from farms nearby.</p>\n  </section>\n  <section id=\"contact\">\n    <h2>Contact us</h2>\n   <form>\n     <p>\n       <label for=\"cname\">Your name</label>\n       <input id=\"cname\" name=\"name\" type=\"text\" required>\n     </p>\n     <p>\n       <label for=\"cemail\">Email address</label>\n       <input id=\"cemail\" name=\"email\" type=\"email\" required>\n     </p>\n     <p>\n       <label for=\"cmessage\">Your message</label>\n       <textarea id=\"cmessage\" name=\"message\" rows=\"4\" required></textarea>\n     </p>\n     <button type=\"submit\">Send message</button>\n   </form>\n  </section>\n</main>\n<footer>\n  <p>Green Hills Bakery. Open every day, 7am to 6pm.</p>\n</footer>\n",
+        "css": ":root {\n  --brand: #8a4b08;\n  --surface: #fffaf0;\n  --text: #2b2118;\n  --radius: 8px;\n  --space: 1rem;\n}\nbody {\n  margin: 0;\n  font-family: Arial, sans-serif;\n  line-height: 1.5;\n  background-color: var(--surface);\n  color: var(--text);\n}\nh1, h2, h3, a {\n  color: var(--brand);\n}\nbutton {\n  background-color: var(--brand);\n  color: #ffffff;\n  border: 0;\n  border-radius: var(--radius);\n  padding: 0.75rem 1.25rem;\n  font-size: 1rem;\n}\n* {\n  box-sizing: border-box;\n}\n.site-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: var(--space);\n}\nnav ul {\n  display: flex;\n  gap: var(--space);\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\nmain {\n  max-width: 60rem;\n  margin: 0 auto;\n  padding: 0 var(--space);\n}\n.hero {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  text-align: center;\n}\n.cards {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--space);\n}\n.card {\n  flex: 1 1 14rem;\n  padding: var(--space);\n  background-color: #ffffff;\n  border: 1px solid #d6c3a5;\n  border-radius: var(--radius);\n}\nform {\n  max-width: 32rem;\n}\ninput, textarea {\n  width: 100%;\n  padding: 0.5rem;\n  font: inherit;\n  border: 1px solid #6b5a48;\n  border-radius: var(--radius);\n}\nfooter {\n  padding: var(--space);\n  text-align: center;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The header is a flex row, spread out and centred",
+          "selector": ".site-header",
+          "computed": [
+            {
+              "property": "display",
+              "value": "flex"
+            },
+            {
+              "property": "justify-content",
+              "value": "space-between"
+            },
+            {
+              "property": "align-items",
+              "value": "center"
+            }
+          ],
+          "hint": "display: flex; justify-content: space-between; align-items: center;"
+        },
+        {
+          "label": "The menu is a row without bullets",
+          "selector": "nav ul",
+          "computed": [
+            {
+              "property": "display",
+              "value": "flex"
+            },
+            {
+              "property": "list-style-type",
+              "value": "none"
+            },
+            {
+              "property": "column-gap",
+              "min": 8
+            }
+          ],
+          "hint": "display: flex; gap; list-style: none;"
+        },
+        {
+          "label": "The main content is centred and not too wide",
+          "selector": "main",
+          "computed": [
+            {
+              "property": "max-width",
+              "min": 600
+            },
+            {
+              "property": "margin-left",
+              "value": "auto"
+            }
+          ],
+          "hint": "max-width and margin: 0 auto;"
+        },
+        {
+          "label": "The hero is a centred column",
+          "selector": ".hero",
+          "computed": [
+            {
+              "property": "display",
+              "value": "flex"
+            },
+            {
+              "property": "flex-direction",
+              "value": "column"
+            },
+            {
+              "property": "align-items",
+              "value": "center"
+            }
+          ],
+          "hint": "display: flex; flex-direction: column; align-items: center;"
+        },
+        {
+          "label": "The cards wrap and share the row",
+          "selector": ".cards",
+          "computed": [
+            {
+              "property": "display",
+              "value": "flex"
+            },
+            {
+              "property": "flex-wrap",
+              "value": "wrap"
+            },
+            {
+              "property": "column-gap",
+              "min": 8
+            }
+          ],
+          "hint": "display: flex; flex-wrap: wrap; gap."
+        },
+        {
+          "label": "Each card can grow from about 14rem",
+          "selector": ".card",
+          "minCount": 3,
+          "computed": [
+            {
+              "property": "flex-grow",
+              "min": 1
+            },
+            {
+              "property": "flex-basis",
+              "min": 200,
+              "max": 260
+            }
+          ],
+          "hint": "flex: 1 1 14rem;"
+        },
+        {
+          "label": "Boxes include their padding in their width",
+          "selector": "input",
+          "computed": [
+            {
+              "property": "box-sizing",
+              "value": "border-box"
+            },
+            {
+              "property": "width",
+              "value": "100%"
+            }
+          ],
+          "hint": "Add * { box-sizing: border-box; }"
+        },
+        {
+          "label": "Colours and the structure still pass",
+          "selector": "body",
+          "contrast": 4.5,
+          "a11y": [
+            {
+              "rule": "landmarks",
+              "has": [
+                "header",
+                "nav",
+                "main",
+                "footer"
+              ]
+            },
+            "heading-order",
+            "label",
+            "img-alt",
+            "link-text"
+          ],
+          "hint": "Keep everything from the earlier checkpoints."
+        }
+      ]
+    },
+    {
+      "id": "cp5-responsive",
+      "instruction": "**Checkpoint 5: responsive.** Add the viewport `<meta>` as the first line of the HTML. Make pictures shrink (`img { max-width: 100%; height: auto; }`). Make the `h1` fluid with `clamp()` (between 24px and 40px). Mobile first: on a phone the header's title and menu are stacked in a column; from `700px` wide they are side by side in a row (`@media (min-width: 700px)`). The page must not scroll sideways at 360px, 700px or 1280px.",
+      "hints": [
+        "`.site-header` is already a flex row; set `flex-direction: column` for small screens and put `row` in the media query.",
+        "Make sure the `.site-header` rule from checkpoint 4 does not set a fixed `flex-direction: row` after the small-screen rule."
+      ],
+      "solution": {
+        "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<header class=\"site-header\">\n  <h1>Green Hills Bakery</h1>\n  <nav aria-label=\"Main\">\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#about\">About us</a></li>\n      <li><a href=\"#contact\">Contact</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section class=\"hero\">\n    <h2>Fresh bread every morning</h2>\n    <p>Baked with local flour in the heart of Green Hills.</p>\n    <img src=\"images/bakery.svg\" alt=\"A round loaf of bread on a board\" width=\"240\" height=\"160\">\n  </section>\n  <section id=\"menu\">\n    <h2>Our menu</h2>\n    <div class=\"cards\">\n      <article class=\"card\"><h3>Sourdough loaf</h3><p>Slow-risen for eighteen hours.</p></article>\n      <article class=\"card\"><h3>Seed rolls</h3><p>Sesame, sunflower and flax.</p></article>\n      <article class=\"card\"><h3>Date cake</h3><p>Sticky, sweet and baked fresh.</p></article>\n    </div>\n  </section>\n  <section id=\"about\">\n    <h2>About us</h2>\n    <p>We are a family bakery. Our bread is made by hand, every day, with flour from farms nearby.</p>\n  </section>\n  <section id=\"contact\">\n    <h2>Contact us</h2>\n   <form>\n     <p>\n       <label for=\"cname\">Your name</label>\n       <input id=\"cname\" name=\"name\" type=\"text\" required>\n     </p>\n     <p>\n       <label for=\"cemail\">Email address</label>\n       <input id=\"cemail\" name=\"email\" type=\"email\" required>\n     </p>\n     <p>\n       <label for=\"cmessage\">Your message</label>\n       <textarea id=\"cmessage\" name=\"message\" rows=\"4\" required></textarea>\n     </p>\n     <button type=\"submit\">Send message</button>\n   </form>\n  </section>\n</main>\n<footer>\n  <p>Green Hills Bakery. Open every day, 7am to 6pm.</p>\n</footer>\n",
+        "css": ":root {\n  --brand: #8a4b08;\n  --surface: #fffaf0;\n  --text: #2b2118;\n  --radius: 8px;\n  --space: 1rem;\n}\nbody {\n  margin: 0;\n  font-family: Arial, sans-serif;\n  line-height: 1.5;\n  background-color: var(--surface);\n  color: var(--text);\n}\nh1, h2, h3, a {\n  color: var(--brand);\n}\nbutton {\n  background-color: var(--brand);\n  color: #ffffff;\n  border: 0;\n  border-radius: var(--radius);\n  padding: 0.75rem 1.25rem;\n  font-size: 1rem;\n}\n* {\n  box-sizing: border-box;\n}\n.site-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: var(--space);\n}\nnav ul {\n  display: flex;\n  gap: var(--space);\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\nmain {\n  max-width: 60rem;\n  margin: 0 auto;\n  padding: 0 var(--space);\n}\n.hero {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  text-align: center;\n}\n.cards {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--space);\n}\n.card {\n  flex: 1 1 14rem;\n  padding: var(--space);\n  background-color: #ffffff;\n  border: 1px solid #d6c3a5;\n  border-radius: var(--radius);\n}\nform {\n  max-width: 32rem;\n}\ninput, textarea {\n  width: 100%;\n  padding: 0.5rem;\n  font: inherit;\n  border: 1px solid #6b5a48;\n  border-radius: var(--radius);\n}\nfooter {\n  padding: var(--space);\n  text-align: center;\n}\nimg {\n  max-width: 100%;\n  height: auto;\n}\nh1 {\n  font-size: clamp(1.5rem, 4vw + 0.5rem, 2.5rem);\n  margin: 0;\n}\n.site-header {\n  flex-direction: column;\n  gap: var(--space);\n}\n@media (min-width: 700px) {\n  .site-header {\n    flex-direction: row;\n  }\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The page has the viewport meta tag",
+          "selector": "meta[name=viewport]",
+          "attribute": {
+            "name": "content",
+            "includes": "width=device-width"
+          },
+          "hint": "Add the viewport meta tag as the first line."
+        },
+        {
+          "label": "Pictures shrink and keep their shape",
+          "selector": "img",
+          "computed": [
+            {
+              "property": "max-width",
+              "value": "100%"
+            },
+            {
+              "property": "height",
+              "value": "auto"
+            }
+          ],
+          "hint": "img { max-width: 100%; height: auto; }"
+        },
+        {
+          "label": "The h1 is fluid: 24-30px on a phone",
+          "selector": "h1",
+          "at": {
+            "width": 360
+          },
+          "computed": {
+            "property": "font-size",
+            "min": 24,
+            "max": 30
+          },
+          "hint": "font-size: clamp(1.5rem, 4vw + 0.5rem, 2.5rem);"
+        },
+        {
+          "label": "The h1 stops at 40px on a big screen",
+          "selector": "h1",
+          "at": {
+            "width": 1280
+          },
+          "computed": {
+            "property": "font-size",
+            "value": "40px"
+          },
+          "hint": "The largest value is 2.5rem = 40px."
+        },
+        {
+          "label": "On a phone the header is a column",
+          "selector": ".site-header",
+          "at": {
+            "width": 360
+          },
+          "computed": {
+            "property": "flex-direction",
+            "value": "column"
+          },
+          "hint": "Small screens: flex-direction: column;"
+        },
+        {
+          "label": "From 700px the header is a row",
+          "selector": ".site-header",
+          "at": {
+            "width": 700
+          },
+          "computed": {
+            "property": "flex-direction",
+            "value": "row"
+          },
+          "hint": "@media (min-width: 700px) { .site-header { flex-direction: row; } }"
+        },
+        {
+          "label": "No sideways scroll at 360px",
+          "selector": "body",
+          "at": {
+            "width": 360
+          },
+          "noHorizontalScroll": true,
+          "hint": "Find any fixed width wider than 360px."
+        },
+        {
+          "label": "No sideways scroll at 700px",
+          "selector": "body",
+          "at": {
+            "width": 700
+          },
+          "noHorizontalScroll": true,
+          "hint": "Find any fixed width wider than 700px."
+        },
+        {
+          "label": "No sideways scroll at 1280px",
+          "selector": "body",
+          "at": {
+            "width": 1280
+          },
+          "noHorizontalScroll": true,
+          "hint": "Find any fixed width wider than 1280px."
+        }
+      ]
+    },
+    {
+      "id": "cp6-polish",
+      "instruction": "**Checkpoint 6: polish and final check.** Add small transitions: links and the button change colour on hover (`transition` of about 0.2s, a darker colour on `:hover`). Everything the keyboard can reach (`a`, `button`, `input`, `textarea`) shows a 3px outline when it has `:focus-visible`. Turn the transitions off with `@media (prefers-reduced-motion: reduce)`. The finished page must pass every accessibility rule: landmarks, one h1, heading order, alt text, labels, button names, meaningful link text, unique ids, and contrast 4.5 in the normal state **and** while hovering the button.",
+      "hints": [
+        "The same ideas as lesson 9. The darker hover colour still has to be readable (white text on it).",
+        "List the four focusable elements in one rule: `a:focus-visible, button:focus-visible, ... { outline: ... }`."
+      ],
+      "solution": {
+        "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<header class=\"site-header\">\n  <h1>Green Hills Bakery</h1>\n  <nav aria-label=\"Main\">\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#about\">About us</a></li>\n      <li><a href=\"#contact\">Contact</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section class=\"hero\">\n    <h2>Fresh bread every morning</h2>\n    <p>Baked with local flour in the heart of Green Hills.</p>\n    <img src=\"images/bakery.svg\" alt=\"A round loaf of bread on a board\" width=\"240\" height=\"160\">\n  </section>\n  <section id=\"menu\">\n    <h2>Our menu</h2>\n    <div class=\"cards\">\n      <article class=\"card\"><h3>Sourdough loaf</h3><p>Slow-risen for eighteen hours.</p></article>\n      <article class=\"card\"><h3>Seed rolls</h3><p>Sesame, sunflower and flax.</p></article>\n      <article class=\"card\"><h3>Date cake</h3><p>Sticky, sweet and baked fresh.</p></article>\n    </div>\n  </section>\n  <section id=\"about\">\n    <h2>About us</h2>\n    <p>We are a family bakery. Our bread is made by hand, every day, with flour from farms nearby.</p>\n  </section>\n  <section id=\"contact\">\n    <h2>Contact us</h2>\n   <form>\n     <p>\n       <label for=\"cname\">Your name</label>\n       <input id=\"cname\" name=\"name\" type=\"text\" required>\n     </p>\n     <p>\n       <label for=\"cemail\">Email address</label>\n       <input id=\"cemail\" name=\"email\" type=\"email\" required>\n     </p>\n     <p>\n       <label for=\"cmessage\">Your message</label>\n       <textarea id=\"cmessage\" name=\"message\" rows=\"4\" required></textarea>\n     </p>\n     <button type=\"submit\">Send message</button>\n   </form>\n  </section>\n</main>\n<footer>\n  <p>Green Hills Bakery. Open every day, 7am to 6pm.</p>\n</footer>\n",
+        "css": ":root {\n  --brand: #8a4b08;\n  --surface: #fffaf0;\n  --text: #2b2118;\n  --radius: 8px;\n  --space: 1rem;\n}\nbody {\n  margin: 0;\n  font-family: Arial, sans-serif;\n  line-height: 1.5;\n  background-color: var(--surface);\n  color: var(--text);\n}\nh1, h2, h3, a {\n  color: var(--brand);\n}\nbutton {\n  background-color: var(--brand);\n  color: #ffffff;\n  border: 0;\n  border-radius: var(--radius);\n  padding: 0.75rem 1.25rem;\n  font-size: 1rem;\n}\n* {\n  box-sizing: border-box;\n}\n.site-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: var(--space);\n}\nnav ul {\n  display: flex;\n  gap: var(--space);\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\nmain {\n  max-width: 60rem;\n  margin: 0 auto;\n  padding: 0 var(--space);\n}\n.hero {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  text-align: center;\n}\n.cards {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--space);\n}\n.card {\n  flex: 1 1 14rem;\n  padding: var(--space);\n  background-color: #ffffff;\n  border: 1px solid #d6c3a5;\n  border-radius: var(--radius);\n}\nform {\n  max-width: 32rem;\n}\ninput, textarea {\n  width: 100%;\n  padding: 0.5rem;\n  font: inherit;\n  border: 1px solid #6b5a48;\n  border-radius: var(--radius);\n}\nfooter {\n  padding: var(--space);\n  text-align: center;\n}\nimg {\n  max-width: 100%;\n  height: auto;\n}\nh1 {\n  font-size: clamp(1.5rem, 4vw + 0.5rem, 2.5rem);\n  margin: 0;\n}\n.site-header {\n  flex-direction: column;\n  gap: var(--space);\n}\n@media (min-width: 700px) {\n  .site-header {\n    flex-direction: row;\n  }\n}\na, button {\n  transition: background-color 0.2s ease, color 0.2s ease;\n}\nbutton:hover {\n  background-color: #5e3305;\n}\na:hover {\n  color: #5e3305;\n}\na:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {\n  outline: 3px solid #1a5fb4;\n  outline-offset: 3px;\n}\n@media (prefers-reduced-motion: reduce) {\n  a, button {\n    transition: none;\n  }\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Buttons and links change colour smoothly",
+          "selector": "button",
+          "computed": [
+            {
+              "property": "transition-property",
+              "includes": "background-color"
+            },
+            {
+              "property": "transition-duration",
+              "min": 0.1,
+              "max": 0.5
+            }
+          ],
+          "hint": "transition: background-color 0.2s ease;"
+        },
+        {
+          "label": "The button turns darker on hover and stays readable",
+          "selector": "button",
+          "setup": [
+            {
+              "selector": "button",
+              "state": "hover"
+            }
+          ],
+          "contrast": 4.5,
+          "computed": {
+            "property": "background-color",
+            "pattern": "^rgb\\("
+          },
+          "hint": "Add button:hover with a darker background-color."
+        },
+        {
+          "label": "A focused link shows a ring",
+          "selector": "a",
+          "setup": [
+            {
+              "selector": "a",
+              "state": "focus"
+            }
+          ],
+          "computed": [
+            {
+              "property": "outline-style",
+              "value": "solid"
+            },
+            {
+              "property": "outline-width",
+              "min": 3
+            }
+          ],
+          "hint": "a:focus-visible { outline: 3px solid ...; }"
+        },
+        {
+          "label": "A focused field shows a ring",
+          "selector": "input",
+          "setup": [
+            {
+              "selector": "input",
+              "state": "focus"
+            }
+          ],
+          "computed": [
+            {
+              "property": "outline-style",
+              "value": "solid"
+            },
+            {
+              "property": "outline-width",
+              "min": 3
+            }
+          ],
+          "hint": "input:focus-visible { outline: 3px solid ...; }"
+        },
+        {
+          "label": "A focused button shows a ring",
+          "selector": "button",
+          "setup": [
+            {
+              "selector": "button",
+              "state": "focus"
+            }
+          ],
+          "computed": [
+            {
+              "property": "outline-style",
+              "value": "solid"
+            },
+            {
+              "property": "outline-width",
+              "min": 3
+            }
+          ],
+          "hint": "button:focus-visible { outline: 3px solid ...; }"
+        },
+        {
+          "label": "With reduced motion there are no transitions",
+          "selector": "a, button",
+          "at": {
+            "reducedMotion": true
+          },
+          "computed": {
+            "property": "transition-property",
+            "value": "none"
+          },
+          "hint": "Add @media (prefers-reduced-motion: reduce) { a, button { transition: none; } }"
+        },
+        {
+          "label": "The whole page passes the accessibility rules",
+          "selector": "body",
+          "a11y": [
+            {
+              "rule": "landmarks",
+              "has": [
+                "header",
+                "nav",
+                "main",
+                "footer"
+              ]
+            },
+            "one-h1",
+            "heading-order",
+            "img-alt",
+            "label",
+            "button-name",
+            "link-text",
+            "unique-ids"
+          ],
+          "hint": "Check landmarks, h1, heading order, alt text, labels, button names, link text and ids."
+        },
+        {
+          "label": "The page is readable in the normal state",
+          "selector": "body",
+          "contrast": 4.5,
+          "hint": "Contrast 4.5 or more."
+        },
+        {
+          "label": "The page does not scroll sideways on a phone",
+          "selector": "body",
+          "at": {
+            "width": 360
+          },
+          "noHorizontalScroll": true,
+          "hint": "No element wider than 360px."
+        }
+      ]
+    }
+  ]
+}
