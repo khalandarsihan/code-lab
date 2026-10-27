@@ -8,3 +8,4 @@ codelab.patches.add_course_translations
 codelab.patches.set_default_task_type
 codelab.patches.backfill_rewards
 codelab.patches.seed_certificate_organisations
+codelab.patches.attach_courses_to_paths

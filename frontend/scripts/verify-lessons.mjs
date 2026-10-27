@@ -13,6 +13,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { JSDOM } from 'jsdom'
 import { TASK_TYPES, publicSpec, secretTexts, validateTask } from '../src/tasks/checkers/index.js'
 import { looksLikePhoneNumber, looksLikeRealLink } from '../src/tasks/checkers/util.js'
+import { pathProblems } from '../src/courses/paths.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const lessonDir = join(root, 'src', 'lessons')
@@ -134,6 +135,8 @@ for (const c of courses) {
   if (!usedCourses.has(c.slug)) problem(`course ${c.slug}`, 'has no lessons')
 }
 if (new Set(courses.map((c) => c.slug)).size !== courses.length) problem('courses.json', 'duplicate course slug')
+// Learning paths (optional): path + level + recommended_prerequisite are checked together.
+for (const p of pathProblems(courses.map((c) => ({ slug: c.slug, path: c.path, level: c.level, recommendedPrerequisite: c.recommended_prerequisite })))) problem('courses.json', p)
 
 // ---- activities: spec schema, canonical answer, content policy --------------------------------------------
 function* strings(value) {
