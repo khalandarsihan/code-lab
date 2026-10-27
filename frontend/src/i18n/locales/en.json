@@ -457,7 +457,217 @@
     "tests": "Tests",
     "skip": "Skip to the page",
     "brand": "Code Lab home",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "brokenWorld": "This task's world could not be shown. Tell your teacher.",
+    "arena": {
+      "summary": "Robot arena, {{width}} by {{height}} centimetres",
+      "summaryAt": "Robot arena, {{width}} by {{height}} centimetres. The robot is at x {{x}}, y {{y}}, heading {{heading}} degrees.",
+      "focusLabel": "Robot arena. Keyboard: Space runs or pauses, full stop steps, R resets, plus and minus change the speed, left and right arrows move through the replay.",
+      "keys": "Keyboard: Space run/pause · . step · R reset · + − speed · ← → replay"
+    },
+    "tabs": {
+      "label": "Arena or graph",
+      "arena": "Arena",
+      "graph": "Graph"
+    },
+    "controls": {
+      "label": "Run the robot",
+      "run": "Run",
+      "pause": "Pause",
+      "resume": "Play",
+      "again": "Run again",
+      "step": "Step",
+      "reset": "Reset",
+      "speed": "Speed",
+      "replay": "Replay",
+      "replayAt": "{{time}} seconds"
+    },
+    "strip": {
+      "label": "Sensor readings",
+      "time": "Time: {{time}} seconds",
+      "seconds": "s",
+      "pressed": "pressed",
+      "free": "free"
+    },
+    "sensor": {
+      "distance": "Distance ahead (cm)",
+      "distance_left": "Distance left (cm)",
+      "distance_right": "Distance right (cm)",
+      "line_left": "Line sensor, left",
+      "line_center": "Line sensor, middle",
+      "line_right": "Line sensor, right",
+      "bumper": "Bumper",
+      "light": "Light",
+      "vl": "Left wheel speed",
+      "vr": "Right wheel speed",
+      "cl": "Left wheel command",
+      "cr": "Right wheel command",
+      "heading": "Compass heading",
+      "lamp": "Lamp"
+    },
+    "counters": {
+      "label": "Run numbers",
+      "limit": "Time limit: {{limit}} s",
+      "distance": "Distance: {{value}} cm",
+      "lineError": "Distance from the line: {{mean}} cm on average, {{max}} cm at most",
+      "bumps": "Bumps: {{count}}"
+    },
+    "goals": {
+      "title": "Goals",
+      "measured": "you got {{value}}",
+      "hidden": "Your program must also work in {{count}} other places you cannot see.",
+      "opponents": "There are {{count}} opponents. You practise against a sparring partner; the others are a surprise."
+    },
+    "rule": {
+      "reachGoal": "Reach the goal zone",
+      "finishWithin": "Finish within {{count}} seconds",
+      "maxLineError": "Stay close to the line: on average less than {{value}} cm away",
+      "maxLineErrorPeak": "Never be more than {{value}} cm from the line",
+      "noCollisions": "Do not bump into anything",
+      "maxCollisions": "Bump at most {{count}} times",
+      "stopGap": "Stop between {{min}} and {{max}} cm from the wall ahead",
+      "endInZone": "End inside the marked zone",
+      "finalHeading": "End facing {{deg}}° (give or take {{tol}}°)",
+      "minDistance": "Travel at least {{value}} cm",
+      "maxDistance": "Travel no more than {{value}} cm",
+      "lampRule": "The lamp is on whenever it has been dark for {{delay}} s, and off whenever it has been bright for {{delay}} s",
+      "programEnds": "The program must finish by itself (end with stop())",
+      "maxBlocks": "Use at most {{count}} blocks",
+      "mustUseLoop": "Use a loop",
+      "mustUseConditional": "Use an if",
+      "mustUseFunction": "Define and use a function",
+      "mustUseProportional": "Use a proportional term: a reading multiplied by a number",
+      "mustUseSensors": "Use {{names}}",
+      "beat": "Beat at least {{beat}} of the {{count}} opponents"
+    },
+    "live": {
+      "started": "The robot is running.",
+      "wasReset": "The robot is back at the start."
+    },
+    "event": {
+      "bump": "Bump at {{time}} seconds.",
+      "goal": "The robot reached the goal at {{time}} seconds.",
+      "offLine": "The robot lost the line at {{time}} seconds.",
+      "won": "The opponent is out of the ring at {{time}} seconds. You win!",
+      "lost": "Your robot left the ring at {{time}} seconds."
+    },
+    "frame": "At {{time}} seconds the robot is at x {{x}}, y {{y}}, heading {{heading}} degrees.",
+    "result": {
+      "goal": "Your robot reached the goal in {{time}} s.",
+      "crashed": "Your robot bumped into something at {{time}} s.",
+      "stuck": "Your robot got stuck at {{time}} s: it kept pushing but could not move. It was pressing against a wall or an obstacle.",
+      "outOfRing": "Your robot left the ring at {{time}} s.",
+      "loop": "The program kept doing the same thing and nothing changed, so the run was stopped at {{time}} s.",
+      "offLine": "Your robot drifted off the line at {{time}} s. {{seen}}",
+      "seenWrap": "Right then: {{list}}.",
+      "timeoutGoal": "The time limit of {{limit}} s ran out before the robot reached the goal.",
+      "timeout": "The time limit of {{limit}} s ran out.",
+      "finishedGap": "The program finished at {{time}} s. The robot stopped {{gap}} cm from the wall ahead.",
+      "finished": "The program finished at {{time}} s.",
+      "won": "You pushed the opponent out of the ring after {{time}} s!",
+      "lost": "Your robot left the ring at {{time}} s, so the opponent won.",
+      "draw": "Both robots left the ring at {{time}} s: a draw.",
+      "timeoutSumo": "The time ({{limit}} s) ran out and nobody had left the ring."
+    },
+    "seen": {
+      "line_left": {
+        "white": "the left sensor saw white",
+        "line": "the left sensor saw the line",
+        "edge": "the left sensor saw the edge of the line"
+      },
+      "line_center": {
+        "white": "the middle sensor saw white",
+        "line": "the middle sensor saw the line",
+        "edge": "the middle sensor saw the edge of the line"
+      },
+      "line_right": {
+        "white": "the right sensor saw white",
+        "line": "the right sensor saw the line",
+        "edge": "the right sensor saw the edge of the line"
+      }
+    },
+    "blockName": {
+      "set_speed": "set speed",
+      "drive": "drive",
+      "move": "move",
+      "turn": "turn",
+      "stop": "stop",
+      "wait": "wait",
+      "lamp": "lamp",
+      "forever": "forever",
+      "repeat": "repeat",
+      "repeat_until": "repeat until",
+      "if": "if",
+      "if_else": "if / else",
+      "define": "define",
+      "call": "run function",
+      "distance": "distance",
+      "distance_left": "distance left",
+      "distance_right": "distance right",
+      "line_left": "line left",
+      "line_center": "line middle",
+      "line_right": "line right",
+      "bumper": "bumper",
+      "light": "light",
+      "heading": "heading",
+      "time": "time",
+      "set": "set variable",
+      "var": "variable",
+      "bool": "true/false",
+      "compare": "compare",
+      "arith": "arithmetic",
+      "not": "not",
+      "and_or": "and / or",
+      "clamp": "clamp",
+      "abs": "absolute value",
+      "min_max": "smaller / bigger"
+    },
+    "feedback": {
+      "end": {
+        "crashed": "it bumped and stopped",
+        "stuck": "it got stuck",
+        "timeout": "time ran out",
+        "error": "the program stopped with an error",
+        "infinite_loop": "it kept repeating without change",
+        "finished": "it finished, but not as the goals ask",
+        "reached_goal": "it reached the goal, but not as the goals ask",
+        "out_of_ring": "it left the ring"
+      }
+    },
+    "view": {
+      "replayTitle": "Replay of the run",
+      "replayWorld": "The program run again on the world the student saw.",
+      "metrics": "{{blocks}} blocks used."
+    },
+    "graph": {
+      "choose": "Show on the graph",
+      "none": "Choose at least one reading to draw.",
+      "runFirst": "Run the program first, then the graph appears.",
+      "plotLabel": "Graph over time of {{names}} (unit {{unit}})",
+      "seconds": "seconds",
+      "asNumbers": "Show as numbers",
+      "tableCaption": "Smallest, average and biggest value of each reading, and how much it jumps",
+      "series": "Reading",
+      "min": "Smallest",
+      "mean": "Average",
+      "max": "Biggest",
+      "wobble": "Wobble",
+      "wobbleNote": "Wobble is how much the reading changes from one moment to the next, on average. A steady robot has a small wobble."
+    },
+    "sumo": {
+      "match": "Opponent {{number}}",
+      "won": "you won in {{time}} s",
+      "lost": "you lost ({{time}} s)",
+      "draw": "nobody won ({{time}} s)",
+      "error": "the program stopped with an error",
+      "strategy": {
+        "idle": "stands still",
+        "sparring": "sparring partner",
+        "spinner": "spinner",
+        "charger": "charger",
+        "edge": "edge-avoider"
+      }
+    }
   },
   "time": {
     "justNow": "just now",
@@ -790,7 +1000,17 @@
     "loadingCode": "Loading code",
     "codeReadOnly": "{{label}} code, read only",
     "studentCount_one": "{{count}} student",
-    "studentCount_other": "{{count}} students"
+    "studentCount_other": "{{count}} students",
+    "challenges": "Challenges",
+    "options": {
+      "title": "Rewards and sound",
+      "rewards": "Show stars, badges and levels",
+      "rewardsHelp": "When this is off, students of this class do not see them. Nothing is lost: switching it back on shows everything they earned.",
+      "sound": "Allow sound effects",
+      "soundHelp": "Sound is always off until a student turns it on. When this is off, they cannot.",
+      "saved": "Saved.",
+      "error": "Could not save: {{message}}"
+    }
   },
   "tasks": {
     "workspace": "Activity",
@@ -996,6 +1216,8 @@
       "fillblanks": "Fill in the blanks",
       "passwordmeter": "Password practice",
       "robot_grid": "Robot program",
+      "robot_nav": "Robot navigation",
+      "robot_sumo": "Robot sumo",
       "circuit": "Circuit"
     },
     "password": {
@@ -1092,6 +1314,36 @@
       "showPython": "Show as Python",
       "pythonLabel": "The same program written as Python text (read only)",
       "keyboardHelp": "Keyboard: press Tab to go into the block area. On a block in the toolbox, press Enter to add it, use the arrow keys to choose where it goes, then press Enter again. Press W to jump to your program, use the arrow keys to move between blocks, the right arrow to go inside a block, and Enter to change a number. The buttons above work with the keyboard too."
+    },
+    "nav": {
+      "set_speed": "set wheel speeds: left %1 right %2",
+      "drive": "drive at speed %1",
+      "move": "move %1 cm",
+      "turn": "turn %1 degrees",
+      "stop": "stop",
+      "wait": "wait %1 seconds",
+      "lamp": "lamp brightness %1",
+      "forever": "forever",
+      "repeat": "repeat %1 times",
+      "and": "and",
+      "or": "or",
+      "clamp": "clamp %1 between %2 and %3",
+      "abs": "absolute value of %1",
+      "min_max": "the %1 of %2 and %3",
+      "smaller": "smaller",
+      "bigger": "bigger",
+      "sense": {
+        "distance": "distance ahead (cm)",
+        "distance_left": "distance left (cm)",
+        "distance_right": "distance right (cm)",
+        "line_left": "line sensor left",
+        "line_center": "line sensor middle",
+        "line_right": "line sensor right",
+        "bumper": "bumper pressed",
+        "light": "light level",
+        "heading": "compass heading",
+        "time": "time (s)"
+      }
     }
   },
   "robot": {
@@ -1422,5 +1674,200 @@
       "broken": "This circuit could not be shown.",
       "tested": "The student tried {{count}} different switch, button and light settings."
     }
+  },
+  "challenge": {
+    "title": "Challenge",
+    "measure": "The score is your {{metric}}.",
+    "betterLower": "Lower is better.",
+    "betterHigher": "Higher is better.",
+    "score": "Your score: {{value}} {{unit}}",
+    "starsLabel": "{{count}} of 3 stars",
+    "tiersLabel": "Bronze, Silver and Gold marks",
+    "locked": "Meet every goal to see the Bronze, Silver and Gold marks.",
+    "next": "For {{tier}}: {{value}} {{unit}} or better.",
+    "allGold": "Gold! You earned all 3 stars.",
+    "missedBronze": "Every goal is met, but you need {{value}} {{unit}} or better to pass (Bronze).",
+    "tier": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold"
+    },
+    "metric": {
+      "steps": "number of steps",
+      "blocks": "number of blocks",
+      "time": "time",
+      "lineErrorMean": "average distance from the line",
+      "collisions": "number of bumps",
+      "distance": "distance travelled",
+      "commandChanges": "number of wheel command changes",
+      "totalTime": "total time of all matches"
+    },
+    "unit": {
+      "steps": "steps",
+      "blocks": "blocks",
+      "s": "s",
+      "cm": "cm",
+      "bumps": "bumps",
+      "changes": "changes"
+    },
+    "class": {
+      "title": "Your class",
+      "demo": "There are no classes in the demo, so this is compared with made-up classmates.",
+      "yours": "Your best: {{value}} {{unit}}",
+      "rank": "You are number {{rank}} of {{count}}.",
+      "best": "The best in the class: {{value}} {{unit}}",
+      "percentile": "You did better than {{percent}}% of your classmates.",
+      "keepGoing": "Your class numbers show up when at least three people have a score.",
+      "noClass": "You are not in a class yet, so there is nothing to compare with.",
+      "hidden": "Your teacher has hidden the class numbers for this challenge.",
+      "window": "Only attempts during the challenge window count."
+    },
+    "starsHeading": "Stars"
+  },
+  "challengeBoard": {
+    "title": "Challenge leaderboards",
+    "heading": "Challenge leaderboards",
+    "back": "Back to my classes",
+    "intro": "Names are shown here, to you only. Students see their own rank and the class best number, never anyone's name, and only when at least three people have a score.",
+    "noneTitle": "No challenges yet",
+    "none": "Challenges are the tasks in the Robot Challenges course. They will show up here once that course is imported.",
+    "pick": "Challenge",
+    "scoreIs": "Score: {{metric}}.",
+    "tiers": "Bronze {{bronze}} · Silver {{silver}} · Gold {{gold}} ({{unit}})",
+    "privacy": "Only passing attempts that the marker has checked count.",
+    "isHidden": "The class numbers are hidden from students for this challenge.",
+    "windowOn": "Challenge day is on: only attempts from {{from}} until {{until}} count.",
+    "resetOn": "The leaderboard was reset on {{when}}. Earlier attempts are kept but not counted.",
+    "hide": "Hide the class numbers from students",
+    "show": "Show the class numbers to students",
+    "reset": "Reset the leaderboard",
+    "resetTitle": "Reset the leaderboard?",
+    "resetMessage": "Attempts made before now stop counting for this class. Nothing is deleted, and each student's own best stays.",
+    "dayTitle": "Challenge day",
+    "dayHelp": "Choose a time window. Only passing attempts made inside it count for this class's leaderboard. Students can still practise at other times.",
+    "from": "Counts from",
+    "until": "Counts until",
+    "saveWindow": "Save the window",
+    "clearWindow": "Remove the window",
+    "windowProblem": "Choose a start and an end, and the end must be after the start.",
+    "noScores": "Nobody has a score yet",
+    "tableCaption": "Class scores for this challenge, best first",
+    "rank": "Rank",
+    "score": "Best score"
+  },
+  "rewards": {
+    "title": "Your rewards",
+    "levelLabel": "Level {{n}}: {{name}}",
+    "levelShort": "Lv {{n}}",
+    "levelName": {
+      "1": "Spark",
+      "2": "Tinkerer",
+      "3": "Coder",
+      "4": "Builder",
+      "5": "Debugger",
+      "6": "Maker",
+      "7": "Engineer",
+      "8": "Inventor",
+      "9": "Wizard",
+      "10": "Legend"
+    },
+    "done": "done",
+    "youAreHere": "you are here",
+    "toNext": "{{points}} more points to reach level {{n}}",
+    "topLevel": "You reached the top level. Well done!",
+    "progressLabel": "Progress to the next level",
+    "starsWord_one": "star",
+    "starsWord_other": "stars",
+    "pointsWord_one": "point",
+    "pointsWord_other": "points",
+    "starsOf": "{{count}} of {{max}} stars",
+    "badges": "Badges",
+    "earned": "Earned",
+    "locked": "Not earned yet",
+    "how": "A task gives 1 star when you pass it, 2 if you did not use a hint or the solution, and 3 if you also got it right the first time. Challenge tasks give 1 to 3 stars for Bronze, Silver and Gold. Each task is worth 10 points and each star 5 points.",
+    "chipLabel": "{{stars}} stars, level {{level}}: {{name}}. Open my rewards.",
+    "celebrate": {
+      "nice": "Nice work!",
+      "level": "Level up! You are now level {{n}}: {{name}}",
+      "stars_one": "You earned {{count}} star",
+      "stars_other": "You earned {{count}} stars",
+      "badge": "New badge: {{name}}"
+    },
+    "badge": {
+      "first-task": {
+        "name": "First step",
+        "desc": "Pass your first task."
+      },
+      "ten-tasks": {
+        "name": "Ten tasks",
+        "desc": "Pass 10 tasks."
+      },
+      "fifty-tasks": {
+        "name": "Fifty tasks",
+        "desc": "Pass 50 tasks."
+      },
+      "first-lesson": {
+        "name": "Lesson finished",
+        "desc": "Finish every task in a lesson."
+      },
+      "three-stars": {
+        "name": "Perfect task",
+        "desc": "Get 3 stars on a task: right the first time, with no hint."
+      },
+      "stars-25": {
+        "name": "25 stars",
+        "desc": "Collect 25 stars."
+      },
+      "stars-100": {
+        "name": "100 stars",
+        "desc": "Collect 100 stars."
+      },
+      "independent": {
+        "name": "On your own",
+        "desc": "Earn 2 or more stars on 10 tasks (no hints or solutions)."
+      },
+      "streak-3": {
+        "name": "3-day streak",
+        "desc": "Practise 3 days in a row."
+      },
+      "streak-7": {
+        "name": "7-day streak",
+        "desc": "Practise 7 days in a row."
+      },
+      "robot-driver": {
+        "name": "Robot driver",
+        "desc": "Pass a robot task."
+      },
+      "robot-gold": {
+        "name": "Robot gold",
+        "desc": "Get Gold (3 stars) on a robot challenge."
+      },
+      "sumo-victor": {
+        "name": "Sumo victor",
+        "desc": "Pass a robot sumo task."
+      },
+      "circuit-builder": {
+        "name": "Circuit builder",
+        "desc": "Pass a circuit task."
+      },
+      "course": {
+        "name": "Finished {{course}}",
+        "lockedName": "Course finished",
+        "desc": "Finish every lesson of a course."
+      }
+    }
+  },
+  "prefs": {
+    "theme": "Appearance",
+    "themes": {
+      "system": "Match my device",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "sound": "Sound effects",
+    "reduceMotion": "Reduce motion",
+    "on": "On",
+    "off": "Off",
+    "darkMode": "Dark mode"
   }
 }

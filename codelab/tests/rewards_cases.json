@@ -1,0 +1,424 @@
+{
+ "stars": [
+  {
+   "firstTry": false,
+   "hints": 0,
+   "solutionViewed": false,
+   "stars": 2
+  },
+  {
+   "firstTry": true,
+   "hints": 0,
+   "solutionViewed": false,
+   "stars": 3
+  },
+  {
+   "firstTry": false,
+   "hints": 1,
+   "solutionViewed": false,
+   "stars": 1
+  },
+  {
+   "firstTry": true,
+   "hints": 2,
+   "solutionViewed": false,
+   "stars": 1
+  },
+  {
+   "firstTry": true,
+   "hints": 0,
+   "solutionViewed": true,
+   "stars": 1
+  },
+  {
+   "firstTry": false,
+   "hints": 0,
+   "solutionViewed": true,
+   "stars": 1
+  }
+ ],
+ "points": [
+  {
+   "tasks": 0,
+   "stars": 0,
+   "points": 0
+  },
+  {
+   "tasks": 1,
+   "stars": 1,
+   "points": 15
+  },
+  {
+   "tasks": 3,
+   "stars": 7,
+   "points": 65
+  },
+  {
+   "tasks": 20,
+   "stars": 50,
+   "points": 450
+  },
+  {
+   "tasks": -1,
+   "stars": -4,
+   "points": 0
+  }
+ ],
+ "levels": [
+  {
+   "points": 0,
+   "level": 1,
+   "from": 0,
+   "to": 50,
+   "percent": 0
+  },
+  {
+   "points": 1,
+   "level": 1,
+   "from": 0,
+   "to": 50,
+   "percent": 2
+  },
+  {
+   "points": 49,
+   "level": 1,
+   "from": 0,
+   "to": 50,
+   "percent": 98
+  },
+  {
+   "points": 50,
+   "level": 2,
+   "from": 50,
+   "to": 125,
+   "percent": 0
+  },
+  {
+   "points": 124,
+   "level": 2,
+   "from": 50,
+   "to": 125,
+   "percent": 98
+  },
+  {
+   "points": 125,
+   "level": 3,
+   "from": 125,
+   "to": 225,
+   "percent": 0
+  },
+  {
+   "points": 224,
+   "level": 3,
+   "from": 125,
+   "to": 225,
+   "percent": 99
+  },
+  {
+   "points": 225,
+   "level": 4,
+   "from": 225,
+   "to": 350,
+   "percent": 0
+  },
+  {
+   "points": 349,
+   "level": 4,
+   "from": 225,
+   "to": 350,
+   "percent": 99
+  },
+  {
+   "points": 350,
+   "level": 5,
+   "from": 350,
+   "to": 500,
+   "percent": 0
+  },
+  {
+   "points": 499,
+   "level": 5,
+   "from": 350,
+   "to": 500,
+   "percent": 99
+  },
+  {
+   "points": 500,
+   "level": 6,
+   "from": 500,
+   "to": 700,
+   "percent": 0
+  },
+  {
+   "points": 699,
+   "level": 6,
+   "from": 500,
+   "to": 700,
+   "percent": 99
+  },
+  {
+   "points": 700,
+   "level": 7,
+   "from": 700,
+   "to": 950,
+   "percent": 0
+  },
+  {
+   "points": 949,
+   "level": 7,
+   "from": 700,
+   "to": 950,
+   "percent": 99
+  },
+  {
+   "points": 950,
+   "level": 8,
+   "from": 950,
+   "to": 1250,
+   "percent": 0
+  },
+  {
+   "points": 1249,
+   "level": 8,
+   "from": 950,
+   "to": 1250,
+   "percent": 99
+  },
+  {
+   "points": 1250,
+   "level": 9,
+   "from": 1250,
+   "to": 1600,
+   "percent": 0
+  },
+  {
+   "points": 1599,
+   "level": 9,
+   "from": 1250,
+   "to": 1600,
+   "percent": 99
+  },
+  {
+   "points": 1600,
+   "level": 10,
+   "from": 1600,
+   "to": null,
+   "percent": 100
+  },
+  {
+   "points": 5000,
+   "level": 10,
+   "from": 1600,
+   "to": null,
+   "percent": 100
+  }
+ ],
+ "badges": [
+  {
+   "name": "nothing yet",
+   "facts": {
+    "completed_tasks": 0,
+    "completed_lessons": 0,
+    "completed_courses": [],
+    "total_stars": 0,
+    "three_star_tasks": 0,
+    "two_plus_star_tasks": 0,
+    "robot_passed": false,
+    "challenge_gold": false,
+    "sumo_passed": false,
+    "circuit_passed": false,
+    "streak_days": 0
+   },
+   "badges": []
+  },
+  {
+   "name": "first task",
+   "facts": {
+    "completed_tasks": 1,
+    "completed_lessons": 0,
+    "completed_courses": [],
+    "total_stars": 1,
+    "three_star_tasks": 0,
+    "two_plus_star_tasks": 0,
+    "robot_passed": false,
+    "challenge_gold": false,
+    "sumo_passed": false,
+    "circuit_passed": false,
+    "streak_days": 0
+   },
+   "badges": [
+    [
+     "first-task",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "ten tasks and a lesson",
+   "facts": {
+    "completed_tasks": 10,
+    "completed_lessons": 1,
+    "completed_courses": [],
+    "total_stars": 12,
+    "three_star_tasks": 0,
+    "two_plus_star_tasks": 2,
+    "robot_passed": false,
+    "challenge_gold": false,
+    "sumo_passed": false,
+    "circuit_passed": false,
+    "streak_days": 0
+   },
+   "badges": [
+    [
+     "first-task",
+     null
+    ],
+    [
+     "ten-tasks",
+     null
+    ],
+    [
+     "first-lesson",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "courses are listed in order of slug",
+   "facts": {
+    "completed_tasks": 60,
+    "completed_lessons": 9,
+    "completed_courses": [
+     "web-basics",
+     "python-start"
+    ],
+    "total_stars": 130,
+    "three_star_tasks": 4,
+    "two_plus_star_tasks": 30,
+    "robot_passed": false,
+    "challenge_gold": false,
+    "sumo_passed": false,
+    "circuit_passed": false,
+    "streak_days": 7
+   },
+   "badges": [
+    [
+     "first-task",
+     null
+    ],
+    [
+     "ten-tasks",
+     null
+    ],
+    [
+     "fifty-tasks",
+     null
+    ],
+    [
+     "first-lesson",
+     null
+    ],
+    [
+     "course",
+     "python-start"
+    ],
+    [
+     "course",
+     "web-basics"
+    ],
+    [
+     "three-stars",
+     null
+    ],
+    [
+     "stars-25",
+     null
+    ],
+    [
+     "stars-100",
+     null
+    ],
+    [
+     "independent",
+     null
+    ],
+    [
+     "streak-3",
+     null
+    ],
+    [
+     "streak-7",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "robots and circuits",
+   "facts": {
+    "completed_tasks": 4,
+    "completed_lessons": 0,
+    "completed_courses": [],
+    "total_stars": 9,
+    "three_star_tasks": 1,
+    "two_plus_star_tasks": 0,
+    "robot_passed": true,
+    "challenge_gold": true,
+    "sumo_passed": true,
+    "circuit_passed": true,
+    "streak_days": 3
+   },
+   "badges": [
+    [
+     "first-task",
+     null
+    ],
+    [
+     "three-stars",
+     null
+    ],
+    [
+     "streak-3",
+     null
+    ],
+    [
+     "robot-driver",
+     null
+    ],
+    [
+     "robot-gold",
+     null
+    ],
+    [
+     "sumo-victor",
+     null
+    ],
+    [
+     "circuit-builder",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "just under every limit",
+   "facts": {
+    "completed_tasks": 9,
+    "completed_lessons": 0,
+    "completed_courses": [],
+    "total_stars": 24,
+    "three_star_tasks": 0,
+    "two_plus_star_tasks": 9,
+    "robot_passed": false,
+    "challenge_gold": false,
+    "sumo_passed": false,
+    "circuit_passed": false,
+    "streak_days": 2
+   },
+   "badges": [
+    [
+     "first-task",
+     null
+    ]
+   ]
+  }
+ ]
+}

@@ -27,6 +27,7 @@ role_home_page = {
 permission_query_conditions = {
 	"Lab Task Attempt": "codelab.permissions.student_data_query_conditions",
 	"Lab Task Progress": "codelab.permissions.student_data_query_conditions",
+	"Lab Badge Award": "codelab.permissions.student_data_query_conditions",
 	"Lab Class": "codelab.permissions.class_query_conditions",
 	"Lab Test": "codelab.permissions.test_query_conditions",
 	"Lab Test Attempt": "codelab.permissions.test_attempt_query_conditions",
@@ -35,6 +36,7 @@ permission_query_conditions = {
 has_permission = {
 	"Lab Task Attempt": "codelab.permissions.has_student_data_permission",
 	"Lab Task Progress": "codelab.permissions.has_student_data_permission",
+	"Lab Badge Award": "codelab.permissions.has_student_data_permission",
 	"Lab Class": "codelab.permissions.has_class_permission",
 	"Lab Test": "codelab.permissions.has_test_permission",
 	"Lab Test Attempt": "codelab.permissions.has_test_attempt_permission",

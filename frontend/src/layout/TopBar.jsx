@@ -3,6 +3,7 @@ import { BookOpen, ClipboardList, GraduationCap, Home } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { isTeacherRole, roleHome } from '../auth/routing.js'
+import RewardsChip from '../rewards/RewardsChip.jsx'
 import Logo from '../ui/Logo.jsx'
 import UserMenu from './UserMenu.jsx'
 
@@ -23,7 +24,10 @@ export default function TopBar() {
           {teacher && <NavLink to="/teacher" end><GraduationCap size={18} aria-hidden="true" /><span>{t('nav.teacher')}</span></NavLink>}
           {teacher && <NavLink to="/teacher/tests"><ClipboardList size={18} aria-hidden="true" /><span>{t('nav.tests')}</span></NavLink>}
         </nav>
-        <UserMenu />
+        <div className="app-topbar-end">
+          <RewardsChip />
+          <UserMenu />
+        </div>
       </div>
     </header>
   )

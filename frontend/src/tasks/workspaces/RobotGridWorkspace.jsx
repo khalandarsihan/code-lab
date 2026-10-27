@@ -5,6 +5,7 @@ import CodeEditor from '../../components/CodeEditor.jsx'
 import { convertAnswer, emptyAnswer } from '../checkers/robot_grid.js'
 import { compileAnswer, countStatements, emptyBlocks, normalizeWorld, printProgram, runProgram } from '../checkers/robot/index.js'
 import { getTaskStat } from '../../adapters/taskAdapter.js'
+import ChallengePanel, { ClassStatPanel } from '../ChallengePanel.jsx'
 import { Live, Prompt, useAnnouncer } from '../common.jsx'
 import { frameAngles, frameText, outcomeText } from '../robot/describe.js'
 import RobotWorld from '../robot/RobotWorld.jsx'
@@ -77,7 +78,7 @@ export default function RobotGridWorkspace({ spec, answer, onChange, feedback, l
   const compiled = useMemo(() => compileAnswer(answer), [answer])
 
   // A task with a class leaderboard: once the answer has passed (and been saved), how does the student's best compare with the class?
-  const passedNow = feedback?.stage === 'ran' && feedback.rules?.every((r) => r.ok) && !feedback.notAllowed?.length
+  const passedNow = feedback?.stage === 'ran' && feedback.rules?.every((r) => r.ok) && !feedback.notAllowed?.length && (!spec.challenge || feedback.challenge?.stars >= 1)
   const stepsNow = feedback?.metrics?.steps
   const [stat, setStat] = useState(null)
   useEffect(() => {
@@ -270,6 +271,8 @@ export default function RobotGridWorkspace({ spec, answer, onChange, feedback, l
         )}
         <Live message={announcer.message} visible={false} />
         {goalsBox}
+        <ChallengePanel spec={spec} type="robot_grid" feedback={feedback} />
+        <ClassStatPanel spec={spec} type="robot_grid" lessonId={lessonId} taskId={taskId} value={feedback?.metrics?.[spec.challenge?.metric]} passed={Boolean(feedback?.challenge?.stars >= 1 && feedback?.rules?.every((r) => r.ok))} saved={saved} />
       </div>
 
       {spec.leaderboard && passedNow && stat?.available && (

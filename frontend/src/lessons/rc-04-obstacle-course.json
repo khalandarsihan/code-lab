@@ -1,0 +1,326 @@
+{
+  "id": "rc-04-obstacle-course",
+  "track": "Robot Challenges",
+  "course": "robot-challenges",
+  "runtime": "activity",
+  "title": "Obstacle course",
+  "grade": 9,
+  "story": "The **obstacle course** has a hard rule: **do not touch anything**. One bump and the run does not count. Among the programs that never bump, the fastest wins. That means braking as late as you safely can, and steering round things without wasting time.",
+  "skills": [
+    "sensors",
+    "decisions",
+    "optimisation"
+  ],
+  "learning_objectives": [
+    "Avoid obstacles with three distance sensors",
+    "Make an avoiding program faster without bumping",
+    "Test on layouts you cannot see",
+    "Choose distances that leave a safety margin"
+  ],
+  "tasks": [
+    {
+      "id": "what-is-a-margin",
+      "type": "mcq",
+      "instruction": "The idea: a **safety margin** is the extra room you leave because sensors and brakes are not perfect.",
+      "hints": [
+        "Read each answer slowly.",
+        "Cross out the answers that cannot be right."
+      ],
+      "spec": {
+        "question": "Tali turns away when something is closer than 30 cm. Tali still clips an obstacle. What is the best fix?",
+        "options": [
+          "Make the distance smaller, 10 cm",
+          "Make the distance bigger, 35 cm",
+          "Remove the sensors",
+          "Drive faster"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "Turning earlier gives the robot more room to turn. Too small a distance leaves no margin at all."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "cone-course",
+      "type": "robot_nav",
+      "instruction": "The challenge: **the fastest clean run**. The starter is safe but slow: it creeps at speed 40. Make it quick without bumping. Your program also has to cross two hidden layouts of obstacles.",
+      "hints": [
+        "Raise the speed, then watch the bumps count and the graph of the three distances.",
+        "If it starts to bump, turn earlier: a bigger distance leaves more room."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Cross the room to the flag area without touching anything. The clock decides the stars.",
+        "world": {
+          "width": 380,
+          "height": 220,
+          "start": {
+            "x": 24,
+            "y": 110,
+            "heading": 90
+          },
+          "robot": {
+            "sensors": {
+              "distance": [
+                "front",
+                "left",
+                "right"
+              ]
+            }
+          },
+          "maxTime": 45,
+          "obstacles": [
+            {
+              "shape": "circle",
+              "x": 110,
+              "y": 100,
+              "r": 20
+            },
+            {
+              "shape": "circle",
+              "x": 200,
+              "y": 140,
+              "r": 20
+            },
+            {
+              "shape": "circle",
+              "x": 290,
+              "y": 90,
+              "r": 20
+            }
+          ],
+          "zones": [
+            {
+              "id": "goal",
+              "kind": "goal",
+              "shape": "rect",
+              "x": 340,
+              "y": 0,
+              "w": 40,
+              "h": 220
+            }
+          ]
+        },
+        "hiddenWorlds": [
+          {
+            "width": 380,
+            "height": 220,
+            "start": {
+              "x": 24,
+              "y": 110,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front",
+                  "left",
+                  "right"
+                ]
+              }
+            },
+            "maxTime": 45,
+            "obstacles": [
+              {
+                "shape": "circle",
+                "x": 120,
+                "y": 130,
+                "r": 20
+              },
+              {
+                "shape": "circle",
+                "x": 210,
+                "y": 85,
+                "r": 20
+              },
+              {
+                "shape": "circle",
+                "x": 295,
+                "y": 130,
+                "r": 20
+              }
+            ],
+            "zones": [
+              {
+                "id": "goal",
+                "kind": "goal",
+                "shape": "rect",
+                "x": 340,
+                "y": 0,
+                "w": 40,
+                "h": 220
+              }
+            ]
+          },
+          {
+            "width": 380,
+            "height": 220,
+            "start": {
+              "x": 24,
+              "y": 110,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front",
+                  "left",
+                  "right"
+                ]
+              }
+            },
+            "maxTime": 45,
+            "obstacles": [
+              {
+                "shape": "circle",
+                "x": 100,
+                "y": 110,
+                "r": 24
+              },
+              {
+                "shape": "circle",
+                "x": 190,
+                "y": 60,
+                "r": 20
+              },
+              {
+                "shape": "circle",
+                "x": 190,
+                "y": 160,
+                "r": 20
+              },
+              {
+                "shape": "circle",
+                "x": 290,
+                "y": 110,
+                "r": 22
+              }
+            ],
+            "zones": [
+              {
+                "id": "goal",
+                "kind": "goal",
+                "shape": "rect",
+                "x": 340,
+                "y": 0,
+                "w": 40,
+                "h": 220
+              }
+            ]
+          }
+        ],
+        "graph": [
+          "distance",
+          "distance_left",
+          "distance_right"
+        ],
+        "allowedBlocks": [
+          "forever",
+          "if_else",
+          "if",
+          "drive",
+          "turn",
+          "stop",
+          "distance",
+          "distance_left",
+          "distance_right",
+          "compare",
+          "and_or",
+          "not",
+          "set",
+          "var",
+          "number",
+          "arith",
+          "set_speed"
+        ],
+        "starter": {
+          "text": "while True:\n    if distance_left() < 25:\n        turn(15)\n    elif distance_right() < 25:\n        turn(-15)\n    elif distance() < 30:\n        turn(30)\n    else:\n        drive(40)\n"
+        },
+        "rules": {
+          "reachGoal": true,
+          "noCollisions": true
+        },
+        "challenge": {
+          "metric": "time",
+          "tiers": {
+            "bronze": 24.5,
+            "silver": 17,
+            "gold": 13.5
+          }
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while True:\n    if distance_left() < 25:\n        turn(15)\n    elif distance_right() < 25:\n        turn(-15)\n    elif distance() < 30:\n        turn(30)\n    else:\n        drive(100)\n"
+      }
+    },
+    {
+      "id": "avoid-order",
+      "type": "sort",
+      "instruction": "The idea: the order of the questions matters.",
+      "hints": [
+        "Think about what has to happen first.",
+        "The last step is the one that uses the result."
+      ],
+      "spec": {
+        "prompt": "Which question should the program ask first, second and third? Put them in order.",
+        "items": [
+          "Is something close on the left?",
+          "Is something close on the right?",
+          "Is something close straight ahead?",
+          "If nothing is close, drive forward"
+        ],
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "solution": {
+        "order": [
+          "Is something close on the left?",
+          "Is something close on the right?",
+          "Is something close straight ahead?",
+          "If nothing is close, drive forward"
+        ]
+      }
+    },
+    {
+      "id": "first-question",
+      "type": "mcq",
+      "instruction": "The idea: when two things are true at once, the first question in an `if` / `elif` chain wins.",
+      "hints": [
+        "Read each answer slowly.",
+        "Cross out the answers that cannot be right."
+      ],
+      "spec": {
+        "question": "In the program, the left question comes first. A box is close on the left AND close straight ahead. What does Tali do?",
+        "options": [
+          "Turns right a little because of the left box",
+          "Turns left a lot because of the box ahead",
+          "Stops for ever",
+          "Drives straight on"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "The first question that is true is the one that is answered. The others in the chain are skipped."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "مضمار العوائق",
+    "story": "في **مضمار العوائق** قاعدة صارمة: **لا تلمس شيئًا**. اصطدام واحد ولا تُحتسب الجولة. ومن بين البرامج التي لا تصطدم أبدًا يفوز الأسرع. أي افرمل متأخرًا بقدر ما يسمح الأمان، والتفّ حول الأشياء دون إضاعة وقت."
+  }
+}

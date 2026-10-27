@@ -1,0 +1,287 @@
+{
+  "id": "rc-01-maze-escape",
+  "track": "Robot Challenges",
+  "course": "robot-challenges",
+  "runtime": "activity",
+  "title": "Maze escape",
+  "grade": 6,
+  "story": "Welcome to the **Robot Challenges**. Here a program that works is only the start: you **improve** it. Each challenge has a score and three marks: **Bronze** (a pass), **Silver** and **Gold**, worth one, two and three stars. Zaki the grid robot is stuck in a maze. Find the way out, then find a better one.",
+  "skills": [
+    "optimisation",
+    "loops",
+    "testing"
+  ],
+  "learning_objectives": [
+    "Find a shortest route and count its steps",
+    "Use a loop to shrink a program",
+    "Write one program that escapes any maze",
+    "Compare two programs by their score"
+  ],
+  "tasks": [
+    {
+      "id": "what-is-a-step",
+      "type": "mcq",
+      "instruction": "The idea: the score of a grid challenge is its **steps**. A step is one move, one turn, one pick up or one put down.",
+      "hints": [
+        "Read each answer slowly.",
+        "Cross out the answers that cannot be right."
+      ],
+      "spec": {
+        "question": "How many steps is `move_forward(3)` followed by `turn_left()` and `move_forward(1)`?",
+        "options": [
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "correct": [
+          2
+        ],
+        "explanation": "3 moves + 1 turn + 1 move = 5 steps. A turn is a step too, so a route with fewer turns can be faster."
+      },
+      "solution": {
+        "selected": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "shortest-way",
+      "type": "robot_grid",
+      "instruction": "The challenge: **fewest steps**. Zaki starts at the top left facing east. Plan the shortest route to the flag. Every move and every turn counts. Reach the flag for Bronze; fewer steps give more stars.",
+      "hints": [
+        "Draw the route on paper first, then count its turns.",
+        "A long straight corridor is one block: `move_forward(5)` is 5 steps but only one block."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Find the shortest way out with the fewest steps.",
+        "world": {
+          "rows": [
+            "S#.......",
+            ".#####.#.",
+            ".#...#.#.",
+            ".#.#.#.##",
+            ".#.#.#...",
+            ".#.#.###.",
+            "...#....G"
+          ],
+          "stepLimit": 200
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "turn_left",
+          "turn_right"
+        ],
+        "rules": {
+          "reachGoal": true,
+          "avoidWalls": true
+        },
+        "challenge": {
+          "metric": "steps",
+          "tiers": {
+            "bronze": 48,
+            "silver": 35,
+            "gold": 28
+          }
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "turn_right()\nmove_forward(6)\nturn_left()\nmove_forward(2)\nturn_left()\nmove_forward(4)\nturn_right()\nmove_forward(2)\nturn_right()\nmove_forward(4)\nturn_left()\nmove_forward(4)\n"
+      }
+    },
+    {
+      "id": "fewest-blocks",
+      "type": "robot_grid",
+      "instruction": "The challenge: **fewest blocks**. The path is a staircase. Writing every move takes a lot of blocks; a **loop** does it with very few. Reach the flag with the fewest blocks.",
+      "hints": [
+        "The pattern repeats: east, turn right, south, turn left.",
+        "Put the four commands inside a repeat."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Get to the flag using as few blocks as you can.",
+        "world": {
+          "rows": [
+            "S.###",
+            "#..##",
+            "##..#",
+            "###..",
+            "####G"
+          ],
+          "stepLimit": 100
+        },
+        "allowedBlocks": [
+          "move_forward",
+          "turn_left",
+          "turn_right",
+          "repeat"
+        ],
+        "rules": {
+          "reachGoal": true,
+          "avoidWalls": true
+        },
+        "challenge": {
+          "metric": "blocks",
+          "tiers": {
+            "bronze": 11,
+            "silver": 7,
+            "gold": 5
+          }
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "for _ in range(4):\n    move_forward(1)\n    turn_right()\n    move_forward(1)\n    turn_left()\n"
+      }
+    },
+    {
+      "id": "wall-follower",
+      "type": "sort",
+      "instruction": "The idea: you can escape a maze without seeing it by always keeping one hand on a wall. This is the **right-hand rule**.",
+      "hints": [
+        "Think about what has to happen first.",
+        "The last step is the one that uses the result."
+      ],
+      "spec": {
+        "prompt": "Put the steps of the right-hand rule in order.",
+        "items": [
+          "Turn right",
+          "While the way ahead is blocked, turn left",
+          "Move forward one step",
+          "Go back to the start of the loop until you are on the flag"
+        ],
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "solution": {
+        "order": [
+          "Turn right",
+          "While the way ahead is blocked, turn left",
+          "Move forward one step",
+          "Go back to the start of the loop until you are on the flag"
+        ]
+      }
+    },
+    {
+      "id": "any-maze",
+      "type": "robot_grid",
+      "instruction": "The challenge: **one program for every maze**. Two other mazes are hidden. A program that keeps a hand on the wall (turn right, turn left until the way is clear, move) escapes all of them. Use as few blocks as you can.",
+      "hints": [
+        "`while not on_goal():` repeats until you are on the flag.",
+        "Inside: `turn_right()`, then `while not front_is_clear():` `turn_left()`, then `move_forward(1)`."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "One program that finds the way out of every maze, with as few blocks as you can.",
+        "world": {
+          "rows": [
+            "S........",
+            "########.",
+            ".........",
+            ".########",
+            ".#...#...",
+            ".#.#.#.#.",
+            "...#...#G"
+          ],
+          "stepLimit": 400
+        },
+        "hiddenWorlds": [
+          {
+            "rows": [
+              "S#.......",
+              ".###.#.##",
+              "...#.#...",
+              "##.#####.",
+              "...#...#.",
+              ".###.#.#.",
+              ".....#..G"
+            ],
+            "stepLimit": 400
+          },
+          {
+            "rows": [
+              "S#.......",
+              ".###.###.",
+              "...#.#.#.",
+              "##.#.#.#.",
+              "...#...#.",
+              ".#######.",
+              "........G"
+            ],
+            "stepLimit": 400
+          }
+        ],
+        "allowedBlocks": [
+          "repeat_until",
+          "if",
+          "if_else",
+          "move_forward",
+          "turn_left",
+          "turn_right",
+          "front_is_clear",
+          "on_goal",
+          "not"
+        ],
+        "rules": {
+          "reachGoal": true,
+          "avoidWalls": true
+        },
+        "challenge": {
+          "metric": "blocks",
+          "tiers": {
+            "bronze": 11,
+            "silver": 7,
+            "gold": 5
+          }
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while not on_goal():\n    turn_right()\n    while not front_is_clear():\n        turn_left()\n    move_forward(1)\n"
+      }
+    },
+    {
+      "id": "score-words",
+      "type": "match",
+      "instruction": "The idea: the same task can be scored in different ways. Pick the score that fits the goal.",
+      "hints": [
+        "Start with the pair you are surest of.",
+        "Each item on the left has exactly one partner."
+      ],
+      "spec": {
+        "prompt": "Match each wish to the score that measures it.",
+        "pairs": [
+          {
+            "left": "My program is short and tidy",
+            "right": "blocks"
+          },
+          {
+            "left": "My robot gets there quickly",
+            "right": "steps"
+          },
+          {
+            "left": "My robot never touches a wall",
+            "right": "bumps"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "blocks",
+          "1": "steps",
+          "2": "bumps"
+        }
+      }
+    }
+  ],
+  "ar": {
+    "title": "الهروب من المتاهة",
+    "story": "مرحبًا في **تحديات الروبوت**. هنا البرنامج الذي يعمل هو البداية فقط: ستعمل على **تحسينه**. لكل تحدٍّ درجة وثلاث علامات: **البرونزي** (النجاح) و**الفضي** و**الذهبي**، وقيمتها نجمة ونجمتان وثلاث نجوم. زكي، الروبوت على الشبكة، عالق في متاهة. اعثر على طريق الخروج ثم على طريق أفضل."
+  }
+}

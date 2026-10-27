@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Grid3x3, SearchX, Users } from 'lucide-react'
+import { Grid3x3, SearchX, Trophy, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useMemo } from 'react'
 import { getClassOverview } from '../adapters/courseAdapter.js'
@@ -7,6 +7,7 @@ import { filterStudents, sortStudents } from '../courses/teacher.js'
 import { timeAgo } from '../courses/format.js'
 import { formatNumber } from '../i18n/format.js'
 import { errorText, useAsync } from '../hooks/useAsync.js'
+import ClassOptions from './ClassOptions.jsx'
 import Avatar from '../ui/Avatar.jsx'
 import Card from '../ui/Card.jsx'
 import EmptyState from '../ui/EmptyState.jsx'
@@ -33,9 +34,11 @@ export default function ClassSection({ cls, query, sort, onOpenStudent }) {
         </div>
         <div className="class-completion">
           <Link className="ds-btn ds-btn-secondary ds-btn-sm" to={`/teacher/class/${encodeURIComponent(cls.name)}/heatmap`}><Grid3x3 size={16} aria-hidden="true" /> {t('teacherHome.heatmap')}</Link>
+          <Link className="ds-btn ds-btn-secondary ds-btn-sm" to={`/teacher/class/${encodeURIComponent(cls.name)}/challenges`}><Trophy size={16} aria-hidden="true" /> {t('teacherHome.challenges')}</Link>
           <ProgressRing value={cls.completionPercent} size={64} label={t('teacherHome.classCompletion', { title: cls.title, percent: cls.completionPercent })} />
           <span className="muted">{t('teacherHome.overallCompletion')}</span>
         </div>
+        <ClassOptions cls={cls} />
       </Card>
 
       {status === 'loading' && <Card padding="md"><div role="status" aria-label={t('teacherHome.loadingStudents')}><Skeleton height={40} /><br /><Skeleton height={40} /><br /><Skeleton height={40} /></div></Card>}

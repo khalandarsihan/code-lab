@@ -6,7 +6,7 @@ const executablePath = process.env.PW_CHROMIUM_PATH || undefined
 export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.js',
-  testIgnore: ['**/frappe-e2e.spec.js', '**/app-e2e.spec.js'], // those need a Frappe site / the mock site: npm run test:e2e:frappe / test:app
+  testIgnore: ['**/frappe-e2e.spec.js', '**/app-e2e.spec.js', '**/a11y.spec.js'], // those need a Frappe site / the mock site: npm run test:e2e:frappe / test:app
   timeout: 120_000,
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],

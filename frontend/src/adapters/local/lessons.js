@@ -5,9 +5,11 @@
 //   getLesson(id) -> Promise<Lesson | null>     (the lesson has `course`, the course slug)
 import courseDefs from '../../../../codelab/data/courses.json'
 import { localizedLesson, localizedLessonTitle } from '../localizeContent.js'
-import { publicSpec } from '../../tasks/checkers/index.js'
+import index from './lessonIndex.json'
 
-const modules = import.meta.glob('../../lessons/*.json', { eager: true })
+// The facts about every lesson (titles, task ids, tags) are in a small index made by scripts/lesson-index.mjs; the lessons
+// themselves are separate files that are fetched when a lesson is opened.
+const files = import.meta.glob('../../lessons/*.json', { import: 'default' })
 
 const trackSlug = (track) => track.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 
@@ -15,14 +17,11 @@ const trackSlug = (track) => track.toLowerCase().replace(/[^a-z0-9]+/g, '-').rep
 const courseOf = (l) => l.course ?? courseDefs.find((c) => c.tracks.includes(trackSlug(l.track)))?.slug ?? null
 
 const counters = {}
-const lessons = Object.keys(modules)
-  .sort()
-  .map((path) => modules[path].default ?? modules[path])
-  .map((l) => {
-    const course = courseOf(l)
-    counters[course] = (counters[course] ?? 0) + 1
-    return { ...l, course, sequenceInCourse: counters[course] }
-  })
+const lessons = index.map((l) => {
+  const course = courseOf(l)
+  counters[course] = (counters[course] ?? 0) + 1
+  return { ...l, course, ar: l.arTitle ? { title: l.arTitle } : undefined, sequenceInCourse: counters[course] }
+})
 
 export async function listLessons() {
   return lessons.map((l) => ({
@@ -37,10 +36,10 @@ export async function listLessons() {
 }
 
 export async function getLesson(id) {
-  const lesson = lessons.find((l) => l.id === id)
-  if (!lesson) return null
-  const { sequenceInCourse: _s, ...rest } = lesson
-  const copy = structuredClone(localizedLesson(rest))
+  const entry = lessons.find((l) => l.id === id)
+  if (!entry) return null
+  const [lesson, { publicSpec }] = await Promise.all([files[`../../lessons/${entry.file}`](), import('../../tasks/checkers/index.js')])
+  const copy = structuredClone(localizedLesson({ ...lesson, course: entry.course }))
   // An activity reaches the page the same way in both modes: `spec` is the public spec. The demo keeps the full one
   // (`fullSpec`) so the page can check an answer itself; the Frappe build never has it.
   for (const task of copy.tasks) {
@@ -56,8 +55,15 @@ export async function getLesson(id) {
 export function lessonMeta() {
   return lessons.map((l) => ({
     id: l.id, title: localizedLessonTitle(l), grade: l.grade, runtime: l.runtime, course: l.course,
-    teacherReviewRecommended: l.teacher_review_recommended === true,
-    learningObjectives: l.learning_objectives ?? [], curriculumTags: l.curriculum_tags ?? [],
+    teacherReviewRecommended: l.teacherReviewRecommended === true,
+    learningObjectives: l.learningObjectives, curriculumTags: l.curriculumTags,
     taskCount: l.tasks.length, taskIds: l.tasks.map((t) => t.id), sequence: l.sequenceInCourse,
   }))
+}
+
+/** { lessonId: { course, tasks: { taskId: { type, challenge } } } } for the rewards (task kinds decide some badges and the stars). */
+export function taskKinds() {
+  return Object.fromEntries(
+    lessons.map((l) => [l.id, { course: l.course, tasks: Object.fromEntries(l.tasks.map((t) => [t.id, { type: t.type, challenge: t.challenge === true }])) }]),
+  )
 }

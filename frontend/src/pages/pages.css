@@ -64,7 +64,7 @@
 .weekly-day { fill: var(--ds-text-muted); font-size: 10px; }
 .weekly-day.is-today { fill: var(--ds-text); font-weight: 700; }
 .weekly-tip { fill: #1e2140; }
-.weekly-tip-text { fill: #fff; font-size: 10px; font-weight: 600; }
+.weekly-tip-text { fill: var(--ds-surface); font-size: 10px; font-weight: 600; }
 
 /* ---- Catalogue ---- */
 .catalogue { display: flex; flex-direction: column; gap: var(--ds-space-5); }
@@ -88,11 +88,11 @@
 .course-hero h1 { font-size: var(--ds-text-3xl); color: var(--accent-ink); }
 .course-hero p { margin: 0; max-inline-size: 60ch; color: var(--accent-ink); }
 .course-hero-badges { display: flex; flex-wrap: wrap; gap: var(--ds-space-2); }
-.course-hero .ds-badge-neutral { background: rgb(255 255 255 / 0.75); color: var(--accent-ink); }
+.course-hero .ds-badge-neutral { background: color-mix(in srgb, var(--ds-surface) 75%, transparent); color: var(--accent-ink); }
 .course-hero-progress { display: flex; flex-direction: column; align-items: center; gap: var(--ds-space-2); text-align: center; color: var(--accent-ink); }
 .course-hero-progress p { font-size: var(--ds-text-sm); }
-.course-hero .ds-course-icon { background: #fff; }
-.course-hero .ds-ring-track { stroke: rgb(255 255 255 / 0.8); }
+.course-hero .ds-course-icon { background: var(--ds-surface); }
+.course-hero .ds-ring-track { stroke: color-mix(in srgb, var(--ds-surface) 80%, transparent); }
 
 .lesson-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ds-space-3); }
 .lesson-row { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(120px, 200px) auto; align-items: center; gap: var(--ds-space-4); }

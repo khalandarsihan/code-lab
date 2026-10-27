@@ -94,6 +94,26 @@ class TestPublicSpec(unittest.TestCase):
 			self.assertNotIn(secret, text)
 		self.assertEqual(public_spec("robot_grid", {"world": {"rows": ["SG"]}, "rules": {"reachGoal": True}})["mode"], "blocks")
 
+	def test_robot_nav_sends_the_visible_world_and_the_goals_but_never_hidden_worlds_or_tiers(self):
+		spec = {
+			"prompt": "p",
+			"world": {"width": 200, "height": 100, "start": {"x": 10, "y": 50, "heading": 90}},
+			"hiddenWorlds": [{"width": 333, "height": 100, "start": {"x": 10, "y": 50, "heading": 90}}],
+			"allowedBlocks": ["drive"],
+			"rules": {"stopGap": {"max": 25}},
+			"challenge": {"metric": "time", "better": "lower", "tiers": {"bronze": 9.11, "silver": 8.22, "gold": 7.77}},
+			"opponents": [{"strategy": "charger"}],
+		}
+		pub = public_spec("robot_nav", spec)
+		self.assertEqual(pub["hiddenCount"], 1)
+		self.assertEqual(pub["mode"], "blocks")
+		self.assertEqual(pub["graph"], [])
+		self.assertEqual(pub["rules"], {"stopGap": {"max": 25}})
+		self.assertEqual(pub["challenge"], {"metric": "time", "better": "lower"})
+		text = json.dumps(pub)
+		for secret in ("hiddenWorlds", "333", "tiers", "bronze", "silver", "gold", "7.77", "8.22", "9.11", "opponents", "charger"):
+			self.assertNotIn(secret, text)
+
 	def test_circuit_sends_the_parts_and_the_situations_but_never_what_must_be_true(self):
 		spec = {
 			"parts": {"battery": 1, "led": 1},

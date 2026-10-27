@@ -11,4 +11,4 @@
 .bl-python:focus-visible { outline: 3px solid var(--ds-focus, #1a56db); outline-offset: 2px; }
 .blocklyHighlightedConnectionPath, .blocklySelected > .blocklyPath { stroke-width: 3px; }
 /* the block the robot is running now: a thick amber outline (not just a lighter colour) */
-.blocklyHighlighted > .blocklyPath { stroke: #f59e0b !important; stroke-width: 5px !important; }
+.blocklyHighlighted > .blocklyPath { stroke: var(--ds-warning) !important; stroke-width: 5px !important; }

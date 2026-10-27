@@ -1,0 +1,517 @@
+{
+  "id": "rc-05-sumo-bots",
+  "track": "Robot Challenges",
+  "course": "robot-challenges",
+  "runtime": "activity",
+  "title": "Sumo-bots",
+  "grade": 9,
+  "story": "In **sumo** two robots stand in a round ring and each tries to push the other **out**. Yours is a robot with sensors; the other is a scripted opponent that follows its own tactic. A match is won when the opponent's middle crosses the edge and yours stays inside. The edge is a dark ring painted on the floor: your line sensors will see it, so you will not drive out yourself. You are tested against several opponents, some of which you do not meet while practising.",
+  "skills": [
+    "sensors",
+    "strategy",
+    "testing",
+    "optimisation"
+  ],
+  "learning_objectives": [
+    "Search for an opponent with a distance sensor and charge it",
+    "Keep your robot in the ring using the edge line",
+    "Understand the push rule and use it",
+    "Beat opponents with different tactics"
+  ],
+  "tasks": [
+    {
+      "id": "push-rule",
+      "type": "mcq",
+      "instruction": "The idea: this simulation uses a **simple push rule**. When two robots touch, each one's push is how fast it drives **into** the other. The bigger push wins the contact: the loser is pushed back. Equal pushes: both give way. There is no weight or grip.",
+      "hints": [
+        "Read each answer slowly.",
+        "Cross out the answers that cannot be right."
+      ],
+      "spec": {
+        "question": "Robot A drives at the opponent at full speed. The opponent drives at A at three quarters speed. What happens where they touch?",
+        "options": [
+          "A is pushed back",
+          "The opponent is pushed back",
+          "Both stop and stay",
+          "Both are pushed out of the ring"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "A pushes harder (100 against 75), so A keeps its place and the opponent is pushed back."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "warm-up",
+      "type": "robot_sumo",
+      "instruction": "The challenge: **warm-up**. Your robot stands facing east. Two opponents stand still at the side of the ring, one is a sparring partner that comes to you. Driving straight ahead will not find them. **Search** (turn a little each time round the loop), **lock on** (when the distance sensor sees something, charge) and **guard the edge** (if a line sensor sees the dark ring, back off and turn).",
+      "hints": [
+        "Use `turn(25)` to look round, `drive(100)` with a short `wait(0.25)` when the sensor sees something.",
+        "The edge guard: if either line sensor reads under 50, `move(-12)` and `turn(150)`."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Push all three opponents out of the ring and stay inside yourself. The clock decides the stars.",
+        "world": {
+          "name": "Sumo ring",
+          "arena": {
+            "shape": "ring",
+            "r": 60
+          },
+          "start": {
+            "x": 25,
+            "y": 60,
+            "heading": 90
+          },
+          "robot": {
+            "lineAhead": 2,
+            "sensors": {
+              "distance": [
+                "front",
+                "left",
+                "right"
+              ],
+              "line": [
+                "left",
+                "right"
+              ]
+            }
+          },
+          "lines": [
+            {
+              "circle": {
+                "x": 60,
+                "y": 60,
+                "r": 58.5
+              },
+              "width": 3
+            }
+          ],
+          "opponent": {
+            "strategy": "sparring",
+            "start": {
+              "x": 90,
+              "y": 60,
+              "heading": 270
+            }
+          },
+          "maxTime": 20
+        },
+        "opponents": [
+          {
+            "strategy": "idle",
+            "start": {
+              "x": 60,
+              "y": 95,
+              "heading": 0
+            }
+          },
+          {
+            "strategy": "idle",
+            "start": {
+              "x": 60,
+              "y": 25,
+              "heading": 180
+            }
+          },
+          {
+            "strategy": "sparring",
+            "start": {
+              "x": 95,
+              "y": 60,
+              "heading": 270
+            }
+          }
+        ],
+        "beat": 3,
+        "allowedBlocks": [
+          "forever",
+          "if_else",
+          "if",
+          "drive",
+          "turn",
+          "move",
+          "wait",
+          "stop",
+          "set_speed",
+          "distance",
+          "distance_left",
+          "distance_right",
+          "line_left",
+          "line_right",
+          "compare",
+          "and_or",
+          "not",
+          "number"
+        ],
+        "starter": {
+          "text": "drive(100)\nwait(10)\n"
+        },
+        "rules": {
+          "mustUseConditional": true
+        },
+        "challenge": {
+          "metric": "totalTime",
+          "tiers": {
+            "bronze": 35,
+            "silver": 24.5,
+            "gold": 19.5
+          }
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while True:\n    if line_left() < 50 or line_right() < 50:\n        move(-12)\n        turn(150)\n    elif distance() < 80:\n        drive(100)\n        wait(0.25)\n    else:\n        turn(25)\n"
+      }
+    },
+    {
+      "id": "opponent-types",
+      "type": "match",
+      "instruction": "The idea: knowing how an opponent plays lets you plan against it.",
+      "hints": [
+        "Start with the pair you are surest of.",
+        "Each item on the left has exactly one partner."
+      ],
+      "spec": {
+        "prompt": "Match each opponent to how it plays.",
+        "pairs": [
+          {
+            "left": "Idle",
+            "right": "stands still the whole match"
+          },
+          {
+            "left": "Spinner",
+            "right": "spins on the spot, then lunges in the direction it faces"
+          },
+          {
+            "left": "Charger",
+            "right": "turns to face you and drives straight at you"
+          },
+          {
+            "left": "Edge-avoider",
+            "right": "keeps away from the edge and only charges when you come close"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "stands still the whole match",
+          "1": "spins on the spot, then lunges in the direction it faces",
+          "2": "turns to face you and drives straight at you",
+          "3": "keeps away from the edge and only charges when you come close"
+        }
+      }
+    },
+    {
+      "id": "dodgers",
+      "type": "robot_sumo",
+      "instruction": "The challenge: **four tactics**. The opponents move now. Some lunge, some chase you, one keeps out of the edge. You need to beat three of the four. Lock on quickly, and finish the push before the opponent finds a way round.",
+      "hints": [
+        "Look round in smaller steps, like `turn(10)`, so you do not miss an opponent that is close.",
+        "If you push the opponent but it moves sideways, keep looking: your robot turns the other way each time."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Four opponents, with four different tactics. Beat at least three of them.",
+        "world": {
+          "name": "Sumo ring",
+          "arena": {
+            "shape": "ring",
+            "r": 60
+          },
+          "start": {
+            "x": 25,
+            "y": 60,
+            "heading": 90
+          },
+          "robot": {
+            "lineAhead": 2,
+            "sensors": {
+              "distance": [
+                "front",
+                "left",
+                "right"
+              ],
+              "line": [
+                "left",
+                "right"
+              ]
+            }
+          },
+          "lines": [
+            {
+              "circle": {
+                "x": 60,
+                "y": 60,
+                "r": 58.5
+              },
+              "width": 3
+            }
+          ],
+          "opponent": {
+            "strategy": "sparring",
+            "start": {
+              "x": 90,
+              "y": 60,
+              "heading": 270
+            }
+          },
+          "maxTime": 20
+        },
+        "opponents": [
+          {
+            "strategy": "spinner",
+            "start": {
+              "x": 95,
+              "y": 60,
+              "heading": 270
+            },
+            "speed": 100
+          },
+          {
+            "strategy": "spinner",
+            "start": {
+              "x": 60,
+              "y": 25,
+              "heading": 180
+            },
+            "speed": 100
+          },
+          {
+            "strategy": "charger",
+            "start": {
+              "x": 95,
+              "y": 60,
+              "heading": 270
+            },
+            "speed": 90
+          },
+          {
+            "strategy": "edge",
+            "start": {
+              "x": 95,
+              "y": 60,
+              "heading": 270
+            },
+            "speed": 90
+          }
+        ],
+        "beat": 3,
+        "allowedBlocks": [
+          "forever",
+          "if_else",
+          "if",
+          "drive",
+          "turn",
+          "move",
+          "wait",
+          "stop",
+          "set_speed",
+          "distance",
+          "distance_left",
+          "distance_right",
+          "line_left",
+          "line_right",
+          "compare",
+          "and_or",
+          "not",
+          "number"
+        ],
+        "starter": {
+          "text": "drive(100)\nwait(10)\n"
+        },
+        "rules": {
+          "mustUseConditional": true
+        },
+        "challenge": {
+          "metric": "totalTime",
+          "tiers": {
+            "bronze": 27.5,
+            "silver": 19,
+            "gold": 15.3
+          }
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while True:\n    if line_left() < 50 or line_right() < 50:\n        move(-12)\n        turn(150)\n    elif distance() < 80:\n        drive(100)\n        wait(0.25)\n    else:\n        turn(10)\n"
+      }
+    },
+    {
+      "id": "champion",
+      "type": "robot_sumo",
+      "instruction": "The challenge: **the championship**. Four opponents from different sides; beat three of them. The starter is slow and careful: it drives at 60. Make it a champion, and keep an eye on the total time.",
+      "hints": [
+        "Full speed pushes harder than 90 per cent: use `drive(100)`.",
+        "Smaller turns while looking round find opponents that are close."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "The championship: four opponents starting from the side, from behind or ahead. Beat at least three.",
+        "world": {
+          "name": "Sumo ring",
+          "arena": {
+            "shape": "ring",
+            "r": 60
+          },
+          "start": {
+            "x": 25,
+            "y": 60,
+            "heading": 90
+          },
+          "robot": {
+            "lineAhead": 2,
+            "sensors": {
+              "distance": [
+                "front",
+                "left",
+                "right"
+              ],
+              "line": [
+                "left",
+                "right"
+              ]
+            }
+          },
+          "lines": [
+            {
+              "circle": {
+                "x": 60,
+                "y": 60,
+                "r": 58.5
+              },
+              "width": 3
+            }
+          ],
+          "opponent": {
+            "strategy": "sparring",
+            "start": {
+              "x": 90,
+              "y": 60,
+              "heading": 270
+            }
+          },
+          "maxTime": 20
+        },
+        "opponents": [
+          {
+            "strategy": "spinner",
+            "start": {
+              "x": 60,
+              "y": 95,
+              "heading": 0
+            },
+            "speed": 100
+          },
+          {
+            "strategy": "charger",
+            "start": {
+              "x": 85,
+              "y": 35,
+              "heading": 225
+            },
+            "speed": 90
+          },
+          {
+            "strategy": "edge",
+            "start": {
+              "x": 95,
+              "y": 60,
+              "heading": 270
+            },
+            "speed": 90
+          },
+          {
+            "strategy": "spinner",
+            "start": {
+              "x": 85,
+              "y": 85,
+              "heading": 315
+            },
+            "speed": 85
+          }
+        ],
+        "beat": 3,
+        "allowedBlocks": [
+          "forever",
+          "if_else",
+          "if",
+          "drive",
+          "turn",
+          "move",
+          "wait",
+          "stop",
+          "set_speed",
+          "distance",
+          "distance_left",
+          "distance_right",
+          "line_left",
+          "line_right",
+          "compare",
+          "and_or",
+          "not",
+          "number"
+        ],
+        "starter": {
+          "text": "while True:\n    if line_left() < 50 or line_right() < 50:\n        move(-12)\n        turn(150)\n    elif distance() < 80:\n        drive(60)\n        wait(0.25)\n    else:\n        turn(25)\n"
+        },
+        "rules": {
+          "mustUseConditional": true
+        },
+        "challenge": {
+          "metric": "totalTime",
+          "tiers": {
+            "bronze": 32,
+            "silver": 22.5,
+            "gold": 17.8
+          }
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while True:\n    if line_left() < 50 or line_right() < 50:\n        move(-12)\n        turn(150)\n    elif distance() < 80:\n        drive(100)\n        wait(0.25)\n    else:\n        turn(10)\n"
+      }
+    },
+    {
+      "id": "sumo-plan",
+      "type": "sort",
+      "instruction": "The idea: a sumo program is a loop of four ideas.",
+      "hints": [
+        "Think about what has to happen first.",
+        "The last step is the one that uses the result."
+      ],
+      "spec": {
+        "prompt": "Put them in the order the program checks them.",
+        "items": [
+          "Is the edge under a line sensor? Back away from it",
+          "Does the distance sensor see the opponent? Charge",
+          "Otherwise: turn a little to look round",
+          "Repeat from the top"
+        ],
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "solution": {
+        "order": [
+          "Is the edge under a line sensor? Back away from it",
+          "Does the distance sensor see the opponent? Charge",
+          "Otherwise: turn a little to look round",
+          "Repeat from the top"
+        ]
+      }
+    }
+  ],
+  "ar": {
+    "title": "روبوتات السومو",
+    "story": "في **السومو** يقف روبوتان في حلبة دائرية ويحاول كل منهما دفع الآخر **خارجها**. روبوتك مزوّد بمستشعرات، والخصم مبرمج بتكتيك خاص به. تُحسم المباراة عندما يعبر منتصف الخصم حافة الحلبة ويبقى منتصف روبوتك داخلها. الحافة حلقة داكنة مرسومة على الأرض: ستراها مستشعرات الخط فلا تخرج بنفسك. سيُختبر برنامجك أمام عدة خصوم، بعضهم لا تقابله أثناء التدريب."
+  }
+}

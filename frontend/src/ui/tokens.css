@@ -14,7 +14,7 @@
   --ds-surface: #ffffff;
   --ds-surface-2: #eef1fb;
   --ds-border: #dde2f2;
-  --ds-border-strong: #b9c1dc;
+  --ds-border-strong: #7a84a8;
   --ds-text: #14172b;
   --ds-text-muted: #4a5170;
   --ds-primary: #4338ca;
@@ -28,6 +28,10 @@
   --ds-success: #15803d;
   --ds-success-soft: #dcfce7;
   --ds-success-ink: #14532d;
+  /* solid fills that carry white text, the same in both themes */
+  --ds-success-solid: #15803d;
+  --ds-danger-solid: #b91c1c;
+  --ds-danger-solid-hover: #991b1b;
   --ds-warning: #b45309;
   --ds-warning-soft: #fef3c7;
   --ds-warning-ink: #78350f;
@@ -101,6 +105,71 @@
 
   --ds-content-width: 1180px;
   --ds-topbar-height: 64px;
+}
+
+/*
+ * Dark theme. The app sets data-theme="light" or "dark" on <html> (src/prefs/theme.js: the person's choice, or the system's when
+ * they chose "System"), so there is one dark block, not two. Same names, same pairs, all checked for WCAG AA by
+ * tests/unit/designTokens.test.mjs. In dark, brand fills are light and their text ("-ink") is dark.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ds-bg: #0e1120;
+  --ds-surface: #171b2e;
+  --ds-surface-2: #1f2540;
+  --ds-border: #2c3354;
+  --ds-border-strong: #6c75a3;
+  --ds-text: #eef0fb;
+  --ds-text-muted: #aab2d3;
+  --ds-primary: #9399ff;
+  --ds-primary-hover: #b0b4ff;
+  --ds-primary-ink: #0e1120;
+  --ds-primary-soft: #262c57;
+  --ds-primary-soft-ink: #cdd0ff;
+  --ds-focus: #7aa7ff;
+
+  --ds-success: #4ade80;
+  --ds-success-soft: #12301f;
+  --ds-success-ink: #bbf7d0;
+  --ds-success-solid: #15803d;
+  --ds-danger-solid: #dc2626;
+  --ds-danger-solid-hover: #b91c1c;
+  --ds-warning: #fbbf24;
+  --ds-warning-soft: #3a2a0a;
+  --ds-warning-ink: #fde68a;
+  --ds-danger: #f87171;
+  --ds-danger-soft: #3b1416;
+  --ds-danger-ink: #fecaca;
+
+  --ds-accent-blue: #60a5fa;
+  --ds-accent-blue-soft: #1a2a4d;
+  --ds-accent-blue-ink: #bfdbfe;
+  --ds-accent-indigo: #818cf8;
+  --ds-accent-indigo-soft: #232759;
+  --ds-accent-indigo-ink: #c7d2fe;
+  --ds-accent-purple: #c084fc;
+  --ds-accent-purple-soft: #2e1d4a;
+  --ds-accent-purple-ink: #e9d5ff;
+  --ds-accent-pink: #f472b6;
+  --ds-accent-pink-soft: #451a30;
+  --ds-accent-pink-ink: #fbcfe8;
+  --ds-accent-orange: #fb923c;
+  --ds-accent-orange-soft: #432212;
+  --ds-accent-orange-ink: #fed7aa;
+  --ds-accent-amber: #fbbf24;
+  --ds-accent-amber-soft: #3a2a0a;
+  --ds-accent-amber-ink: #fde68a;
+  --ds-accent-green: #4ade80;
+  --ds-accent-green-soft: #12301f;
+  --ds-accent-green-ink: #bbf7d0;
+  --ds-accent-teal: #2dd4bf;
+  --ds-accent-teal-soft: #0f302d;
+  --ds-accent-teal-ink: #99f6e4;
+
+  --ds-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+  --ds-shadow-md: 0 4px 12px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.3);
+  --ds-shadow-lg: 0 18px 40px rgb(0 0 0 / 0.6), 0 6px 12px rgb(0 0 0 / 0.35);
 }
 
 /* Accent helper: <div data-accent="teal"> gives every child --accent, --accent-soft and --accent-ink. */

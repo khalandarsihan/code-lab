@@ -3,10 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLesson } from '../hooks/useLesson.js'
 import { useProgress } from '../hooks/useProgress.js'
 import { useRunner } from '../hooks/useRunner.js'
+import { useRewards } from '../rewards/RewardsContext.jsx'
+import { play } from '../prefs/sound.js'
 import { getDraft, saveDraft, clearDraft, recordCheck, revealSolution, flushPending } from '../adapters/progressAdapter.js'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useSaveState } from '../hooks/useSaveState.js'
 import LabTopBar from './LabTopBar.jsx'
+import Skeleton from '../ui/Skeleton.jsx'
 import TaskPanel from './TaskPanel.jsx'
 import Workspace from './Workspace.jsx'
 import LessonPicker from './LessonPicker.jsx'
@@ -113,6 +116,7 @@ function Lab() {
     return () => window.removeEventListener('keydown', onKey)
   }, [fullscreen])
 
+  const { afterCheck } = useRewards()
   const activity = isActivity(task)
   const answer = activity ? answers[task.id] ?? emptyAnswer(task.type, task.spec) : null
   const setAnswer = useCallback((value) => task && setAnswers((a) => ({ ...a, [task.id]: value })), [task])
@@ -140,17 +144,22 @@ function Lab() {
           results: [{ pass: res.passed }],
           hintsUsed: progress?.tasks[task.id]?.hintsUsed ?? 0,
           timeSpentSec: takeTaskSeconds(task.id),
+          challengeStars: res.details?.challenge?.stars,
         }).then(
-          () => setSaves((n) => ({ ...n, [task.id]: (n[task.id] ?? 0) + 1 })),
+          (saved) => {
+            setSaves((n) => ({ ...n, [task.id]: (n[task.id] ?? 0) + 1 }))
+            if (res.passed && saved.state !== 'queued') afterCheck()
+          },
           () => {},
         )
+        if (!res.passed) play('tryAgain')
       } catch (e) {
         setOutcomes((o) => ({ ...o, [task.id]: { results: [], taskError: e?.message || t('tasks.result.checkFailed') } }))
       } finally {
         setChecking(false)
       }
     },
-    [answer, lesson, task, markPassed, progress, takeTaskSeconds, t],
+    [answer, lesson, task, markPassed, progress, takeTaskSeconds, afterCheck, t],
   )
 
   const onCheck = useCallback(async () => {
@@ -160,7 +169,9 @@ function Lab() {
     try {
       const outcome = await runner.check(activeCode, task.tests, { lesson, taskIndex })
       setOutcomes((o) => ({ ...o, [task.id]: outcome }))
-      if (outcome.results.length > 0 && outcome.results.every((r) => r.pass)) markPassed(task.id)
+      const allPassed = outcome.results.length > 0 && outcome.results.every((r) => r.pass)
+      if (allPassed) markPassed(task.id)
+      else play('tryAgain')
       // Every Check is stored (on the server in Frappe mode; a no-op in local mode). Not awaited:
       // the student sees the results at once and the "Saved" note follows.
       recordCheck({
@@ -174,13 +185,14 @@ function Lab() {
         (saved) => {
           // SQL: a task that changes data hands back the statement later tasks are checked against.
           if (saved.result?.replay) task.replay = saved.result.replay
+          if (allPassed && saved.state !== 'queued') afterCheck()
         },
         () => {}, // the queue shows the problem in the save note
       )
     } finally {
       setChecking(false)
     }
-  }, [activity, checkActivity, task, activeCode, lesson, taskIndex, runner, markPassed, progress, takeTaskSeconds])
+  }, [activity, checkActivity, task, activeCode, lesson, taskIndex, runner, markPassed, progress, takeTaskSeconds, afterCheck])
 
   const doReset = () => {
     setConfirmReset(false)
@@ -189,7 +201,14 @@ function Lab() {
   }
 
   if (error) return <div className="page-message" role="alert">{error}</div>
-  if (!lesson || !task || code == null || !progress) return <div className="page-message">{t('lab.loading')}</div>
+  if (!lesson || !task || code == null || !progress) {
+    return (
+      <div className="lab-main" role="status" aria-busy="true" aria-label={t('lab.loading')}>
+        <div className="task-panel"><div className="task-scroll"><Skeleton width="40%" height={24} /><br /><Skeleton height={14} /><br /><Skeleton height={14} width="80%" /><br /><Skeleton height={90} radius="12px" /></div></div>
+        <div className="workspace-panel"><div className="task-scroll"><Skeleton height={36} radius="10px" /><br /><Skeleton height={260} radius="14px" /></div></div>
+      </div>
+    )
+  }
 
   const passedCount = lesson.tasks.filter((t) => progress.tasks[t.id]?.status === 'passed').length
 

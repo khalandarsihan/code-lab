@@ -6,11 +6,13 @@ import * as Blockly from 'blockly/core'
 const style = (colourPrimary, colourSecondary, colourTertiary) => ({ colourPrimary, colourSecondary, colourTertiary })
 
 export const THEME_NAME = 'codelab'
-let theme = null
+const themes = {}
 
-export function codelabTheme() {
-  theme ??= Blockly.Theme.defineTheme(THEME_NAME, {
-    name: THEME_NAME,
+/** The Blockly theme for 'light' or 'dark'. The blocks keep their colours (white text on each, 4.5:1 or better); the canvas around them follows the app. */
+export function codelabTheme(mode = 'light') {
+  const name = mode === 'dark' ? `${THEME_NAME}-dark` : THEME_NAME
+  themes[name] ??= Blockly.Theme.defineTheme(name, {
+    name,
     base: Blockly.Themes.Zelos,
     blockStyles: {
       start_blocks: { ...style('#312e81', '#4338ca', '#1e1b4b'), hat: 'cap' },
@@ -29,21 +31,36 @@ export function codelabTheme() {
       functions_category: { colour: '#be185d' },
       variables_category: { colour: '#15803d' },
     },
-    componentStyles: {
-      workspaceBackgroundColour: '#f5f7ff',
-      toolboxBackgroundColour: '#ffffff',
-      toolboxForegroundColour: '#14172b',
-      flyoutBackgroundColour: '#eef1fb',
-      flyoutForegroundColour: '#14172b',
-      flyoutOpacity: 1,
-      scrollbarColour: '#b9c1dc',
-      insertionMarkerColour: '#14172b',
-      insertionMarkerOpacity: 0.25,
-      markerColour: '#1a56db',
-      cursorColour: '#1a56db',
-    },
+    componentStyles:
+      mode === 'dark'
+        ? {
+            workspaceBackgroundColour: '#1a1f36',
+            toolboxBackgroundColour: '#171b2e',
+            toolboxForegroundColour: '#eef0fb',
+            flyoutBackgroundColour: '#20263f',
+            flyoutForegroundColour: '#eef0fb',
+            flyoutOpacity: 1,
+            scrollbarColour: '#6c75a3',
+            insertionMarkerColour: '#eef0fb',
+            insertionMarkerOpacity: 0.3,
+            markerColour: '#7aa7ff',
+            cursorColour: '#7aa7ff',
+          }
+        : {
+            workspaceBackgroundColour: '#f5f7ff',
+            toolboxBackgroundColour: '#ffffff',
+            toolboxForegroundColour: '#14172b',
+            flyoutBackgroundColour: '#eef1fb',
+            flyoutForegroundColour: '#14172b',
+            flyoutOpacity: 1,
+            scrollbarColour: '#b9c1dc',
+            insertionMarkerColour: '#14172b',
+            insertionMarkerOpacity: 0.25,
+            markerColour: '#1a56db',
+            cursorColour: '#1a56db',
+          },
     fontStyle: { family: 'Inter Variable, Segoe UI, system-ui, sans-serif', weight: '600', size: 15 },
     startHats: true,
   })
-  return theme
+  return themes[name]
 }

@@ -38,8 +38,8 @@
 .ds-btn-secondary:hover:not(:disabled):not([aria-disabled='true']) { border-color: var(--ds-primary); color: var(--ds-primary-soft-ink); background: var(--ds-primary-soft); }
 .ds-btn-ghost { background: transparent; color: var(--ds-text); }
 .ds-btn-ghost:hover:not(:disabled):not([aria-disabled='true']) { background: var(--ds-surface-2); }
-.ds-btn-danger { background: var(--ds-danger); color: #fff; }
-.ds-btn-danger:hover:not(:disabled):not([aria-disabled='true']) { background: #991b1b; }
+.ds-btn-danger { background: var(--ds-danger-solid); color: #fff; }
+.ds-btn-danger:hover:not(:disabled):not([aria-disabled='true']) { background: var(--ds-danger-solid-hover); }
 
 /* ---- Text field ---- */
 .ds-field { display: flex; flex-direction: column; gap: 6px; }
@@ -52,7 +52,7 @@
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .ds-field-control:has(.ds-field-end) .ds-input { padding-inline-end: 52px; }
-.ds-input::placeholder { color: #6b7394; }
+.ds-input::placeholder { color: var(--ds-text-muted); }
 .ds-input:hover { border-color: var(--ds-primary); }
 .ds-input:focus-visible { outline: none; border-color: var(--ds-focus); box-shadow: 0 0 0 3px rgb(26 86 219 / 0.25); }
 .ds-field.has-error .ds-input { border-color: var(--ds-danger); }
@@ -73,9 +73,9 @@
   border: 1.5px solid transparent;
 }
 .ds-alert > svg { flex: none; margin-block-start: 1px; }
-.ds-alert-error { background: var(--ds-danger-soft); color: var(--ds-danger-ink); border-color: #fca5a5; }
-.ds-alert-success { background: var(--ds-success-soft); color: var(--ds-success-ink); border-color: #86efac; }
-.ds-alert-info { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); border-color: #c7cdfa; }
+.ds-alert-error { background: var(--ds-danger-soft); color: var(--ds-danger-ink); border-color: var(--ds-danger); }
+.ds-alert-success { background: var(--ds-success-soft); color: var(--ds-success-ink); border-color: var(--ds-success); }
+.ds-alert-info { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); border-color: var(--ds-border); }
 
 /* ---- Logo ---- */
 .ds-logo { display: inline-flex; align-items: center; gap: var(--ds-space-2); font-weight: var(--ds-weight-bold); font-size: var(--ds-text-lg); color: var(--ds-text); text-decoration: none; }
@@ -135,7 +135,7 @@
 .ds-modal-foot { display: flex; justify-content: flex-end; gap: var(--ds-space-3); padding: var(--ds-space-4) var(--ds-space-5); border-block-start: 1px solid var(--ds-border); }
 
 /* ---- Skeleton ---- */
-.ds-skeleton { display: block; border-radius: var(--ds-radius-sm); background: linear-gradient(90deg, #e6e9f5 25%, #f2f4fb 50%, #e6e9f5 75%); background-size: 200% 100%; animation: ds-shimmer 1.4s infinite linear; }
+.ds-skeleton { display: block; border-radius: var(--ds-radius-sm); background: linear-gradient(90deg, var(--ds-surface-2) 25%, var(--ds-border) 50%, var(--ds-surface-2) 75%); background-size: 200% 100%; animation: ds-shimmer 1.4s infinite linear; }
 @keyframes ds-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .ds-skeleton { animation: none; } }
 

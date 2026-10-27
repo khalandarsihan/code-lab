@@ -4,8 +4,10 @@ import * as BlocklyEn from 'blockly/msg/en'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { withStart } from '../blocks/catalog.js'
+import { defineNavBlocks } from '../blocks/navBlocks.js'
 import { defineRobotBlocks } from '../blocks/robotBlocks.js'
 import { codelabTheme } from '../blocks/theme.js'
+import { useResolvedTheme } from '../prefs/prefs.js'
 import ConfirmDialog from './ConfirmDialog.jsx'
 import './blockly.css'
 
@@ -23,9 +25,11 @@ const START_SCALE = 1.1
  *   renderText   (state) => string, the read-only "Show as Python" panel; omit to hide the panel
  *   highlightId  id of the block that is running now
  *   readOnly     shows the blocks, nothing can be changed (teacher view)
+ *   blockSet     which blocks exist: "robot" (the grid robot) or "nav" (the navigation robot)
  */
-export default function BlocklyEditor({ toolbox, value, starter, onChange, renderText, highlightId = null, readOnly = false, compact = false }) {
+export default function BlocklyEditor({ toolbox, value, starter, onChange, renderText, highlightId = null, readOnly = false, compact = false, blockSet = 'robot' }) {
   const { t, i18n } = useTranslation()
+  const mode = useResolvedTheme()
   const hostRef = useRef(null)
   const wsRef = useRef(null)
   const lastJson = useRef('')
@@ -63,15 +67,21 @@ export default function BlocklyEditor({ toolbox, value, starter, onChange, rende
     if (renderRef.current) setPython(renderRef.current(JSON.parse(lastJson.current)))
   }, [])
 
+  // Light or dark changed: recolour the canvas, keep the blocks.
+  useEffect(() => {
+    wsRef.current?.setTheme(codelabTheme(mode))
+  }, [mode])
+
   // (Re)create the workspace when the toolbox, the language or read-only changes. The blocks the student built are kept.
   useEffect(() => {
     const host = hostRef.current
     if (!host) return undefined
     Blockly.setLocale(i18n.language === 'ar' ? BlocklyAr : BlocklyEn)
-    defineRobotBlocks(t)
+    if (blockSet === 'nav') defineNavBlocks(t)
+    else defineRobotBlocks(t)
     const ws = Blockly.inject(host, {
       toolbox: readOnly ? undefined : toolbox,
-      theme: codelabTheme(),
+      theme: codelabTheme(mode),
       renderer: 'zelos',
       rtl,
       readOnly,
@@ -80,7 +90,7 @@ export default function BlocklyEditor({ toolbox, value, starter, onChange, rende
       trashcan: !readOnly,
       zoom: { controls: false, wheel: false, pinch: true, startScale: START_SCALE, maxScale: 2, minScale: 0.5, scaleSpeed: 1.2 },
       move: { scrollbars: true, drag: true, wheel: true },
-      grid: { spacing: 24, length: 3, colour: '#dde2f2', snap: true },
+      grid: { spacing: 24, length: 3, colour: mode === 'dark' ? '#2c3354' : '#dde2f2', snap: true },
     })
     wsRef.current = ws
     load(valueRef.current ?? lastStateOrStarter())
@@ -102,7 +112,7 @@ export default function BlocklyEditor({ toolbox, value, starter, onChange, rende
       wsRef.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [toolboxKey, i18n.language, readOnly])
+  }, [toolboxKey, i18n.language, readOnly, blockSet])
 
   function lastStateOrStarter() {
     return lastJson.current ? JSON.parse(lastJson.current) : starterRef.current

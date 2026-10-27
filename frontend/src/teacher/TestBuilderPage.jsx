@@ -188,7 +188,7 @@ function DetailsStep({ form, set, errors, locked }) {
       </div>
       <div style={{ gridColumn: '1 / -1' }}>
         <Field id="f-instr" label={t('teacherTests.builder.fInstructions')} help={t('teacherTests.builder.fInstructionsHelp')}>
-          <textarea value={form.instructions} onChange={(e) => set({ instructions: e.target.value })} />
+          <textarea id="f-instr" value={form.instructions} onChange={(e) => set({ instructions: e.target.value })} />
         </Field>
       </div>
       <Field id="f-start" label={t('teacherTests.builder.fStart')} error={errors.start}>

@@ -39,3 +39,14 @@
 .code-line::before { content: counter(line); display: inline-block; inline-size: 2.5em; margin-inline-end: var(--ds-space-3); text-align: end; color: #94a3b8; user-select: none; }
 
 @media (max-width: 640px) { .class-card { flex-direction: column; align-items: flex-start; } .attempt-row { flex-wrap: wrap; } }
+
+/* per-class switches: rewards and sound */
+.class-card { flex-wrap: wrap; }
+.class-options { flex: 1 1 100%; margin: 0; padding: var(--ds-space-3) var(--ds-space-4); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-md); display: grid; gap: var(--ds-space-3); }
+.class-options legend { font-weight: var(--ds-weight-bold); padding-inline: var(--ds-space-2); }
+.class-option { display: flex; align-items: flex-start; gap: var(--ds-space-3); cursor: pointer; }
+.class-option input { inline-size: 22px; block-size: 22px; margin-block-start: 2px; flex: none; accent-color: var(--ds-primary); }
+.class-option > span { display: flex; flex-direction: column; font-size: var(--ds-text-md); }
+.class-option .muted { font-size: var(--ds-text-sm); }
+.class-options p { margin: 0; min-block-size: 1.2em; font-size: var(--ds-text-sm); }
+.class-options-error { color: var(--ds-danger); font-weight: var(--ds-weight-medium); }

@@ -17,7 +17,9 @@
   "solution_viewed",
   "time_spent_seconds",
   "last_attempt_on",
-  "best_metric"
+  "best_metric",
+  "best_score",
+  "stars"
  ],
  "fields": [
   {
@@ -103,6 +105,22 @@
    "fieldname": "best_metric",
    "fieldtype": "Int",
    "label": "Best Result",
+   "read_only": 1
+  },
+  {
+   "description": "The best score of a challenge task over all passing attempts (smaller or bigger is better as the challenge says). Always from the marker.",
+   "fieldname": "best_score",
+   "fieldtype": "Float",
+   "label": "Best Score",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "description": "The most stars earned on this task (challenge tasks: 1 to 3 from the tiers).",
+   "fieldname": "stars",
+   "fieldtype": "Int",
+   "label": "Stars",
    "read_only": 1
   }
  ],

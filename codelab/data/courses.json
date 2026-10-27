@@ -177,5 +177,67 @@
       "Use a light sensor to make a lamp that reacts to light",
       "Test a circuit in every situation of a table, and say how to try real circuits safely"
     ]
+  },
+  {
+    "slug": "robot-navigation",
+    "title": "Robot Navigation: Sensors and Control",
+    "description": "Meet Tali, a small rover. Learn how a robot drives a distance, turns, reads distance, line and light sensors, and uses what it reads to stop at a wall, follow a line smoothly and steer round obstacles. Compare simple on/off control with proportional control on a graph, and finish with three mini-projects. Everything runs in a simulation.",
+    "grade_band": "Grades 7-10",
+    "category": "Robotics",
+    "icon": "rocket",
+    "accent_color": "teal",
+    "estimated_hours": 8,
+    "sequence": 8,
+    "tracks": [
+      "robot-navigation"
+    ],
+    "ar": {
+      "title": "تنقّل الروبوت: المستشعرات والتحكّم",
+      "description": "تعرّف على تالي، مركبة استكشاف صغيرة. تعلّم كيف يقطع الروبوت مسافة ويدور ويقرأ مستشعرات المسافة والخط والضوء، وكيف يستعمل ما يقرؤه ليتوقف عند جدار ويتبع خطًا بسلاسة ويلتف حول العوائق. قارن بين التحكّم البسيط بالتشغيل والإيقاف والتحكّم التناسبي على رسم بياني، وأنهِ بثلاثة مشاريع صغيرة. كل شيء يعمل في محاكاة."
+    },
+    "curriculum_tags": [
+      "Topics related to CBSE middle and secondary school coding and computational thinking",
+      "Topics related to Cambridge IGCSE Computer Science (automated systems: sensors, feedback and control), at a far more basic level",
+      "Topics related to school science and maths units on speed, distance and time, and on graphs"
+    ],
+    "learning_objectives": [
+      "Work out how far a robot goes from its speed and the time",
+      "Read a distance, a line and a light sensor and say what the numbers mean",
+      "Stop at a chosen distance from a wall, allowing for braking",
+      "Explain on/off control, and see on a graph why it wobbles",
+      "Steer proportionally: correction = gain × error",
+      "Write programs that work in places you cannot see",
+      "Say how to try robot ideas on a real kit safely"
+    ]
+  },
+  {
+    "slug": "robot-challenges",
+    "title": "Robot Challenges",
+    "description": "Improve your programs against a score. Escape mazes with the fewest steps or blocks, plan delivery runs, race along a line, cross an obstacle course without a bump, and face scripted opponents in sumo. Every challenge has Bronze, Silver and Gold marks worth one to three stars.",
+    "grade_band": "Grades 6-12",
+    "category": "Robotics",
+    "icon": "box",
+    "accent_color": "orange",
+    "estimated_hours": 8,
+    "sequence": 9,
+    "tracks": [
+      "robot-challenges"
+    ],
+    "ar": {
+      "title": "تحديات الروبوت",
+      "description": "حسّن برامجك أمام درجة. اهرب من المتاهات بأقل عدد من الخطوات أو الكتل، وخطّط جولات التوصيل، وتسابق على خط، واعبر مضمار عوائق دون اصطدام، وواجه خصومًا مبرمجين في السومو. لكل تحدٍّ علامات برونزية وفضية وذهبية بقيمة نجمة إلى ثلاث نجوم."
+    },
+    "curriculum_tags": [
+      "Topics related to CBSE middle and secondary school coding and computational thinking",
+      "Topics related to Cambridge IGCSE Computer Science (algorithm design, testing and improving programs)"
+    ],
+    "learning_objectives": [
+      "Improve a working program against a score (steps, blocks, time, bumps)",
+      "Plan a route and count its steps",
+      "Use loops and sensors to make a program shorter and more general",
+      "Trade speed against accuracy in a line race",
+      "Avoid obstacles without bumping and as fast as possible",
+      "Test a program against opponents and layouts you cannot see"
+    ]
   }
 ]

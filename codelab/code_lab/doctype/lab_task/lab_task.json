@@ -40,7 +40,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Task Type",
-   "options": "code\nmcq\nmatch\nsort\nhotspot\nscenario\ntyping\nfileexplorer\nspreadsheet\nfillblanks\npasswordmeter\nrobot_grid\ncircuit"
+   "options": "code\nmcq\nmatch\nsort\nhotspot\nscenario\ntyping\nfileexplorer\nspreadsheet\nfillblanks\npasswordmeter\nrobot_grid\nrobot_nav\nrobot_sumo\ncircuit"
   },
   {
    "fieldname": "instruction",

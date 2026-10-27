@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkTask, publicSpec } from '../../src/tasks/checkers/index.js'
+import { badgesEarned, levelFor, pointsFor, taskStars } from '../../src/rewards/rules.js'
 
 const root = fileURLToPath(new URL('../../..', import.meta.url))
 const DAY = 24 * 3600 * 1000
@@ -57,8 +58,8 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
   ]
   const disabled = new Set(['disabled@codelab.test'])
   const classes = [
-    { name: 'CLASS-00001', title: 'Demo Class 7A', grade: 7, academic_year: '2026-27', teacher: 'teacher@codelab.test', students: people.filter((p) => p.role === 'student').map((p) => p.email) },
-    { name: 'CLASS-00002', title: 'Other Teacher Class', grade: 8, academic_year: '2026-27', teacher: 'someone.else@codelab.test', students: [] },
+    { name: 'CLASS-00001', rewards_enabled: true, sound_allowed: true, title: 'Demo Class 7A', grade: 7, academic_year: '2026-27', teacher: 'teacher@codelab.test', students: people.filter((p) => p.role === 'student').map((p) => p.email) },
+    { name: 'CLASS-00002', rewards_enabled: true, sound_allowed: true, title: 'Other Teacher Class', grade: 8, academic_year: '2026-27', teacher: 'someone.else@codelab.test', students: [] },
   ]
   const userByEmail = new Map(people.map((p) => [p.email, p]))
 
@@ -92,6 +93,8 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
     if (ok) {
       p.status = 'Completed'
       p.first_passed_on ??= at
+      // stars for a task that is not a challenge (the same rule as codelab/rewards_rules.py)
+      p.stars = Math.max(p.stars ?? 0, taskStars(p.attempts === 1, p.hints_used, p.solution_viewed))
     } else if (p.status !== 'Completed') p.status = 'In progress'
     progress.set(key, p)
     void lesson
@@ -102,7 +105,7 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
     status: p.status, attempts: p.attempts, best_tests_passed: p.best_tests_passed,
     first_passed_on: p.first_passed_on ? stamp(p.first_passed_on) : null, hints_used: p.hints_used,
     solution_viewed: p.solution_viewed, time_spent_seconds: p.time_spent_seconds,
-    last_attempt_on: p.last_attempt_on ? stamp(p.last_attempt_on) : null,
+    last_attempt_on: p.last_attempt_on ? stamp(p.last_attempt_on) : null, stars: p.stars ?? 0,
   })
 
   /** {lessonId: {completed, attempted, last}} for one student, counting only tasks that still exist. */
@@ -203,6 +206,50 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
       })
       const { tasks: _t, published: _p, sequence_in_course: _s, ...rest } = l
       return { ...rest, tasks }
+    },
+
+    get_rewards: (u) => {
+      const mine = classes.filter((c) => c.students.includes(u.email))
+      const sound = mine.every((c) => c.sound_allowed)
+      if (!mine.every((c) => c.rewards_enabled)) return { enabled: false, sound_allowed: sound }
+      let tasks = 0, stars = 0, three = 0, twoPlus = 0, robot = false, sumo = false, circuit = false
+      const doneLessons = []
+      for (const l of lessons.filter((x) => x.published)) {
+        let done = 0
+        for (const task of l.tasks) {
+          const p = row(u.email, l.id, task.id)
+          if (p?.status !== 'Completed') continue
+          done += 1
+          tasks += 1
+          stars += p.stars ?? 0
+          if ((p.stars ?? 0) >= 3) three += 1
+          if ((p.stars ?? 0) >= 2) twoPlus += 1
+          if (task.type === 'robot_grid' || task.type === 'robot_nav') robot = true
+          if (task.type === 'robot_sumo') sumo = true
+          if (task.type === 'circuit') circuit = true
+        }
+        if (done && done >= l.tasks.length) doneLessons.push(l)
+      }
+      const courses = courseDefs.map((c) => c.slug).filter((slug) => {
+        const own = lessons.filter((l) => l.published && l.course === slug)
+        return own.length > 0 && own.every((l) => doneLessons.includes(l))
+      })
+      const days = new Set(attempts.filter((a) => a.student === u.email).map((a) => dayKey(a.attempted_on)))
+      let streak = 0
+      const day = new Date()
+      if (!days.has(dayKey(day))) day.setDate(day.getDate() - 1)
+      while (days.has(dayKey(day))) { streak += 1; day.setDate(day.getDate() - 1) }
+      const facts = { completed_tasks: tasks, completed_lessons: doneLessons.length, completed_courses: courses, total_stars: stars, three_star_tasks: three, two_plus_star_tasks: twoPlus, robot_passed: robot, challenge_gold: false, sumo_passed: sumo, circuit_passed: circuit, streak_days: streak }
+      const points = pointsFor(tasks, stars)
+      return { enabled: true, sound_allowed: sound, tasks, stars, points, level: levelFor(points), badges: badgesEarned(facts).map(([badge, ref]) => ({ badge, ref, awarded_on: null })) }
+    },
+
+    set_class_options: (u, { class_name, rewards_enabled, sound_allowed }) => {
+      requireTeacher(u)
+      const cls = ownClass(u, class_name)
+      if (rewards_enabled !== undefined) cls.rewards_enabled = ['1', 1, true, 'true'].includes(rewards_enabled)
+      if (sound_allowed !== undefined) cls.sound_allowed = ['1', 1, true, 'true'].includes(sound_allowed)
+      return { rewards_enabled: cls.rewards_enabled, sound_allowed: cls.sound_allowed }
     },
 
     get_my_progress: (u) => {
@@ -318,7 +365,7 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
           const done = c.students.reduce((n, s) => n + completedFor(s, course.slug), 0)
           return { slug: course.slug, title: course.title, icon: course.icon, accent_color: course.accent_color, task_count: totals.task_count, completed_tasks: done, completion_percent: percent(done, c.students.length * totals.task_count) }
         })
-        return { name: c.name, title: c.title, grade: c.grade, academic_year: c.academic_year, teacher: c.teacher, student_count: c.students.length, completion_percent: percent(courses.reduce((n, x) => n + x.completed_tasks, 0), c.students.length * courses.reduce((n, x) => n + x.task_count, 0)), courses }
+        return { name: c.name, title: c.title, grade: c.grade, academic_year: c.academic_year, teacher: c.teacher, rewards_enabled: c.rewards_enabled, sound_allowed: c.sound_allowed, student_count: c.students.length, completion_percent: percent(courses.reduce((n, x) => n + x.completed_tasks, 0), c.students.length * courses.reduce((n, x) => n + x.task_count, 0)), courses }
       })
     },
 

@@ -1,0 +1,46 @@
+/* Bit the robot. Every colour is a theme token, so it works in light and dark. */
+.mascot {
+  --mascot-body: var(--ds-primary);
+  --mascot-plate: var(--ds-primary-ink);
+  --mascot-ink: var(--ds-primary);
+  display: inline-block;
+  flex: none;
+  overflow: visible;
+}
+.mascot-shadow { fill: var(--ds-text); opacity: 0.12; }
+.mascot-body { fill: var(--mascot-body); }
+.mascot-face-plate { fill: var(--mascot-plate); }
+.mascot-ink { fill: var(--mascot-ink); }
+.mascot-eye-white { fill: var(--mascot-plate); stroke: var(--mascot-ink); stroke-width: 2.4; }
+.mascot-glint { fill: var(--mascot-plate); }
+.mascot-line { fill: none; stroke: var(--mascot-ink); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.mascot-mouth-open { fill: var(--mascot-ink); stroke: var(--mascot-ink); stroke-width: 2; stroke-linejoin: round; }
+.mascot-cheek { fill: #f472b6; opacity: 0.55; }
+.mascot-led { fill: #fbbf24; }
+.mascot-antenna { fill: #fbbf24; stroke: var(--mascot-body); stroke-width: 2; }
+.mascot-antenna-stem { stroke: var(--mascot-body); stroke-width: 3; stroke-linecap: round; }
+.mascot-arm { stroke: var(--mascot-body); stroke-width: 7; stroke-linecap: round; fill: none; }
+.mascot-bubble { fill: var(--ds-surface-2); stroke: var(--ds-border-strong); stroke-width: 1.2; }
+.mascot-drop { fill: #60a5fa; opacity: 0.9; }
+.mascot-z { fill: none; stroke: var(--ds-text-muted); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.mascot-sparkle { fill: #fbbf24; }
+
+/* movement: all of it is switched off by motion.css when reduced motion is on */
+.mascot-head { transform-origin: 60px 74px; }
+.mascot-eye { transform-box: fill-box; transform-origin: center; animation: mascot-blink 5.5s infinite; }
+.mascot-antenna, .mascot-antenna-stem { transform-box: fill-box; transform-origin: 50% 100%; animation: mascot-sway 3.2s ease-in-out infinite; }
+.mascot.is-cheer .mascot-hop { animation: mascot-hop 0.7s ease-in-out 3; }
+.mascot.is-cheer .mascot-sparkle { animation: mascot-twinkle 1s ease-in-out infinite; }
+.mascot .mascot-arm-r.is-wave { transform-box: fill-box; transform-origin: 0% 100%; animation: mascot-wave 0.7s ease-in-out 4; }
+.mascot.is-thinking .mascot-head { animation: mascot-tilt 3.5s ease-in-out infinite; }
+.mascot.is-sleepy .mascot-zzz { animation: mascot-float 2.4s ease-in-out infinite; }
+.mascot.is-oops .mascot-head { animation: mascot-wobble 0.5s ease-in-out 2; }
+
+@keyframes mascot-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes mascot-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes mascot-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes mascot-twinkle { 0%, 100% { transform: scale(0.6); opacity: 0.5; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes mascot-wave { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-22deg); } }
+@keyframes mascot-tilt { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+@keyframes mascot-float { 0%, 100% { transform: translateY(0); opacity: 0.9; } 50% { transform: translateY(-4px); opacity: 1; } }
+@keyframes mascot-wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }

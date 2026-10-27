@@ -1,0 +1,98 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-10-25 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "lab_class",
+  "lesson",
+  "task_id",
+  "hidden",
+  "window_start",
+  "window_end",
+  "reset_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "lab_class",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Class",
+   "options": "Lab Class",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "lesson",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Lesson",
+   "options": "Lab Lesson",
+   "reqd": 1
+  },
+  {
+   "fieldname": "task_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Task Id",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "description": "A teacher can hide the class numbers of a challenge: students then see nothing to compare with.",
+   "fieldname": "hidden",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Hide the class numbers"
+  },
+  {
+   "description": "A challenge day: only passing attempts made from this moment count for this class's leaderboard.",
+   "fieldname": "window_start",
+   "fieldtype": "Datetime",
+   "label": "Counts from"
+  },
+  {
+   "description": "Only passing attempts made up to this moment count.",
+   "fieldname": "window_end",
+   "fieldtype": "Datetime",
+   "label": "Counts until"
+  },
+  {
+   "description": "Set by 'reset the leaderboard': attempts before this moment are ignored for the class. Nothing is deleted.",
+   "fieldname": "reset_on",
+   "fieldtype": "Datetime",
+   "label": "Leaderboard reset on",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-25 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Code Lab",
+ "name": "Lab Challenge Setting",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 0,
+   "export": 1,
+   "print": 0,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "task_id"
+}

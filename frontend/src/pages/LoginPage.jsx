@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import LanguageSwitcher from '../i18n/LanguageSwitcher.jsx'
+import ThemeToggle from '../prefs/ThemeToggle.jsx'
 import { useRef, useState } from 'react'
 import { ArrowLeft, Eye, EyeOff, LogIn, Sparkles, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext.jsx'
@@ -66,7 +67,7 @@ export default function LoginPage() {
         </a>
         <div className="login-card">
           <Logo className="login-mobile-logo" />
-          <div className="login-lang"><LanguageSwitcher /></div>
+          <div className="login-lang"><LanguageSwitcher /><ThemeToggle /></div>
           <h1>{t('login.welcome')}</h1>
           <p className="login-lead">{t('login.lead')}</p>
 

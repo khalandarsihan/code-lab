@@ -15,6 +15,8 @@
   "hints_used",
   "solution_viewed",
   "time_spent_seconds",
+  "score",
+  "stars",
   "attempted_on",
   "client_id",
   "section_code",
@@ -91,6 +93,21 @@
    "fieldname": "time_spent_seconds",
    "fieldtype": "Int",
    "label": "Time Spent Seconds",
+   "read_only": 1
+  },
+  {
+   "description": "For a challenge task: the measured score (a time, a number of steps ...) of a PASSING answer, worked out again on the marker. Empty for other tasks.",
+   "fieldname": "score",
+   "fieldtype": "Float",
+   "label": "Score",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "description": "For a challenge task: 1 (Bronze) to 3 (Gold) stars earned by this attempt, from the marker's score.",
+   "fieldname": "stars",
+   "fieldtype": "Int",
+   "label": "Stars",
    "read_only": 1
   },
   {

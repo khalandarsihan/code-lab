@@ -8,6 +8,8 @@ import { html } from '@codemirror/lang-html'
 import { css } from '@codemirror/lang-css'
 import { javascript } from '@codemirror/lang-javascript'
 import { sql, SQLite } from '@codemirror/lang-sql'
+import { useResolvedTheme } from '../prefs/prefs.js'
+import { codelabDark } from './codeTheme.js'
 
 const languages = { python, html, css, javascript }
 
@@ -23,6 +25,7 @@ const markLines = (lines, className) =>
 
 /** One CodeMirror editor. Press Esc then Tab (or Ctrl+M) to leave it with the keyboard. */
 export default function CodeEditor({ language, value, onChange, label, schema, height = '100%', runLine = null, errorLines = [], readOnly = false }) {
+  const theme = useResolvedTheme()
   const extensions = useMemo(
     () => [
       language === 'sql' ? sql({ dialect: SQLite, schema, upperCaseKeywords: true }) : languages[language](),
@@ -44,6 +47,7 @@ export default function CodeEditor({ language, value, onChange, label, schema, h
       value={value}
       height={height}
       extensions={extensions}
+      theme={theme === 'dark' ? codelabDark : 'light'}
       onChange={onChange}
       basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }}
       className="code-editor"

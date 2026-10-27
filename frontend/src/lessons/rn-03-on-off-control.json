@@ -1,0 +1,308 @@
+{
+  "id": "rn-03-on-off-control",
+  "track": "Robot Navigation",
+  "course": "robot-navigation",
+  "runtime": "activity",
+  "title": "On/off control: keeping a distance",
+  "grade": 8,
+  "story": "A thermostat switches a heater on when it is too cold and off when it is warm enough. That is **on/off control** (people also call it \"bang-bang\"). Tali will use it to **hold** a distance from a wall: too far, drive forward; too close, drive back. It works, but you will see it wobble. Open the **Graph** tab after every run.",
+  "skills": [
+    "control",
+    "feedback",
+    "comparison",
+    "graph"
+  ],
+  "learning_objectives": [
+    "Explain on/off control with a thermostat",
+    "Hold a distance from a wall with if / else",
+    "See on the graph why on/off control wobbles",
+    "Reduce the wobble with a dead band"
+  ],
+  "tasks": [
+    {
+      "id": "what-is-on-off",
+      "type": "mcq",
+      "instruction": "The idea: in **on/off control** the robot only has two answers, for example \"forward\" or \"back\". It never does anything in between.",
+      "hints": [
+        "Read each answer slowly.",
+        "Cross out the answers that cannot be right."
+      ],
+      "spec": {
+        "question": "Which of these is on/off control?",
+        "options": [
+          "A fan whose speed grows smoothly as the room gets hotter",
+          "A heater that switches on below 20 degrees and off above 20 degrees",
+          "A car that drives at a steady 50 km/h",
+          "A lamp with a dimmer"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "Only the heater has two states (on, off) chosen by comparing a reading to a target."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "hold-30",
+      "type": "robot_nav",
+      "instruction": "The idea: **compare the reading with a target.** If the wall is farther than 30 cm drive forward, otherwise drive backwards. Run it and watch the wheel speeds on the graph. Tali should end up **27 to 33 cm** from the wall and hold it there until the time is up.",
+      "hints": [
+        "Use `while True:` so it keeps checking.",
+        "`if distance() > 30:` drive forward `else:` drive backwards, like `drive(-40)`."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Hold about 30 cm from the wall until time is up.",
+        "world": {
+          "width": 250,
+          "height": 100,
+          "start": {
+            "x": 30,
+            "y": 50,
+            "heading": 90
+          },
+          "robot": {
+            "sensors": {
+              "distance": [
+                "front"
+              ]
+            }
+          },
+          "maxTime": 25
+        },
+        "hiddenWorlds": [
+          {
+            "width": 200,
+            "height": 100,
+            "start": {
+              "x": 20,
+              "y": 50,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front"
+                ]
+              }
+            },
+            "maxTime": 25
+          },
+          {
+            "width": 320,
+            "height": 100,
+            "start": {
+              "x": 40,
+              "y": 50,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front"
+                ]
+              }
+            },
+            "maxTime": 25
+          }
+        ],
+        "graph": [
+          "distance",
+          "vl"
+        ],
+        "allowedBlocks": [
+          "forever",
+          "if_else",
+          "if",
+          "drive",
+          "stop",
+          "distance",
+          "compare"
+        ],
+        "starter": {
+          "text": "drive(40)\n"
+        },
+        "rules": {
+          "stopGap": {
+            "min": 27,
+            "max": 33
+          },
+          "noCollisions": true,
+          "mustUseConditional": true
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while True:\n    if distance() > 30:\n        drive(40)\n    else:\n        drive(-40)\n"
+      }
+    },
+    {
+      "id": "why-wobble",
+      "type": "mcq",
+      "instruction": "The idea: on/off control **overshoots**. It only reacts after the target has been crossed, and then it reacts with full force.",
+      "hints": [
+        "Read each answer slowly.",
+        "Cross out the answers that cannot be right."
+      ],
+      "spec": {
+        "question": "Why does the wheel speed on the graph flip between forward and backward all the time?",
+        "options": [
+          "Tali is broken",
+          "Tali crosses 30 cm and the program immediately gives the opposite command",
+          "The graph is wrong",
+          "Tali is trying to count seconds"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "Every time the reading crosses 30, the answer flips. Tiny movements around the target make the commands flip again and again."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "dead-band",
+      "type": "robot_nav",
+      "instruction": "The idea: a **dead band** is a small zone where the robot does nothing. Drive forward if the wall is farther than 33 cm, backwards if it is closer than 27 cm, and **stop** in between. Hold the distance (27 to 33 cm) and change the wheel commands **no more than 20 times**.",
+      "hints": [
+        "You need three cases: `if`, `elif` and `else`.",
+        "The `else` case, in the middle, is `stop()`."
+      ],
+      "spec": {
+        "mode": "both",
+        "prompt": "Hold 27 to 33 cm, with a calm robot: at most 20 changes of the wheel commands.",
+        "world": {
+          "width": 250,
+          "height": 100,
+          "start": {
+            "x": 30,
+            "y": 50,
+            "heading": 90
+          },
+          "robot": {
+            "sensors": {
+              "distance": [
+                "front"
+              ]
+            }
+          },
+          "maxTime": 25
+        },
+        "hiddenWorlds": [
+          {
+            "width": 200,
+            "height": 100,
+            "start": {
+              "x": 20,
+              "y": 50,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front"
+                ]
+              }
+            },
+            "maxTime": 25
+          },
+          {
+            "width": 320,
+            "height": 100,
+            "start": {
+              "x": 40,
+              "y": 50,
+              "heading": 90
+            },
+            "robot": {
+              "sensors": {
+                "distance": [
+                  "front"
+                ]
+              }
+            },
+            "maxTime": 25
+          }
+        ],
+        "graph": [
+          "distance",
+          "vl"
+        ],
+        "allowedBlocks": [
+          "forever",
+          "if_else",
+          "if",
+          "drive",
+          "stop",
+          "distance",
+          "compare"
+        ],
+        "starter": {
+          "text": "while True:\n    if distance() > 30:\n        drive(40)\n    else:\n        drive(-40)\n"
+        },
+        "rules": {
+          "stopGap": {
+            "min": 27,
+            "max": 33
+          },
+          "noCollisions": true,
+          "maxCommandChanges": 20,
+          "mustUseConditional": true
+        }
+      },
+      "solution": {
+        "mode": "text",
+        "text": "while True:\n    if distance() > 33:\n        drive(40)\n    elif distance() < 27:\n        drive(-40)\n    else:\n        stop()\n"
+      }
+    },
+    {
+      "id": "control-words",
+      "type": "match",
+      "instruction": "The idea: engineers use a few short words for control. Learn them: you will meet them again.",
+      "hints": [
+        "Start with the pair you are surest of.",
+        "Each item on the left has exactly one partner."
+      ],
+      "spec": {
+        "prompt": "Match each word to its meaning.",
+        "pairs": [
+          {
+            "left": "target",
+            "right": "the value we want the reading to have"
+          },
+          {
+            "left": "error",
+            "right": "how far the reading is from the target"
+          },
+          {
+            "left": "dead band",
+            "right": "a zone around the target where the robot does nothing"
+          },
+          {
+            "left": "feedback",
+            "right": "using a sensor reading to decide the next command"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "the value we want the reading to have",
+          "1": "how far the reading is from the target",
+          "2": "a zone around the target where the robot does nothing",
+          "3": "using a sensor reading to decide the next command"
+        }
+      }
+    }
+  ],
+  "ar": {
+    "title": "التحكّم بالتشغيل والإيقاف: الحفاظ على مسافة",
+    "story": "يشغّل منظّم الحرارة المدفأة عندما يكون الجوّ بارداً ويطفئها عندما يدفأ. هذا هو **التحكّم بالتشغيل والإيقاف**. ستستعمله تالي **للحفاظ** على مسافة من الجدار: إن كانت بعيدة تتقدّم وإن كانت قريبة تتراجع. ينجح ذلك لكنك سترى تذبذبًا. افتح تبويب **الرسم البياني** بعد كل تشغيل."
+  }
+}

@@ -9,6 +9,7 @@ import CourseCard from '../home/CourseCard.jsx'
 import CourseCatalogue from '../home/CourseCatalogue.jsx'
 import RecentResults from '../home/RecentResults.jsx'
 import StatTile from '../home/StatTile.jsx'
+import RewardsSection from '../rewards/RewardsSection.jsx'
 import WeeklyChart from '../home/WeeklyChart.jsx'
 import { errorText, useAsync } from '../hooks/useAsync.js'
 import { usePageTitle } from '../hooks/usePageTitle.js'
@@ -57,6 +58,8 @@ function HomeContent({ home, courses }) {
           <StatTile tone="green" icon={<CheckCircle2 size={24} />} value={home.totalCompletedTasks} label={t('home.tasksCompleted')} />
         </div>
       </div>
+
+      <RewardsSection courseTitles={Object.fromEntries(courses.map((c) => [c.slug, c.title]))} />
 
       <section aria-labelledby="my-courses">
         <div className="section-head"><h2 id="my-courses">{t('home.myCourses')}</h2></div>

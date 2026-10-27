@@ -41,22 +41,24 @@ export default function WebWorkspace({ code, onCodeChange, runner, toolbar }) {
     <div className="workspace web">
       {toolbar}
       <div className="web-editors">
-        <div className="tabs" role="tablist" aria-label={t('lab.codeFiles')} onKeyDown={onTabKey}>
-          {visibleTabs.map((t) => (
-            <button
-              key={t.key}
-              ref={(el) => (tabRefs.current[t.key] = el)}
-              role="tab"
-              id={`tab-${t.key}`}
-              aria-selected={tab === t.key}
-              aria-controls="tab-panel"
-              tabIndex={tab === t.key ? 0 : -1}
-              className={`tab${tab === t.key ? ' active' : ''}`}
-              onClick={() => setTab(t.key)}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div className="tabs">
+          <div className="tablist" role="tablist" aria-label={t('lab.codeFiles')} onKeyDown={onTabKey}>
+            {visibleTabs.map((t) => (
+              <button
+                key={t.key}
+                ref={(el) => (tabRefs.current[t.key] = el)}
+                role="tab"
+                id={`tab-${t.key}`}
+                aria-selected={tab === t.key}
+                aria-controls="tab-panel"
+                tabIndex={tab === t.key ? 0 : -1}
+                className={`tab${tab === t.key ? ' active' : ''}`}
+                onClick={() => setTab(t.key)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
           {!visibleTabs.some((t) => t.key === 'js') && (
             <button className="tab tab-add" onClick={() => setTab('js')}>{t('lab.addJs')}</button>
           )}
