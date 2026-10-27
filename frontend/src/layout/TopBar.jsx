@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { BookOpen, ClipboardList, GraduationCap, Home } from 'lucide-react'
+import { Award, BookOpen, ClipboardList, GraduationCap, Home } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
-import { isTeacherRole, roleHome } from '../auth/routing.js'
+import { canManageCertificates, isTeacherRole, roleHome } from '../auth/routing.js'
 import RewardsChip from '../rewards/RewardsChip.jsx'
 import Logo from '../ui/Logo.jsx'
 import UserMenu from './UserMenu.jsx'
@@ -23,6 +23,7 @@ export default function TopBar() {
           <NavLink to="/courses"><BookOpen size={18} aria-hidden="true" /><span>{t('nav.courses')}</span></NavLink>
           {teacher && <NavLink to="/teacher" end><GraduationCap size={18} aria-hidden="true" /><span>{t('nav.teacher')}</span></NavLink>}
           {teacher && <NavLink to="/teacher/tests"><ClipboardList size={18} aria-hidden="true" /><span>{t('nav.tests')}</span></NavLink>}
+          {canManageCertificates(session) && <NavLink to="/admin/certificates"><Award size={18} aria-hidden="true" /><span>{t('nav.certificates')}</span></NavLink>}
         </nav>
         <div className="app-topbar-end">
           <RewardsChip />

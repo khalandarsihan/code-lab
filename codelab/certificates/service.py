@@ -14,6 +14,12 @@ from codelab.certificates import ids, rules
 MIN_KEY_LENGTH = 16
 
 
+class RendererError(frappe.ValidationError):
+	"""Chromium could not be started to draw a certificate; the message says what to install. HTTP 503."""
+
+	http_status_code = 503
+
+
 class SigningKeyMissing(frappe.ValidationError):
 	"""`codelab_certificate_key` is not set in the site config. HTTP 503."""
 
@@ -362,10 +368,30 @@ def certificate_for_render(doc):
 	)
 
 
+class _GuardedRenderer:
+	"""A Renderer whose "Chromium is not installed" problem is raised as a clear 503 for the person at the screen."""
+
+	def __init__(self, renderer):
+		self.renderer = renderer
+
+	def __enter__(self):
+		from codelab.certificates import render
+
+		try:
+			self.renderer.__enter__()
+		except render.RendererUnavailable as e:
+			frappe.log_error(title="Code Lab: the certificate renderer could not start")
+			raise RendererError(str(e)) from None
+		return self.renderer
+
+	def __exit__(self, *exc):
+		return self.renderer.__exit__(*exc)
+
+
 def new_renderer():
 	from codelab.certificates import render
 
-	return render.Renderer(frappe.conf.get("codelab_chromium_path"))
+	return _GuardedRenderer(render.Renderer(frappe.conf.get("codelab_chromium_path")))
 
 
 def _store(content: bytes, file_name: str, doc) -> str:

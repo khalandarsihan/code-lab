@@ -128,6 +128,17 @@ class TestApprove(ServiceCase):
 		self.assertEqual(result["approved"], [good])
 		self.assertEqual({f["name"] for f in result["failed"]}, {other, "does-not-exist"})
 
+	def test_a_missing_browser_is_a_clear_503_and_nothing_is_approved(self):
+		from codelab.certificates import render
+
+		name = self.draft()
+		with mock.patch.object(render.Renderer, "__enter__", side_effect=render.RendererUnavailable("Install Chromium: playwright install chromium")):
+			with self.assertRaises(service.RendererError) as raised:
+				service.approve([name], "Administrator")
+		self.assertIn("playwright install chromium", str(raised.exception))
+		self.assertEqual(raised.exception.http_status_code, 503)
+		self.assertEqual(self.row(name).status, "Draft")
+
 	def test_approving_with_email_sends_to_the_student(self):
 		name = self.draft()
 		with mock.patch("frappe.sendmail") as sendmail:

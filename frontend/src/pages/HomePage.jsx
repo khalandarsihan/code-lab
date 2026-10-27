@@ -2,6 +2,7 @@ import { CheckCircle2, Flame, History } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { listCourses, getHome } from '../adapters/courseAdapter.js'
 import { useAuth } from '../auth/AuthContext.jsx'
+import MyCertificatesCard from '../certificates/MyCertificatesCard.jsx'
 import { firstName } from '../courses/format.js'
 import UpcomingTests from '../tests/UpcomingTests.jsx'
 import ContinueCard from '../home/ContinueCard.jsx'
@@ -60,6 +61,7 @@ function HomeContent({ home, courses, user }) {
       </div>
 
       <RewardsSection courseTitles={Object.fromEntries(courses.map((c) => [c.slug, c.title]))} />
+      <MyCertificatesCard />
 
       <section aria-labelledby="my-courses">
         <div className="section-head"><h2 id="my-courses">{t('home.myCourses')}</h2></div>

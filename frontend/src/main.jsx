@@ -22,6 +22,13 @@ import { ToastProvider } from './ui/Toast.jsx'
 
 initPrefs() // the saved theme is on <html> before the first paint
 
+// A certificate's QR code opens https://<site>/verify/<ID> (a Frappe route that serves this same app). The app routes by the part after #,
+// so that address is turned into #/verify/<ID> before the first render.
+const verifyAt = globalThis.location.pathname.match(/\/verify\/([^/?#]+)\/?$/)
+if (verifyAt && !globalThis.location.hash) {
+  globalThis.history.replaceState(null, '', `${globalThis.location.pathname}${globalThis.location.search}#/verify/${verifyAt[1]}`)
+}
+
 /** Remounts the pages when the language changes, so every screen (and the lesson text it fetched) is rebuilt in the new language. */
 function LocalizedApp() {
   const { i18n } = useTranslation()

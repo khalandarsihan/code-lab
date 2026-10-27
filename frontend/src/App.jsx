@@ -20,6 +20,10 @@ const TestResultsPage = lazy(() => import('./teacher/TestResultsPage.jsx'))
 const TestPreviewPage = lazy(() => import('./teacher/TestPreviewPage.jsx'))
 const HeatmapPage = lazy(() => import('./teacher/HeatmapPage.jsx'))
 const ChallengesPage = lazy(() => import('./teacher/ChallengesPage.jsx'))
+const CertificatesPage = lazy(() => import('./certificates/CertificatesPage.jsx'))
+const AdminCertificatesPage = lazy(() => import('./certificates/AdminCertificatesPage.jsx'))
+const ClassCertificatesPage = lazy(() => import('./certificates/ClassCertificatesPage.jsx'))
+const VerifyPage = lazy(() => import('./certificates/VerifyPage.jsx'))
 const TestIntroPage = lazy(() => import('./tests/TestIntroPage.jsx'))
 const TestResultPage = lazy(() => import('./tests/TestResultPage.jsx'))
 const TestSessionPage = lazy(() => import('./tests/TestSessionPage.jsx'))
@@ -33,11 +37,14 @@ const loading = (
 //
 //   /login   /home   /courses   /course/:slug   /course/:slug/lesson/:lessonId   /teacher
 //   /test/:testId (intro)   /test/:testId/take (the timed test)   /test/:testId/result
+//   /certificates (a student's own)   /teacher/class/:classId/certificates (read only)   /admin/certificates (managers)
+//   /verify/:certificateId  PUBLIC: no sign-in, so it sits outside the guard
 //   /lesson/:id  (the old address)  ->  redirects to the course route
 export default function App() {
   return (
     <Suspense fallback={loading}>
       <Routes>
+        <Route path="/verify/:certificateId" element={<VerifyPage />} />
         <Route element={<RequireAuth />}>
           <Route path="/" element={null} />
           <Route path="/login" element={<LoginPage />} />
@@ -56,6 +63,9 @@ export default function App() {
             <Route path="/teacher" element={<TeacherPage />} />
             <Route path="/teacher/class/:classId/heatmap" element={<HeatmapPage />} />
             <Route path="/teacher/class/:classId/challenges" element={<ChallengesPage />} />
+            <Route path="/teacher/class/:classId/certificates" element={<ClassCertificatesPage />} />
+            <Route path="/certificates" element={<CertificatesPage />} />
+            <Route path="/admin/certificates" element={<AdminCertificatesPage />} />
             <Route path="/teacher/tests" element={<TestsListPage />} />
             <Route path="/teacher/tests/new" element={<TestBuilderPage />} />
             <Route path="/teacher/tests/:testId/edit" element={<TestBuilderPage />} />

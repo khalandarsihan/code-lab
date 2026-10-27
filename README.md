@@ -753,6 +753,12 @@ The small *Specimen layout · sample data* label (bottom left) is only on these 
 * **Files.** The PDF and PNG are stored as **private** Frappe Files attached to the certificate. They are served only by the API after a permission check, never from a guessable URL, and are drawn again on *reissue* (same ID, revision + 1).
 * **The certificate is English only.** The only non-English thing it can hold is a student's name in Arabic script.
 
+| Student: My certificates (wide, and a phone in dark mode) | Admin: all certificates, filters, bulk actions | Eligibility report | Public verification (valid, not found, Arabic) |
+| --- | --- | --- | --- |
+| ![Student](docs/screenshots/certificates-student.png) ![Student, dark, 390px](docs/screenshots/certificates-student-dark-390.png) | ![Admin](docs/screenshots/certificates-admin.png) | ![Eligibility](docs/screenshots/certificates-eligibility.png) | ![Valid](docs/screenshots/certificates-verify-valid.png) ![Not found](docs/screenshots/certificates-verify-not-found.png) ![Arabic](docs/screenshots/certificates-verify-ar.png) |
+
+These come from a real site: `npm run test:e2e:certificates`, then `node frontend/scripts/screenshots-certificates.mjs` (the header lists the variables). The students' names are the demo accounts'; the certificate shown is the demo course's, not a real one.
+
 ### Setting up a course's certificate (administrators)
 
 1. **Organisation.** In the desk open *Lab Class* and pick the class's **Issuing Organisation** (the two seeded organisations are *TechEthica Islamic Tech Academy* and *Afwan English Medium School*; edit or add more in *Lab Organisation*: logo, tagline lines, the two colours, signatory, signature image, footer, optional ID prefix). A class with no organisation gets no certificates.

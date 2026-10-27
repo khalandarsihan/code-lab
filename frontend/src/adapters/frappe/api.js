@@ -16,7 +16,7 @@ export class ApiError extends Error {
 
 /** Path prefix when the site is served under a sub-path (e.g. /school/codelab). Normally ''. */
 export const sitePrefix =
-  import.meta.env?.VITE_FRAPPE_PREFIX ?? (globalThis.location?.pathname.match(/^(.*?)\/codelab(?:\/|$)/)?.[1] ?? '')
+  import.meta.env?.VITE_FRAPPE_PREFIX ?? (globalThis.location?.pathname.match(/^(.*?)\/(?:codelab|verify)(?:\/|$)/)?.[1] ?? '')
 
 /** Frappe's own pages (the desk, its password reset). The React app has its own login page. */
 export const deskUrl = `${sitePrefix}/app`

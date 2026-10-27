@@ -6,11 +6,22 @@
 export const LOGIN_PATH = '/login'
 
 /** Where a role lands after signing in: students on their home, teachers and admins on the teacher home. */
-export const roleHome = (role) => (role === 'teacher' || role === 'admin' ? '/teacher' : '/home')
+export const roleHome = (role) => (role === 'teacher' || role === 'admin' ? '/teacher' : role === 'manager' ? '/admin/certificates' : '/home')
 
 export const isTeacherRole = (role) => role === 'teacher' || role === 'admin'
 
 export const isTeacherArea = (pathname) => pathname === '/teacher' || pathname.startsWith('/teacher/')
+
+export const CERTIFICATE_MANAGER_ROLE = 'Code Lab Certificate Manager'
+
+/** Admins (System Manager) and Certificate Managers approve, revoke and reissue certificates. The server decides again on every call. */
+export const canManageCertificates = (session) =>
+  Boolean(session) && !session.local && (session.role === 'admin' || session.role === 'manager' || (session.roles ?? []).includes(CERTIFICATE_MANAGER_ROLE))
+
+export const isManagerArea = (pathname) => pathname === '/admin' || pathname.startsWith('/admin/')
+
+/** The public verification page: it needs no sign-in, so the route guard does not wrap it. */
+export const isPublicPath = (pathname) => pathname.startsWith('/verify/')
 
 /** Only same-app paths may be returned to after login ("//evil.example", "https://…" and "/login" are not). */
 export function safeNext(next) {
@@ -54,7 +65,10 @@ export function decide({ status, session, pathname, search = '' }) {
   if (pathname === LOGIN_PATH) return { action: 'redirect', to: (!session.local && nextFromSearch(search)) || home }
   if (pathname === '/') return { action: 'redirect', to: home }
   if (isTeacherArea(pathname) && (session.local || !isTeacherRole(session.role))) {
-    return { action: 'redirect', to: '/home' }
+    return { action: 'redirect', to: session.role === 'manager' && !session.local ? home : '/home' }
+  }
+  if (isManagerArea(pathname) && !canManageCertificates(session)) {
+    return { action: 'redirect', to: home }
   }
   return { action: 'allow' }
 }

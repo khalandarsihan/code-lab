@@ -191,6 +191,9 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
   const api = {
     get_session: (u) => ({ user: u.email, full_name: u.fullName, roles: u.roles, role: u.role, image: null }),
 
+    // Certificates are covered by the component tests and the real-site browser test; here nobody has one yet (the home card shows its empty state).
+    get_my_certificates: () => [],
+
     list_lessons: () => lessons.filter((l) => l.published).map((l) => ({ id: l.id, track: l.track, track_slug: trackSlug(l.track), course: l.course, title: l.title, grade: l.grade, runtime: l.runtime, taskCount: l.tasks.length, skills: [] })),
 
     get_lesson: (u, { lesson_id }) => {
