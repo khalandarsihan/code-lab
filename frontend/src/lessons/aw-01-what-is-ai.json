@@ -1,0 +1,204 @@
+{
+  "track": "AI Awareness",
+  "course": "ai-awareness",
+  "runtime": "activity",
+  "id": "aw-01-what-is-ai",
+  "title": "What is AI?",
+  "grade": 5,
+  "story": "Hi, I'm **Bit**, your Code Lab robot! **AI** (artificial intelligence) is computer software that finds patterns in examples and uses them to make guesses. You already meet it every day. In this course the fruit, the cricket days and the chat messages are all **made up**, and there is no real AI helper talking to you: everything runs in your own page.",
+  "skills": [
+    "artificial intelligence",
+    "patterns",
+    "examples"
+  ],
+  "learning_objectives": [
+    "Tell everyday things that use AI from things that do not",
+    "Say what some everyday AI tools do",
+    "Put the steps of how an AI learns in order",
+    "Explain that AI finds patterns and does not think like a person"
+  ],
+  "curriculum_tags": [
+    "Topics related to introductory ideas about artificial intelligence in middle-school computing"
+  ],
+  "ar": {
+    "title": "ما هو الذكاء الاصطناعي؟",
+    "story": "مرحباً، أنا **بِت** روبوت Code Lab! **الذكاء الاصطناعي** برنامج حاسوبي يجد الأنماط في الأمثلة ويستخدمها ليُخمّن. أنت تقابله كل يوم. في هذه الدورة كل شيء **مُختلَق**: الفاكهة وأيام الكريكت ورسائل المحادثة، ولا يوجد مساعد ذكاء اصطناعي حقيقي يحدّثك، فكل شيء يعمل داخل صفحتك."
+  },
+  "tasks": [
+    {
+      "id": "uses-ai",
+      "type": "sort",
+      "instruction": "Does it **use AI**? Sort each thing into the right box. Choose a thing, then press the box. Or drag it.",
+      "hints": [
+        "AI finds patterns in examples to make guesses.",
+        "A calculator and a light switch just follow fixed steps."
+      ],
+      "spec": {
+        "prompt": "Sort the everyday things.",
+        "buckets": {
+          "Uses AI": [
+            "A phone keyboard that suggests the next word",
+            "A music app that suggests songs you might like",
+            "A voice helper that understands “play a song”",
+            "A spam filter that sorts junk messages",
+            "A translation app that turns Arabic into English"
+          ],
+          "Does not use AI": [
+            "A calculator adding 2 + 2",
+            "A light switch",
+            "A paper timetable on the wall",
+            "A school bell on a timer",
+            "A torch with a button"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "A phone keyboard that suggests the next word": "Uses AI",
+          "A music app that suggests songs you might like": "Uses AI",
+          "A voice helper that understands “play a song”": "Uses AI",
+          "A spam filter that sorts junk messages": "Uses AI",
+          "A translation app that turns Arabic into English": "Uses AI",
+          "A calculator adding 2 + 2": "Does not use AI",
+          "A light switch": "Does not use AI",
+          "A paper timetable on the wall": "Does not use AI",
+          "A school bell on a timer": "Does not use AI",
+          "A torch with a button": "Does not use AI"
+        }
+      },
+      "ar": {
+        "instruction": "هل **يستخدم الذكاء الاصطناعي**؟ ضع كل شيء في الصندوق المناسب. اختر شيئاً ثم اضغط الصندوق، أو اسحبه.",
+        "hints": [
+          "الذكاء الاصطناعي يجد الأنماط في الأمثلة ليُخمّن.",
+          "الآلة الحاسبة ومفتاح الضوء يتبعان خطوات ثابتة فقط."
+        ]
+      }
+    },
+    {
+      "id": "what-it-does",
+      "type": "match",
+      "instruction": "Match each AI tool to **what it does**.",
+      "hints": [
+        "Think about what you would use each tool for.",
+        "One answer on the right is not used at all."
+      ],
+      "spec": {
+        "prompt": "Match each tool to its job.",
+        "pairs": [
+          {
+            "left": "Spam filter",
+            "right": "Sorts messages into junk and not junk"
+          },
+          {
+            "left": "Translation app",
+            "right": "Turns sentences into another language"
+          },
+          {
+            "left": "Music suggestions",
+            "right": "Guesses songs you might like"
+          },
+          {
+            "left": "Voice helper",
+            "right": "Turns your speech into a command"
+          },
+          {
+            "left": "Spelling suggestion",
+            "right": "Guesses the word you mean"
+          }
+        ],
+        "distractors": [
+          "Charges your phone"
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Sorts messages into junk and not junk",
+          "1": "Turns sentences into another language",
+          "2": "Guesses songs you might like",
+          "3": "Turns your speech into a command",
+          "4": "Guesses the word you mean"
+        }
+      },
+      "ar": {
+        "instruction": "اربط كل أداة ذكاء اصطناعي بـ **ما تفعله**.",
+        "hints": [
+          "فكّر فيما تستخدم كل أداة من أجله.",
+          "إحدى الإجابات في اليمين لا تُستخدم."
+        ]
+      }
+    },
+    {
+      "id": "how-ai-learns",
+      "type": "sort",
+      "instruction": "How does an AI learn from examples? Put the steps in order. Use the buttons to move a step up or down.",
+      "hints": [
+        "First you need examples to learn from.",
+        "The test comes last, with examples the AI has not seen."
+      ],
+      "spec": {
+        "prompt": "Put the steps in order.",
+        "items": [
+          "Collect lots of examples",
+          "Give each example a label",
+          "Let the computer look for patterns",
+          "Test it on new examples it has not seen"
+        ],
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "solution": {
+        "order": [
+          "Collect lots of examples",
+          "Give each example a label",
+          "Let the computer look for patterns",
+          "Test it on new examples it has not seen"
+        ]
+      },
+      "ar": {
+        "instruction": "كيف يتعلّم الذكاء الاصطناعي من الأمثلة؟ رتّب الخطوات. استخدم الأزرار لتحريك الخطوة.",
+        "hints": [
+          "تحتاج أولاً إلى أمثلة يتعلّم منها.",
+          "الاختبار يأتي أخيراً بأمثلة لم يرها من قبل."
+        ]
+      }
+    },
+    {
+      "id": "not-a-person",
+      "type": "mcq",
+      "instruction": "One of these sentences is **true**. Which one?",
+      "hints": [
+        "Does a spam filter feel happy or sad?",
+        "AI only knows what its examples showed it."
+      ],
+      "spec": {
+        "question": "Which sentence about AI is true?",
+        "options": [
+          "AI thinks and feels like a person",
+          "AI finds patterns in the examples it was given",
+          "AI is always right",
+          "AI knows things nobody ever showed it"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "AI does not think or feel. It finds patterns in examples, so it can be wrong, especially for things that were not in its examples."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      },
+      "ar": {
+        "instruction": "إحدى هذه الجمل **صحيحة**. أيّها؟",
+        "hints": [
+          "هل يشعر مرشح الرسائل المزعجة بالسعادة أو الحزن؟",
+          "الذكاء الاصطناعي لا يعرف إلا ما أظهرته أمثلته."
+        ]
+      }
+    }
+  ]
+}

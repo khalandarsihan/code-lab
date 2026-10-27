@@ -63,13 +63,14 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [Permissions](#permissions)
 * [API reference](#api-reference)
 * [Importing lessons](#importing-lessons)
-* [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (sixteen task types, how they are checked, examples)
+* [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (twenty task types, how they are checked, examples)
 * [Literacy courses: Computer Basics and Cyber Safety](#literacy-courses-computer-basics-and-cyber-safety) (outlines, teacher guidance, project ideas)
 * [Robotics: Robot Grid World and Circuits and Electronics Basics](#robotics-robot-grid-world-and-circuits-and-electronics-basics) (block coding, the robot program model, the circuit model and its limits, the two task types, how to author them, course outlines, a teacher guide for real kit, deploy steps, licences)
 * [Robot navigation: the continuous engine and the `robot_nav` task](#robot-navigation-the-continuous-engine-and-the-robot_nav-task) (units, sensors, the language, limits, rules, authoring)
 * [Robot challenges, sumo and leaderboards](#robot-challenges-sumo-and-leaderboards) (tiers and stars, the class leaderboard and its privacy, the sumo push rule, the course)
 * [Robotics and Society](#robotics-and-society-robotics-society-grades-6-12-theory) (five calm, balanced lessons for Grades 6-12, the justification task, a teacher discussion guide)
 * [The automation engine](#the-automation-engine-checkersauto) (environments, the tick, the program language, guarantees, goal rules), [the `automation` task type](#the-automation-task-type) and [`trace_table` and flowcharts](#the-trace_table-task-type-and-flowcharts)
+* [The machine-learning engine](#the-machine-learning-engine-checkersml), [the four AI task types](#the-four-ai-task-types) and [AI Awareness](#ai-awareness-ai-awareness-grades-5-8) (limits, specs, authoring a dataset, teacher guide)
 * [Smart Systems and Automation](#smart-systems-and-automation-smart-systems-grades-9-11) (the course outline, a teacher guide for real kit, deploy steps)
 * [Themes, motion, sound, Bit and rewards](#themes-motion-sound-bit-and-rewards) (dark mode, reduced motion, sound, stars / badges / levels, bundle sizes)
 * [Certificates of completion](#certificates-of-completion) (the model, eligibility, IDs and the signing key)
@@ -3254,6 +3255,64 @@ These four tasks are built on the [machine-learning engine](#the-machine-learnin
 **Challenges and stars.** `challenge: { "metric", "better", "tiers": { "bronze", "silver", "gold" } }` works as for the robot tasks: Bronze is the pass mark, and the stars are stored on the attempt by the marker (`codelab.challenges` lists `ml_classify` and `ml_tree`).
 
 **Authoring.** `npm run verify-lessons` checks every spec with `validateTask`: the canonical solution must pass **with at least one whole item to spare** over each accuracy goal, an empty answer must fail, teaching everything as the first group (or one leaf with the most common label) must fail, hidden items must not overlap training or practice items, and a challenge's Gold must be reachable. Everything is deterministic, so a result is never flaky.
+
+## AI Awareness (`ai-awareness`, Grades 5-8)
+
+A short course in the new category **AI & Data**, built on the [machine-learning engine](#the-machine-learning-engine-checkersml) and the [four AI task types](#the-four-ai-task-types). Six lessons of 4 or 5 tasks (29 in all) with short sentences, examples from a student's world (fruit, break-time cricket, school questions) and **Bit**, the existing Code Lab mascot, as the friendly helper who talks in the workspaces. It appears in the grade dropdown for Grades 5, 6, 7 and 8, under the *AI & Data* chip, and in the test builder's course picker. Every lesson has an Arabic title and story, and Arabic task instructions and hints (all drafts for review, see [docs/translation-review.md](docs/translation-review.md)).
+
+| # | Lesson | Tasks |
+| --- | --- | --- |
+| 1 | What is AI? | sort everyday things into *uses AI* / *does not*, match AI tools to what they do, put "how an AI learns" in order, a quiz on what AI is not (it does not think like a person) |
+| 2 | Teach a classifier | **`ml_classify`**: tell circles from squares with 2 examples; apples and pears with at most 4 examples, then with at least 10 (see the accuracy change); find a **tricky example** the model gets wrong; a quiz on why |
+| 3 | Decision trees | follow a tree (a flowchart picture); **`ml_tree`**: a tree with one question, a quiz on which fact does not help, a tree of up to 3 questions (the computer's own tree is shown after the pass), a quiz on trees with too many questions |
+| 4 | Chatbots: rules or learning? | **`ml_intent`**: keyword rules (part A), a quiz on where rules fail, learning from examples (part B), both side by side on hidden questions, a quiz on why learning copes with new wording |
+| 5 | Can we trust AI answers? | **`ai_check`** three times, with more and more difficult made-up answers (a joke and facts; a common mistake and "experts agree"; a scary claim with no real source), a sort of good and bad ways to check, a quiz on using AI as a starting point |
+| 6 | Mini-challenges | three groups with **fewest examples**, **best accuracy** with at most 9 examples, a **tree of depth 2** and the **smallest tree**, each scored Bronze / Silver / Gold with the existing star system; a closing quiz |
+
+* **Made-up data, no live AI.** All datasets are generated from fixed seeds by `scripts/ai-awareness/datasets.mjs` (fruit centres and spreads, break-time cricket days labelled by a simple rule, invented school questions). They hold no photos, no real people and no personal data. Nothing in the course calls an AI service, a network, a camera or a microphone: the models are the small in-house ones of the engine and run in the page (and on the marker for tests).
+* **Authoring files.** The lesson JSON is written by `npm run build-ai-lessons` from `scripts/ai-awareness/` (CI runs it with `--check`, so a hand edit of a lesson file is noticed). The canonical solutions of the teaching tasks are found by a greedy search (`calibrate.mjs`); thresholds are set by hand and `npm run verify-lessons` proves each one leaves at least one whole item of room.
+* **Curriculum tags** are cautious ("Topics related to ..."), listed in [docs/curriculum-notes.md](docs/curriculum-notes.md). No official alignment is claimed.
+
+### How to author a dataset
+
+1. Write the features (numeric with a `min` and `max`, or categorical with `values`), the labels (`{ id, name }`, in the order that breaks ties) and the rows (`{ id, x, y, show? }`). The lessons build rows with `buildFruitLike` (a centre and a spread per class and feature, from a seed), but a hand-written dataset is just as good.
+2. Split the rows: `train` (what the student sees or teaches from), `test` (practice items shown live, with their labels) and `hidden_test` (kept on the server). A row may be in one split only.
+3. Make the practice set include the odd cases (a long apple, a round pear) that make good *tricky example* tasks.
+4. Pick the goal thresholds from simulated results (random teaching of the same size) so that typical teaching passes and lazy teaching does not; `verify-lessons` checks the margin.
+5. Run `npm run verify-lessons`.
+
+### How to add a model or a metric later
+
+A model is a module in `checkers/ml/` with a `fit...` and a `predict...` function that take plain data, check `LIMITS`, never use randomness without a seed, and break ties the same way every time; export it from `ml/index.js` and add tests in `tests/unit/mlEngine.test.mjs` (hand-calculated values, determinism, bounds). A metric is a function in `ml/metrics.js`. A new task type then needs the five usual pieces: a checker in `checkers/` (listed in `checkers/index.js`), a public spec in `codelab/taskspec.py` and in the checker, its name in `lab_task.json`, `marker/src/validate.mjs` and `TASK_TYPES`, a workspace in `tasks/workspaces/`, and strings under `tasks.type.*`.
+
+### Teacher guide (AI Awareness)
+
+* **What it is.** A first, hands-on look at how AI learns from examples, where it goes wrong, and how to check it. It takes about five hours in class. The labs use **made-up data and no live AI**: nothing a student types goes to an AI service, and the fruit, days and messages are invented. The chatbot lab asks students to type only made-up questions (it reminds them not to type real names, addresses or phone numbers); the typed phrases are saved with the answer and can be seen by the teacher.
+* **Talking points.** AI finds patterns in examples; it does not think or feel. A model is only as good as its examples (the page warns when a student has put an example in the wrong group). Always test on items the model has not seen. A confident answer is not a checked answer.
+* **Ideas.** Lesson 2: have pairs teach the model with different examples and compare accuracy. Lesson 3: act out the tree with students as "yes" and "no". Lesson 4: ask the class to write the trickiest question they can for the rule-based bot. Lesson 5: ask where else they would check a fact. Lesson 6: a class discussion of what made a Gold.
+* **Limits.** These are small teaching models on tiny datasets, not how real AI systems are built; real AI uses far more data, can be unfair when its examples are, and needs careful testing. The Arabic text, the tone for each age group and the curriculum tags are a developer's draft: **please review them before use**.
+
+### Screenshots (Job 8)
+
+Taken from the local demo build after the student has loaded the lesson's solution and pressed Check (`cd frontend && PW_CHROMIUM_PATH=… npm run screenshots:ai`; add screen names to take only those).
+
+| Screen | Light | Dark | Arabic (right to left) |
+| --- | --- | --- | --- |
+| AI Awareness, course page | ![AI Awareness, course page, light](docs/screenshots/job8-course-ai-awareness-light.png) | ![AI Awareness, course page, dark](docs/screenshots/job8-course-ai-awareness-dark.png) | ![AI Awareness, course page, Arabic](docs/screenshots/job8-course-ai-awareness-ar.png) |
+| Teach a classifier (`ml_classify`): groups, live predictions, hidden result | ![Teach a classifier (`ml_classify`): groups, live predictions, hidden result, light](docs/screenshots/job8-classify-light.png) | ![Teach a classifier (`ml_classify`): groups, live predictions, hidden result, dark](docs/screenshots/job8-classify-dark.png) | ![Teach a classifier (`ml_classify`): groups, live predictions, hidden result, Arabic](docs/screenshots/job8-classify-ar.png) |
+| Tricky example: find what the model gets wrong | ![Tricky example: find what the model gets wrong, light](docs/screenshots/job8-tricky-light.png) | ![Tricky example: find what the model gets wrong, dark](docs/screenshots/job8-tricky-dark.png) | ![Tricky example: find what the model gets wrong, Arabic](docs/screenshots/job8-tricky-ar.png) |
+| Decision tree builder (`ml_tree`) with the computer's tree | ![Decision tree builder (`ml_tree`) with the computer's tree, light](docs/screenshots/job8-tree-light.png) | ![Decision tree builder (`ml_tree`) with the computer's tree, dark](docs/screenshots/job8-tree-dark.png) | ![Decision tree builder (`ml_tree`) with the computer's tree, Arabic](docs/screenshots/job8-tree-ar.png) |
+| Chatbot: rules versus learning (`ml_intent`) | ![Chatbot: rules versus learning (`ml_intent`), light](docs/screenshots/job8-intent-light.png) | ![Chatbot: rules versus learning (`ml_intent`), dark](docs/screenshots/job8-intent-dark.png) | ![Chatbot: rules versus learning (`ml_intent`), Arabic](docs/screenshots/job8-intent-ar.png) |
+| Can we trust this AI answer? (`ai_check`) | ![Can we trust this AI answer? (`ai_check`), light](docs/screenshots/job8-aicheck-light.png) | ![Can we trust this AI answer? (`ai_check`), dark](docs/screenshots/job8-aicheck-dark.png) | ![Can we trust this AI answer? (`ai_check`), Arabic](docs/screenshots/job8-aicheck-ar.png) |
+| Mini-challenge with Bronze / Silver / Gold stars | ![Mini-challenge with Bronze / Silver / Gold stars, light](docs/screenshots/job8-challenge-light.png) | ![Mini-challenge with Bronze / Silver / Gold stars, dark](docs/screenshots/job8-challenge-dark.png) | ![Mini-challenge with Bronze / Silver / Gold stars, Arabic](docs/screenshots/job8-challenge-ar.png) |
+
+### Deploying AI Awareness
+
+1. Pull the code, then `bench --site <site> migrate` (the four task types and the *AI & Data* category are new choices on *Lab Task* and *Lab Course*).
+2. Build the front end: `cd frontend && npm ci && npm run build:frappe && npm run check-no-solutions`.
+3. Import the lessons: `bench --site <site> codelab-import-lessons` (idempotent: adds the course and its 6 lessons; student progress is left alone).
+4. Rebuild the marker image (`docker build -f marker/Dockerfile -t codelab-marker .` from the repository root) and restart it: the new tasks are marked there and need the new `ml/` checker folder. **The marker must be running for these tasks to be checked in Frappe mode.**
+5. `bench restart`.
 
 ## Smart Systems and Automation (`smart-systems`, Grades 9-11)
 

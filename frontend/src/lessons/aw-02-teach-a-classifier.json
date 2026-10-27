@@ -1,0 +1,3916 @@
+{
+  "track": "AI Awareness",
+  "course": "ai-awareness",
+  "runtime": "activity",
+  "id": "aw-02-teach-a-classifier",
+  "title": "Teach a classifier",
+  "grade": 5,
+  "story": "A **classifier** puts things into groups, like “apple” or “pear”. You will be the teacher! Put examples into groups, and **Bit's model** learns from exactly the examples you taught. It looks at numbers (like how long and how round a fruit is), not at the pictures. Then it guesses new items it has never seen.",
+  "skills": [
+    "classification",
+    "examples",
+    "accuracy"
+  ],
+  "learning_objectives": [
+    "Teach a model by putting examples into labelled groups",
+    "See how the number and the choice of examples change how often the model is right",
+    "Find an example the model gets wrong and say why"
+  ],
+  "curriculum_tags": [
+    "Topics related to introductory ideas about machine learning in middle-school computing"
+  ],
+  "ar": {
+    "title": "علّم مصنِّفاً",
+    "story": "**المصنِّف** يضع الأشياء في مجموعات، مثل «تفاحة» أو «كمثرى». ستكون أنت المعلّم! ضع الأمثلة في مجموعات، وسيتعلّم **نموذج بِت** من الأمثلة التي علّمتها بالضبط. هو ينظر إلى أرقام (مثل طول الفاكهة واستدارتها) لا إلى الصور. ثم يُخمّن أشياء جديدة لم يرها من قبل."
+  },
+  "tasks": [
+    {
+      "id": "teach-shapes",
+      "type": "ml_classify",
+      "instruction": "Teach the model to tell **circles** from **squares**. Put an example in a group: drag it, or choose it and use the menu. Then press **Check**.",
+      "hints": [
+        "Choose at least one circle and one square.",
+        "Look at “Why?” to see which taught example the model used."
+      ],
+      "spec": {
+        "prompt": "Teach with just a few examples.",
+        "dataset": {
+          "id": "shape-sorter",
+          "title": "Shape sorter",
+          "features": [
+            {
+              "name": "roundness",
+              "kind": "numeric",
+              "label": "Roundness",
+              "min": 0,
+              "max": 10,
+              "ar": {
+                "label": "الاستدارة"
+              }
+            },
+            {
+              "name": "size",
+              "kind": "numeric",
+              "label": "Size",
+              "min": 1,
+              "max": 10,
+              "ar": {
+                "label": "الحجم"
+              }
+            }
+          ],
+          "labels": [
+            {
+              "id": "circle",
+              "name": "Circle",
+              "ar": {
+                "name": "دائرة"
+              }
+            },
+            {
+              "id": "square",
+              "name": "Square",
+              "ar": {
+                "name": "مربع"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "id": "p1",
+              "x": {
+                "roundness": 9.2,
+                "size": 7.8
+              },
+              "y": "circle",
+              "show": {
+                "shape": "circle",
+                "colour": "blue",
+                "size": 4,
+                "caption": "Blue circle 1",
+                "ar": {
+                  "caption": "دائرة 1"
+                }
+              }
+            },
+            {
+              "id": "t1",
+              "x": {
+                "roundness": 8.6,
+                "size": 6.8
+              },
+              "y": "circle",
+              "show": {
+                "shape": "circle",
+                "colour": "orange",
+                "size": 4,
+                "caption": "New orange circle 1",
+                "ar": {
+                  "caption": "جديد: دائرة 1"
+                }
+              }
+            },
+            {
+              "id": "h1",
+              "x": {
+                "roundness": 9.4,
+                "size": 1.3
+              },
+              "y": "circle",
+              "show": {
+                "shape": "circle",
+                "colour": "orange",
+                "size": 1,
+                "caption": "New orange circle 1",
+                "ar": {
+                  "caption": "جديد: دائرة 1"
+                }
+              }
+            },
+            {
+              "id": "p2",
+              "x": {
+                "roundness": 2.2,
+                "size": 4.5
+              },
+              "y": "square",
+              "show": {
+                "shape": "square",
+                "colour": "purple",
+                "size": 3,
+                "caption": "Purple square 1",
+                "ar": {
+                  "caption": "مربع 1"
+                }
+              }
+            },
+            {
+              "id": "t2",
+              "x": {
+                "roundness": 3.5,
+                "size": 6.5
+              },
+              "y": "square",
+              "show": {
+                "shape": "square",
+                "colour": "pink",
+                "size": 3,
+                "caption": "New pink square 1",
+                "ar": {
+                  "caption": "جديد: مربع 1"
+                }
+              }
+            },
+            {
+              "id": "h2",
+              "x": {
+                "roundness": 1.7,
+                "size": 5.1
+              },
+              "y": "square",
+              "show": {
+                "shape": "square",
+                "colour": "pink",
+                "size": 3,
+                "caption": "New pink square 1",
+                "ar": {
+                  "caption": "جديد: مربع 1"
+                }
+              }
+            },
+            {
+              "id": "p3",
+              "x": {
+                "roundness": 9.2,
+                "size": 5.8
+              },
+              "y": "circle",
+              "show": {
+                "shape": "circle",
+                "colour": "orange",
+                "size": 3,
+                "caption": "Orange circle 2",
+                "ar": {
+                  "caption": "دائرة 2"
+                }
+              }
+            },
+            {
+              "id": "t3",
+              "x": {
+                "roundness": 9.8,
+                "size": 2.8
+              },
+              "y": "circle",
+              "show": {
+                "shape": "circle",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green circle 2",
+                "ar": {
+                  "caption": "جديد: دائرة 2"
+                }
+              }
+            },
+            {
+              "id": "h3",
+              "x": {
+                "roundness": 8.7,
+                "size": 4.7
+              },
+              "y": "circle",
+              "show": {
+                "shape": "circle",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green circle 2",
+                "ar": {
+                  "caption": "جديد: دائرة 2"
+                }
+              }
+            },
+            {
+              "id": "p4",
+              "x": {
+                "roundness": 1.8,
+                "size": 8.1
+              },
+              "y": "square",
+              "show": {
+                "shape": "square",
+                "colour": "pink",
+                "size": 4,
+                "caption": "Pink square 2",
+                "ar": {
+                  "caption": "مربع 2"
+                }
+              }
+            },
+            {
+              "id": "t4",
+              "x": {
+                "roundness": 1.4,
+                "size": 7.5
+              },
+              "y": "square",
+              "show": {
+                "shape": "square",
+                "colour": "blue",
+                "size": 4,
+                "caption": "New blue square 2",
+                "ar": {
+                  "caption": "جديد: مربع 2"
+                }
+              }
+            },
+            {
+              "id": "h4",
+              "x": {
+                "roundness": 2,
+                "size": 3.7
+              },
+              "y": "square",
+              "show": {
+                "shape": "square",
+                "colour": "blue",
+                "size": 2,
+                "caption": "New blue square 2",
+                "ar": {
+                  "caption": "جديد: مربع 2"
+                }
+              }
+            },
+            {
+              "id": "p5",
+              "x": {
+                "roundness": 8.8,
+                "size": 6.4
+              },
+              "y": "circle",
+              "show": {
+                "shape": "circle",
+                "colour": "green",
+                "size": 3,
+                "caption": "Green circle 3",
+                "ar": {
+                  "caption": "دائرة 3"
+                }
+              }
+            },
+            {
+              "id": "h5",
+              "x": {
+                "roundness": 9.6,
+                "size": 7.6
+              },
+              "y": "circle",
+              "show": {
+                "shape": "circle",
+                "colour": "blue",
+                "size": 4,
+                "caption": "New blue circle 3",
+                "ar": {
+                  "caption": "جديد: دائرة 3"
+                }
+              }
+            },
+            {
+              "id": "p6",
+              "x": {
+                "roundness": 1.3,
+                "size": 5.9
+              },
+              "y": "square",
+              "show": {
+                "shape": "square",
+                "colour": "blue",
+                "size": 3,
+                "caption": "Blue square 3",
+                "ar": {
+                  "caption": "مربع 3"
+                }
+              }
+            },
+            {
+              "id": "h6",
+              "x": {
+                "roundness": 1.5,
+                "size": 3.9
+              },
+              "y": "square",
+              "show": {
+                "shape": "square",
+                "colour": "purple",
+                "size": 2,
+                "caption": "New purple square 3",
+                "ar": {
+                  "caption": "جديد: مربع 3"
+                }
+              }
+            },
+            {
+              "id": "p7",
+              "x": {
+                "roundness": 9.8,
+                "size": 8.7
+              },
+              "y": "circle",
+              "show": {
+                "shape": "circle",
+                "colour": "blue",
+                "size": 4,
+                "caption": "Blue circle 4",
+                "ar": {
+                  "caption": "دائرة 4"
+                }
+              }
+            },
+            {
+              "id": "h7",
+              "x": {
+                "roundness": 8.5,
+                "size": 9.3
+              },
+              "y": "circle",
+              "show": {
+                "shape": "circle",
+                "colour": "orange",
+                "size": 5,
+                "caption": "New orange circle 4",
+                "ar": {
+                  "caption": "جديد: دائرة 4"
+                }
+              }
+            },
+            {
+              "id": "p8",
+              "x": {
+                "roundness": 1.6,
+                "size": 7.7
+              },
+              "y": "square",
+              "show": {
+                "shape": "square",
+                "colour": "purple",
+                "size": 4,
+                "caption": "Purple square 4",
+                "ar": {
+                  "caption": "مربع 4"
+                }
+              }
+            },
+            {
+              "id": "h8",
+              "x": {
+                "roundness": 3.5,
+                "size": 3.2
+              },
+              "y": "square",
+              "show": {
+                "shape": "square",
+                "colour": "pink",
+                "size": 2,
+                "caption": "New pink square 4",
+                "ar": {
+                  "caption": "جديد: مربع 4"
+                }
+              }
+            },
+            {
+              "id": "p9",
+              "x": {
+                "roundness": 9.4,
+                "size": 4.3
+              },
+              "y": "circle",
+              "show": {
+                "shape": "circle",
+                "colour": "orange",
+                "size": 2,
+                "caption": "Orange circle 5",
+                "ar": {
+                  "caption": "دائرة 5"
+                }
+              }
+            },
+            {
+              "id": "h9",
+              "x": {
+                "roundness": 8.3,
+                "size": 7.6
+              },
+              "y": "circle",
+              "show": {
+                "shape": "circle",
+                "colour": "green",
+                "size": 4,
+                "caption": "New green circle 5",
+                "ar": {
+                  "caption": "جديد: دائرة 5"
+                }
+              }
+            },
+            {
+              "id": "p10",
+              "x": {
+                "roundness": 1.9,
+                "size": 8.5
+              },
+              "y": "square",
+              "show": {
+                "shape": "square",
+                "colour": "pink",
+                "size": 4,
+                "caption": "Pink square 5",
+                "ar": {
+                  "caption": "مربع 5"
+                }
+              }
+            },
+            {
+              "id": "h10",
+              "x": {
+                "roundness": 1.8,
+                "size": 5.3
+              },
+              "y": "square",
+              "show": {
+                "shape": "square",
+                "colour": "blue",
+                "size": 3,
+                "caption": "New blue square 5",
+                "ar": {
+                  "caption": "جديد: مربع 5"
+                }
+              }
+            },
+            {
+              "id": "p11",
+              "x": {
+                "roundness": 8.5,
+                "size": 8.6
+              },
+              "y": "circle",
+              "show": {
+                "shape": "circle",
+                "colour": "green",
+                "size": 4,
+                "caption": "Green circle 6",
+                "ar": {
+                  "caption": "دائرة 6"
+                }
+              }
+            },
+            {
+              "id": "h11",
+              "x": {
+                "roundness": 9.6,
+                "size": 3.9
+              },
+              "y": "circle",
+              "show": {
+                "shape": "circle",
+                "colour": "blue",
+                "size": 2,
+                "caption": "New blue circle 6",
+                "ar": {
+                  "caption": "جديد: دائرة 6"
+                }
+              }
+            },
+            {
+              "id": "p12",
+              "x": {
+                "roundness": 1.6,
+                "size": 2.1
+              },
+              "y": "square",
+              "show": {
+                "shape": "square",
+                "colour": "blue",
+                "size": 1,
+                "caption": "Blue square 6",
+                "ar": {
+                  "caption": "مربع 6"
+                }
+              }
+            },
+            {
+              "id": "h12",
+              "x": {
+                "roundness": 2.6,
+                "size": 4.5
+              },
+              "y": "square",
+              "show": {
+                "shape": "square",
+                "colour": "purple",
+                "size": 3,
+                "caption": "New purple square 6",
+                "ar": {
+                  "caption": "جديد: مربع 6"
+                }
+              }
+            },
+            {
+              "id": "t5",
+              "x": {
+                "roundness": 5.8,
+                "size": 4.5
+              },
+              "y": "square",
+              "show": {
+                "shape": "square",
+                "colour": "purple",
+                "size": 3,
+                "caption": "Rounded green square",
+                "ar": {
+                  "caption": "مربع أخضر بزوايا مدوّرة"
+                }
+              }
+            },
+            {
+              "id": "t6",
+              "x": {
+                "roundness": 6.2,
+                "size": 5
+              },
+              "y": "circle",
+              "show": {
+                "shape": "circle",
+                "colour": "blue",
+                "size": 3,
+                "caption": "Squashed pink circle",
+                "ar": {
+                  "caption": "دائرة وردية مضغوطة"
+                }
+              }
+            }
+          ],
+          "splits": {
+            "train": [
+              "p1",
+              "p2",
+              "p3",
+              "p4",
+              "p5",
+              "p6",
+              "p7",
+              "p8",
+              "p9",
+              "p10",
+              "p11",
+              "p12"
+            ],
+            "test": [
+              "t1",
+              "t2",
+              "t3",
+              "t4",
+              "t5",
+              "t6"
+            ],
+            "hidden_test": [
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5",
+              "h6",
+              "h7",
+              "h8",
+              "h9",
+              "h10",
+              "h11",
+              "h12"
+            ]
+          }
+        },
+        "model": {
+          "k": 1,
+          "distance": "euclidean",
+          "scale": "minmax"
+        },
+        "plot": [
+          "roundness",
+          "size"
+        ],
+        "goals": {
+          "minAccuracy": 0.9,
+          "minExamples": 2,
+          "maxExamples": 6,
+          "minPerClass": 1
+        }
+      },
+      "solution": {
+        "taught": {
+          "p1": "circle",
+          "p6": "square"
+        }
+      },
+      "ar": {
+        "instruction": "علّم النموذج أن يميّز **الدوائر** من **المربعات**. ضع مثالاً في مجموعة: اسحبه أو اختره واستخدم القائمة. ثم اضغط **تحقق**.",
+        "hints": [
+          "اختر دائرة واحدة ومربعاً واحداً على الأقل.",
+          "اضغط «لماذا؟» لترى أي مثال معلَّم استخدمه النموذج."
+        ]
+      }
+    },
+    {
+      "id": "few-examples",
+      "type": "ml_classify",
+      "instruction": "Now **apples and pears**. They look more alike! Teach with **only a few examples** (at most 4) and see how often the model is right.",
+      "hints": [
+        "Pick examples that are typical: not too odd.",
+        "Watch the practice score change as you teach."
+      ],
+      "spec": {
+        "prompt": "At most 4 examples.",
+        "dataset": {
+          "id": "apple-or-pear",
+          "title": "Apples and pears",
+          "features": [
+            {
+              "name": "length",
+              "kind": "numeric",
+              "label": "Length",
+              "min": 4,
+              "max": 16,
+              "unit": "cm",
+              "ar": {
+                "label": "الطول"
+              }
+            },
+            {
+              "name": "roundness",
+              "kind": "numeric",
+              "label": "Roundness",
+              "min": 0,
+              "max": 10,
+              "ar": {
+                "label": "الاستدارة"
+              }
+            }
+          ],
+          "labels": [
+            {
+              "id": "apple",
+              "name": "Apple",
+              "ar": {
+                "name": "تفاحة"
+              }
+            },
+            {
+              "id": "pear",
+              "name": "Pear",
+              "ar": {
+                "name": "كمثرى"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "id": "p1",
+              "x": {
+                "length": 5.9,
+                "roundness": 7.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 1,
+                "caption": "Red apple 1",
+                "ar": {
+                  "caption": "تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "t1",
+              "x": {
+                "length": 9.5,
+                "roundness": 7.4
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green apple 1",
+                "ar": {
+                  "caption": "جديد: تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "h1",
+              "x": {
+                "length": 8.6,
+                "roundness": 8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green apple 1",
+                "ar": {
+                  "caption": "جديد: تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "p2",
+              "x": {
+                "length": 12,
+                "roundness": 5.5
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "Green pear 1",
+                "ar": {
+                  "caption": "كمثرى 1"
+                }
+              }
+            },
+            {
+              "id": "t2",
+              "x": {
+                "length": 9.1,
+                "roundness": 6.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow pear 1",
+                "ar": {
+                  "caption": "جديد: كمثرى 1"
+                }
+              }
+            },
+            {
+              "id": "h2",
+              "x": {
+                "length": 13.5,
+                "roundness": 7.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 5,
+                "caption": "New yellow pear 1",
+                "ar": {
+                  "caption": "جديد: كمثرى 1"
+                }
+              }
+            },
+            {
+              "id": "p3",
+              "x": {
+                "length": 7,
+                "roundness": 10
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 2",
+                "ar": {
+                  "caption": "تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "t3",
+              "x": {
+                "length": 8.3,
+                "roundness": 8.4
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 2",
+                "ar": {
+                  "caption": "جديد: تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "h3",
+              "x": {
+                "length": 7.9,
+                "roundness": 8.7
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 2",
+                "ar": {
+                  "caption": "جديد: تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "p4",
+              "x": {
+                "length": 11.3,
+                "roundness": 4.3
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow pear 2",
+                "ar": {
+                  "caption": "كمثرى 2"
+                }
+              }
+            },
+            {
+              "id": "t4",
+              "x": {
+                "length": 8.3,
+                "roundness": 6.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green pear 2",
+                "ar": {
+                  "caption": "جديد: كمثرى 2"
+                }
+              }
+            },
+            {
+              "id": "h4",
+              "x": {
+                "length": 8.9,
+                "roundness": 6.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green pear 2",
+                "ar": {
+                  "caption": "جديد: كمثرى 2"
+                }
+              }
+            },
+            {
+              "id": "p5",
+              "x": {
+                "length": 7.9,
+                "roundness": 8.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 3",
+                "ar": {
+                  "caption": "تفاحة 3"
+                }
+              }
+            },
+            {
+              "id": "h5",
+              "x": {
+                "length": 7.5,
+                "roundness": 7.3
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 3",
+                "ar": {
+                  "caption": "جديد: تفاحة 3"
+                }
+              }
+            },
+            {
+              "id": "p6",
+              "x": {
+                "length": 11.1,
+                "roundness": 5.4
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "Green pear 3",
+                "ar": {
+                  "caption": "كمثرى 3"
+                }
+              }
+            },
+            {
+              "id": "h6",
+              "x": {
+                "length": 10.7,
+                "roundness": 8.1
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "New green pear 3",
+                "ar": {
+                  "caption": "جديد: كمثرى 3"
+                }
+              }
+            },
+            {
+              "id": "p7",
+              "x": {
+                "length": 6.6,
+                "roundness": 9.3
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 4",
+                "ar": {
+                  "caption": "تفاحة 4"
+                }
+              }
+            },
+            {
+              "id": "h7",
+              "x": {
+                "length": 8.8,
+                "roundness": 8.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green apple 4",
+                "ar": {
+                  "caption": "جديد: تفاحة 4"
+                }
+              }
+            },
+            {
+              "id": "p8",
+              "x": {
+                "length": 11.4,
+                "roundness": 5.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "Green pear 4",
+                "ar": {
+                  "caption": "كمثرى 4"
+                }
+              }
+            },
+            {
+              "id": "h8",
+              "x": {
+                "length": 7.7,
+                "roundness": 5.1
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 2,
+                "caption": "New yellow pear 4",
+                "ar": {
+                  "caption": "جديد: كمثرى 4"
+                }
+              }
+            },
+            {
+              "id": "p9",
+              "x": {
+                "length": 7.3,
+                "roundness": 8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 5",
+                "ar": {
+                  "caption": "تفاحة 5"
+                }
+              }
+            },
+            {
+              "id": "h9",
+              "x": {
+                "length": 6.7,
+                "roundness": 8.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 5",
+                "ar": {
+                  "caption": "جديد: تفاحة 5"
+                }
+              }
+            },
+            {
+              "id": "p10",
+              "x": {
+                "length": 8,
+                "roundness": 5.8
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 2,
+                "caption": "Yellow pear 5",
+                "ar": {
+                  "caption": "كمثرى 5"
+                }
+              }
+            },
+            {
+              "id": "h10",
+              "x": {
+                "length": 11.3,
+                "roundness": 6.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "New green pear 5",
+                "ar": {
+                  "caption": "جديد: كمثرى 5"
+                }
+              }
+            },
+            {
+              "id": "p11",
+              "x": {
+                "length": 6.6,
+                "roundness": 7.8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 6",
+                "ar": {
+                  "caption": "تفاحة 6"
+                }
+              }
+            },
+            {
+              "id": "h11",
+              "x": {
+                "length": 6.6,
+                "roundness": 8.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 6",
+                "ar": {
+                  "caption": "جديد: تفاحة 6"
+                }
+              }
+            },
+            {
+              "id": "p12",
+              "x": {
+                "length": 10.3,
+                "roundness": 8.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "Green pear 6",
+                "ar": {
+                  "caption": "كمثرى 6"
+                }
+              }
+            },
+            {
+              "id": "h12",
+              "x": {
+                "length": 8.7,
+                "roundness": 6.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green pear 6",
+                "ar": {
+                  "caption": "جديد: كمثرى 6"
+                }
+              }
+            },
+            {
+              "id": "p13",
+              "x": {
+                "length": 8.4,
+                "roundness": 7.8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 3,
+                "caption": "Red apple 7",
+                "ar": {
+                  "caption": "تفاحة 7"
+                }
+              }
+            },
+            {
+              "id": "h13",
+              "x": {
+                "length": 7.9,
+                "roundness": 8.1
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 7",
+                "ar": {
+                  "caption": "جديد: تفاحة 7"
+                }
+              }
+            },
+            {
+              "id": "p14",
+              "x": {
+                "length": 9.5,
+                "roundness": 4.5
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "Green pear 7",
+                "ar": {
+                  "caption": "كمثرى 7"
+                }
+              }
+            },
+            {
+              "id": "h14",
+              "x": {
+                "length": 12.1,
+                "roundness": 4.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "New yellow pear 7",
+                "ar": {
+                  "caption": "جديد: كمثرى 7"
+                }
+              }
+            },
+            {
+              "id": "p15",
+              "x": {
+                "length": 7.9,
+                "roundness": 7.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 8",
+                "ar": {
+                  "caption": "تفاحة 8"
+                }
+              }
+            },
+            {
+              "id": "h15",
+              "x": {
+                "length": 7.7,
+                "roundness": 8.7
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 8",
+                "ar": {
+                  "caption": "جديد: تفاحة 8"
+                }
+              }
+            },
+            {
+              "id": "p16",
+              "x": {
+                "length": 10.6,
+                "roundness": 4.8
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "Yellow pear 8",
+                "ar": {
+                  "caption": "كمثرى 8"
+                }
+              }
+            },
+            {
+              "id": "h16",
+              "x": {
+                "length": 11.9,
+                "roundness": 3.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "New green pear 8",
+                "ar": {
+                  "caption": "جديد: كمثرى 8"
+                }
+              }
+            },
+            {
+              "id": "p17",
+              "x": {
+                "length": 8.8,
+                "roundness": 8.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 3,
+                "caption": "Red apple 9",
+                "ar": {
+                  "caption": "تفاحة 9"
+                }
+              }
+            },
+            {
+              "id": "h17",
+              "x": {
+                "length": 7.2,
+                "roundness": 7.1
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 9",
+                "ar": {
+                  "caption": "جديد: تفاحة 9"
+                }
+              }
+            },
+            {
+              "id": "p18",
+              "x": {
+                "length": 7.9,
+                "roundness": 6.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green pear 9",
+                "ar": {
+                  "caption": "كمثرى 9"
+                }
+              }
+            },
+            {
+              "id": "h18",
+              "x": {
+                "length": 12.2,
+                "roundness": 7.4
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "New green pear 9",
+                "ar": {
+                  "caption": "جديد: كمثرى 9"
+                }
+              }
+            },
+            {
+              "id": "p19",
+              "x": {
+                "length": 6.7,
+                "roundness": 9.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 10",
+                "ar": {
+                  "caption": "تفاحة 10"
+                }
+              }
+            },
+            {
+              "id": "h19",
+              "x": {
+                "length": 6.6,
+                "roundness": 7.7
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 10",
+                "ar": {
+                  "caption": "جديد: تفاحة 10"
+                }
+              }
+            },
+            {
+              "id": "p20",
+              "x": {
+                "length": 10.6,
+                "roundness": 8.3
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "Green pear 10",
+                "ar": {
+                  "caption": "كمثرى 10"
+                }
+              }
+            },
+            {
+              "id": "h20",
+              "x": {
+                "length": 8.6,
+                "roundness": 4.5
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow pear 10",
+                "ar": {
+                  "caption": "جديد: كمثرى 10"
+                }
+              }
+            },
+            {
+              "id": "p21",
+              "x": {
+                "length": 8.4,
+                "roundness": 8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 3,
+                "caption": "Green apple 11",
+                "ar": {
+                  "caption": "تفاحة 11"
+                }
+              }
+            },
+            {
+              "id": "h21",
+              "x": {
+                "length": 5.7,
+                "roundness": 7.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 1,
+                "caption": "New red apple 11",
+                "ar": {
+                  "caption": "جديد: تفاحة 11"
+                }
+              }
+            },
+            {
+              "id": "p22",
+              "x": {
+                "length": 11.3,
+                "roundness": 5.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow pear 11",
+                "ar": {
+                  "caption": "كمثرى 11"
+                }
+              }
+            },
+            {
+              "id": "h22",
+              "x": {
+                "length": 9.4,
+                "roundness": 5.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green pear 11",
+                "ar": {
+                  "caption": "جديد: كمثرى 11"
+                }
+              }
+            },
+            {
+              "id": "p23",
+              "x": {
+                "length": 5.4,
+                "roundness": 9.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 1,
+                "caption": "Red apple 12",
+                "ar": {
+                  "caption": "تفاحة 12"
+                }
+              }
+            },
+            {
+              "id": "h23",
+              "x": {
+                "length": 8.6,
+                "roundness": 8.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 3,
+                "caption": "New red apple 12",
+                "ar": {
+                  "caption": "جديد: تفاحة 12"
+                }
+              }
+            },
+            {
+              "id": "p24",
+              "x": {
+                "length": 7.5,
+                "roundness": 5.6
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green pear 12",
+                "ar": {
+                  "caption": "كمثرى 12"
+                }
+              }
+            },
+            {
+              "id": "h24",
+              "x": {
+                "length": 8.4,
+                "roundness": 6.5
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green pear 12",
+                "ar": {
+                  "caption": "جديد: كمثرى 12"
+                }
+              }
+            },
+            {
+              "id": "t5",
+              "x": {
+                "length": 10.4,
+                "roundness": 6.3
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 3,
+                "caption": "New long yellow-green apple",
+                "ar": {
+                  "caption": "تفاحة طويلة خضراء مصفرّة"
+                }
+              }
+            },
+            {
+              "id": "t6",
+              "x": {
+                "length": 7.9,
+                "roundness": 8.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 2,
+                "caption": "New short round pear",
+                "ar": {
+                  "caption": "كمثرى قصيرة مستديرة"
+                }
+              }
+            }
+          ],
+          "splits": {
+            "train": [
+              "p1",
+              "p2",
+              "p3",
+              "p4",
+              "p5",
+              "p6",
+              "p7",
+              "p8",
+              "p9",
+              "p10",
+              "p11",
+              "p12",
+              "p13",
+              "p14",
+              "p15",
+              "p16",
+              "p17",
+              "p18",
+              "p19",
+              "p20",
+              "p21",
+              "p22",
+              "p23",
+              "p24"
+            ],
+            "test": [
+              "t1",
+              "t2",
+              "t3",
+              "t4",
+              "t5",
+              "t6"
+            ],
+            "hidden_test": [
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5",
+              "h6",
+              "h7",
+              "h8",
+              "h9",
+              "h10",
+              "h11",
+              "h12",
+              "h13",
+              "h14",
+              "h15",
+              "h16",
+              "h17",
+              "h18",
+              "h19",
+              "h20",
+              "h21",
+              "h22",
+              "h23",
+              "h24"
+            ]
+          }
+        },
+        "model": {
+          "k": 1,
+          "distance": "euclidean",
+          "scale": "minmax"
+        },
+        "plot": [
+          "length",
+          "roundness"
+        ],
+        "goals": {
+          "minAccuracy": 0.7,
+          "minExamples": 2,
+          "maxExamples": 4,
+          "minPerClass": 1
+        }
+      },
+      "solution": {
+        "taught": {
+          "p1": "apple",
+          "p24": "pear",
+          "p2": "pear",
+          "p11": "apple"
+        }
+      },
+      "ar": {
+        "instruction": "الآن **التفاح والكمثرى**. إنها أكثر تشابهاً! علّم **بأمثلة قليلة فقط** (4 على الأكثر) وانظر كم مرة يصيب النموذج.",
+        "hints": [
+          "اختر أمثلة نموذجية وغير غريبة.",
+          "راقب نتيجة التدريب وهي تتغيّر أثناء التعليم."
+        ]
+      }
+    },
+    {
+      "id": "more-examples",
+      "type": "ml_classify",
+      "instruction": "Teach again, this time with **more examples** (at least 10). Does the model do better on the hidden fruit?",
+      "hints": [
+        "More examples cover more kinds of apples and pears.",
+        "Try to include both short and long fruit in each group."
+      ],
+      "spec": {
+        "prompt": "At least 10 examples.",
+        "dataset": {
+          "id": "apple-or-pear",
+          "title": "Apples and pears",
+          "features": [
+            {
+              "name": "length",
+              "kind": "numeric",
+              "label": "Length",
+              "min": 4,
+              "max": 16,
+              "unit": "cm",
+              "ar": {
+                "label": "الطول"
+              }
+            },
+            {
+              "name": "roundness",
+              "kind": "numeric",
+              "label": "Roundness",
+              "min": 0,
+              "max": 10,
+              "ar": {
+                "label": "الاستدارة"
+              }
+            }
+          ],
+          "labels": [
+            {
+              "id": "apple",
+              "name": "Apple",
+              "ar": {
+                "name": "تفاحة"
+              }
+            },
+            {
+              "id": "pear",
+              "name": "Pear",
+              "ar": {
+                "name": "كمثرى"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "id": "p1",
+              "x": {
+                "length": 5.9,
+                "roundness": 7.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 1,
+                "caption": "Red apple 1",
+                "ar": {
+                  "caption": "تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "t1",
+              "x": {
+                "length": 9.5,
+                "roundness": 7.4
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green apple 1",
+                "ar": {
+                  "caption": "جديد: تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "h1",
+              "x": {
+                "length": 8.6,
+                "roundness": 8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green apple 1",
+                "ar": {
+                  "caption": "جديد: تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "p2",
+              "x": {
+                "length": 12,
+                "roundness": 5.5
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "Green pear 1",
+                "ar": {
+                  "caption": "كمثرى 1"
+                }
+              }
+            },
+            {
+              "id": "t2",
+              "x": {
+                "length": 9.1,
+                "roundness": 6.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow pear 1",
+                "ar": {
+                  "caption": "جديد: كمثرى 1"
+                }
+              }
+            },
+            {
+              "id": "h2",
+              "x": {
+                "length": 13.5,
+                "roundness": 7.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 5,
+                "caption": "New yellow pear 1",
+                "ar": {
+                  "caption": "جديد: كمثرى 1"
+                }
+              }
+            },
+            {
+              "id": "p3",
+              "x": {
+                "length": 7,
+                "roundness": 10
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 2",
+                "ar": {
+                  "caption": "تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "t3",
+              "x": {
+                "length": 8.3,
+                "roundness": 8.4
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 2",
+                "ar": {
+                  "caption": "جديد: تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "h3",
+              "x": {
+                "length": 7.9,
+                "roundness": 8.7
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 2",
+                "ar": {
+                  "caption": "جديد: تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "p4",
+              "x": {
+                "length": 11.3,
+                "roundness": 4.3
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow pear 2",
+                "ar": {
+                  "caption": "كمثرى 2"
+                }
+              }
+            },
+            {
+              "id": "t4",
+              "x": {
+                "length": 8.3,
+                "roundness": 6.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green pear 2",
+                "ar": {
+                  "caption": "جديد: كمثرى 2"
+                }
+              }
+            },
+            {
+              "id": "h4",
+              "x": {
+                "length": 8.9,
+                "roundness": 6.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green pear 2",
+                "ar": {
+                  "caption": "جديد: كمثرى 2"
+                }
+              }
+            },
+            {
+              "id": "p5",
+              "x": {
+                "length": 7.9,
+                "roundness": 8.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 3",
+                "ar": {
+                  "caption": "تفاحة 3"
+                }
+              }
+            },
+            {
+              "id": "h5",
+              "x": {
+                "length": 7.5,
+                "roundness": 7.3
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 3",
+                "ar": {
+                  "caption": "جديد: تفاحة 3"
+                }
+              }
+            },
+            {
+              "id": "p6",
+              "x": {
+                "length": 11.1,
+                "roundness": 5.4
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "Green pear 3",
+                "ar": {
+                  "caption": "كمثرى 3"
+                }
+              }
+            },
+            {
+              "id": "h6",
+              "x": {
+                "length": 10.7,
+                "roundness": 8.1
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "New green pear 3",
+                "ar": {
+                  "caption": "جديد: كمثرى 3"
+                }
+              }
+            },
+            {
+              "id": "p7",
+              "x": {
+                "length": 6.6,
+                "roundness": 9.3
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 4",
+                "ar": {
+                  "caption": "تفاحة 4"
+                }
+              }
+            },
+            {
+              "id": "h7",
+              "x": {
+                "length": 8.8,
+                "roundness": 8.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green apple 4",
+                "ar": {
+                  "caption": "جديد: تفاحة 4"
+                }
+              }
+            },
+            {
+              "id": "p8",
+              "x": {
+                "length": 11.4,
+                "roundness": 5.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "Green pear 4",
+                "ar": {
+                  "caption": "كمثرى 4"
+                }
+              }
+            },
+            {
+              "id": "h8",
+              "x": {
+                "length": 7.7,
+                "roundness": 5.1
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 2,
+                "caption": "New yellow pear 4",
+                "ar": {
+                  "caption": "جديد: كمثرى 4"
+                }
+              }
+            },
+            {
+              "id": "p9",
+              "x": {
+                "length": 7.3,
+                "roundness": 8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 5",
+                "ar": {
+                  "caption": "تفاحة 5"
+                }
+              }
+            },
+            {
+              "id": "h9",
+              "x": {
+                "length": 6.7,
+                "roundness": 8.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 5",
+                "ar": {
+                  "caption": "جديد: تفاحة 5"
+                }
+              }
+            },
+            {
+              "id": "p10",
+              "x": {
+                "length": 8,
+                "roundness": 5.8
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 2,
+                "caption": "Yellow pear 5",
+                "ar": {
+                  "caption": "كمثرى 5"
+                }
+              }
+            },
+            {
+              "id": "h10",
+              "x": {
+                "length": 11.3,
+                "roundness": 6.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "New green pear 5",
+                "ar": {
+                  "caption": "جديد: كمثرى 5"
+                }
+              }
+            },
+            {
+              "id": "p11",
+              "x": {
+                "length": 6.6,
+                "roundness": 7.8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 6",
+                "ar": {
+                  "caption": "تفاحة 6"
+                }
+              }
+            },
+            {
+              "id": "h11",
+              "x": {
+                "length": 6.6,
+                "roundness": 8.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 6",
+                "ar": {
+                  "caption": "جديد: تفاحة 6"
+                }
+              }
+            },
+            {
+              "id": "p12",
+              "x": {
+                "length": 10.3,
+                "roundness": 8.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "Green pear 6",
+                "ar": {
+                  "caption": "كمثرى 6"
+                }
+              }
+            },
+            {
+              "id": "h12",
+              "x": {
+                "length": 8.7,
+                "roundness": 6.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green pear 6",
+                "ar": {
+                  "caption": "جديد: كمثرى 6"
+                }
+              }
+            },
+            {
+              "id": "p13",
+              "x": {
+                "length": 8.4,
+                "roundness": 7.8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 3,
+                "caption": "Red apple 7",
+                "ar": {
+                  "caption": "تفاحة 7"
+                }
+              }
+            },
+            {
+              "id": "h13",
+              "x": {
+                "length": 7.9,
+                "roundness": 8.1
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 7",
+                "ar": {
+                  "caption": "جديد: تفاحة 7"
+                }
+              }
+            },
+            {
+              "id": "p14",
+              "x": {
+                "length": 9.5,
+                "roundness": 4.5
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "Green pear 7",
+                "ar": {
+                  "caption": "كمثرى 7"
+                }
+              }
+            },
+            {
+              "id": "h14",
+              "x": {
+                "length": 12.1,
+                "roundness": 4.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "New yellow pear 7",
+                "ar": {
+                  "caption": "جديد: كمثرى 7"
+                }
+              }
+            },
+            {
+              "id": "p15",
+              "x": {
+                "length": 7.9,
+                "roundness": 7.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 8",
+                "ar": {
+                  "caption": "تفاحة 8"
+                }
+              }
+            },
+            {
+              "id": "h15",
+              "x": {
+                "length": 7.7,
+                "roundness": 8.7
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 8",
+                "ar": {
+                  "caption": "جديد: تفاحة 8"
+                }
+              }
+            },
+            {
+              "id": "p16",
+              "x": {
+                "length": 10.6,
+                "roundness": 4.8
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "Yellow pear 8",
+                "ar": {
+                  "caption": "كمثرى 8"
+                }
+              }
+            },
+            {
+              "id": "h16",
+              "x": {
+                "length": 11.9,
+                "roundness": 3.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "New green pear 8",
+                "ar": {
+                  "caption": "جديد: كمثرى 8"
+                }
+              }
+            },
+            {
+              "id": "p17",
+              "x": {
+                "length": 8.8,
+                "roundness": 8.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 3,
+                "caption": "Red apple 9",
+                "ar": {
+                  "caption": "تفاحة 9"
+                }
+              }
+            },
+            {
+              "id": "h17",
+              "x": {
+                "length": 7.2,
+                "roundness": 7.1
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 9",
+                "ar": {
+                  "caption": "جديد: تفاحة 9"
+                }
+              }
+            },
+            {
+              "id": "p18",
+              "x": {
+                "length": 7.9,
+                "roundness": 6.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green pear 9",
+                "ar": {
+                  "caption": "كمثرى 9"
+                }
+              }
+            },
+            {
+              "id": "h18",
+              "x": {
+                "length": 12.2,
+                "roundness": 7.4
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "New green pear 9",
+                "ar": {
+                  "caption": "جديد: كمثرى 9"
+                }
+              }
+            },
+            {
+              "id": "p19",
+              "x": {
+                "length": 6.7,
+                "roundness": 9.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 10",
+                "ar": {
+                  "caption": "تفاحة 10"
+                }
+              }
+            },
+            {
+              "id": "h19",
+              "x": {
+                "length": 6.6,
+                "roundness": 7.7
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 10",
+                "ar": {
+                  "caption": "جديد: تفاحة 10"
+                }
+              }
+            },
+            {
+              "id": "p20",
+              "x": {
+                "length": 10.6,
+                "roundness": 8.3
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "Green pear 10",
+                "ar": {
+                  "caption": "كمثرى 10"
+                }
+              }
+            },
+            {
+              "id": "h20",
+              "x": {
+                "length": 8.6,
+                "roundness": 4.5
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow pear 10",
+                "ar": {
+                  "caption": "جديد: كمثرى 10"
+                }
+              }
+            },
+            {
+              "id": "p21",
+              "x": {
+                "length": 8.4,
+                "roundness": 8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 3,
+                "caption": "Green apple 11",
+                "ar": {
+                  "caption": "تفاحة 11"
+                }
+              }
+            },
+            {
+              "id": "h21",
+              "x": {
+                "length": 5.7,
+                "roundness": 7.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 1,
+                "caption": "New red apple 11",
+                "ar": {
+                  "caption": "جديد: تفاحة 11"
+                }
+              }
+            },
+            {
+              "id": "p22",
+              "x": {
+                "length": 11.3,
+                "roundness": 5.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow pear 11",
+                "ar": {
+                  "caption": "كمثرى 11"
+                }
+              }
+            },
+            {
+              "id": "h22",
+              "x": {
+                "length": 9.4,
+                "roundness": 5.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green pear 11",
+                "ar": {
+                  "caption": "جديد: كمثرى 11"
+                }
+              }
+            },
+            {
+              "id": "p23",
+              "x": {
+                "length": 5.4,
+                "roundness": 9.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 1,
+                "caption": "Red apple 12",
+                "ar": {
+                  "caption": "تفاحة 12"
+                }
+              }
+            },
+            {
+              "id": "h23",
+              "x": {
+                "length": 8.6,
+                "roundness": 8.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 3,
+                "caption": "New red apple 12",
+                "ar": {
+                  "caption": "جديد: تفاحة 12"
+                }
+              }
+            },
+            {
+              "id": "p24",
+              "x": {
+                "length": 7.5,
+                "roundness": 5.6
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green pear 12",
+                "ar": {
+                  "caption": "كمثرى 12"
+                }
+              }
+            },
+            {
+              "id": "h24",
+              "x": {
+                "length": 8.4,
+                "roundness": 6.5
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green pear 12",
+                "ar": {
+                  "caption": "جديد: كمثرى 12"
+                }
+              }
+            },
+            {
+              "id": "t5",
+              "x": {
+                "length": 10.4,
+                "roundness": 6.3
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 3,
+                "caption": "New long yellow-green apple",
+                "ar": {
+                  "caption": "تفاحة طويلة خضراء مصفرّة"
+                }
+              }
+            },
+            {
+              "id": "t6",
+              "x": {
+                "length": 7.9,
+                "roundness": 8.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 2,
+                "caption": "New short round pear",
+                "ar": {
+                  "caption": "كمثرى قصيرة مستديرة"
+                }
+              }
+            }
+          ],
+          "splits": {
+            "train": [
+              "p1",
+              "p2",
+              "p3",
+              "p4",
+              "p5",
+              "p6",
+              "p7",
+              "p8",
+              "p9",
+              "p10",
+              "p11",
+              "p12",
+              "p13",
+              "p14",
+              "p15",
+              "p16",
+              "p17",
+              "p18",
+              "p19",
+              "p20",
+              "p21",
+              "p22",
+              "p23",
+              "p24"
+            ],
+            "test": [
+              "t1",
+              "t2",
+              "t3",
+              "t4",
+              "t5",
+              "t6"
+            ],
+            "hidden_test": [
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5",
+              "h6",
+              "h7",
+              "h8",
+              "h9",
+              "h10",
+              "h11",
+              "h12",
+              "h13",
+              "h14",
+              "h15",
+              "h16",
+              "h17",
+              "h18",
+              "h19",
+              "h20",
+              "h21",
+              "h22",
+              "h23",
+              "h24"
+            ]
+          }
+        },
+        "model": {
+          "k": 3,
+          "distance": "euclidean",
+          "scale": "minmax"
+        },
+        "plot": [
+          "length",
+          "roundness"
+        ],
+        "goals": {
+          "minAccuracy": 0.875,
+          "minExamples": 10
+        }
+      },
+      "solution": {
+        "taught": {
+          "p1": "apple",
+          "p24": "pear",
+          "p2": "pear",
+          "p3": "apple",
+          "p4": "pear",
+          "p6": "pear",
+          "p7": "apple",
+          "p8": "pear",
+          "p12": "pear",
+          "p14": "pear",
+          "p16": "pear",
+          "p17": "apple"
+        }
+      },
+      "ar": {
+        "instruction": "علّم مرة أخرى، وهذه المرة **بأمثلة أكثر** (10 على الأقل). هل يتحسّن النموذج مع الفاكهة المخفية؟",
+        "hints": [
+          "الأمثلة الأكثر تغطي أنواعاً أكثر من التفاح والكمثرى.",
+          "حاول أن تضم فاكهة قصيرة وطويلة في كل مجموعة."
+        ]
+      }
+    },
+    {
+      "id": "tricky-example",
+      "type": "ml_classify",
+      "instruction": "Bit has already taught the model. Look at the practice items and find a **tricky example**: one the model gets **wrong**. Then press “This is my tricky one”.",
+      "hints": [
+        "Look for a ✗ next to a practice item.",
+        "Press “Why?” to see which taught examples it looked at."
+      ],
+      "spec": {
+        "prompt": "Find an example the model gets wrong.",
+        "dataset": {
+          "id": "apple-or-pear",
+          "title": "Apples and pears",
+          "features": [
+            {
+              "name": "length",
+              "kind": "numeric",
+              "label": "Length",
+              "min": 4,
+              "max": 16,
+              "unit": "cm",
+              "ar": {
+                "label": "الطول"
+              }
+            },
+            {
+              "name": "roundness",
+              "kind": "numeric",
+              "label": "Roundness",
+              "min": 0,
+              "max": 10,
+              "ar": {
+                "label": "الاستدارة"
+              }
+            }
+          ],
+          "labels": [
+            {
+              "id": "apple",
+              "name": "Apple",
+              "ar": {
+                "name": "تفاحة"
+              }
+            },
+            {
+              "id": "pear",
+              "name": "Pear",
+              "ar": {
+                "name": "كمثرى"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "id": "p1",
+              "x": {
+                "length": 5.9,
+                "roundness": 7.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 1,
+                "caption": "Red apple 1",
+                "ar": {
+                  "caption": "تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "t1",
+              "x": {
+                "length": 9.5,
+                "roundness": 7.4
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green apple 1",
+                "ar": {
+                  "caption": "جديد: تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "h1",
+              "x": {
+                "length": 8.6,
+                "roundness": 8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green apple 1",
+                "ar": {
+                  "caption": "جديد: تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "p2",
+              "x": {
+                "length": 12,
+                "roundness": 5.5
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "Green pear 1",
+                "ar": {
+                  "caption": "كمثرى 1"
+                }
+              }
+            },
+            {
+              "id": "t2",
+              "x": {
+                "length": 9.1,
+                "roundness": 6.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow pear 1",
+                "ar": {
+                  "caption": "جديد: كمثرى 1"
+                }
+              }
+            },
+            {
+              "id": "h2",
+              "x": {
+                "length": 13.5,
+                "roundness": 7.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 5,
+                "caption": "New yellow pear 1",
+                "ar": {
+                  "caption": "جديد: كمثرى 1"
+                }
+              }
+            },
+            {
+              "id": "p3",
+              "x": {
+                "length": 7,
+                "roundness": 10
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 2",
+                "ar": {
+                  "caption": "تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "t3",
+              "x": {
+                "length": 8.3,
+                "roundness": 8.4
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 2",
+                "ar": {
+                  "caption": "جديد: تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "h3",
+              "x": {
+                "length": 7.9,
+                "roundness": 8.7
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 2",
+                "ar": {
+                  "caption": "جديد: تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "p4",
+              "x": {
+                "length": 11.3,
+                "roundness": 4.3
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow pear 2",
+                "ar": {
+                  "caption": "كمثرى 2"
+                }
+              }
+            },
+            {
+              "id": "t4",
+              "x": {
+                "length": 8.3,
+                "roundness": 6.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green pear 2",
+                "ar": {
+                  "caption": "جديد: كمثرى 2"
+                }
+              }
+            },
+            {
+              "id": "h4",
+              "x": {
+                "length": 8.9,
+                "roundness": 6.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green pear 2",
+                "ar": {
+                  "caption": "جديد: كمثرى 2"
+                }
+              }
+            },
+            {
+              "id": "p5",
+              "x": {
+                "length": 7.9,
+                "roundness": 8.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 3",
+                "ar": {
+                  "caption": "تفاحة 3"
+                }
+              }
+            },
+            {
+              "id": "h5",
+              "x": {
+                "length": 7.5,
+                "roundness": 7.3
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 3",
+                "ar": {
+                  "caption": "جديد: تفاحة 3"
+                }
+              }
+            },
+            {
+              "id": "p6",
+              "x": {
+                "length": 11.1,
+                "roundness": 5.4
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "Green pear 3",
+                "ar": {
+                  "caption": "كمثرى 3"
+                }
+              }
+            },
+            {
+              "id": "h6",
+              "x": {
+                "length": 10.7,
+                "roundness": 8.1
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "New green pear 3",
+                "ar": {
+                  "caption": "جديد: كمثرى 3"
+                }
+              }
+            },
+            {
+              "id": "p7",
+              "x": {
+                "length": 6.6,
+                "roundness": 9.3
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 4",
+                "ar": {
+                  "caption": "تفاحة 4"
+                }
+              }
+            },
+            {
+              "id": "h7",
+              "x": {
+                "length": 8.8,
+                "roundness": 8.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green apple 4",
+                "ar": {
+                  "caption": "جديد: تفاحة 4"
+                }
+              }
+            },
+            {
+              "id": "p8",
+              "x": {
+                "length": 11.4,
+                "roundness": 5.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "Green pear 4",
+                "ar": {
+                  "caption": "كمثرى 4"
+                }
+              }
+            },
+            {
+              "id": "h8",
+              "x": {
+                "length": 7.7,
+                "roundness": 5.1
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 2,
+                "caption": "New yellow pear 4",
+                "ar": {
+                  "caption": "جديد: كمثرى 4"
+                }
+              }
+            },
+            {
+              "id": "p9",
+              "x": {
+                "length": 7.3,
+                "roundness": 8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 5",
+                "ar": {
+                  "caption": "تفاحة 5"
+                }
+              }
+            },
+            {
+              "id": "h9",
+              "x": {
+                "length": 6.7,
+                "roundness": 8.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 5",
+                "ar": {
+                  "caption": "جديد: تفاحة 5"
+                }
+              }
+            },
+            {
+              "id": "p10",
+              "x": {
+                "length": 8,
+                "roundness": 5.8
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 2,
+                "caption": "Yellow pear 5",
+                "ar": {
+                  "caption": "كمثرى 5"
+                }
+              }
+            },
+            {
+              "id": "h10",
+              "x": {
+                "length": 11.3,
+                "roundness": 6.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "New green pear 5",
+                "ar": {
+                  "caption": "جديد: كمثرى 5"
+                }
+              }
+            },
+            {
+              "id": "p11",
+              "x": {
+                "length": 6.6,
+                "roundness": 7.8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 6",
+                "ar": {
+                  "caption": "تفاحة 6"
+                }
+              }
+            },
+            {
+              "id": "h11",
+              "x": {
+                "length": 6.6,
+                "roundness": 8.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 6",
+                "ar": {
+                  "caption": "جديد: تفاحة 6"
+                }
+              }
+            },
+            {
+              "id": "p12",
+              "x": {
+                "length": 10.3,
+                "roundness": 8.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "Green pear 6",
+                "ar": {
+                  "caption": "كمثرى 6"
+                }
+              }
+            },
+            {
+              "id": "h12",
+              "x": {
+                "length": 8.7,
+                "roundness": 6.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green pear 6",
+                "ar": {
+                  "caption": "جديد: كمثرى 6"
+                }
+              }
+            },
+            {
+              "id": "p13",
+              "x": {
+                "length": 8.4,
+                "roundness": 7.8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 3,
+                "caption": "Red apple 7",
+                "ar": {
+                  "caption": "تفاحة 7"
+                }
+              }
+            },
+            {
+              "id": "h13",
+              "x": {
+                "length": 7.9,
+                "roundness": 8.1
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 7",
+                "ar": {
+                  "caption": "جديد: تفاحة 7"
+                }
+              }
+            },
+            {
+              "id": "p14",
+              "x": {
+                "length": 9.5,
+                "roundness": 4.5
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "Green pear 7",
+                "ar": {
+                  "caption": "كمثرى 7"
+                }
+              }
+            },
+            {
+              "id": "h14",
+              "x": {
+                "length": 12.1,
+                "roundness": 4.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "New yellow pear 7",
+                "ar": {
+                  "caption": "جديد: كمثرى 7"
+                }
+              }
+            },
+            {
+              "id": "p15",
+              "x": {
+                "length": 7.9,
+                "roundness": 7.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 8",
+                "ar": {
+                  "caption": "تفاحة 8"
+                }
+              }
+            },
+            {
+              "id": "h15",
+              "x": {
+                "length": 7.7,
+                "roundness": 8.7
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 8",
+                "ar": {
+                  "caption": "جديد: تفاحة 8"
+                }
+              }
+            },
+            {
+              "id": "p16",
+              "x": {
+                "length": 10.6,
+                "roundness": 4.8
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "Yellow pear 8",
+                "ar": {
+                  "caption": "كمثرى 8"
+                }
+              }
+            },
+            {
+              "id": "h16",
+              "x": {
+                "length": 11.9,
+                "roundness": 3.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "New green pear 8",
+                "ar": {
+                  "caption": "جديد: كمثرى 8"
+                }
+              }
+            },
+            {
+              "id": "p17",
+              "x": {
+                "length": 8.8,
+                "roundness": 8.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 3,
+                "caption": "Red apple 9",
+                "ar": {
+                  "caption": "تفاحة 9"
+                }
+              }
+            },
+            {
+              "id": "h17",
+              "x": {
+                "length": 7.2,
+                "roundness": 7.1
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 9",
+                "ar": {
+                  "caption": "جديد: تفاحة 9"
+                }
+              }
+            },
+            {
+              "id": "p18",
+              "x": {
+                "length": 7.9,
+                "roundness": 6.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green pear 9",
+                "ar": {
+                  "caption": "كمثرى 9"
+                }
+              }
+            },
+            {
+              "id": "h18",
+              "x": {
+                "length": 12.2,
+                "roundness": 7.4
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 4,
+                "caption": "New green pear 9",
+                "ar": {
+                  "caption": "جديد: كمثرى 9"
+                }
+              }
+            },
+            {
+              "id": "p19",
+              "x": {
+                "length": 6.7,
+                "roundness": 9.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 10",
+                "ar": {
+                  "caption": "تفاحة 10"
+                }
+              }
+            },
+            {
+              "id": "h19",
+              "x": {
+                "length": 6.6,
+                "roundness": 7.7
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 10",
+                "ar": {
+                  "caption": "جديد: تفاحة 10"
+                }
+              }
+            },
+            {
+              "id": "p20",
+              "x": {
+                "length": 10.6,
+                "roundness": 8.3
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "Green pear 10",
+                "ar": {
+                  "caption": "كمثرى 10"
+                }
+              }
+            },
+            {
+              "id": "h20",
+              "x": {
+                "length": 8.6,
+                "roundness": 4.5
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow pear 10",
+                "ar": {
+                  "caption": "جديد: كمثرى 10"
+                }
+              }
+            },
+            {
+              "id": "p21",
+              "x": {
+                "length": 8.4,
+                "roundness": 8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 3,
+                "caption": "Green apple 11",
+                "ar": {
+                  "caption": "تفاحة 11"
+                }
+              }
+            },
+            {
+              "id": "h21",
+              "x": {
+                "length": 5.7,
+                "roundness": 7.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 1,
+                "caption": "New red apple 11",
+                "ar": {
+                  "caption": "جديد: تفاحة 11"
+                }
+              }
+            },
+            {
+              "id": "p22",
+              "x": {
+                "length": 11.3,
+                "roundness": 5.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow pear 11",
+                "ar": {
+                  "caption": "كمثرى 11"
+                }
+              }
+            },
+            {
+              "id": "h22",
+              "x": {
+                "length": 9.4,
+                "roundness": 5.9
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green pear 11",
+                "ar": {
+                  "caption": "جديد: كمثرى 11"
+                }
+              }
+            },
+            {
+              "id": "p23",
+              "x": {
+                "length": 5.4,
+                "roundness": 9.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 1,
+                "caption": "Red apple 12",
+                "ar": {
+                  "caption": "تفاحة 12"
+                }
+              }
+            },
+            {
+              "id": "h23",
+              "x": {
+                "length": 8.6,
+                "roundness": 8.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 3,
+                "caption": "New red apple 12",
+                "ar": {
+                  "caption": "جديد: تفاحة 12"
+                }
+              }
+            },
+            {
+              "id": "p24",
+              "x": {
+                "length": 7.5,
+                "roundness": 5.6
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green pear 12",
+                "ar": {
+                  "caption": "كمثرى 12"
+                }
+              }
+            },
+            {
+              "id": "h24",
+              "x": {
+                "length": 8.4,
+                "roundness": 6.5
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 3,
+                "caption": "New green pear 12",
+                "ar": {
+                  "caption": "جديد: كمثرى 12"
+                }
+              }
+            },
+            {
+              "id": "t5",
+              "x": {
+                "length": 10.4,
+                "roundness": 6.3
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 3,
+                "caption": "New long yellow-green apple",
+                "ar": {
+                  "caption": "تفاحة طويلة خضراء مصفرّة"
+                }
+              }
+            },
+            {
+              "id": "t6",
+              "x": {
+                "length": 7.9,
+                "roundness": 8.2
+              },
+              "y": "pear",
+              "show": {
+                "shape": "pear",
+                "colour": "green",
+                "size": 2,
+                "caption": "New short round pear",
+                "ar": {
+                  "caption": "كمثرى قصيرة مستديرة"
+                }
+              }
+            }
+          ],
+          "splits": {
+            "train": [
+              "p1",
+              "p2",
+              "p3",
+              "p4",
+              "p5",
+              "p6",
+              "p7",
+              "p8",
+              "p9",
+              "p10",
+              "p11",
+              "p12",
+              "p13",
+              "p14",
+              "p15",
+              "p16",
+              "p17",
+              "p18",
+              "p19",
+              "p20",
+              "p21",
+              "p22",
+              "p23",
+              "p24"
+            ],
+            "test": [
+              "t1",
+              "t2",
+              "t3",
+              "t4",
+              "t5",
+              "t6"
+            ],
+            "hidden_test": [
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5",
+              "h6",
+              "h7",
+              "h8",
+              "h9",
+              "h10",
+              "h11",
+              "h12",
+              "h13",
+              "h14",
+              "h15",
+              "h16",
+              "h17",
+              "h18",
+              "h19",
+              "h20",
+              "h21",
+              "h22",
+              "h23",
+              "h24"
+            ]
+          }
+        },
+        "model": {
+          "k": 3,
+          "distance": "euclidean",
+          "scale": "minmax"
+        },
+        "plot": [
+          "length",
+          "roundness"
+        ],
+        "start": {
+          "taught": {
+            "p1": "apple",
+            "p3": "apple",
+            "p5": "apple",
+            "p7": "apple",
+            "p2": "pear",
+            "p4": "pear",
+            "p6": "pear",
+            "p8": "pear"
+          }
+        },
+        "goals": {
+          "findWrong": true,
+          "minExamples": 4
+        }
+      },
+      "solution": {
+        "taught": {
+          "p1": "apple",
+          "p3": "apple",
+          "p5": "apple",
+          "p7": "apple",
+          "p2": "pear",
+          "p4": "pear",
+          "p6": "pear",
+          "p8": "pear"
+        },
+        "picked": "t5"
+      },
+      "ar": {
+        "instruction": "علّم بِت النموذج مسبقاً. انظر إلى عناصر التدريب وابحث عن **مثال صعب**: مثال يخطئ فيه النموذج. ثم اضغط «هذا مثالي الصعب».",
+        "hints": [
+          "ابحث عن علامة ✗ بجانب أحد عناصر التدريب.",
+          "اضغط «لماذا؟» لترى أي أمثلة معلَّمة نظر إليها."
+        ]
+      }
+    },
+    {
+      "id": "why-wrong",
+      "type": "mcq",
+      "instruction": "Why did the model get your tricky example **wrong**?",
+      "hints": [
+        "Remember: the model looks at numbers, not pictures.",
+        "Which taught examples were the closest?"
+      ],
+      "spec": {
+        "question": "Why did the model get the tricky example wrong?",
+        "options": [
+          "Its numbers looked more like the other group, so the closest taught examples were from that group",
+          "The model was in a bad mood",
+          "The picture was drawn badly",
+          "The model never looks at the examples"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "The model compares numbers with the examples it was taught. An odd apple can look like a pear in numbers, so the nearest taught examples vote for pear. That is why a model needs a good mix of examples, and why it can still be wrong."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "لماذا **أخطأ** النموذج في مثالك الصعب؟",
+        "hints": [
+          "تذكّر: النموذج ينظر إلى الأرقام لا إلى الصور.",
+          "أي الأمثلة المعلَّمة كانت الأقرب؟"
+        ]
+      }
+    }
+  ]
+}
