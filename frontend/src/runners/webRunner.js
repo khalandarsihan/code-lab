@@ -32,7 +32,7 @@ export const webRunner = {
     iframe.setAttribute('aria-hidden', 'true')
     iframe.tabIndex = -1
     iframe.style.cssText = 'position:fixed;width:800px;height:600px;left:-9999px;top:0;border:0'
-    iframe.srcdoc = buildDocument(code, { base, extraScript: runScript })
+    iframe.srcdoc = buildDocument(code, { base, extraScript: runScript, csp: true })
 
     return new Promise((resolve) => {
       const failAll = (why) =>

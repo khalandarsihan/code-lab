@@ -32,7 +32,8 @@
     "screenshots:tasks": "node scripts/screenshots-tasks.mjs",
     "screenshots:robotics": "node scripts/screenshots-robotics.mjs",
     "screenshots:automation": "node scripts/screenshots-automation.mjs",
-    "screenshots:polish": "node scripts/screenshots-polish.mjs"
+    "screenshots:polish": "node scripts/screenshots-polish.mjs",
+    "test:web-checks": "playwright test -c playwright.webchecks.config.js"
   },
   "dependencies": {
     "@codemirror/lang-css": "^6.3.1",

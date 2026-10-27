@@ -1162,6 +1162,35 @@ Every test has a `label`, a CSS `selector`, an optional `hint`, and any of:
 For reliable style checks, ask the student to style the tested selector directly (rather than relying
 on inheritance).
 
+#### Page-level checks (Intermediate and Advanced web courses)
+
+These keys can be added to any web test. They need no layout engine: they read the page's `<style>` text with a small CSS
+parser and cascade in `webChecksCore.js`, so the browser iframe, the marker (jsdom) and `npm run verify-lessons` give the same
+answer. (jsdom's own `getComputedStyle` ignores `@media`, leaves `var(--x)` unresolved and has no layout, so `style` is not used
+for these.) A test still needs a `selector`; use `body` for a whole-page rule.
+
+| Key | Passes when |
+| --- | --- |
+| `at` | Not a condition: the conditions to evaluate the other keys under: `{ "width": 360, "height": 640, "scheme": "dark", "reducedMotion": true, "container": 320 }`. Defaults: 1024 x 768, light, motion allowed. `container` is the width every `@container` query sees |
+| `computed` | Every matching element's cascaded value equals `value` (compared like `style`, but after resolving `var()`, `calc()`/`min()`/`max()`/`clamp()`, `rem`/`em`/`vw`/`vh` to px, and the media / container queries for `at`). Other forms: `oneOf: [..]`, `includes`, `pattern` (a regular expression), `min` / `max` (numbers). `{ "property": "flex-direction", "value": "row" }`, or a list of these |
+| `contrast` | Every text-bearing element in the selection has a contrast ratio of at least this number (WCAG: 4.5 for normal text, 3 for large). `4.5` or `{ "min": 4.5 }`. Text on a picture or gradient cannot be measured and fails |
+| `noHorizontalScroll` | `true`, with `at.width`. Rule-based (there is no layout): no visible element has a fixed pixel `width`, `min-width` or `width="..."` (plus padding and border unless `box-sizing: border-box`) wider than that screen, ignoring boxes inside an `overflow-x: auto/scroll/hidden` ancestor and `max-width: 100%` |
+| `a11y` | A rule name, a list, or `{ "rule": ... }`. Rules: `img-alt` (every `img` has a non-empty `alt`, or `role="presentation"` with an empty one), `label` (every form control has a label by `for`/`id`, wrapping, `aria-label` or `aria-labelledby`; a placeholder does not count), `heading-order` (starts at h1 unless `startAt`, never skips a level), `one-h1`, `landmarks` (`{ "rule": "landmarks", "has": ["header","nav","main","footer"] }`; exactly one `main`), `button-name`, `link-name`, `link-text` (no "click here"), `table` (caption and `th scope`), `radio-group` (radios in a `fieldset` with a `legend`), `no-positive-tabindex`, `unique-ids`, `aria-refs` (every `aria-controls` / `-labelledby` / `-describedby` points at an id) |
+| `validity` | HTML5 validation state. A list of cases run on every matching control: `{ "value": "abc", "valid": false, "flag": "typeMismatch" }` (`value` or `checked` is set first and put back after; `flag` is a `ValidityState` flag such as `valueMissing`, `patternMismatch`, `rangeUnderflow`, `tooShort`) |
+| `setup` | Not a condition: steps applied before the test and undone after, to test CSS-only state: `[{ "selector": "#tab2", "checked": true }, { "selector": "details", "open": true }, { "selector": "#q", "value": "x" }]` |
+| `cssIncludes` | The CSS (comments removed, spaces collapsed, case ignored) contains this text, or all of the texts in a list: `"@container"`, `"@media (prefers-reduced-motion: reduce)"` |
+| `keyframes` | An `@keyframes` rule with this name (or all these names) exists |
+
+What the cascade understands: `@media` (width, height, orientation, `prefers-color-scheme`, `prefers-reduced-motion`, range syntax,
+`and` / `or` / `not`), `@container` (by the width given in `at.container`), `@supports` (assumed true unless `not`), `@layer` (flattened, layer
+order ignored), selectors by `matches` with proper specificity, `!important`, inheritance, custom properties with fallbacks, and the shorthands `margin`,
+`padding`, `inset`, `gap`, `flex`, `flex-flow`, `border` (and its sides), `background`, `overflow`, `animation` and `transition` (the name and duration only). **Not supported:**
+CSS nesting, `@property`, `:hover` and other states except through `setup`, `calc()` with percentages, the `font` shorthand, and anything about real layout (sizes of boxes, wrapping).
+Values that depend on layout come back as declared (`margin: 0 auto` is `auto`, a grid's tracks are the text of `grid-template-columns`). Chromium's own values were compared with these on a test page at 360, 700, 1000 and 1024 px (`npm run test:web-checks`).
+
+The student's page is shown (and checked) under a Content-Security-Policy: pictures only from the app's own folder or `data:` addresses, no
+remote fonts, styles, frames or connections, forms go nowhere.
+
 ### Test schema - SQL (`runtime: "sql"`)
 
 Every test has a `label` and an optional `hint` (written to point at the likely mistake, never the
