@@ -28,7 +28,7 @@ describe('the catalogue groups a learning path into one card', () => {
     const path = grid().find((a) => a.dataset.path === 'python')
     const levels = within(path).getByRole('list', { name: 'Levels' })
     expect(within(levels).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/course/python-basics', '/course/python-intermediate', '/course/python-advanced'])
-    expect(screen.getByRole('status')).toHaveTextContent('4 courses') // the count is of courses, not cards
+    expect(screen.getByRole('status')).toHaveTextContent('2 courses') // a path is one entry, like a course
   })
 
   it('the card opens the level in progress', () => {

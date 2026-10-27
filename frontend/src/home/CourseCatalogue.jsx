@@ -96,7 +96,7 @@ export default function CourseCatalogue({ courses, user }) {
       </div>
 
       <div className="catalogue-status">
-        <p className="catalogue-count" role="status">{t('courses.count', { count: shown.length })}</p>
+        <p className="catalogue-count" role="status">{t('courses.count', { count: items.length })}</p>
         {filtering && shown.length > 0 && <Button variant="ghost" onClick={clear}>{t('courses.clearFilters')}</Button>}
       </div>
 

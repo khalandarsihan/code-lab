@@ -35,12 +35,12 @@ export default function PathCard({ path, levels }) {
         {levels.map((c) => (
           <li key={c.slug}>
             <Link to={`/course/${c.slug}`} className={`path-level is-${c.status}`} data-level={c.level}>
+              <span className="ds-sr-only">{c.title}: </span>
               <span className="path-level-name">{t(`paths.level.${c.level}`, { defaultValue: c.level })}</span>
               {c.gradeBand && <span className="path-level-grades">{c.gradeBand}</span>}
               <span className="path-level-progress">
                 {c.status === 'completed' ? t('courses.completedBadge') : c.status === 'in_progress' ? t('paths.percentDone', { percent: c.percent }) : t('courses.lesson', { count: c.lessonCount })}
               </span>
-              <span className="ds-sr-only"> — {c.title}</span>
             </Link>
           </li>
         ))}
