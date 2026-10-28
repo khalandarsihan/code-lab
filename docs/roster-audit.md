@@ -113,8 +113,8 @@ tests; **all 23 also fail on the code before Job 10** (24 did, checked by runnin
 tests that need the marker service or built lesson data that this environment does not have. Every new module passes (institutes 23, permissions 28,
 management API 22, import 20, privacy 15, CSV 12). The front end: 548 unit and 215 component tests, translations, licences and the no-solutions check
 pass; the real-site end-to-end test of institutes passes (4 tests), as does the switcher against the mock site. One test of the existing mock-site suite
-(`app-e2e` "curriculum tags") fails with and without Job 10. The real-site certificates end-to-end test was run after the renderer was given to the
-server (see the summary for its result).
+(`app-e2e` "curriculum tags") fails with and without Job 10. The real-site certificates end-to-end test (6 tests: finish a course and its final test, approve, download the PDF and PNG, public verification, another
+student refused) passes on a fresh site with the renderer available to the server.
 
 Decisions taken that you may want to change:
 
