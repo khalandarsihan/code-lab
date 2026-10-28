@@ -186,7 +186,7 @@ jobs:
           CODELAB_REQUIRE_RENDERER: "1"
         run: bench --site "$SITE" run-tests --app codelab
 
-      - name: Certificates and institutes in a real browser on this site (institutes: two schools, a CSV import, switching, a student sees only themselves; certificates: a student finishes a course and its final test, a manager approves, the student downloads the PDF, a guest checks it)
+      - name: "Certificates and institutes in a real browser on this site (institutes: two schools, a CSV import, switching, a student sees only themselves; certificates: a student finishes a course and its final test, a manager approves, the student downloads the PDF, a guest checks it)"
         working-directory: /home/runner/frappe-bench
         run: |
           set -e
