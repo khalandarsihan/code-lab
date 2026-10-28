@@ -350,6 +350,23 @@ def organisation_for_render(organisation: str):
 	)
 
 
+def provider_for_render():
+	"""The certificate provider (the platform owner, who signs every certificate) from Lab Certificate Settings; None when none is set."""
+	from codelab.certificates import render
+
+	doc = frappe.get_cached_doc("Lab Certificate Settings")
+	if not (doc.provider_signatory_name or "").strip():
+		return None
+	signature = read_attached_image(doc.provider_signature_image)
+	return render.Provider(
+		name=doc.provider_name or "",
+		signatory_name=doc.provider_signatory_name,
+		signatory_title=doc.provider_signatory_title or "",
+		signature=signature[0] if signature else None,
+		signature_mime=signature[1] if signature else "image/png",
+	)
+
+
 def certificate_for_render(doc):
 	"""The values printed on a certificate, from the stored certificate (never from the live student or course names)."""
 	from codelab.certificates import render
@@ -368,6 +385,7 @@ def certificate_for_render(doc):
 		certificate_id=doc.certificate_id,
 		verify_url=verify_url(doc.certificate_id),
 		organisation=organisation_for_render(doc.organisation),
+		provider=provider_for_render(),
 	)
 
 

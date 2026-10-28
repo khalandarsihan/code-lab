@@ -1407,6 +1407,7 @@ from codelab.institute_api import (  # noqa: E402,F401
 	archive_class,
 	end_institute_membership,
 	get_audit_log,
+	get_certificate_provider,
 	get_class_page,
 	get_institute,
 	get_institute_admin_overview,
@@ -1416,10 +1417,15 @@ from codelab.institute_api import (  # noqa: E402,F401
 	move_class_student,
 	preview_roster_import,
 	remove_class_student,
+	remove_institute_image,
+	remove_provider_signature,
 	run_roster_import,
+	save_certificate_provider,
 	save_class,
 	save_institute,
 	save_membership,
 	set_institute_status,
+	upload_institute_image,
+	upload_provider_signature,
 )
 from codelab.institute_export import export_institute_data  # noqa: E402,F401

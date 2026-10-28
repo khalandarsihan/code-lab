@@ -94,13 +94,13 @@
   {
    "fieldname": "section_signatory",
    "fieldtype": "Section Break",
-   "label": "Signatory"
+   "label": "School signatory (optional)"
   },
   {
    "fieldname": "signatory_name",
    "fieldtype": "Data",
    "label": "Signatory Name",
-   "reqd": 1
+   "description": "The school's own signatory (for example the principal). Optional: without one only the provider signs."
   },
   {
    "fieldname": "signatory_title",

@@ -10,7 +10,14 @@ from datetime import date
 from pathlib import Path
 
 from codelab.certificates import render
-from codelab.certificates.brand import BRAND_DIR, FOOTER, ORGANISATIONS, SIGNATORY, SIGNATURE_FILE
+from codelab.certificates.brand import (
+	BRAND_DIR,
+	FOOTER,
+	ORGANISATIONS,
+	PROVIDER_NAME,
+	SIGNATORY,
+	SIGNATURE_FILE,
+)
 
 
 def sample_organisation(index: int) -> render.Organisation:
@@ -22,12 +29,26 @@ def sample_organisation(index: int) -> render.Organisation:
 		accent_secondary=values["accent_secondary"],
 		tagline_line_1=values["tagline_line_1"],
 		tagline_line_2=values["tagline_line_2"],
-		signatory_name=SIGNATORY["signatory_name"],
-		signatory_title=SIGNATORY["signatory_title"],
 		footer_text=FOOTER,
 		logo=(BRAND_DIR / values["logo"]).read_bytes(),
+	)
+
+
+def sample_provider() -> render.Provider:
+	return render.Provider(
+		name=PROVIDER_NAME,
+		signatory_name=SIGNATORY["signatory_name"],
+		signatory_title=SIGNATORY["signatory_title"],
 		signature=(BRAND_DIR / SIGNATURE_FILE).read_bytes(),
 	)
+
+
+def with_school_signatory(org: render.Organisation) -> render.Organisation:
+	"""A made-up principal, to show the two-signature layout (the real one comes from the school and is uploaded in its settings)."""
+	org.signatory_name = "A. Principal"
+	org.signatory_title = "Principal"
+	org.signature = (BRAND_DIR / SIGNATURE_FILE).read_bytes()  # the sample signature again: this is a specimen
+	return org
 
 
 def sample_data(index: int, **changes) -> render.CertificateData:
@@ -44,6 +65,7 @@ def sample_data(index: int, **changes) -> render.CertificateData:
 		"certificate_id": "CL-2026-000123-K7QM",
 		"verify_url": "https://codelab.example.org/verify/CL-2026-000123-K7QM",
 		"organisation": sample_organisation(index),
+		"provider": sample_provider(),
 		"specimen": True,
 	}
 	values.update(changes)
@@ -58,6 +80,8 @@ def main(out_dir: str) -> None:
 		for index, name in enumerate(names):
 			rendered = renderer.render(sample_data(index))
 			(out / f"certificate-specimen-{name}.png").write_bytes(rendered.png)
+			two = renderer.render(sample_data(index, organisation=with_school_signatory(sample_organisation(index))))
+			(out / f"certificate-specimen-{name}-two-signatures.png").write_bytes(two.png)
 			print(f"{name}: {len(rendered.png)} bytes PNG ({len(rendered.pdf)} bytes PDF), fonts {rendered.metrics['fonts']}")
 
 

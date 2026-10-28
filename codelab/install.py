@@ -25,12 +25,19 @@ def after_install():
 	ensure_certificate_organisations()
 	ensure_default_institute()
 	ensure_login_settings()
+	ensure_certificate_provider()
 
 
 def after_migrate():
 	ensure_roles()
 	ensure_default_institute()
 	ensure_login_settings()
+
+
+def ensure_certificate_provider():
+	from codelab.certificates.seed import ensure_provider
+
+	ensure_provider()
 
 
 def ensure_login_settings():

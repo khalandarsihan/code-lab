@@ -65,6 +65,17 @@ class Organisation:
 
 
 @dataclass
+class Provider:
+	"""Who provides the course and signs every certificate, whichever institute issues it (the platform owner)."""
+
+	name: str = ""
+	signatory_name: str = ""
+	signatory_title: str = ""
+	signature: bytes | None = None
+	signature_mime: str = "image/png"
+
+
+@dataclass
 class CertificateData:
 	full_name: str
 	course_title: str
@@ -78,6 +89,7 @@ class CertificateData:
 	certificate_id: str
 	verify_url: str
 	organisation: Organisation
+	provider: Provider | None = None  # empty: the certificate carries the school's signature only, as before providers existed
 	specimen: bool = False
 	label: str = ""  # a small line bottom left, for a Draft preview ("not valid until approved"); empty on real certificates
 
@@ -212,6 +224,14 @@ FIT_SCRIPT = """
 """
 
 
+def sign_block(signature: bytes | None, mime: str, name: str, title: str, organisation: str) -> str:
+	"""One signature: the image (or a blank space), a rule, the name, the title and the organisation the person signs for."""
+	image = f'<img src="{data_uri(signature, mime)}" alt="">' if signature else '<div style="height:52px"></div>'
+	title_line = f'<div class="small">{esc(title)}</div>' if (title or "").strip() else ""
+	org_line = f'<div class="org">{esc(organisation)}</div>' if (organisation or "").strip() else ""
+	return f'<div class="sign">{image}<div class="rule"></div><div class="name-line">{esc(name)}</div>{title_line}{org_line}</div>'
+
+
 def build_html(data: CertificateData) -> str:
 	"""The whole page as one string (no network needed). All dynamic text is escaped."""
 	org = data.organisation
@@ -227,11 +247,18 @@ def build_html(data: CertificateData) -> str:
 		header.append(f'<div class="org-line1" style="margin-top:0">{esc(org.tagline_line_1)}</div>')
 	if (org.tagline_line_2 or "").strip():
 		header.append(f'<div class="org-line2" style="margin-top:2px">{esc(org.tagline_line_2)}</div>')
-	signature = (
-		f'<img src="{data_uri(org.signature, org.signature_mime)}" alt="">' if org.signature else '<div style="height:52px"></div>'
-	)
-	signatory_title = f'<div class="small">{esc(org.signatory_title)}</div>' if org.signatory_title else ""
 	org_name = org.short_name or org.title
+	provider = data.provider
+	blocks = []
+	if provider and (provider.signatory_name or "").strip():
+		blocks.append(sign_block(provider.signature, provider.signature_mime, provider.signatory_name, provider.signatory_title, provider.name))
+	# The school's own signatory, when it has one and is not the provider's own person (then one signature is enough).
+	school_signs = (org.signatory_name or "").strip()
+	if school_signs and not (blocks and school_signs.casefold() == provider.signatory_name.strip().casefold()):
+		blocks.append(sign_block(org.signature, org.signature_mime, org.signatory_name, org.signatory_title, org_name))
+	if not blocks:
+		blocks.append(sign_block(None, "image/png", "", "", org_name))
+	signs = f'<div class="signs{" two" if len(blocks) > 1 else ""}">{"".join(blocks)}</div>'
 	footer_bits = [org.footer_text.strip()] if (org.footer_text or "").strip() else []
 	footer_bits.append(f"Verify at {esc(domain_of(data.verify_url))}")
 	footer = " · ".join([esc(b) if i < len(footer_bits) - 1 else b for i, b in enumerate(footer_bits)])
@@ -263,7 +290,7 @@ def build_html(data: CertificateData) -> str:
 <div class="cell w1"><span class="label">RESULT</span><span class="value result">{esc(data.band)}</span></div>
 </div>
 <div class="bottom">
-<div class="sign">{signature}<div class="rule"></div><div class="name-line">{esc(org.signatory_name)}</div>{signatory_title}<div class="org">{esc(org_name)}</div></div>
+{signs}
 {seal_svg(secondary)}
 <div class="verify"><span class="label">CERTIFICATE ID</span><span class="id">{esc(data.certificate_id)}</span><span class="scan">Scan to verify this certificate</span><span class="qr">{qr_svg(data.verify_url)}</span></div>
 </div>

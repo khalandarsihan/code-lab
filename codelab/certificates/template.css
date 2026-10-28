@@ -59,12 +59,17 @@ body {
 .value.result { color: var(--primary); }
 
 .bottom { margin-top: auto; margin-bottom: 26px; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; }
+.signs { display: flex; align-items: flex-end; gap: 14px; }
 .sign { width: 300px; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .sign img { display: block; height: 62px; width: auto; margin-bottom: -10px; position: relative; }
 .sign .rule { width: 220px; height: 1px; background: var(--text); margin-bottom: 5px; }
 .sign .name-line { font-size: 13px; font-weight: 600; line-height: 1.25; }
 .sign .small { font-size: 12px; line-height: 1.25; }
 .sign .org { font-size: 12px; line-height: 1.25; color: var(--muted); }
+.signs.two .sign { width: 232px; }
+.signs.two .sign .rule { width: 192px; }
+.signs.two .sign .name-line, .signs.two .sign .small, .signs.two .sign .org { font-size: 11.5px; }
+.signs.two .sign .name-line { font-size: 12.5px; }
 .seal { width: 104px; height: 104px; display: block; }
 .verify { width: 300px; display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 3px; }
 .verify .id { font-size: 14px; font-weight: 600; letter-spacing: 1px; line-height: 1.2; }

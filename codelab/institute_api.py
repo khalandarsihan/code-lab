@@ -131,7 +131,7 @@ def _institute_row(doc, counts=True) -> dict:
 
 
 def _branding(organisation: str | None) -> dict:
-	fields = BRANDING_FIELDS + PLATFORM_BRANDING_FIELDS + ("title",)
+	fields = BRANDING_FIELDS + PLATFORM_BRANDING_FIELDS + ("title", "logo", "signature_image")
 	if not organisation:
 		return {f: "" for f in fields}
 	values = frappe.db.get_value("Lab Organisation", organisation, list(fields), as_dict=True) or {}
@@ -718,3 +718,170 @@ def get_audit_log(institute=None, limit=100):
 	)
 	names = {r.actor: frappe.db.get_value("User", r.actor, "full_name") for r in rows if r.actor}
 	return [{**r, "at": str(r.at), "actor_name": names.get(r.actor) or r.actor} for r in rows]
+
+
+# ---------------------------------------------------------------------------
+# images: the school's logo and signature, and the provider's signature (uploaded in the app, used by every certificate that is drawn)
+# ---------------------------------------------------------------------------
+MAX_IMAGE_BYTES = 1_000_000
+MAX_IMAGE_SIDE = 2400
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+IMAGE_KINDS = {"logo": ("logo", False), "signature": ("signature_image", True)}  # kind -> (field, private file)
+
+
+def _png_bytes(data) -> bytes:
+	"""The bytes of an uploaded PNG, or a clear refusal. Certificates are drawn from PNGs (a transparent background looks right on the page)."""
+	import base64
+	import binascii
+
+	if not isinstance(data, str) or not data:
+		raise InvalidAttempt(_("Choose an image file."))
+	if "," in data[:80] and data.startswith("data:"):
+		data = data.split(",", 1)[1]
+	if len(data) > MAX_IMAGE_BYTES * 4 // 3 + 16:
+		raise InvalidAttempt(_("The image is too large (at most 1 MB)."))
+	try:
+		content = base64.b64decode(data, validate=True)
+	except (binascii.Error, ValueError):
+		raise InvalidAttempt(_("That is not a valid image file.")) from None
+	if len(content) > MAX_IMAGE_BYTES:
+		raise InvalidAttempt(_("The image is too large (at most 1 MB)."))
+	if not content.startswith(PNG_MAGIC):
+		raise InvalidAttempt(_("Use a PNG image (a transparent background looks best)."))
+	try:
+		import io
+
+		from PIL import Image
+
+		with Image.open(io.BytesIO(content)) as img:
+			img.verify()
+		with Image.open(io.BytesIO(content)) as img:
+			width, height = img.size
+	except Exception:
+		raise InvalidAttempt(_("That is not a valid PNG image.")) from None
+	if width > MAX_IMAGE_SIDE or height > MAX_IMAGE_SIDE or width < 16 or height < 16:
+		raise InvalidAttempt(_("The image must be between 16 and {0} pixels on each side.").format(MAX_IMAGE_SIDE))
+	return content
+
+
+def _store_image(doctype: str, name: str, field: str, content: bytes, file_name: str, private: bool) -> str:
+	"""Attach the image to the field, replacing (and deleting) the one that was there. Returns the file's URL."""
+	old = frappe.db.get_value(doctype, name, field) if doctype != "Lab Certificate Settings" else frappe.db.get_single_value(doctype, field)
+	file = frappe.get_doc(
+		{
+			"doctype": "File", "file_name": file_name, "content": content, "is_private": 1 if private else 0,
+			"attached_to_doctype": doctype, "attached_to_name": name, "attached_to_field": field,
+		}
+	).insert(ignore_permissions=True)  # fmt: skip
+	_set_field(doctype, name, field, file.file_url)
+	if old and old != file.file_url:
+		for stale in frappe.get_all("File", filters={"file_url": old, "attached_to_doctype": doctype, "attached_to_name": name}, pluck="name"):
+			frappe.delete_doc("File", stale, ignore_permissions=True, force=True)
+	return file.file_url
+
+
+def _set_field(doctype: str, name: str, field: str, value) -> None:
+	if doctype == "Lab Certificate Settings":
+		frappe.db.set_single_value(doctype, field, value)
+		frappe.clear_cache(doctype=doctype)
+	else:
+		frappe.db.set_value(doctype, name, field, value)
+
+
+def _remove_image(doctype: str, name: str, field: str) -> None:
+	old = frappe.db.get_single_value(doctype, field) if doctype == "Lab Certificate Settings" else frappe.db.get_value(doctype, name, field)
+	_set_field(doctype, name, field, None)
+	for stale in frappe.get_all("File", filters={"file_url": old, "attached_to_doctype": doctype, "attached_to_name": name}, pluck="name") if old else []:
+		frappe.delete_doc("File", stale, ignore_permissions=True, force=True)
+
+
+def _organisation_of(institute: str) -> str:
+	"""The institute's certificate look (a Lab Organisation); one is made for an institute that has none yet."""
+	doc = frappe.get_doc("Lab Institute", institute)
+	if not doc.certificate_organisation:
+		_ensure_organisation(doc, {}, True)
+		doc.save(ignore_permissions=True)
+	return doc.certificate_organisation
+
+
+def _image_kind(kind: str, platform: bool) -> tuple[str, bool]:
+	if kind not in IMAGE_KINDS:
+		raise InvalidAttempt(_("The image kind is not valid."))
+	if kind == "signature" and not platform:
+		frappe.throw(_("Only the platform administrator can change a signature."), frappe.PermissionError)
+	return IMAGE_KINDS[kind]
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def upload_institute_image(kind, data, institute=None):
+	"""Upload the institute's `logo` (an institute admin or the platform admin) or its `signature` (the school's signatory, platform admin only)
+	as a PNG, base64 in `data`. At most 1 MB and 2400 pixels a side. It replaces the old one; every certificate drawn from now on uses it
+	(certificates already issued keep their files). The signature file is private (served only to signed-in users)."""
+	user = require_user()
+	platform = is_admin(user)
+	field, private = _image_kind(kind, platform)
+	_u, institute = _require_institute_admin(institute)
+	content = _png_bytes(data)
+	organisation = _organisation_of(institute)
+	url = _store_image("Lab Organisation", organisation, field, content, f"{institute.lower()}-{kind}.png", private)
+	audit.log(f"institute {kind} uploaded", institute, "Lab Institute", institute)
+	return {"kind": kind, "url": url}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def remove_institute_image(kind, institute=None):
+	"""Take the institute's logo or signature away (certificates then print its name as text, or no school signature)."""
+	user = require_user()
+	field, _private = _image_kind(kind, is_admin(user))
+	_u, institute = _require_institute_admin(institute)
+	_remove_image("Lab Organisation", _organisation_of(institute), field)
+	audit.log(f"institute {kind} removed", institute, "Lab Institute", institute)
+	return {"kind": kind}
+
+
+def _provider_row() -> dict:
+	doc = frappe.get_doc("Lab Certificate Settings")
+	return {
+		"name": doc.provider_name or "",
+		"signatory_name": doc.provider_signatory_name or "",
+		"signatory_title": doc.provider_signatory_title or "",
+		"signature_image": doc.provider_signature_image or "",
+	}
+
+
+@frappe.whitelist(allow_guest=True)
+def get_certificate_provider():
+	"""Platform admin: who provides the course and signs every certificate (name, signatory, signature)."""
+	_require_platform_admin()
+	return _provider_row()
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def save_certificate_provider(name, signatory_name, signatory_title=""):
+	"""Platform admin: change the provider's name and signatory. Every certificate drawn from now on prints them; issued ones keep their files."""
+	_require_platform_admin()
+	doc = frappe.get_doc("Lab Certificate Settings")
+	doc.provider_name = text_arg(name, "name", 140)
+	doc.provider_signatory_name = text_arg(signatory_name, "signatory_name", 140)
+	doc.provider_signatory_title = (signatory_title or "").strip()[:140]
+	doc.save(ignore_permissions=True)
+	audit.log("certificate provider changed", None, "Lab Certificate Settings", "Lab Certificate Settings", doc.provider_signatory_name)
+	return _provider_row()
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def upload_provider_signature(data):
+	"""Platform admin: the provider's signature as a PNG (base64), at most 1 MB. Private file."""
+	_require_platform_admin()
+	content = _png_bytes(data)
+	url = _store_image("Lab Certificate Settings", "Lab Certificate Settings", "provider_signature_image", content, "provider-signature.png", True)
+	audit.log("certificate provider signature uploaded", None, "Lab Certificate Settings", "Lab Certificate Settings")
+	return {"url": url}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def remove_provider_signature():
+	_require_platform_admin()
+	_remove_image("Lab Certificate Settings", "Lab Certificate Settings", "provider_signature_image")
+	audit.log("certificate provider signature removed", None, "Lab Certificate Settings", "Lab Certificate Settings")
+	return {}

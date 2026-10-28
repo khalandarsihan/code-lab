@@ -36,7 +36,8 @@ ROLE_FOR = {
 	CERTIFICATE_MANAGER: CERTIFICATE_MANAGER_ROLE,
 }
 CODE_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9-]{1,19}$")
-DEFAULT_TITLE = "Default Institute"
+DEFAULT_TITLE = "Hira Computing Systems"
+LEGACY_DEFAULT_TITLE = "Default Institute"  # what the first version of the migration called it
 DEFAULT_CODE = "DEFAULT"
 CONTEXT_KEY = "codelab_institute"
 
@@ -559,4 +560,33 @@ def attach_existing_data() -> dict:
 		if n:
 			frappe.db.sql(f"update {table} set institute = %s where institute is null or institute = ''", (institute,))
 		done[doctype] = int(n)
+	return done
+
+
+SCHOOLS = (("AFWAN", "Afwan English Medium School"), ("TECHETHICA", "TechEthica Islamic Tech Academy"))
+
+
+def set_up_hira_and_schools() -> dict:
+	"""The platform owner and the two existing schools, as institutes. Adds only and is safe to run again:
+	* the default institute is renamed to "Hira Computing Systems" if it still has the first migration's name (a name someone chose is kept);
+	* an institute is created for each existing school that has none (matched by its code), linked to the certificate look it already has.
+	No class, person or row is moved here: move a class with `bench codelab-move-class`, after checking its dry run."""
+	done = {"renamed": False, "created": []}
+	default = default_institute()
+	if default and frappe.db.get_value("Lab Institute", default, "title") == LEGACY_DEFAULT_TITLE:
+		frappe.db.set_value("Lab Institute", default, "title", DEFAULT_TITLE)
+		done["renamed"] = True
+	for code, title in SCHOOLS:
+		if frappe.db.exists("Lab Institute", code) or frappe.db.exists("Lab Institute", {"title": title}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Lab Institute",
+				"code": code,
+				"title": title,
+				"status": ACTIVE,
+				"certificate_organisation": frappe.db.get_value("Lab Organisation", {"title": title}, "name"),
+			}
+		).insert(ignore_permissions=True)
+		done["created"].append(code)
 	return done
