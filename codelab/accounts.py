@@ -82,6 +82,19 @@ def create_account(full_name: str, *, email: str | None = None, username: str | 
 	return doc.name, password
 
 
+def reset_password(user: str) -> str:
+	"""Give the account a new one-time temporary password (returned once, never stored or logged). The person must change it at the next
+	sign-in, and every session they have open is ended."""
+	password = temporary_password()
+	update_password(user, password)
+	frappe.defaults.set_user_default(MUST_CHANGE_KEY, "1", user=user)
+	try:
+		frappe.sessions.clear_sessions(user, force=True)
+	except Exception:
+		frappe.log_error(title="Code Lab: could not end the sessions of a reset account")
+	return password
+
+
 def must_change_password(user: str) -> bool:
 	if user in ("Administrator", "Guest"):
 		return False

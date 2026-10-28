@@ -1426,6 +1426,7 @@ from codelab.institute_api import (  # noqa: E402,F401
 	remove_class_student,
 	remove_institute_image,
 	remove_provider_signature,
+	reset_member_passwords,
 	run_roster_import,
 	save_certificate_provider,
 	save_class,

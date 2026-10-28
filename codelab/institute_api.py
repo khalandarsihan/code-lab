@@ -509,6 +509,52 @@ def search_users(query, limit=8):
 	return [{"user": inst.handle_for(r.name), "full_name": r.full_name or r.name, "username": r.username or ""} for r in rows]
 
 
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def reset_member_passwords(memberships, institute=None):
+	"""Give the people on these memberships a new one-time temporary password (JSON list of membership names, at most 200).
+
+	The passwords are in the answer once and nowhere else (the audit log records only who was reset). Each person must change theirs at the
+	next sign-in. An institute admin may reset students, teachers and certificate managers of their institute, and only accounts that belong
+	to this institute alone: an account that also has a role at another school, or is a platform administrator, is refused (the platform
+	admin can reset any). Institute admins' own passwords are reset by the platform admin."""
+	import json
+
+	from codelab import accounts
+
+	actor, institute = _require_institute_admin(institute)
+	try:
+		names = json.loads(memberships)
+	except (TypeError, ValueError):
+		raise InvalidAttempt(_("The request is not valid.")) from None
+	if not isinstance(names, list) or not names or len(names) > 200:
+		raise InvalidAttempt(_("Choose the people (at most 200 at a time)."))
+	platform = is_admin(actor)
+	plan = []
+	for name in dict.fromkeys(str(n) for n in names):
+		row = frappe.db.get_value("Lab Institute Membership", name, ["name", "institute", "user", "role_in_institute"], as_dict=True)
+		if not row or row.institute != institute:
+			_not_found(_("Membership"))
+		if not frappe.db.get_value("User", row.user, "enabled") or row.user in ("Administrator", "Guest"):
+			raise InvalidAttempt(_("{0} cannot be reset.").format(inst.handle_for(row.user)))
+		if not platform:
+			if row.role_in_institute == inst.INSTITUTE_ADMIN or inst.is_platform_admin(row.user):
+				raise InvalidAttempt(_("Only the platform administrator can reset an administrator's password."))
+			elsewhere = frappe.db.exists("Lab Institute Membership", {"user": row.user, "institute": ["!=", institute]})
+			if elsewhere:
+				raise InvalidAttempt(_("{0} also belongs to another institute. Ask the platform administrator to reset the password.").format(inst.handle_for(row.user)))
+		plan.append(row)
+	done, seen = [], set()
+	for row in plan:
+		if row.user in seen:
+			continue
+		seen.add(row.user)
+		password = accounts.reset_password(row.user)
+		full_name = frappe.db.get_value("User", row.user, "full_name") or row.user
+		audit.log("password reset", institute, "Lab Institute Membership", row.name, inst.handle_for(row.user))
+		done.append({"username": inst.handle_for(row.user), "full_name": full_name, "role": row.role_in_institute, "temporary_password": password})
+	return {"reset": done}
+
+
 def _counts_warnings(institute: str) -> list[str]:
 	return _institute_row(frappe.get_doc("Lab Institute", institute))["warnings"]
 
