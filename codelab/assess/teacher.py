@@ -16,7 +16,7 @@ from codelab.assess import clock, rules, service
 from codelab.constants import MAX_TEST_TITLE_CHARS
 from codelab.exceptions import InvalidAttempt
 from codelab.guards import require_teacher, text_arg
-from codelab.institutes import can_access_class
+from codelab.institutes import can_access_class, handle_for
 from codelab.lessons import decode_solution, loads, task_view_fields
 from codelab.permissions import can_access_test, is_admin, test_scope_where
 from codelab.translations_util import pick
@@ -377,14 +377,14 @@ def get_test_results(test):
 		name = (person.full_name if person else None) or student
 		if not a:
 			state = "Missed" if status == rules.CLOSED else "Not started"
-			rows.append({"student": student, "full_name": name, "attempt": None, "status": state, "marking_state": None})
+			rows.append({"student": handle_for(student), "full_name": name, "attempt": None, "status": state, "marking_state": None})
 			continue
 		pct = a.percentage or 0
 		if a.status == rules.MARKED:
 			marked_percentages.append(pct)
 		rows.append(
 			{
-				"student": student,
+				"student": handle_for(student),
 				"full_name": name,
 				"attempt": a.name,
 				"status": a.status,
@@ -457,7 +457,7 @@ def get_attempt_detail(attempt):
 	return {
 		"attempt": row.name,
 		"test": {"id": test_doc.name, "title": test_doc.title, "pass_percentage": test_doc.pass_percentage},
-		"student": row.student,
+		"student": handle_for(row.student),
 		"full_name": person,
 		"status": row.status,
 		"auto_submitted": bool(row.auto_submitted),
@@ -575,7 +575,7 @@ def export_results_csv(test):
 	out = io.StringIO()
 	writer = csv.writer(out)
 	writer.writerow(
-		["Student", "Email", "Status", "Score", "Out of", "Percentage", "Result", "Submitted", "Minutes taken", "Focus lost", "Released"]
+		["Student", "Username", "Status", "Score", "Out of", "Percentage", "Result", "Submitted", "Minutes taken", "Focus lost", "Released"]
 		+ [f"Item {i.sequence} ({i.marks})" for i in items]
 	)
 	for r in results["students"]:

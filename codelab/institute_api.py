@@ -66,9 +66,10 @@ def _class_in(institute: str, class_name) -> frappe._dict:
 	return row
 
 
-def _person_row(user: str) -> dict:
+def _person_row(user: str, handle: bool = False) -> dict:
+	"""A person for a list. `handle=True` (what a teacher gets): the username stands in for the account name, so no email leaves the server."""
 	row = frappe.db.get_value("User", user, ["name", "full_name", "username", "enabled"], as_dict=True) or frappe._dict(name=user)
-	return {"user": row.name, "full_name": row.get("full_name") or row.name, "username": row.get("username") or "", "enabled": bool(row.get("enabled", 1))}
+	return {"user": (row.get("username") or row.name) if handle else row.name, "full_name": row.get("full_name") or row.name, "username": row.get("username") or "", "enabled": bool(row.get("enabled", 1))}
 
 
 # ---------------------------------------------------------------------------
@@ -298,9 +299,7 @@ def set_institute_status(institute, status):
 
 def _find_user(identifier: str) -> str | None:
 	"""A user by exact email (their name) or exact username. Never a partial match."""
-	if frappe.db.exists("User", identifier):
-		return identifier
-	return frappe.db.get_value("User", {"username": identifier}, "name")
+	return inst.resolve_handle(identifier)
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -583,7 +582,7 @@ def add_class_students(class_name, students):
 def remove_class_student(class_name, student):
 	"""Take a student off a class roster. Their attempts and results are kept."""
 	user, row = _roster_class(class_name)
-	student = text_arg(student, "student", 140)
+	student = inst.resolve_handle(text_arg(student, "student", 140)) or ""
 	doc = frappe.get_doc("Lab Class", row.name)
 	rows = [r for r in doc.students if r.student == student]
 	if not rows:
@@ -599,7 +598,7 @@ def remove_class_student(class_name, student):
 def move_class_student(student, from_class, to_class):
 	"""Move a student from one class to another of the same institute in one step (both rosters change or neither does)."""
 	_user, institute = _require_institute_admin()
-	student = text_arg(student, "student", 140)
+	student = inst.resolve_handle(text_arg(student, "student", 140)) or ""
 	source = _class_in(institute, from_class)
 	target = _class_in(institute, to_class)
 	if source.name == target.name:
@@ -638,7 +637,8 @@ def get_roster_candidates(class_name, search=None):
 		(row.institute, row.name, like, like, like),
 		as_dict=True,
 	)
-	return [{"user": p.name, "full_name": p.full_name or p.name, "username": p.username or ""} for p in people]
+	staff_only = is_admin(user) or inst.INSTITUTE_ADMIN in inst.active_roles(user)
+	return [{"user": p.name if staff_only else (p.username or p.name), "full_name": p.full_name or p.name, "username": p.username or ""} for p in people]
 
 
 # ---------------------------------------------------------------------------
@@ -654,12 +654,12 @@ def get_class_page(class_name):
 	user = require_user()
 	if not in_staff_view(user):
 		frappe.throw(_("Only teachers can see classes."), frappe.PermissionError)
+	staff = is_admin(user) or inst.INSTITUTE_ADMIN in inst.active_roles(user)
 	overview = api.get_class_overview(class_name)  # 404 unless the user may reach this class, in this institute
 	name = overview["class"]["name"]
 	cls = frappe.get_doc("Lab Class", name)
-	people = {s["user"]: _person_row(s["user"]) for s in overview["students"]}
-	for row in overview["students"]:
-		row["username"] = people[row["user"]]["username"]
+	for row in overview["students"]:  # `user` is already the username: that and the display name are all a teacher sees
+		row["username"] = row["user"]
 	tests = []
 	for test_name in frappe.get_all("Lab Test Class", filters={"parenttype": "Lab Test", "lab_class": name}, pluck="parent"):
 		t = service.test_row(test_name)
@@ -670,7 +670,7 @@ def get_class_page(class_name):
 	tests.sort(key=lambda x: x["start_datetime"], reverse=True)
 	return {
 		**overview,
-		"class": {**overview["class"], "status": cls.status or "Active", "is_practice": bool(cls.is_practice), "institute": cls.institute, "teachers": [_person_row(t) for t in [cls.teacher] + [r.teacher for r in cls.get("teachers") if r.teacher != cls.teacher]]},
+		"class": {**overview["class"], "status": cls.status or "Active", "is_practice": bool(cls.is_practice), "institute": cls.institute, "teachers": [_person_row(t, handle=not staff) for t in [cls.teacher] + [r.teacher for r in cls.get("teachers") if r.teacher != cls.teacher]]},
 		"tests": tests,
 		"can_edit_roster": _can_edit_roster(user, name) and (cls.status or "Active") != "Archived",
 	}

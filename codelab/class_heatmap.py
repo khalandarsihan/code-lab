@@ -6,7 +6,7 @@ from frappe import _
 from codelab import heatmap
 from codelab.exceptions import InvalidAttempt
 from codelab.guards import require_teacher, text_arg
-from codelab.institutes import can_access_class, class_roster
+from codelab.institutes import can_access_class, class_roster, handle_for, resolve_handle
 from codelab.lessons import task_view_fields
 from codelab.translations_util import pick
 
@@ -22,7 +22,8 @@ def _own_class(user: str, class_name) -> frappe._dict:
 def _students(class_name: str) -> list[dict]:
 	users = class_roster([class_name])[class_name]
 	people = {u.name: u.full_name for u in frappe.get_all("User", filters={"name": ["in", users or [""]]}, fields=["name", "full_name"])}
-	students = [{"user": u, "full_name": people.get(u) or u} for u in users]
+	# `user` is what a teacher sees (the username); `_id` is the account, used for the queries and never sent out
+	students = [{"user": handle_for(u), "full_name": people.get(u) or u, "_id": u} for u in users]
 	return sorted(students, key=lambda s: s["full_name"].lower())
 
 
@@ -70,7 +71,8 @@ def get_class_heatmap(class_name, course=None, stuck_attempts=None, stuck_time_m
 
 	students = _students(cls.name)
 	tasks = _course_tasks(course) if course else []
-	rows = _progress_rows([s["user"] for s in students], sorted({t["lesson"] for t in tasks}))
+	handles = {s["_id"]: s["user"] for s in students}
+	rows = {(handles[st], lesson, task): v for (st, lesson, task), v in _progress_rows(list(handles), sorted({t["lesson"] for t in tasks})).items()}
 	result = heatmap.build(students, tasks, rows, thresholds)
 	return {
 		"class": {"name": cls.name, "title": cls.title, "grade": cls.grade},
@@ -124,10 +126,10 @@ def get_heatmap_cell(class_name, student, lesson, task_id):
 	"""One cell in detail: the student's attempts at the task, time, hints, and the latest submitted code (read-only)."""
 	user = require_teacher()
 	cls = _own_class(user, class_name)
-	student = text_arg(student, "student", 140)
+	student = resolve_handle(text_arg(student, "student", 140)) or ""
 	lesson = text_arg(lesson, "lesson", 140)
 	task_id = text_arg(task_id, "task_id", 140)
-	if student not in {s["user"] for s in _students(cls.name)}:
+	if student not in {s["_id"] for s in _students(cls.name)}:
 		frappe.throw(_("{0} is not in this class.").format(student), frappe.DoesNotExistError)
 	if not frappe.db.exists("Lab Task", {"parent": lesson, "parenttype": "Lab Lesson", "task_id": task_id}):
 		frappe.throw(_("Task {0} was not found.").format(task_id), frappe.DoesNotExistError)
@@ -147,7 +149,7 @@ def get_heatmap_cell(class_name, student, lesson, task_id):
 	latest = attempts[-1] if attempts else None
 	runtime, lesson_title = frappe.db.get_value("Lab Lesson", lesson, ["runtime", "title"]) or ("python", lesson)
 	return {
-		"student": student,
+		"student": handle_for(student),
 		"full_name": frappe.db.get_value("User", student, "full_name") or student,
 		"lesson": lesson,
 		"lesson_title": lesson_title,

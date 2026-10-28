@@ -150,6 +150,14 @@ def _row(row, course_titles, org_titles, class_titles) -> dict:
 	}
 
 
+def _scrub(user: str, rows: list[dict]) -> list[dict]:
+	"""A teacher sees a student's display name and username, never the email. Managers and institute admins see the account."""
+	if not is_certificate_manager(user):
+		for row in rows:
+			row["student"] = institutes.handle_for(row["student"])
+	return rows
+
+
 def _rows(rows) -> list[dict]:
 	course_titles = _titles("Lab Course", {r.course for r in rows})
 	org_titles = _titles("Lab Organisation", {r.organisation for r in rows})
@@ -269,7 +277,7 @@ def list_certificates(filters=None, limit=DEFAULT_PAGE_SIZE, offset=0):
 	count_filters = {k: v for k, v in conditions.items() if k != "status"}
 	for row in frappe.get_all("Lab Certificate", filters=count_filters, or_filters=or_filters, fields=["status", "count(name) as n"], group_by="status"):
 		counts[row.status] = int(row.n)
-	return {"rows": _rows(rows), "total": int(total), "counts": counts}
+	return {"rows": _scrub(user, _rows(rows)), "total": int(total), "counts": counts}
 
 
 # ---------------------------------------------------------------------------
@@ -518,7 +526,7 @@ def get_class_certificates(class_name):
 	if not institutes.can_access_class(user, class_name):
 		_not_found()
 	courses = _course_rows()
-	rows = _class_report(class_name, courses)
+	rows = _scrub(user, _class_report(class_name, courses))
 	return {
 		"class_name": class_name,
 		"rows": rows,

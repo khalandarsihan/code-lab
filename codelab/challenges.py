@@ -17,6 +17,7 @@ from frappe.utils import get_datetime, now_datetime
 
 from codelab.assess import clock
 from codelab.exceptions import CheckerUnavailable, InvalidAttempt
+from codelab.institutes import handle_for
 from codelab.leaderboard import challenge_stat
 
 CHALLENGE_TYPES = ("robot_grid", "robot_nav", "robot_sumo", "ml_classify", "ml_tree")
@@ -176,7 +177,7 @@ def teacher_board(class_name: str, lesson_id: str, task_id: str, spec: dict) -> 
 	for i, (student, v) in enumerate(ranked, start=1):
 		if v["score"] != last:
 			rank, last = i, v["score"]
-		rows.append({"student": student, "full_name": people.get(student, student), "score": v["score"], "stars": v["stars"], "rank": rank})
+		rows.append({"student": handle_for(student), "full_name": people.get(student, student), "score": v["score"], "stars": v["stars"], "rank": rank})
 	return {
 		"metric": ch["metric"],
 		"better": "lower" if lower else "higher",

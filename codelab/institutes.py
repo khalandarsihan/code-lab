@@ -414,8 +414,42 @@ def sync_legacy_user(doc, method=None) -> None:
 		add_membership(doc.name, institute, role, note=_("Created automatically for an existing account."))
 
 
+def handle_for(user: str) -> str:
+	"""What a teacher sees to tell one student from another: the username (made up for the account if it had none). Never the email."""
+	return frappe.db.get_value("User", user, "username") or user
+
+
+def resolve_handle(value) -> str | None:
+	"""A user from an exact email or an exact username (nothing partial). The inverse of handle_for, for what the page sends back."""
+	if not value or not isinstance(value, str):
+		return None
+	value = value.strip()
+	if frappe.db.exists("User", value):
+		return value
+	return frappe.db.get_value("User", {"username": value.lower()}, "name")
+
+
+def ensure_username(user: str, role: str = STUDENT) -> str | None:
+	"""Give a Code Lab account without a username one (st_<firstname> / te_<firstname>, see roster_csv.make_username). Idempotent; never
+	changes a username that exists, never touches platform admins. Teachers see students by username only, so every account needs one."""
+	if user in ("Administrator", "Guest") or not frappe.db.exists("User", user):
+		return None
+	current = frappe.db.get_value("User", user, "username")
+	if current:
+		return current
+	from codelab.accounts import username_taken
+	from codelab.roster_csv import make_username
+
+	full_name = frappe.db.get_value("User", user, "full_name") or user.split("@")[0]
+	name = make_username(full_name, "Teacher" if role in (TEACHER, INSTITUTE_ADMIN, CERTIFICATE_MANAGER) else "Student", username_taken)
+	frappe.db.set_value("User", user, "username", name, update_modified=False)
+	return name
+
+
 def add_membership(user: str, institute: str, role: str, *, is_practice: int = 0, note: str | None = None, start_date=None, end_date=None) -> str:
 	"""Create the membership, or reactivate the ended one for the same (user, institute, role). Returns its name."""
+	if not is_platform_admin(user):
+		ensure_username(user, role)
 	existing = frappe.db.get_value("Lab Institute Membership", {"user": user, "institute": institute, "role_in_institute": role}, "name")
 	if existing:
 		doc = frappe.get_doc("Lab Institute Membership", existing)
@@ -500,6 +534,12 @@ def attach_existing_data() -> dict:
 			add_membership(user, institute, role, note=_("Created when institutes were introduced."))
 			created += 1
 	done["memberships_created"] = created
+	named = 0
+	for user in frappe.db.sql_list("select distinct user from `tabLab Institute Membership`"):
+		if not frappe.db.get_value("User", user, "username") and not is_platform_admin(user):
+			roles = frappe.db.sql_list("select role_in_institute from `tabLab Institute Membership` where user = %s", user)
+			named += bool(ensure_username(user, TEACHER if any(r != STUDENT for r in roles) else STUDENT))
+	done["usernames_created"] = named
 
 	# Rows: class first (tests, attempts and certificates follow their class or their test where there is one).
 	for doctype in DATA_DOCTYPES:

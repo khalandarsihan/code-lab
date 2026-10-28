@@ -120,7 +120,7 @@ class TestGetSession(CoursesTestCase):
 		for user, role, roles in cases:
 			with as_user(user):
 				info = api.get_session()
-			self.assertEqual(set(info), {"user", "full_name", "roles", "role", "image", "language", "platform_admin", "institute", "institutes"})
+			self.assertEqual(set(info), {"user", "full_name", "roles", "role", "image", "language", "platform_admin", "institute", "institutes", "must_change_password"})
 			self.assertEqual((info["user"], info["role"], info["roles"]), (user, role, roles))
 			self.assertTrue(info["full_name"])
 

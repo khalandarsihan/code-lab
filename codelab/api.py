@@ -1229,7 +1229,7 @@ def get_class_overview(class_name):
 		done_all = sum(x["completed_tasks"] for x in per_course.values())
 		rows.append(
 			{
-				"user": student,
+				"user": institutes.handle_for(student),  # a teacher sees the username, never the email
 				"full_name": (person.full_name if person else None) or student,
 				"image": (person.user_image if person else None) or None,
 				"completed_tasks": done_all,
@@ -1267,7 +1267,7 @@ def get_student_attempts(class_name, student):
 	"""The 20 most recent attempts of one student of the teacher's class (no code; see get_attempt_code)."""
 	user = _require_teacher()
 	cls = _own_class(user, class_name)
-	student = _text(student, "student", 140)
+	student = institutes.resolve_handle(_text(student, "student", 140)) or ""
 	if student not in _class_members([cls.name])[cls.name]:
 		frappe.throw(_("{0} is not in this class.").format(student), frappe.DoesNotExistError)
 	attempts = frappe.get_all(
@@ -1318,7 +1318,7 @@ def get_attempt_code(attempt):
 	runtime, title = frappe.db.get_value("Lab Lesson", row.lesson, ["runtime", "title"]) or ("python", row.lesson)
 	return {
 		"attempt": row.name,
-		"student": row.student,
+		"student": institutes.handle_for(row.student),
 		"lesson_id": row.lesson,
 		"lesson_title": title,
 		"task_id": row.task_id,
