@@ -101,3 +101,36 @@ global and shared (correct for this job).
 5. **Migration is additive and idempotent**: create `Default Institute` (renamable) if no institute exists, give every existing
    Code Lab user a membership in it, set `institute` on every class, test, attempt, progress row and certificate that lacks one, and
    never change lessons, tests' contents, attempts' contents or issued certificates' files.
+
+## 4. Outcome (what Job 10 built, how it was checked, and what is left)
+
+Built: stages 1 to 6 and the tests, CI and documentation of stage 7. The model, the diagram, the onboarding guides, the screens, the CSV import,
+privacy, audit, export and the deploy steps are in the README section *Institutes, memberships and classes*; the departing-customer procedure is
+[institute-data-export-and-deletion.md](institute-data-export-and-deletion.md).
+
+How it was checked (on a real Frappe v15 site with MariaDB, and Chromium): the Python suite, 807 tests with the certificate renderer, ends with 23 failing
+tests; **all 23 also fail on the code before Job 10** (24 did, checked by running those modules against the previous main) and none is new. They are
+tests that need the marker service or built lesson data that this environment does not have. Every new module passes (institutes 23, permissions 28,
+management API 22, import 20, privacy 15, CSV 12). The front end: 548 unit and 215 component tests, translations, licences and the no-solutions check
+pass; the real-site end-to-end test of institutes passes (4 tests), as does the switcher against the mock site. One test of the existing mock-site suite
+(`app-e2e` "curriculum tags") fails with and without Job 10. The real-site certificates end-to-end test was run after the renderer was given to the
+server (see the summary for its result).
+
+Decisions taken that you may want to change:
+
+* Branding stays in `Lab Organisation`; the institute links to it (no second copy of the logo, colours and signatory fields).
+* A teacher's student lists carry a **username** in place of the account name; every account gets a username (a patch makes one for accounts without).
+* A person's **progress and badges** are one record per person, shared by their institutes; teachers reach them through class rosters.
+* Practice accounts are left out of usage counts, class completion, peer comparisons and the institute-wide eligibility report, but not hidden from
+  their own teachers.
+
+Known gaps (not done, on purpose or for lack of scope):
+
+* **A course has one final test (`Lab Course.final_test`) and a test belongs to one institute.** Students of a second institute cannot be given the
+  first institute's final test, so certificates that depend on a final test need a final test per institute. Today that means creating the final test
+  for each institute and pointing the course at one; a per-institute setting is the proper fix and is not built.
+* Logo and signature images are still uploaded in the Frappe desk (Lab Organisation); there is no upload screen.
+* No password reset for accounts without an email: Frappe's reset sends an email, and these accounts have none. There is no screen that makes a new
+  temporary password; an administrator can set one in the Frappe desk (User form), and that password is not marked "must be changed".
+* The command `codelab-import-students` still creates students in the default institute; the *Import* screen replaces it for everyone else.
+* Plan limits (max students and teachers) only warn.

@@ -601,11 +601,14 @@ The classification is plain Python (`codelab/heatmap.py`) and the whole page is 
 | **Lab Track** | The older grouping of lessons (Python, SQL, HTML/CSS); still the fallback that decides a lesson's course | `title`, `slug` (unique, is the name), `sequence`, `description` |
 | **Lab Lesson** | One lesson (the name is `lesson_id`) | `lesson_id` (unique, equals the `id` in the lesson JSON), `track` (Link), `course` (Link to Lab Course) and `sequence_in_course`, `title`, `grade`, `story`, `starter` (text; JSON for web lessons), `skills` (comma-separated tags), `is_published`, `tasks` (table). Also `runtime` (python / web / sql) and `database` (SQL lessons) because the app needs them, `sequence` for ordering, and `imported` (set by the import; only imported lessons are ever removed by it) |
 | **Lab Task** (child of Lesson) | One task | `task_id`, `sequence`, `instruction`, `hints` (JSON list), `solution` (**permission level 1**), `tests` (JSON list), `skills`. Also `example` and an optional `starter` (SQL tasks) so lessons round-trip |
-| **Lab Class** | A class | `title`, `grade`, `academic_year`, `teacher` (Link User), `students` (child table **Lab Class Student**: `student` Link User) |
+| **Lab Institute** | A customer (see [Institutes](#institutes-memberships-and-classes-one-site-many-customers)) | `code` (unique, the name), `title`, `status`, contact fields, `plan`, `max_students`, `max_teachers`, `teachers_may_edit_rosters`, `certificate_organisation` (Link Lab Organisation) |
+| **Lab Institute Membership** | A person's role in an institute | `user`, `institute`, `role_in_institute` (Institute Admin / Teacher / Student / Certificate Manager), `status` (Active / Ended), `start_date`, `end_date`, `is_practice`, `note`. Unique per (user, institute, role) |
+| **Lab Audit Log** | Who changed what, when (written by the API only; nobody edits or deletes a line) | `institute`, `actor`, `action`, `subject_doctype`, `subject`, `detail`, `at` |
+| **Lab Class** | A class of exactly one institute | `title`, `grade`, `academic_year`, `institute` (set once), `status` (Active / Archived), `is_practice`, `teacher` (Link User, the lead), `teachers` (child table **Lab Class Teacher**: co-teachers), `students` (child table **Lab Class Student**: `student` Link User) |
 | **Lab Task Attempt** | One press of Check. **Immutable** once created | `student`, `lesson`, `task_id`, `code` (Long Text), `tests_passed`, `tests_total`, `passed` (computed on the server), `hints_used`, `solution_viewed`, `time_spent_seconds` (since the previous attempt), `attempted_on`, `client_id` (random id from the browser so a retry is not stored twice) |
 | **Lab Task Progress** | One row per student, lesson and task. **Unique on `(student, lesson, task_id)`** (database constraint) | `status` (Not started / In progress / Completed), `attempts`, `best_tests_passed`, `first_passed_on`, `hints_used` (highest seen), `solution_viewed`, `time_spent_seconds` (sum), `last_attempt_on` |
 
-Only the Frappe `User` (name, email) and the student's code are stored about a student. There are no
+Tests, test attempts, task attempts, task progress, badges and certificates also carry an `institute` (set automatically). Only the Frappe `User` (name, email, username) and the student's code are stored about a student. There are no
 phone, address or date-of-birth fields (a test checks this).
 
 ## Permissions
@@ -624,7 +627,9 @@ methods, which pick their fields explicitly.
 | Lab Task Progress | read **own** | read own + students in **own classes** | full |
 | Create / edit attempts and progress | **only through `save_attempt` / `reveal_solution`** | no | yes (progress) |
 
-How it is enforced (`codelab/permissions.py`, wired in `hooks.py`):
+**With institutes (Job 10) this table is read inside one institute.** "Teacher" means a teacher *of that class in the institute they have open*, "Student" a student there, and everything is limited to the institute's own rows. An **Institute Admin** reaches everything of their institute, a **Certificate Manager** the certificates of theirs, and the platform admin (System Manager) every institute. Access always comes from an *active membership* in an *active institute*; see [Institutes](#institutes-memberships-and-classes-one-site-many-customers). Teachers' lists show a username, never an email.
+
+How it is enforced (`codelab/permissions.py`, `codelab/institutes.py`, wired in `hooks.py`):
 
 * `permission_query_conditions` limit every `get_list` / REST list of Attempts, Progress and Classes to the
   rows the user may see, so the REST API and reports cannot list anything else.
@@ -830,6 +835,23 @@ All are `/api/method/codelab.api.<name>`. Like every method they need a signed-i
 * It is **rate limited per IP address** (default 30 checks a minute; `{"codelab_verify_rate_limit": 30}` in the site config). Behind a proxy make sure Frappe sees the real client address.
 * The page carries `noindex, nofollow` and a no-referrer policy; the server never puts an ID or a name into the page's HTML, so a link preview shows nothing.
 
+### Institutes, memberships, classes, rosters, import and export (Job 10)
+
+All in `codelab/institute_api.py`, `codelab/institute_export.py` and `codelab/api.py` (`/api/method/codelab.api.<name>`). Who may call each is decided on the server.
+
+| Method | Who | What |
+| --- | --- | --- |
+| `switch_institute(institute)` (POST) | anyone with a membership there (platform admin: any) | the institute the person works in; answers with the new session (`institute`, `institutes`, `role`) |
+| `change_password(old_password, new_password)` (POST) | the signed-in user | replaces a temporary password; until then every other call is refused |
+| `list_institutes()`, `save_institute(data, institute?)`, `set_institute_status(institute, status)`, `add_institute_admin(institute, user, full_name?)` | platform admin (`save_institute` also an institute admin for contact and look only) | the institutes, their branding and signatory, suspension, the first administrator |
+| `get_institute(institute?)`, `get_institute_admin_overview()`, `list_memberships(...)`, `save_membership(...)`, `end_institute_membership(name)`, `save_class(data)`, `archive_class(class_name, archived)`, `get_audit_log()` | institute admin (platform admin for the institute they have open) | the institute's classes, people and activity |
+| `add_class_students`, `remove_class_student`, `move_class_student` (moving: institute admin only), `get_roster_candidates` | institute admin; a teacher of the class when the institute allows | rosters |
+| `get_class_page(class_name)` | teachers and admins of the class | roster (name and username), progress, tests, `can_edit_roster` |
+| `preview_roster_import(csv_text, create_classes?)`, `run_roster_import(csv_text, create_classes?, practice?)` (POST) | institute admin (platform admin for the institute they have open) | the CSV import; `run_roster_import` returns the one-time temporary passwords of the new accounts once |
+| `export_institute_data(format = json \| csv)` (GET, a download) | institute admin, platform admin | that institute's data; logged |
+
+`get_session()` also returns `institute`, `institutes` (with the roles in each), `platform_admin` and `must_change_password`.
+
 ### `import_lessons()` (POST, admin only)
 
 Same as the bench command below; returns `{created, updated, unchanged, removed, kept_with_attempts, tracks, courses}`.
@@ -1029,6 +1051,21 @@ Added with Job 6 (the automation engine, `automation` and `trace_table`, the two
 | Trace table solutions are the computed tables | `npm run trace-solutions -- --check` | Node |
 | The new courses on a Frappe site: import (idempotent, existing progress untouched), what students are sent, the marker calls, timed tests (written, **not run** without a bench) | `bench --site <site> run-tests --app codelab --module codelab.tests.test_smart_systems` | a bench (the last class also needs the marker) |
 | A timed test with an automation task and a trace-table task, end to end (written, **not run** without a bench) | `npm run test:e2e:tests` (`tests/tests-e2e-automation.spec.js`) | a running bench, as above |
+
+Added with Job 10 (institutes, memberships, rosters):
+
+| What | Command | Needs |
+| --- | --- | --- |
+| The model and the migration: default institute, unique memberships, roles following memberships, dates and suspension, classes with co-teachers, the active institute, rows stamped with their institute, **existing data lands in the default institute and still works, and running it again changes nothing** (`test_institutes`, 23) | `bench --site <site> run-tests --app codelab --module codelab.tests.test_institutes` | a bench |
+| **Permissions**: a teacher at A cannot reach B or another class through any endpoint (class overview, heatmap, cell, attempts, attempt code, tests, results, certificates, ZIP, Frappe lists), a person who is a teacher at A and a student at B sees the right data in each, a suspended institute blocks its people, an ended membership loses access at once, certificate managers and institute admins are scoped to their institute (`test_institute_permissions`, 28) | `... --module codelab.tests.test_institute_permissions` | a bench |
+| Managing institutes, memberships, classes, rosters, the teachers-may-edit setting, the audit log (`test_institute_api`, 22) | `... --module codelab.tests.test_institute_api` | a bench |
+| The CSV import: preview writes nothing, usernames and collisions, matching only by email or existing username, **idempotency**, blank rows, invalid roles, Arabic names, the same name in another institute, all-or-nothing, temporary passwords and the forced change (`test_roster_import`, 20) | `... --module codelab.tests.test_roster_import` | a bench |
+| The CSV reader and username maker, pure (`test_roster_csv`, 12) | `python -m unittest codelab.tests.test_roster_csv` | Python only |
+| Privacy (no email in any teacher view), practice accounts out of real numbers, the export (JSON and CSV ZIP, Arabic, nothing from another institute, formulas neutralised, logged) (`test_institute_privacy`, 15) | `... --module codelab.tests.test_institute_privacy` | a bench |
+| The screens: switcher, class page, institutes, institute admin, import, change password (`tests/components/institutes`, `rosters`, `importer`; `tests/unit/instituteForms`) | `npm run test:components`, `npm run test:unit` | Node |
+| The switcher against the mock site, including a phone width | `npm run test:app` (`tests/institutes.spec.js`) | Chromium |
+| **Real site, end to end**: the platform admin creates two institutes, imports a CSV, a teacher with two memberships changes the temporary password, switches and sees only the right data, a student sees only themselves | `CODELAB_URL=… CODELAB_ADMIN=… CODELAB_ADMIN_PASSWORD=… npm run test:e2e:institutes` | a running bench with the front end built |
+| Screenshots of the institute screens (makes its own demo data: use a throw-away site) | `node scripts/screenshots-institutes.mjs` | a running bench |
 
 Added with Job 7 (certificates of completion):
 
