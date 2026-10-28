@@ -76,9 +76,10 @@ class TestPage(unittest.TestCase):
 			"Certificate of Completion", "THIS CERTIFICATE IS PROUDLY PRESENTED TO", "FOR SUCCESSFULLY COMPLETING THE COURSE", "Code Lab · Python",
 			"GRADE", "COMPLETED ON", "FINAL TEST MARK", "RESULT", "27 October 2026", "46 / 50 · 92%", "Distinction", "Grade 6",
 			"CERTIFICATE ID", "CL-2026-000123-K7QM", "Scan to verify this certificate", "Khalandar Sihan", "Lead Instructor &amp; Program Coordinator",
-			"Learning platform by Hira Computing Systems · Verify at codelab.example.org/verify/CL-2026-000123-K7QM",
+			"Learning platform by Hira Computing Systems",
 		):  # fmt: skip
 			self.assertIn(text, page)
+		self.assertNotIn("Verify at", page)  # the QR code is the way to verify
 
 	def test_grade_bands_are_never_printed(self):
 		self.assertNotRegex(self.html(grade_label="Grade 6"), r"Grades?\s*\d\s*[-–]\s*\d")

@@ -246,8 +246,10 @@ erDiagram
 ### Onboarding a new school
 
 1. **Platform admin:** *Institutes → New institute*. Give the name, a short code (letters, digits, dashes; it never changes), the signatory name and
-   title for its certificates, optionally the plan limits. Upload the logo and the signature image in the Frappe desk (*Lab Organisation*, linked
-   from the institute) if the school has them; until then certificates use the colours and text.
+   title of its principal (the school's own signatory), optionally the plan limits. Open the institute again and use the **Upload PNG** buttons for the
+   school's logo and its principal's signature (a PNG up to 1 MB, kept private for signatures). The school then always pulls them when it issues a
+   certificate; an institute admin can replace the logo, only the platform admin the signature. Until then certificates use the colours and text.
+   Then, with *Import* and *create missing classes*, give the school its classes (this lab is used for grades 4 to 12).
 2. **Platform admin:** *Add admin* on the institute's row: type an existing user's email or username, or an email and a full name to create the
    account. A new account's temporary password is shown **once**; give it to the person, who must change it at the first sign-in.
 3. **Institute admin** signs in, *Institute → Import*: upload (or paste) a CSV, tick *create missing classes* if the classes do not exist yet, press
@@ -319,7 +321,23 @@ bench --site <site> restart
 
 Both patches only add; run them again and they change nothing. Migrate also switches on *Allow login using username* in System Settings (needed for
 accounts that have no email) and keeps the Code Lab roles up to date. Lessons, tests' contents, attempts' contents and issued certificates are not rewritten.
-After migrating, rename *Default Institute* (*Lab Institute*, field *Name*) to what it really is and set its signatory.
+After migrating, the patch `set_up_provider_and_schools` names the default institute **Hira Computing Systems** (only if it is still called
+*Default Institute*) and adds *Afwan English Medium School* and *TechEthica Islamic Tech Academy* as ordinary institutes linked to their existing
+certificate look. Afwan and TechEthica are just examples of schools: any other school is added the same way and gets its own classes.
+
+### Who signs a certificate
+
+Hira Computing Systems provides the course, so **every certificate carries the provider's signature**: name, title (*Lead Instructor & Program
+Coordinator*) and signature image, kept in *Lab Certificate Settings* and edited on *Institutes → Certificate provider* (platform admin). When the issuing
+school has a signatory of its own (principal; name, title and signature uploaded on its institute), the certificate shows **two** signatures side by side;
+without one, the provider's alone. The same person is never printed twice. Images are used by every certificate drawn from now on; issued ones keep
+their files. Specimens: `docs/screenshots/certificate-specimen-*-two-signatures.png`.
+
+### Moving a class to another institute
+
+`bench --site <site> codelab-move-class <CLASS> --to <INSTITUTE_CODE>` lists what would move (the class, its people's memberships, tests given only to
+that class and their attempts, the class's certificates) and changes nothing. Add `--apply` to do it (and `--end-old-memberships` to end the people's
+old memberships when they are on no other class there). It refuses when a test is shared with other classes. Check the list before applying.
 
 ## Routes and role redirects
 

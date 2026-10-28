@@ -13,7 +13,16 @@ from codelab import institutes as inst
 from codelab.certificates import seed, service
 from codelab.institute_move import move_class, plan_move
 from codelab.tests.test_permissions import make_attempt
-from codelab.tests.utils import as_user, make_class, make_institute, make_lesson, make_organisation, make_person, make_test, prepare
+from codelab.tests.utils import (
+	as_user,
+	make_class,
+	make_institute,
+	make_lesson,
+	make_organisation,
+	make_person,
+	make_test,
+	prepare,
+)
 
 
 def png(width=200, height=80, colour=(10, 20, 120, 255), mode="RGBA") -> bytes:

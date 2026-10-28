@@ -23,3 +23,9 @@ export const getClassPage = unavailable
 export const exportUrl = () => ''
 export const previewRosterImport = unavailable
 export const runRosterImport = unavailable
+export const uploadInstituteImage = unavailable
+export const removeInstituteImage = unavailable
+export const getCertificateProvider = unavailable
+export const saveCertificateProvider = unavailable
+export const uploadProviderSignature = unavailable
+export const removeProviderSignature = unavailable

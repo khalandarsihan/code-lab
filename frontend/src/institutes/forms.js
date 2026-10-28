@@ -9,6 +9,7 @@ export const emptyInstituteForm = () => ({
   plan: '', maxStudents: 0, maxTeachers: 0, teachersMayEditRosters: false,
   shortName: '', taglineLine1: '', taglineLine2: '', accentPrimary: '#7B27C4', accentSecondary: '#20293A', footerText: '',
   signatoryName: '', signatoryTitle: '', idPrefix: '',
+  logo: '', signatureImage: '',
 })
 
 /** The form for an institute that came from the server (`getInstitute`). */
@@ -20,6 +21,7 @@ export function formFromInstitute(i) {
     shortName: b.shortName ?? '', taglineLine1: b.taglineLine1 ?? '', taglineLine2: b.taglineLine2 ?? '',
     accentPrimary: b.accentPrimary || '#7B27C4', accentSecondary: b.accentSecondary || '#20293A', footerText: b.footerText ?? '',
     signatoryName: b.signatoryName ?? '', signatoryTitle: b.signatoryTitle ?? '', idPrefix: b.idPrefix ?? '',
+    logo: b.logo ?? '', signatureImage: b.signatureImage ?? '',
   }
 }
 
@@ -101,3 +103,22 @@ export function credentialsCsv(created) {
 }
 
 export const IMPORT_TEMPLATE = 'full_name,role,username,email,existing_username,class\nAsha Verma,Student,,,,Grade 6A\nKhalid Al-Sayed,Teacher,,,,Grade 6A\n'
+
+export const MAX_IMAGE_BYTES = 1024 * 1024
+
+/** What is wrong with a chosen image file, as a message key, or '' when it is fine to send. The server checks the real content again. */
+export function imageProblem(file) {
+  if (!file) return 'institutes.image.choose'
+  if (file.type !== 'image/png' && !/\.png$/i.test(file.name ?? '')) return 'institutes.image.notPng'
+  if (file.size > MAX_IMAGE_BYTES) return 'institutes.image.tooLarge'
+  return ''
+}
+
+/** The base64 text of a file (without the data: prefix). */
+export const fileToBase64 = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result).split(',', 2)[1] ?? '')
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(file)
+  })

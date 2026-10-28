@@ -129,8 +129,14 @@ Known gaps (not done, on purpose or for lack of scope):
 * **A course has one final test (`Lab Course.final_test`) and a test belongs to one institute.** Students of a second institute cannot be given the
   first institute's final test, so certificates that depend on a final test need a final test per institute. Today that means creating the final test
   for each institute and pointing the course at one; a per-institute setting is the proper fix and is not built.
-* Logo and signature images are still uploaded in the Frappe desk (Lab Organisation); there is no upload screen.
+* Logo and signature images are uploaded in the app (institute settings; the provider's signature on the Institutes page). Done after the first release of this job.
 * No password reset for accounts without an email: Frappe's reset sends an email, and these accounts have none. There is no screen that makes a new
   temporary password; an administrator can set one in the Frappe desk (User form), and that password is not marked "must be changed".
 * The command `codelab-import-students` still creates students in the default institute; the *Import* screen replaces it for everyone else.
 * Plan limits (max students and teachers) only warn.
+
+## 5. Follow-up: provider, schools and signatures
+
+The default institute is now **Hira Computing Systems**; Afwan English Medium School and TechEthica Islamic Tech Academy are ordinary institutes. Every
+certificate carries the provider's signature (Lab Certificate Settings), plus the school's own signatory when it has one (uploaded per institute, platform
+admin for the signature). `codelab-move-class` moves a class between institutes (dry run by default).

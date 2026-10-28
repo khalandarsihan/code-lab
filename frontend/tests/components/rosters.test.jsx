@@ -9,6 +9,7 @@ vi.mock('../../src/adapters/rosterAdapter.js', () => ({
   listInstitutes: vi.fn(), getInstitute: vi.fn(), saveInstitute: vi.fn(), setInstituteStatus: vi.fn(), addInstituteAdmin: vi.fn(),
   getInstituteAdminOverview: vi.fn(), listMemberships: vi.fn(), saveMembership: vi.fn(), endInstituteMembership: vi.fn(), saveClass: vi.fn(),
   archiveClass: vi.fn(), getAuditLog: vi.fn(), addClassStudents: vi.fn(), removeClassStudent: vi.fn(), moveClassStudent: vi.fn(),
+  uploadInstituteImage: vi.fn(), removeInstituteImage: vi.fn(), getCertificateProvider: vi.fn(), saveCertificateProvider: vi.fn(), uploadProviderSignature: vi.fn(), removeProviderSignature: vi.fn(),
   getRosterCandidates: vi.fn(), getClassPage: vi.fn(), exportUrl: vi.fn((format) => `/api/method/codelab.api.export_institute_data?format=${format}`),
 }))
 vi.mock('../../src/adapters/courseAdapter.js', () => ({ listClasses: vi.fn() }))
@@ -49,6 +50,22 @@ beforeEach(async () => {
 })
 
 describe('the institutes page (platform admin)', () => {
+  beforeEach(() => roster.getCertificateProvider.mockResolvedValue({ name: 'Hira Computing Systems', signatoryName: 'Khalandar Sihan', signatoryTitle: 'Lead Instructor & Program Coordinator', signatureImage: '' }))
+
+  it('shows the certificate provider and saves a change to it', async () => {
+    roster.listInstitutes.mockResolvedValue([institute()])
+    roster.saveCertificateProvider.mockResolvedValue({})
+    const user = userEvent.setup()
+    inApp(<InstitutesPage />)
+    const card = await screen.findByTestId('provider-card')
+    const title = await within(card).findByLabelText('Signatory title')
+    expect(title).toHaveValue('Lead Instructor & Program Coordinator')
+    await user.clear(within(card).getByLabelText('Signatory name'))
+    await user.type(within(card).getByLabelText('Signatory name'), 'K. Sihan')
+    await user.click(within(card).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(roster.saveCertificateProvider).toHaveBeenCalledWith({ name: 'Hira Computing Systems', signatoryName: 'K. Sihan', signatoryTitle: 'Lead Instructor & Program Coordinator' }))
+  })
+
   it('lists every institute with its usage and a plan warning, and keeps practice accounts apart', async () => {
     roster.listInstitutes.mockResolvedValue([institute(), institute({ name: 'B', title: 'School B', code: 'B', status: 'Suspended', maxStudents: 0, warnings: [], counts: { ...counts, students: 4 } })])
     inApp(<InstitutesPage />)

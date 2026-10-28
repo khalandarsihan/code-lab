@@ -19,6 +19,7 @@ import TextField from '../ui/TextField.jsx'
 import { useToast } from '../ui/Toast.jsx'
 import { emptyInstituteForm, formFromInstitute, payloadFromForm, validateInstituteForm } from './forms.js'
 import InstituteForm from './InstituteForm.jsx'
+import ProviderCard from './ProviderCard.jsx'
 import '../pages/pages.css'
 import '../teacher/teacher.css'
 import './institutes.css'
@@ -107,6 +108,7 @@ export default function InstitutesPage() {
           </div>
         </Card>
       )}
+      <ProviderCard />
       {editing && <EditInstitute {...editing} onClose={() => setEditing(null)} onSaved={() => (setEditing(null), list.reload())} />}
       {adminFor && <AddAdmin institute={adminFor} onClose={() => setAdminFor(null)} onDone={() => list.reload()} />}
     </div>
@@ -144,7 +146,7 @@ function EditInstitute({ institute, creating = false, onClose, onSaved }) {
     <Modal wide title={t(creating ? 'institutes.new' : 'institutes.editTitle')} onClose={onClose} footer={<><Button onClick={onClose}>{t('common.cancel')}</Button><Button variant="primary" loading={saving} disabled={!value} onClick={save}>{t('common.save')}</Button></>}>
       {loaded.status === 'error' && <ErrorState message={errorText(loaded.error)} onRetry={loaded.reload} />}
       {problem && <Alert tone="error">{problem}</Alert>}
-      {value ? <InstituteForm value={value} onChange={setForm} errors={errors} platform creating={creating} /> : loaded.status === 'loading' && <Skeleton height={200} />}
+      {value ? <InstituteForm value={value} onChange={setForm} errors={errors} platform creating={creating} institute={creating ? undefined : institute} /> : loaded.status === 'loading' && <Skeleton height={200} />}
     </Modal>
   )
 }

@@ -1,12 +1,14 @@
 import { useTranslation } from 'react-i18next'
 import Alert from '../ui/Alert.jsx'
 import TextField from '../ui/TextField.jsx'
+import { removeInstituteImage, uploadInstituteImage } from '../adapters/rosterAdapter.js'
+import ImageUpload from './ImageUpload.jsx'
 
 /**
  * The fields of an institute. `platform` shows (and allows) the platform-only ones: name, code, status limits, plan, signatory and ID prefix.
  * An institute admin sees those read only. `errors` is { field: messageKey } from forms.js; `value`/`onChange` hold the form.
  */
-export default function InstituteForm({ value, onChange, errors = {}, platform = false, creating = false }) {
+export default function InstituteForm({ value, onChange, errors = {}, platform = false, creating = false, institute }) {
   const { t } = useTranslation()
   const set = (key) => (e) => onChange({ ...value, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   const err = (key) => (errors[key] ? t(errors[key]) : undefined)
@@ -28,6 +30,12 @@ export default function InstituteForm({ value, onChange, errors = {}, platform =
       <fieldset>
         <legend>{t('institutes.form.look')}</legend>
         <p className="muted">{t('institutes.form.lookHint')}</p>
+        {creating ? (
+          <p className="muted">{t('institutes.image.saveFirst')}</p>
+        ) : (
+          <ImageUpload testId="logo-upload" label={t('institutes.image.logo')} hint={t('institutes.image.logoHint')} url={value.logo}
+            onUpload={(data) => uploadInstituteImage('logo', data, institute)} onRemove={() => removeInstituteImage('logo', institute)} />
+        )}
         <TextField label={t('institutes.form.displayName')} value={value.shortName} onChange={set('shortName')} />
         <div className="inst-row">
           <TextField label={t('institutes.form.taglineOne')} value={value.taglineLine1} onChange={set('taglineLine1')} />
@@ -48,7 +56,10 @@ export default function InstituteForm({ value, onChange, errors = {}, platform =
           <TextField label={t('institutes.form.signatoryTitle')} value={value.signatoryTitle} onChange={set('signatoryTitle')} readOnly={readOnly} />
           <TextField label={t('institutes.form.idPrefix')} hint={t('institutes.form.idPrefixHint')} value={value.idPrefix} onChange={set('idPrefix')} error={err('idPrefix')} readOnly={readOnly} dir="ltr" />
         </div>
-        <p className="muted">{t('institutes.form.imagesHint')}</p>
+        {!creating && (
+          <ImageUpload testId="signature-upload" label={t('institutes.image.signature')} hint={t('institutes.image.signatureHint')} url={value.signatureImage} readOnly={readOnly}
+            onUpload={(data) => uploadInstituteImage('signature', data, institute)} onRemove={() => removeInstituteImage('signature', institute)} />
+        )}
       </fieldset>
 
       <fieldset>

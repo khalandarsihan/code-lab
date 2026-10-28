@@ -127,7 +127,7 @@ def format_mark(data: CertificateData) -> str:
 
 
 def domain_of(url: str) -> str:
-	"""https://codelab.school.org/verify/X -> codelab.school.org/verify/X  (what is printed in the footer)."""
+	"""https://codelab.school.org/verify/X -> codelab.school.org/verify/X  (a short form of a link)."""
 	return re.sub(r"^https?://", "", url or "")
 
 
@@ -259,9 +259,7 @@ def build_html(data: CertificateData) -> str:
 	if not blocks:
 		blocks.append(sign_block(None, "image/png", "", "", org_name))
 	signs = f'<div class="signs{" two" if len(blocks) > 1 else ""}">{"".join(blocks)}</div>'
-	footer_bits = [org.footer_text.strip()] if (org.footer_text or "").strip() else []
-	footer_bits.append(f"Verify at {esc(domain_of(data.verify_url))}")
-	footer = " · ".join([esc(b) if i < len(footer_bits) - 1 else b for i, b in enumerate(footer_bits)])
+	footer = esc(org.footer_text.strip())  # the QR code is the way to verify, so no "verify at" text
 	label = data.label or (SPECIMEN_LABEL if data.specimen else "")
 	specimen = f'<div class="specimen">{esc(label)}</div>' if label else ""
 	grade = esc(data.grade_label) if (data.grade_label or "").strip() else "—"

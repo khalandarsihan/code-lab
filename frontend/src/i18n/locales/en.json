@@ -2651,6 +2651,30 @@
       "practice": "Practice accounts",
       "actions": "Actions"
     },
+    "image": {
+      "logo": "School logo",
+      "logoHint": "A PNG, up to 1 MB. Printed at the top of every certificate this school issues.",
+      "signature": "Principal's signature",
+      "signatureHint": "A PNG with a transparent background, up to 1 MB. It is uploaded at once, kept private, and used on every certificate drawn from now on. Certificates already issued do not change.",
+      "none": "No image yet",
+      "upload": "Upload PNG",
+      "replace": "Replace",
+      "remove": "Remove",
+      "choose": "Choose an image file.",
+      "notPng": "Use a PNG image.",
+      "tooLarge": "The image is too large (at most 1 MB).",
+      "saveFirst": "Save the institute first, then upload its logo and signature."
+    },
+    "provider": {
+      "title": "Certificate provider",
+      "intro": "You provide the course, so your name and signature are on every certificate. The school's principal signs beside you (set under the institute's signatory).",
+      "name": "Provider name",
+      "signatoryName": "Signatory name",
+      "signatoryTitle": "Signatory title",
+      "signature": "Provider's signature",
+      "needNames": "Enter the provider name and the signatory name.",
+      "saved": "Provider saved."
+    },
     "form": {
       "about": "About",
       "name": "Name",
@@ -2674,7 +2698,6 @@
       "signatoryTitle": "Signatory title",
       "idPrefix": "Certificate ID prefix",
       "idPrefixHint": "2 to 4 letters. Empty uses the site's prefix.",
-      "imagesHint": "The logo and the signature image are uploaded in the Frappe desk (Lab Organisation).",
       "planAndRosters": "Plan and rosters",
       "plan": "Plan",
       "maxStudents": "Max students",

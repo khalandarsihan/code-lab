@@ -9,6 +9,15 @@ export const saveInstitute = async (data, institute) => camelKeys(await post('sa
 export const setInstituteStatus = async (institute, status) => camelKeys(await post('set_institute_status', { institute, status }))
 export const addInstituteAdmin = async (institute, user, fullName) => camelKeys(await post('add_institute_admin', { institute, user, full_name: fullName }))
 
+// Images and the certificate provider. Images are PNGs sent as base64; the server checks type, size and who may change what.
+export const uploadInstituteImage = async (kind, data, institute) => camelKeys(await post('upload_institute_image', { kind, data, institute }))
+export const removeInstituteImage = async (kind, institute) => camelKeys(await post('remove_institute_image', { kind, institute }))
+export const getCertificateProvider = async () => camelKeys(await get('get_certificate_provider'))
+export const saveCertificateProvider = async (p) =>
+  camelKeys(await post('save_certificate_provider', { name: p.name, signatory_name: p.signatoryName, signatory_title: p.signatoryTitle }))
+export const uploadProviderSignature = async (data) => camelKeys(await post('upload_provider_signature', { data }))
+export const removeProviderSignature = async () => camelKeys(await post('remove_provider_signature'))
+
 // Institute admin
 export const getInstituteAdminOverview = async () => camelKeys(await get('get_institute_admin_overview'))
 export const listMemberships = async ({ role, status, search } = {}) => camelKeys(await get('list_memberships', { role, status, search }))

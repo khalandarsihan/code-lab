@@ -24,3 +24,8 @@
 .inst-counts strong { font-size: var(--ds-text-xl, 1.5rem); font-variant-numeric: tabular-nums; }
 .inst-counts span { color: var(--ds-text-muted); font-size: var(--ds-text-sm); }
 .inst-export { margin-block-start: var(--ds-space-6); padding-block-start: var(--ds-space-4); border-block-start: 1px solid var(--ds-border); display: flex; flex-direction: column; gap: var(--ds-space-3); }
+
+.inst-image { display: flex; flex-direction: column; gap: var(--ds-space-2); }
+.inst-image-box { display: flex; align-items: center; justify-content: center; min-block-size: 96px; max-inline-size: 320px; padding: var(--ds-space-3); border: 1px dashed var(--ds-border); border-radius: var(--ds-radius-md); background: #fff; }
+.inst-image-preview { max-inline-size: 100%; max-block-size: 120px; object-fit: contain; }
+.inst-provider { display: flex; flex-direction: column; gap: var(--ds-space-3); margin-block-start: var(--ds-space-4); }
