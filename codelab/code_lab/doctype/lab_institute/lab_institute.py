@@ -19,6 +19,8 @@ class LabInstitute(Document):
 			frappe.throw(_("An institute needs a name."))
 		if not CODE_PATTERN.match(self.code or ""):
 			frappe.throw(_("The short code must be 2 to 20 capital letters, digits or dashes, such as AFWAN."))
+		if not self.is_new() and self.code != self.name:
+			frappe.throw(_("The short code cannot be changed. Change the name instead."))
 		for field in ("max_students", "max_teachers"):
 			if int(self.get(field) or 0) < 0:
 				frappe.throw(_("{0} cannot be negative.").format(self.meta.get_label(field)))

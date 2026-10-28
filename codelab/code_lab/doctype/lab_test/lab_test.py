@@ -6,8 +6,8 @@ from frappe.model.document import Document
 from frappe.utils import get_datetime
 
 from codelab.assess import clock, rules
-from codelab.institutes import teaches_class
 from codelab.constants import MAX_MCQ_OPTIONS, MAX_TEST_ITEMS
+from codelab.institutes import teaches_class
 from codelab.permissions import is_admin
 
 

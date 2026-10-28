@@ -178,7 +178,6 @@ def set_active_institute(institute: str, user=None) -> str:
 	if not is_platform_admin(user) and not has_active_membership(user, institute=institute):
 		frappe.throw(_("That institute was not found."), frappe.DoesNotExistError)
 	frappe.defaults.set_user_default(CONTEXT_KEY, institute, user=user)
-	frappe.defaults.clear_cache(user)
 	return institute
 
 

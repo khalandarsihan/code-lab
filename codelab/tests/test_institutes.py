@@ -5,9 +5,18 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
 from codelab import institutes as inst
-from codelab.install import CERTIFICATE_MANAGER_ROLE, INSTITUTE_ADMIN_ROLE, STUDENT_ROLE, TEACHER_ROLE
+from codelab.install import INSTITUTE_ADMIN_ROLE, STUDENT_ROLE, TEACHER_ROLE
 from codelab.patches import create_default_institute
-from codelab.tests.utils import make_class, make_institute, make_lesson, make_member, make_person, make_student, make_teacher, make_user, prepare
+from codelab.tests.utils import (
+	make_class,
+	make_institute,
+	make_lesson,
+	make_member,
+	make_person,
+	make_student,
+	make_teacher,
+	prepare,
+)
 
 
 def roles_of(user):
