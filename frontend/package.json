@@ -29,6 +29,7 @@
     "check-translations": "node scripts/translation-review.mjs --check",
     "test:e2e:tests": "playwright test -c playwright.tests.config.js",
     "test:e2e:certificates": "playwright test -c playwright.certificates.config.js",
+    "test:e2e:institutes": "playwright test -c playwright.institutes.config.js",
     "screenshots:tasks": "node scripts/screenshots-tasks.mjs",
     "screenshots:robotics": "node scripts/screenshots-robotics.mjs",
     "screenshots:automation": "node scripts/screenshots-automation.mjs",

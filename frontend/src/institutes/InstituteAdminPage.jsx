@@ -38,8 +38,8 @@ export default function InstituteAdminPage() {
         </div>
       </header>
       {overview.status === 'error' && <ErrorState message={errorText(overview.error)} onRetry={overview.reload} />}
-      {overview.status === 'loading' && <Card padding="md" aria-busy="true"><Skeleton height={26} width="30%" /><br /><Skeleton height={160} /></Card>}
-      {overview.status === 'ready' && (
+      {!overview.data && overview.status === 'loading' && <Card padding="md" aria-busy="true"><Skeleton height={26} width="30%" /><br /><Skeleton height={160} /></Card>}
+      {overview.data && ( // a reload (after an import, say) keeps the tabs and what is open in them
         <>
           {o.warnings.length > 0 && <Alert tone="info">{t('instituteAdmin.overLimit', { students: formatNumber(o.counts.students), teachers: formatNumber(o.counts.teachers) })}</Alert>}
           <ul className="inst-counts" aria-label={t('instituteAdmin.counts')}>

@@ -111,8 +111,11 @@ PROGRESS_FIELDS = [
 # ---------------------------------------------------------------------------
 @frappe.whitelist(allow_guest=True)
 def get_session_info():
-	"""Who is logged in, and the CSRF token to send with POST requests."""
-	user = _require_user()
+	"""Who is logged in, and the CSRF token to send with POST requests. (Also for a person who still has a temporary password: the page needs
+	the token to change it.)"""
+	from codelab.guards import require_user
+
+	user = require_user(allow_pending_password_change=True)
 	roles = _context_roles(user)
 	return {
 		"user": user,

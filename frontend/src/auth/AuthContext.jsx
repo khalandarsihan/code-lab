@@ -74,9 +74,9 @@ export function AuthProvider({ children }) {
 
   // The server changes the institute and returns the new session. Everything on screen was loaded for the old institute, so the app
   // starts again from the new session's home page instead of trying to patch what is already shown.
-  const switchInstitute = useCallback(async (institute) => {
+  const switchInstitute = useCallback(async (institute, to = '/') => {
     const session = await doSwitch(institute)
-    window.location.hash = '#/'
+    window.location.hash = `#${to}`
     window.location.reload()
     return session
   }, [])

@@ -93,7 +93,7 @@ export default function InstitutesPage() {
                     <td>{formatNumber(i.counts.classes)}</td>
                     <td>{formatNumber(i.counts.practiceStudents + i.counts.practiceTeachers)}</td>
                     <td className="inst-row-actions">
-                      <Button size="sm" iconStart={<Settings2 size={16} aria-hidden="true" />} onClick={() => switchInstitute(i.name).then(() => {})} aria-label={t('institutes.manage', { title: i.title })}>{t('institutes.manageShort')}</Button>
+                      <Button size="sm" iconStart={<Settings2 size={16} aria-hidden="true" />} onClick={() => switchInstitute(i.name, '/admin/institute').catch((e) => toast.error(errorText(e)))} aria-label={t('institutes.manage', { title: i.title })}>{t('institutes.manageShort')}</Button>
                       <Button size="sm" iconStart={<Pencil size={16} aria-hidden="true" />} onClick={() => setEditing({ institute: i.name })} aria-label={t('institutes.edit', { title: i.title })}>{t('institutes.editShort')}</Button>
                       <Button size="sm" iconStart={<KeyRound size={16} aria-hidden="true" />} onClick={() => setAdminFor(i)} aria-label={t('institutes.addAdminFor', { title: i.title })}>{t('institutes.addAdmin')}</Button>
                       <Button size="sm" loading={busy === i.name} iconStart={i.status === 'Active' ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />} onClick={() => toggle(i)} aria-label={t(i.status === 'Active' ? 'institutes.suspendFor' : 'institutes.activateFor', { title: i.title })}>

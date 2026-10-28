@@ -243,3 +243,10 @@ class TestFirstSignIn(ImportCase):
 		self.assertEqual(check_password(user, "A-new-long-password-1"), user)
 		with self.assertRaises(frappe.AuthenticationError):
 			check_password(user, password)  # the temporary password is dead
+
+
+class TestPendingPasswordCanGetItsToken(ImportCase):
+	def test_the_csrf_token_call_is_open_to_a_person_who_must_change_the_password(self):
+		out = run(self.admin_a, HEADER + "Token Person,Student,,,,\n")
+		with as_user(out["created"][0]["user"]):
+			self.assertTrue(api.get_session_info()["csrf_token"])  # without it the browser could not send the password change
