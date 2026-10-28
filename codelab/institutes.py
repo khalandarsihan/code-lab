@@ -218,7 +218,7 @@ def is_certificate_manager_here(user=None) -> bool:
 	return bool(roles & {CERTIFICATE_MANAGER, INSTITUTE_ADMIN})
 
 
-def class_scope_where(user=None, alias: str = "c") -> str:
+def class_scope_where(user=None, alias: str = "c", certificates: bool = False) -> str:
 	"""A SQL condition on `alias` (a Lab Class row): the classes the user may reach in the active institute.
 
 	Platform admin: all. Institute Admin: every class of the institute. Teacher: the classes of the institute where they are the lead
@@ -233,8 +233,8 @@ def class_scope_where(user=None, alias: str = "c") -> str:
 	roles = membership_roles(user, institute)
 	quote = frappe.db.escape
 	here = f"{alias}.institute = {quote(institute)}"
-	if INSTITUTE_ADMIN in roles:
-		return here
+	if INSTITUTE_ADMIN in roles or (certificates and CERTIFICATE_MANAGER in roles):
+		return here  # (a Certificate Manager reaches every class of the institute for the certificate pages only, never for marks or attempts)
 	if TEACHER in roles:
 		return (
 			f"({here} and ({alias}.teacher = {quote(user)} or exists (select 1 from `tabLab Class Teacher` ct "
@@ -260,17 +260,17 @@ def reaches_class(user: str, class_name: str) -> bool:
 	return bool(institute) and has_membership_in(user, institute, INSTITUTE_ADMIN)
 
 
-def class_names(user=None, include_archived: bool = True) -> list[str]:
+def class_names(user=None, include_archived: bool = True, certificates: bool = False) -> list[str]:
 	"""Names of the classes the user may reach (see class_scope_where)."""
 	extra = "" if include_archived else " and c.status = 'Active'"
-	return frappe.db.sql_list(f"select c.name from `tabLab Class` c where {class_scope_where(user, 'c')}{extra} order by c.name")
+	return frappe.db.sql_list(f"select c.name from `tabLab Class` c where {class_scope_where(user, 'c', certificates)}{extra} order by c.name")
 
 
-def can_access_class(user, class_name) -> bool:
+def can_access_class(user, class_name, certificates: bool = False) -> bool:
 	"""True when the class is one the user may reach. A class of another institute (or another teacher) is simply "no"."""
 	if not class_name:
 		return False
-	return bool(frappe.db.sql(f"select 1 from `tabLab Class` c where c.name = %s and {class_scope_where(user, 'c')}", (class_name,)))
+	return bool(frappe.db.sql(f"select 1 from `tabLab Class` c where c.name = %s and {class_scope_where(user, 'c', certificates)}", (class_name,)))
 
 
 def class_roster(names: list[str], active_only: bool = True, real_only: bool = False) -> dict[str, list[str]]:

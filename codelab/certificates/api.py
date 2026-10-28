@@ -60,7 +60,7 @@ def _require_reader() -> str:
 
 def _own_class_names(user: str) -> list[str]:
 	"""The classes of the active institute this user may reach (a teacher's own, an institute admin's all)."""
-	return institutes.class_names(user)
+	return institutes.class_names(user, certificates=True)
 
 
 def _in_my_institute(user: str, institute) -> bool:
@@ -335,7 +335,7 @@ def download_class_zip(class_name, course=None, status=rules.APPROVED):
 	class_name = text_arg(class_name, "class_name", 140)
 	if status != rules.APPROVED:
 		raise InvalidAttempt(_("Only approved certificates can be downloaded."))
-	if not institutes.can_access_class(user, class_name):
+	if not institutes.can_access_class(user, class_name, certificates=True):
 		_not_found()
 	conditions = {"lab_class": class_name, "status": rules.APPROVED}
 	if course:
@@ -481,7 +481,7 @@ def _overview(courses: list, class_rows: list, user: str) -> dict:
 
 def _all_classes(user, class_name=None) -> list:
 	"""The classes of the active institute (all of them for the platform admin), or just one of them."""
-	names = institutes.class_names(user)
+	names = institutes.class_names(user, certificates=True)
 	if class_name:
 		names = [n for n in names if n == class_name]
 	filters = {"name": ["in", names or [""]]}
@@ -527,7 +527,7 @@ def get_class_certificates(class_name):
 	A teacher reaches their own classes only; a manager any class. Read only."""
 	user = _require_reader()
 	class_name = text_arg(class_name, "class_name", 140)
-	if not institutes.can_access_class(user, class_name):
+	if not institutes.can_access_class(user, class_name, certificates=True):
 		_not_found()
 	courses = _course_rows()
 	rows = _scrub(user, _class_report(class_name, courses))

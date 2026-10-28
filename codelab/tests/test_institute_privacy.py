@@ -11,7 +11,15 @@ from codelab import api
 from codelab import institutes as inst
 from codelab.certificates import api as certificate_api
 from codelab.tests.test_permissions import make_attempt, make_progress
-from codelab.tests.utils import as_user, make_class, make_institute, make_lesson, make_member, make_person, make_test, prepare
+from codelab.tests.utils import (
+	as_user,
+	make_class,
+	make_institute,
+	make_lesson,
+	make_person,
+	make_test,
+	prepare,
+)
 
 
 def call(user, fn, *args, **kwargs):
