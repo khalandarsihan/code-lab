@@ -30,6 +30,10 @@ export const resetMemberPasswords = async (memberships) => camelKeys(await post(
 // Bring ended memberships back and set (or clear) their last day
 export const setMembershipAccess = async (memberships, endDate) => camelKeys(await post('set_membership_access', { memberships: JSON.stringify(memberships), end_date: endDate || '' }))
 
+// Every active student of the institute, in a class or not (same shape as a class overview), and one student's recent attempts
+export const listInstituteStudents = async (search) => camelKeys(await get('list_institute_students', { search }))
+export const getInstituteStudentAttempts = async (student) => camelKeys(await get('get_institute_student_attempts', { student }))
+
 // Institute admin
 export const getInstituteAdminOverview = async () => camelKeys(await get('get_institute_admin_overview'))
 export const listMemberships = async ({ role, status, search } = {}) => camelKeys(await get('list_memberships', { role, status, search }))

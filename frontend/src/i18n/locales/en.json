@@ -2736,6 +2736,20 @@
     }
   },
   "instituteAdmin": {
+    "students": {
+      "search": "Search students",
+      "show": "Show",
+      "everyone": "All students",
+      "noClass": "Students in no class",
+      "none": "No students match.",
+      "class": "Class",
+      "noClassBadge": "No class",
+      "progress": "Progress",
+      "lastActive": "Last active",
+      "never": "Not yet",
+      "details": "Details",
+      "detailsFor": "Details of {{name}}"
+    },
     "access": {
       "forSelected_one": "Access dates for {{count}} selected",
       "forSelected_other": "Access dates for {{count}} selected",
@@ -2798,6 +2812,7 @@
     "overLimit": "This institute has {{students}} students and {{teachers}} teachers, more than its plan allows. Nothing is blocked.",
     "tabs": {
       "classes": "Classes",
+      "students": "Students",
       "import": "Import",
       "people": "People",
       "settings": "Settings",

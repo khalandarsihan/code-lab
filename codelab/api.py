@@ -1276,17 +1276,11 @@ def get_class_overview(class_name):
 	}
 
 
-@frappe.whitelist(allow_guest=True)
-def get_student_attempts(class_name, student):
-	"""The 20 most recent attempts of one student of the teacher's class (no code; see get_attempt_code)."""
-	user = _require_teacher()
-	cls = _own_class(user, class_name)
-	student = institutes.resolve_handle(_text(student, "student", 140)) or ""
-	if student not in _class_members([cls.name])[cls.name]:
-		frappe.throw(_("{0} is not in this class.").format(student), frappe.DoesNotExistError)
+def _attempts_payload(student: str, institute: str) -> list[dict]:
+	"""The 20 most recent attempts of one student in one institute (no code)."""
 	attempts = frappe.get_all(
 		"Lab Task Attempt",
-		filters={"student": student, "institute": cls.institute},
+		filters={"student": student, "institute": institute},
 		fields=["name", "lesson", "task_id", "passed", "tests_passed", "tests_total", "time_spent_seconds", "attempted_on"],
 		order_by="attempted_on desc, creation desc",
 		limit_page_length=20,
@@ -1316,6 +1310,17 @@ def get_student_attempts(class_name, student):
 
 
 @frappe.whitelist(allow_guest=True)
+def get_student_attempts(class_name, student):
+	"""The 20 most recent attempts of one student of the teacher's class (no code; see get_attempt_code)."""
+	user = _require_teacher()
+	cls = _own_class(user, class_name)
+	student = institutes.resolve_handle(_text(student, "student", 140)) or ""
+	if student not in _class_members([cls.name])[cls.name]:
+		frappe.throw(_("{0} is not in this class.").format(student), frappe.DoesNotExistError)
+	return _attempts_payload(student, cls.institute)
+
+
+@frappe.whitelist(allow_guest=True)
 def get_attempt_code(attempt):
 	"""What a student submitted in one attempt, for the teacher of that student's class (read-only).
 
@@ -1326,7 +1331,7 @@ def get_attempt_code(attempt):
 	row = frappe.db.get_value(
 		"Lab Task Attempt", attempt, ["name", "student", "lesson", "task_id", "code", "passed", "attempted_on", "institute"], as_dict=True
 	)
-	allowed = row and (is_admin(user) or (row.institute == institutes.active_institute(user) and row.student in student_ids_taught_by(user)))
+	allowed = row and (is_admin(user) or (row.institute == institutes.active_institute(user) and row.student in student_ids_taught_by(user)))  # an institute admin's scope is every active student of the institute
 	if not allowed:
 		frappe.throw(_("Attempt {0} was not found.").format(attempt), frappe.DoesNotExistError)
 	runtime, title = frappe.db.get_value("Lab Lesson", row.lesson, ["runtime", "title"]) or ("python", row.lesson)
@@ -1417,8 +1422,10 @@ from codelab.institute_api import (  # noqa: E402,F401
 	get_class_page,
 	get_institute,
 	get_institute_admin_overview,
+	get_institute_student_attempts,
 	get_roster_candidates,
 	list_course_choices,
+	list_institute_students,
 	list_institutes,
 	list_memberships,
 	move_class_student,

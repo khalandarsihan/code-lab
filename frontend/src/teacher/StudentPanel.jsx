@@ -15,12 +15,15 @@ import Skeleton from '../ui/Skeleton.jsx'
 import Tabs, { TabPanel } from '../ui/Tabs.jsx'
 import CodeView from './CodeView.jsx'
 
-/** A read-only side panel for one student: recent attempts, progress by course, and (on request) a submitted solution. */
-export default function StudentPanel({ cls, student, courses, onClose }) {
+/**
+ * A read-only side panel for one student: recent attempts, progress by course, and (on request) a submitted solution.
+ * A class page loads the attempts through the class; the institute-wide students view passes its own `loadAttempts`.
+ */
+export default function StudentPanel({ cls, student, courses, onClose, loadAttempts }) {
   const { t } = useTranslation()
   const [tab, setTab] = useState('attempts')
   const [codeOf, setCodeOf] = useState(null)
-  const { status, data, error, reload } = useAsync(() => getStudentAttempts(cls.name, student.user), [cls.name, student.user])
+  const { status, data, error, reload } = useAsync(() => (loadAttempts ? loadAttempts() : getStudentAttempts(cls.name, student.user)), [cls?.name, student.user])
 
   return (
     <Modal title={student.fullName} variant="drawer" onClose={onClose}>

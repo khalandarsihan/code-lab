@@ -338,6 +338,13 @@ people already in their own institute, never other schools' accounts (to add som
 On the student's side, course cards are laid out by how many courses there are (1, 2, 3 across, 2 + 2, 3 + 3, and so on), so the last row is never a
 single stray card.
 
+### Students in no class (institute-wide view)
+
+*Institute → Students* lists every active student of the institute, in a class or not, with their classes, the courses they may open, progress and
+when they were last active. *Students in no class* narrows it to those who are not on any roster. **Details** opens the same read-only panel a teacher
+has for a class student: recent attempts, the submitted code and progress by course. Only the institute admin gets this view; a teacher still sees
+only the students of the classes they teach, so a student in no class is invisible to teachers until they are put on a class.
+
 ### Bringing ended people back, and last days
 
 On *Institute → People* choose **Status: Ended** (or *Any status*), tick the people (or press **Bring back** on a row) and press **Access dates for N

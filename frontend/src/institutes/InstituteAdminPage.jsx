@@ -15,6 +15,7 @@ import ClassesTab from './ClassesTab.jsx'
 import ImportTab from './ImportTab.jsx'
 import PeopleTab from './PeopleTab.jsx'
 import SettingsTab from './SettingsTab.jsx'
+import StudentsTab from './StudentsTab.jsx'
 import '../pages/pages.css'
 import '../teacher/teacher.css'
 import './institutes.css'
@@ -47,9 +48,10 @@ export default function InstituteAdminPage() {
               <li key={k}><strong>{formatNumber(o.counts[k])}</strong><span>{t(`instituteAdmin.count.${k}`)}</span></li>
             ))}
           </ul>
-          <Tabs id="inst-admin" label={t('instituteAdmin.title')} value={tab} onChange={setTab} tabs={['classes', 'people', 'import', 'settings', 'activity'].map((id) => ({ id, label: t(`instituteAdmin.tabs.${id}`) }))} />
+          <Tabs id="inst-admin" label={t('instituteAdmin.title')} value={tab} onChange={setTab} tabs={['classes', 'students', 'people', 'import', 'settings', 'activity'].map((id) => ({ id, label: t(`instituteAdmin.tabs.${id}`) }))} />
           <TabPanel id="inst-admin" tab={tab}>
             {tab === 'classes' && <ClassesTab classes={overview.data.classes} reload={overview.reload} />}
+            {tab === 'students' && <StudentsTab />}
             {tab === 'people' && <PeopleTab onChanged={overview.reload} />}
             {tab === 'import' && <ImportTab onImported={overview.reload} />}
             {tab === 'settings' && <SettingsTab detail={detail} onSaved={() => (detail.reload(), overview.reload())} />}

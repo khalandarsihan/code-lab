@@ -2941,6 +2941,20 @@
     }
   },
   "instituteAdmin": {
+    "students": {
+      "search": "ابحث عن الطلاب",
+      "show": "عرض",
+      "everyone": "كل الطلاب",
+      "noClass": "الطلاب بلا صف",
+      "none": "لا يوجد طلاب مطابقون.",
+      "class": "الصف",
+      "noClassBadge": "بلا صف",
+      "progress": "التقدم",
+      "lastActive": "آخر نشاط",
+      "never": "لم يبدأ بعد",
+      "details": "التفاصيل",
+      "detailsFor": "تفاصيل {{name}}"
+    },
     "access": {
       "forSelected_zero": "تواريخ الوصول للمحدّدين",
       "forSelected_one": "تواريخ الوصول للمحدّدين ({{count}})",
@@ -3031,6 +3045,7 @@
     "overLimit": "في هذه المؤسسة {{students}} طالبًا و{{teachers}} معلمًا، وهو أكثر مما تسمح به خطتها. لا شيء محظور.",
     "tabs": {
       "classes": "الصفوف",
+      "students": "الطلاب",
       "import": "استيراد",
       "people": "الأفراد",
       "settings": "الإعدادات",

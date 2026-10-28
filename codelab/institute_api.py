@@ -588,6 +588,71 @@ def set_membership_access(memberships, end_date=None):
 	return {"changed": len(rows), "warnings": _counts_warnings(institute)}
 
 
+@frappe.whitelist(allow_guest=True)
+def list_institute_students(search=None, limit=500):
+	"""Every active student of the institute, in a class or not: name, username, classes, the courses they may open, progress in each
+	course and when they were last active. The same shape as a class overview, so the student panel works for both."""
+	from codelab import api as app
+
+	_user, institute = _require_institute_admin()
+	students = inst.institute_students(institute)
+	text = (search or "").strip().lower()
+	people = {u.name: u for u in frappe.get_all("User", filters={"name": ["in", students or [""]]}, fields=["name", "full_name", "user_image", "username"])}
+	if text:
+		students = [s for s in students if text in (people[s].full_name or "").lower() or text in (people[s].username or "").lower() or text in s.lower()]
+	students = sorted(students, key=lambda s: (people[s].full_name or s).lower())[: min(max(cint(limit) or 500, 1), MAX_PEOPLE)]
+	teaching = app._teaching_courses()
+	completed = app._completed_by_student_course(students)
+	last_active = app._last_active(students)
+	handles = inst.handles_for(students)
+	titles = {c.name: c.title for c in frappe.get_all("Lab Class", filters={"institute": institute}, fields=["name", "title"])}
+	in_classes: dict[str, list[str]] = {}
+	for cls_name, members in inst.class_roster(list(titles)).items():
+		for member in members:
+			in_classes.setdefault(member, []).append(titles[cls_name])
+	memberships = {
+		m.user: m
+		for m in frappe.get_all("Lab Institute Membership", filters={"institute": institute, "role_in_institute": inst.STUDENT, "user": ["in", students or [""]]}, fields=["name", "user", "is_practice"])
+	}
+	assigned = _courses_of([m.name for m in memberships.values()])
+	total_tasks = sum(tasks for _c, tasks in teaching)
+	rows = []
+	for student in students:
+		per_course = {c.name: {"completed_tasks": completed.get((student, c.name), 0), "percent": app.stats.percent(completed.get((student, c.name), 0), tasks)} for c, tasks in teaching}
+		done = sum(x["completed_tasks"] for x in per_course.values())
+		rows.append(
+			{
+				"user": handles[student],
+				"full_name": people[student].full_name or student,
+				"image": people[student].user_image or None,
+				"completed_tasks": done,
+				"task_count": total_tasks,
+				"completion_percent": app.stats.percent(done, total_tasks),
+				"courses": per_course,
+				"last_active": last_active.get(student),
+				"classes": sorted(in_classes.get(student, [])),
+				"assigned_courses": assigned.get(memberships[student].name, []) if student in memberships else [],
+				"is_practice": bool(memberships[student].is_practice) if student in memberships else False,
+			}
+		)
+	return {
+		"courses": [{"slug": c.name, "title": c.title, "icon": c.icon, "accent_color": c.accent_color, "task_count": tasks} for c, tasks in teaching],
+		"students": rows,
+	}
+
+
+@frappe.whitelist(allow_guest=True)
+def get_institute_student_attempts(student):
+	"""The 20 most recent attempts of one active student of the institute, class or not (no code; get_attempt_code shows it)."""
+	from codelab import api as app
+
+	_user, institute = _require_institute_admin()
+	found = inst.resolve_handle(text_arg(student, "student", 140)) or ""
+	if found not in inst.institute_students(institute):
+		_not_found(_("Student"))
+	return app._attempts_payload(found, institute)
+
+
 def _counts_warnings(institute: str) -> list[str]:
 	return _institute_row(frappe.get_doc("Lab Institute", institute))["warnings"]
 

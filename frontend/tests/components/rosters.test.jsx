@@ -10,7 +10,7 @@ vi.mock('../../src/adapters/rosterAdapter.js', () => ({
   getInstituteAdminOverview: vi.fn(), listMemberships: vi.fn(), saveMembership: vi.fn(), endInstituteMembership: vi.fn(), saveClass: vi.fn(),
   archiveClass: vi.fn(), getAuditLog: vi.fn(), addClassStudents: vi.fn(), removeClassStudent: vi.fn(), moveClassStudent: vi.fn(),
   uploadInstituteImage: vi.fn(), removeInstituteImage: vi.fn(), getCertificateProvider: vi.fn(), saveCertificateProvider: vi.fn(), uploadProviderSignature: vi.fn(), removeProviderSignature: vi.fn(),
-  resetMemberPasswords: vi.fn(), setMembershipAccess: vi.fn(), listCourseChoices: vi.fn(), setMembershipCourses: vi.fn(), searchUsers: vi.fn(),
+  resetMemberPasswords: vi.fn(), listInstituteStudents: vi.fn(), getInstituteStudentAttempts: vi.fn(), setMembershipAccess: vi.fn(), listCourseChoices: vi.fn(), setMembershipCourses: vi.fn(), searchUsers: vi.fn(),
   getRosterCandidates: vi.fn(), getClassPage: vi.fn(), exportUrl: vi.fn((format) => `/api/method/codelab.api.export_institute_data?format=${format}`),
 }))
 vi.mock('../../src/adapters/courseAdapter.js', () => ({ listClasses: vi.fn() }))
@@ -268,6 +268,26 @@ describe('the institute admin page', () => {
     expect(within(dialog).getByText(/2 of them are ended/)).toBeInTheDocument()
     await userEvent.click(within(dialog).getByTestId('save-access'))
     await waitFor(() => expect(roster.setMembershipAccess).toHaveBeenCalledWith(['M1', 'M2'], undefined))
+  })
+
+  it('lists every student of the institute, shows who is in no class, and opens the attempts of one student', async () => {
+    roster.listInstituteStudents.mockResolvedValue({
+      courses: [{ slug: 'python', title: 'Python Basics', accentColor: 'blue', taskCount: 10 }],
+      students: [
+        { user: 'st_asha', fullName: 'Asha Verma', image: null, completedTasks: 5, taskCount: 10, completionPercent: 50, courses: { python: { completedTasks: 5, percent: 50 } }, lastActive: null, classes: ['Grade 6A'], assignedCourses: [], isPractice: false },
+        { user: 'st_ravi', fullName: 'Ravi Kumar', image: null, completedTasks: 0, taskCount: 10, completionPercent: 0, courses: { python: { completedTasks: 0, percent: 0 } }, lastActive: null, classes: [], assignedCourses: ['python'], isPractice: false },
+      ],
+    })
+    roster.getInstituteStudentAttempts.mockResolvedValue([])
+    inApp(<InstituteAdminPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: 'Students' }))
+    const table = await screen.findByTestId('students-table')
+    expect(within(table).getByText('Grade 6A')).toBeInTheDocument()
+    expect(within(table).getByText('No class')).toBeInTheDocument()
+    await userEvent.selectOptions(screen.getByTestId('students-scope'), 'none')
+    expect(within(screen.getByTestId('students-table')).queryByText('Asha Verma')).toBeNull()
+    await userEvent.click(within(screen.getByTestId('students-table')).getByRole('button', { name: /Details of Ravi Kumar/ }))
+    await waitFor(() => expect(roster.getInstituteStudentAttempts).toHaveBeenCalledWith('st_ravi'))
   })
 
   it('suggests people while typing in Add a role', async () => {

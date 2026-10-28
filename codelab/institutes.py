@@ -349,7 +349,19 @@ def student_ids_in_scope(user=None) -> list[str]:
 	if is_platform_admin(user):
 		return frappe.db.sql_list("select distinct student from `tabLab Class Student` where parenttype = 'Lab Class'")
 	roster = class_roster(class_names(user))
-	return sorted({s for students in roster.values() for s in students})
+	students = {s for members in roster.values() for s in members}
+	institute = active_institute(user)
+	if institute and is_institute_admin(user):  # an institute admin reaches every active student of the institute, class or not
+		students |= set(institute_students(institute))
+	return sorted(students)
+
+
+def institute_students(institute: str) -> list[str]:
+	"""Users with an active Student membership in the institute (practice accounts included)."""
+	return frappe.db.sql_list(
+		f"select distinct m.user from `tabLab Institute Membership` m where m.institute = %s and m.role_in_institute = 'Student' and {active_membership_sql('m')}",
+		(institute,),
+	)
 
 
 # ---------------------------------------------------------------------------
