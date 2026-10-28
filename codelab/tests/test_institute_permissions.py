@@ -153,7 +153,7 @@ class TestTeacherScope(InstituteCase):
 
 	def test_attempt_code_is_only_for_students_of_my_classes_in_my_institute(self):
 		with as_user(self.t1):
-			self.assertEqual(api.get_attempt_code(self.attempts[self.s1].name)["student"], self.s1)
+			self.assertEqual(api.get_attempt_code(self.attempts[self.s1].name)["student"], inst.handle_for(self.s1))
 			for other in (self.s3, self.s_b):
 				with self.assertRaises(frappe.DoesNotExistError):
 					api.get_attempt_code(self.attempts[other].name)
@@ -335,13 +335,13 @@ class TestEndedAndSuspended(InstituteCase):
 		class_name = make_class("Ending S", self.t1, [student], institute=self.A)
 		attempt = make_attempt(student, self.lesson)
 		with as_user(self.t1):
-			self.assertIn(student, {s["user"] for s in api.get_class_overview(class_name)["students"]})
+			self.assertIn(inst.handle_for(student), {s["user"] for s in api.get_class_overview(class_name)["students"]})
 		inst.end_membership(membership_name(student, self.A, inst.STUDENT))
 		with as_user(student):
 			with self.assertRaises(frappe.PermissionError):
 				api.get_home()
 		with as_user(self.t1):
-			self.assertNotIn(student, {s["user"] for s in api.get_class_overview(class_name)["students"]})
+			self.assertNotIn(inst.handle_for(student), {s["user"] for s in api.get_class_overview(class_name)["students"]})
 			with self.assertRaises(frappe.DoesNotExistError):
 				api.get_attempt_code(attempt.name)
 		self.assertEqual(self.names("Lab Task Attempt", student), set())

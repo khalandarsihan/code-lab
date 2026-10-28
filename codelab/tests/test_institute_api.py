@@ -256,15 +256,15 @@ class TestClassesAndRosters(Base):
 			with self.assertRaises(frappe.DoesNotExistError):
 				call(self.t1, api.add_class_students, self.c_b, [self.s1])
 			candidates = {c["user"] for c in call(self.t1, api.get_roster_candidates, self.c1)}
-			self.assertIn(self.s3, candidates)
-			self.assertNotIn(self.s_b, candidates)  # never another institute's students
+			self.assertIn(inst.handle_for(self.s3), candidates)  # a teacher gets usernames
+			self.assertNotIn(inst.handle_for(self.s_b), candidates)  # never another institute's students
 		finally:
 			frappe.db.set_value("Lab Institute", self.A, "teachers_may_edit_rosters", 0)
 
 	def test_the_class_page_has_the_roster_progress_and_tests_for_the_teacher_only(self):
 		mine = make_class("Page class", self.t1, [self.s1, self.s2], institute=self.A)
 		page = call(self.t1, api.get_class_page, mine)
-		self.assertEqual({s["user"] for s in page["students"]}, {self.s1, self.s2})
+		self.assertEqual({s["user"] for s in page["students"]}, {inst.handle_for(self.s1), inst.handle_for(self.s2)})
 		self.assertEqual(page["class"]["name"], mine)
 		self.assertIn("courses", page)
 		for other in (self.c2, self.c_b):

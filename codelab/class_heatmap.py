@@ -6,7 +6,7 @@ from frappe import _
 from codelab import heatmap
 from codelab.exceptions import InvalidAttempt
 from codelab.guards import require_teacher, text_arg
-from codelab.institutes import can_access_class, class_roster, handle_for, resolve_handle
+from codelab.institutes import can_access_class, class_roster, handle_for, handles_for, resolve_handle
 from codelab.lessons import task_view_fields
 from codelab.translations_util import pick
 
@@ -23,7 +23,8 @@ def _students(class_name: str) -> list[dict]:
 	users = class_roster([class_name])[class_name]
 	people = {u.name: u.full_name for u in frappe.get_all("User", filters={"name": ["in", users or [""]]}, fields=["name", "full_name"])}
 	# `user` is what a teacher sees (the username); `_id` is the account, used for the queries and never sent out
-	students = [{"user": handle_for(u), "full_name": people.get(u) or u, "_id": u} for u in users]
+	handles = handles_for(users)
+	students = [{"user": handles[u], "full_name": people.get(u) or u, "_id": u} for u in users]
 	return sorted(students, key=lambda s: s["full_name"].lower())
 
 

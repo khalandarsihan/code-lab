@@ -16,7 +16,7 @@ from codelab.assess import clock, rules, service
 from codelab.constants import MAX_TEST_TITLE_CHARS
 from codelab.exceptions import InvalidAttempt
 from codelab.guards import require_teacher, text_arg
-from codelab.institutes import can_access_class, handle_for
+from codelab.institutes import can_access_class, handle_for, handles_for
 from codelab.lessons import decode_solution, loads, task_view_fields
 from codelab.permissions import can_access_test, is_admin, test_scope_where
 from codelab.translations_util import pick
@@ -369,6 +369,7 @@ def get_test_results(test):
 	}  # fmt: skip
 	students = sorted(set(assigned_students(doc.name)) | set(attempts))
 	people = _people(students)
+	handles = handles_for(students)
 	rows = []
 	marked_percentages = []
 	for student in students:
@@ -377,14 +378,14 @@ def get_test_results(test):
 		name = (person.full_name if person else None) or student
 		if not a:
 			state = "Missed" if status == rules.CLOSED else "Not started"
-			rows.append({"student": handle_for(student), "full_name": name, "attempt": None, "status": state, "marking_state": None})
+			rows.append({"student": handles[student], "full_name": name, "attempt": None, "status": state, "marking_state": None})
 			continue
 		pct = a.percentage or 0
 		if a.status == rules.MARKED:
 			marked_percentages.append(pct)
 		rows.append(
 			{
-				"student": handle_for(student),
+				"student": handles[student],
 				"full_name": name,
 				"attempt": a.name,
 				"status": a.status,

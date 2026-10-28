@@ -1218,6 +1218,7 @@ def get_class_overview(class_name):
 		)
 	}
 	total_tasks = sum(tasks for _c, tasks in teaching)
+	handles = institutes.handles_for(students)
 
 	rows = []
 	for student in students:
@@ -1229,7 +1230,7 @@ def get_class_overview(class_name):
 		done_all = sum(x["completed_tasks"] for x in per_course.values())
 		rows.append(
 			{
-				"user": institutes.handle_for(student),  # a teacher sees the username, never the email
+				"user": handles[student],  # a teacher sees the username, never the email
 				"full_name": (person.full_name if person else None) or student,
 				"image": (person.user_image if person else None) or None,
 				"completed_tasks": done_all,

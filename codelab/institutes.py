@@ -419,6 +419,15 @@ def handle_for(user: str) -> str:
 	return frappe.db.get_value("User", user, "username") or user
 
 
+def handles_for(users) -> dict[str, str]:
+	"""handle_for for many users in one query: {user: username or user}."""
+	users = list(set(users))
+	if not users:
+		return {}
+	found = dict(frappe.get_all("User", filters={"name": ["in", users]}, fields=["name", "username"], as_list=True))
+	return {u: found.get(u) or u for u in users}
+
+
 def resolve_handle(value) -> str | None:
 	"""A user from an exact email or an exact username (nothing partial). The inverse of handle_for, for what the page sends back."""
 	if not value or not isinstance(value, str):
