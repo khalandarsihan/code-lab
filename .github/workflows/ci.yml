@@ -142,7 +142,10 @@ jobs:
           ruff check codelab-src/codelab
 
       - name: Install the MariaDB client
-        run: sudo apt-get update && sudo apt-get install -y mariadb-client
+        # The newer client demands TLS and the CI database container has none; bench's own client calls need this too.
+        run: |
+          sudo apt-get update && sudo apt-get install -y mariadb-client
+          printf '[client]\nskip-ssl\n' | sudo tee /etc/mysql/conf.d/ci-skip-ssl.cnf
 
       - name: Install bench and Frappe v15
         run: |
