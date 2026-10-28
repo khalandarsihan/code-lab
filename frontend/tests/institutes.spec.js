@@ -75,3 +75,15 @@ test('the server refuses an institute the person is not in', async ({ page }) =>
   })
   expect(status).toBe(404)
 })
+
+test('on a phone the institute is the first thing in the user menu, and the page does not scroll sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await signIn(page, 'dual@codelab.test')
+  await expect(page).toHaveURL(/#\/teacher$/)
+  await expect(page.getByTestId('institute-switcher')).toBeHidden()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  await page.getByRole('button', { name: /Account menu/ }).click()
+  await expect(page.getByTestId('institute-menu-option-SCHOOL-A')).toContainText('Teacher')
+  await page.getByTestId('institute-menu-option-SCHOOL-B').click()
+  await expect(page).toHaveURL(/#\/home$/)
+})

@@ -1,0 +1,271 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import i18n from '../../src/i18n/index.js'
+
+// The screens talk to the server through two adapters; the tests give them fake answers and look at what the screens ask for.
+vi.mock('../../src/adapters/rosterAdapter.js', () => ({
+  listInstitutes: vi.fn(), getInstitute: vi.fn(), saveInstitute: vi.fn(), setInstituteStatus: vi.fn(), addInstituteAdmin: vi.fn(),
+  getInstituteAdminOverview: vi.fn(), listMemberships: vi.fn(), saveMembership: vi.fn(), endInstituteMembership: vi.fn(), saveClass: vi.fn(),
+  archiveClass: vi.fn(), getAuditLog: vi.fn(), addClassStudents: vi.fn(), removeClassStudent: vi.fn(), moveClassStudent: vi.fn(),
+  getRosterCandidates: vi.fn(), getClassPage: vi.fn(),
+}))
+vi.mock('../../src/adapters/courseAdapter.js', () => ({ listClasses: vi.fn() }))
+const auth = { session: { fullName: 'Hira', user: 'admin@x.test', role: 'admin', platformAdmin: true, institute: { name: 'A', title: 'School A' }, institutes: [], local: false }, switchInstitute: vi.fn() }
+vi.mock('../../src/auth/AuthContext.jsx', () => ({ useAuth: () => auth }))
+
+const roster = await import('../../src/adapters/rosterAdapter.js')
+const { listClasses } = await import('../../src/adapters/courseAdapter.js')
+const { default: InstitutesPage } = await import('../../src/institutes/InstitutesPage.jsx')
+const { default: InstituteAdminPage } = await import('../../src/institutes/InstituteAdminPage.jsx')
+const { default: ClassPage } = await import('../../src/institutes/ClassPage.jsx')
+const { ToastProvider } = await import('../../src/ui/Toast.jsx')
+
+const counts = { students: 12, teachers: 2, admins: 1, certificateManagers: 0, practiceStudents: 3, practiceTeachers: 0, classes: 2, practiceClasses: 0, archivedClasses: 1 }
+const institute = (over = {}) => ({
+  name: 'A', title: 'School A', code: 'A', status: 'Active', isDefault: false, address: '', contactName: '', contactEmail: '', contactPhone: '', plan: '',
+  maxStudents: 10, maxTeachers: 0, teachersMayEditRosters: false, certificateOrganisation: 'o1', counts, warnings: ['students'], ...over,
+})
+const detail = (over = {}) => ({
+  ...institute(), admins: [], canEditPlatformFields: true,
+  branding: { title: 'School A', shortName: 'School A', taglineLine1: '', taglineLine2: '', accentPrimary: '#112233', accentSecondary: '#445566', footerText: '', signatoryName: 'A. Principal', signatoryTitle: 'Principal', idPrefix: 'SA' },
+  ...over,
+})
+const person = (user, fullName, username = user) => ({ user, fullName, username, enabled: true })
+const cls = (over = {}) => ({ name: 'C1', title: 'Grade 6A', grade: 6, academicYear: '2026-27', status: 'Active', isPractice: false, teachers: [person('t1@x.test', 'Tara Teacher', 'te_tara')], studentCount: 2, ...over })
+
+const inApp = (ui, path = '/') =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <ToastProvider>{ui}</ToastProvider>
+    </MemoryRouter>,
+  )
+
+beforeEach(async () => {
+  vi.clearAllMocks()
+  await i18n.changeLanguage('en')
+  auth.session = { fullName: 'Hira', user: 'admin@x.test', role: 'admin', platformAdmin: true, institute: { name: 'A', title: 'School A' }, institutes: [], local: false }
+})
+
+describe('the institutes page (platform admin)', () => {
+  it('lists every institute with its usage and a plan warning, and keeps practice accounts apart', async () => {
+    roster.listInstitutes.mockResolvedValue([institute(), institute({ name: 'B', title: 'School B', code: 'B', status: 'Suspended', maxStudents: 0, warnings: [], counts: { ...counts, students: 4 } })])
+    inApp(<InstitutesPage />)
+    const row = await screen.findByTestId('institute-row-A')
+    expect(within(row).getByText('School A')).toBeInTheDocument()
+    expect(within(row).getByText('12 / 10')).toBeInTheDocument()
+    expect(within(row).getByText('Over plan limit')).toBeInTheDocument()
+    expect(within(row).getAllByText('3').length).toBeGreaterThan(0) // practice accounts
+    expect(within(screen.getByTestId('institute-row-B')).getByText('Suspended')).toBeInTheDocument()
+    expect(within(screen.getByTestId('institute-row-B')).getByRole('button', { name: /Activate School B/ })).toBeInTheDocument()
+  })
+
+  it('suspends an institute through the server and says so', async () => {
+    roster.listInstitutes.mockResolvedValue([institute({ warnings: [] })])
+    roster.setInstituteStatus.mockResolvedValue({})
+    inApp(<InstitutesPage />)
+    await userEvent.click(await screen.findByRole('button', { name: /Suspend School A/ }))
+    expect(roster.setInstituteStatus).toHaveBeenCalledWith('A', 'Suspended')
+    expect(await screen.findByText(/School A is suspended/)).toBeInTheDocument()
+  })
+
+  it('creates an institute: checks the code, then sends the name, code, branding and signatory', async () => {
+    roster.listInstitutes.mockResolvedValue([])
+    roster.saveInstitute.mockResolvedValue({})
+    inApp(<InstitutesPage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'New institute' }))
+    const dialog = screen.getByRole('dialog')
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'Afwan School')
+    await userEvent.type(within(dialog).getByLabelText('Short code'), 'x')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(await within(dialog).findByText(/2 to 20 capital letters/)).toBeInTheDocument()
+    expect(roster.saveInstitute).not.toHaveBeenCalled()
+    await userEvent.clear(within(dialog).getByLabelText('Short code'))
+    await userEvent.type(within(dialog).getByLabelText('Short code'), 'afwan')
+    await userEvent.type(within(dialog).getByLabelText('Signatory name'), 'A. Principal')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(roster.saveInstitute).toHaveBeenCalled())
+    const [data, name] = roster.saveInstitute.mock.calls[0]
+    expect(name).toBeUndefined()
+    expect(data).toMatchObject({ code: 'AFWAN', title: 'Afwan School' })
+    expect(data.branding).toMatchObject({ signatory_name: 'A. Principal', accent_primary: '#7B27C4' })
+  })
+
+  it('adds the first administrator and shows the temporary password once', async () => {
+    roster.listInstitutes.mockResolvedValue([institute({ warnings: [] })])
+    roster.addInstituteAdmin.mockResolvedValue({ user: 'head@x.test', createdAccount: true, temporaryPassword: 'Abc23xyz45Qw' })
+    inApp(<InstitutesPage />)
+    await userEvent.click(await screen.findByRole('button', { name: /Add an administrator to School A/ }))
+    const dialog = screen.getByRole('dialog')
+    await userEvent.type(within(dialog).getByLabelText('Email or username'), 'head@x.test')
+    await userEvent.type(within(dialog).getByLabelText(/Full name/), 'Head Teacher')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add administrator' }))
+    expect(roster.addInstituteAdmin).toHaveBeenCalledWith('A', 'head@x.test', 'Head Teacher')
+    expect(await within(dialog).findByTestId('temporary-password')).toHaveTextContent('Abc23xyz45Qw')
+    expect(within(dialog).getByText(/shown once/)).toBeInTheDocument()
+  })
+})
+
+describe('the institute admin page', () => {
+  const overview = (classes = [cls(), cls({ name: 'C2', title: 'Old class', status: 'Archived' })]) => ({ institute: institute(), classes })
+  beforeEach(() => {
+    auth.session = { ...auth.session, platformAdmin: false }
+    roster.getInstituteAdminOverview.mockResolvedValue(overview())
+    roster.getInstitute.mockResolvedValue(detail({ canEditPlatformFields: false }))
+  })
+
+  it('shows the usage and the classes, archived ones only when asked', async () => {
+    inApp(<InstituteAdminPage />)
+    const table = await screen.findByTestId('classes-table')
+    expect(within(table).getByText('Grade 6A')).toBeInTheDocument()
+    expect(within(table).queryByText('Old class')).toBeNull()
+    await userEvent.click(screen.getByLabelText('Show archived classes'))
+    expect(within(screen.getByTestId('classes-table')).getByText('Old class')).toBeInTheDocument()
+  })
+
+  it('archives a class and creates one with its teacher', async () => {
+    roster.archiveClass.mockResolvedValue({})
+    roster.saveClass.mockResolvedValue({})
+    inApp(<InstituteAdminPage />)
+    await userEvent.click(await screen.findByRole('button', { name: /Archive Grade 6A/ }))
+    expect(roster.archiveClass).toHaveBeenCalledWith('C1', true)
+    await userEvent.click(screen.getByRole('button', { name: 'New class' }))
+    const dialog = screen.getByRole('dialog')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(await within(dialog).findByText('Give the class a title.')).toBeInTheDocument()
+    await userEvent.type(within(dialog).getByLabelText('Class title'), 'Grade 7B')
+    await userEvent.type(within(dialog).getByLabelText('Lead teacher'), 'te_tara')
+    await userEvent.click(within(dialog).getByLabelText('Practice class'))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(roster.saveClass).toHaveBeenCalled())
+    expect(roster.saveClass.mock.calls[0][0]).toMatchObject({ title: 'Grade 7B', teacher: 'te_tara', is_practice: 1 })
+  })
+
+  it('lists people, ends a membership after asking, and adds a role by username', async () => {
+    roster.listMemberships.mockResolvedValue([
+      { name: 'M1', user: 's@x.test', fullName: 'Asha Verma', username: 'st_asha', role: 'Student', status: 'Active', active: true, isPractice: true, note: 'Intern, practice only', endDate: null },
+    ])
+    roster.endInstituteMembership.mockResolvedValue({})
+    roster.saveMembership.mockResolvedValue({ warnings: [] })
+    inApp(<InstituteAdminPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: 'People' }))
+    const table = await screen.findByTestId('people-table')
+    expect(within(table).getByText('st_asha')).toBeInTheDocument()
+    expect(within(table).getByText('Practice')).toBeInTheDocument()
+    await userEvent.click(within(table).getByRole('button', { name: /End Student for Asha Verma/ }))
+    expect(roster.endInstituteMembership).not.toHaveBeenCalled() // it asks first
+    await userEvent.click(screen.getByRole('button', { name: 'End membership' }))
+    await waitFor(() => expect(roster.endInstituteMembership).toHaveBeenCalledWith('M1'))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add a role' }))
+    const dialog = screen.getByRole('dialog')
+    await userEvent.type(within(dialog).getByLabelText('Email or username'), 'te_tara')
+    await userEvent.selectOptions(within(dialog).getByLabelText('Role'), 'Teacher')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(roster.saveMembership).toHaveBeenCalled())
+    expect(roster.saveMembership.mock.calls[0][0]).toMatchObject({ user: 'te_tara', role: 'Teacher' })
+  })
+
+  it('settings: the institute admin sends only the look and contact fields, and the signatory is read only', async () => {
+    roster.saveInstitute.mockResolvedValue({})
+    inApp(<InstituteAdminPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: 'Settings' }))
+    const signatory = await screen.findByLabelText('Signatory name')
+    expect(signatory).toHaveAttribute('readonly')
+    expect(signatory).toHaveValue('A. Principal')
+    await userEvent.type(screen.getByLabelText('Address'), '1 Main Road')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(roster.saveInstitute).toHaveBeenCalled())
+    const [data, name] = roster.saveInstitute.mock.calls[0]
+    expect(name).toBeUndefined()
+    expect(data.address).toBe('1 Main Road')
+    expect(data).not.toHaveProperty('title')
+    expect(data).not.toHaveProperty('max_students')
+    expect(data.branding).not.toHaveProperty('signatory_name')
+  })
+
+  it('activity: shows who did what, in words', async () => {
+    roster.getAuditLog.mockResolvedValue([{ name: 'L1', actor: 'a@x.test', actorName: 'Hira', action: 'student moved between classes', detail: 'st_asha: C1 -> C2', at: '2026-10-28 09:30:00' }])
+    inApp(<InstituteAdminPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: 'Activity' }))
+    const table = await screen.findByTestId('activity-table')
+    expect(within(table).getByText('Hira')).toBeInTheDocument()
+    expect(within(table).getByText('Student moved between classes')).toBeInTheDocument()
+  })
+})
+
+describe('the class page', () => {
+  const page = (over = {}) => ({
+    class: { ...cls(), institute: 'A', teachers: [person('t1@x.test', 'Tara Teacher', 'te_tara')] },
+    courses: [], canEditRoster: false,
+    students: [
+      { user: 's1@x.test', username: 'st_asha', fullName: 'Asha Verma', image: null, completionPercent: 50, lastActive: null, courses: {} },
+      { user: 's2@x.test', username: 'st_ravi', fullName: 'Ravi Kumar', image: null, completionPercent: 20, lastActive: null, courses: {} },
+    ],
+    tests: [{ id: 'T1', title: 'Loops test', status: 'Open', startDatetime: '2026-10-28 09:00:00', endDatetime: '2026-10-28 10:00:00', published: true }],
+    ...over,
+  })
+  const at = () =>
+    inApp(
+      <Routes><Route path="/teacher/class/:classId" element={<ClassPage />} /></Routes>,
+      '/teacher/class/C1',
+    )
+  beforeEach(() => {
+    auth.session = { ...auth.session, role: 'teacher', platformAdmin: false }
+    listClasses.mockResolvedValue([{ name: 'C1', title: 'Grade 6A' }, { name: 'C2', title: 'Grade 6B' }])
+  })
+
+  it('shows the roster (name and username only), the tests, a class switcher, and no edit controls when the roster is locked', async () => {
+    roster.getClassPage.mockResolvedValue(page())
+    at()
+    const table = await screen.findByTestId('roster-table')
+    expect(within(table).getByText('Asha Verma')).toBeInTheDocument()
+    expect(within(table).getByText('st_asha')).toBeInTheDocument()
+    expect(within(table).queryByText('s1@x.test')).toBeNull() // never the email
+    expect(screen.getByTestId('class-tests')).toHaveTextContent('Loops test')
+    expect(screen.getByTestId('class-switcher')).toHaveValue('C1')
+    expect(screen.queryByRole('button', { name: 'Add students' })).toBeNull()
+    expect(screen.getByText('Only the institute administrator changes this roster.')).toBeInTheDocument()
+  })
+
+  it('when the institute allows it a teacher adds students (reasons shown for the ones refused) and removes one after asking', async () => {
+    roster.getClassPage.mockResolvedValue(page({ canEditRoster: true }))
+    roster.getRosterCandidates.mockResolvedValue([{ user: 's3@x.test', fullName: 'Meena Iyer', username: 'st_meena' }])
+    roster.addClassStudents.mockResolvedValue({ added: ['s3@x.test'], skipped: [{ user: 'ghost', reason: 'unknown' }] })
+    roster.removeClassStudent.mockResolvedValue({})
+    at()
+    await userEvent.click(await screen.findByRole('button', { name: 'Add students' }))
+    const dialog = screen.getByRole('dialog')
+    await userEvent.click(await within(dialog).findByLabelText(/Meena Iyer/))
+    await userEvent.type(within(dialog).getByLabelText(/Or type usernames/), 'ghost')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add' }))
+    await waitFor(() => expect(roster.addClassStudents).toHaveBeenCalledWith('C1', ['s3@x.test', 'ghost']))
+    expect(await within(dialog).findByText(/No such user/)).toBeInTheDocument()
+    await userEvent.click(within(dialog).getAllByRole('button', { name: 'Close' }).at(-1))
+
+    await userEvent.click(screen.getByRole('button', { name: /Remove Ravi Kumar from this class/ }))
+    expect(roster.removeClassStudent).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    await waitFor(() => expect(roster.removeClassStudent).toHaveBeenCalledWith('C1', 's2@x.test'))
+  })
+
+  it('only an institute admin can move a student, and the move goes to the server', async () => {
+    auth.session = { ...auth.session, role: 'admin' }
+    roster.getClassPage.mockResolvedValue(page({ canEditRoster: true }))
+    roster.moveClassStudent.mockResolvedValue({})
+    at()
+    await userEvent.click(await screen.findByRole('button', { name: /Move Asha Verma to another class/ }))
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByTestId('move-target')).toHaveValue('C2')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Move' }))
+    await waitFor(() => expect(roster.moveClassStudent).toHaveBeenCalledWith('s1@x.test', 'C1', 'C2'))
+  })
+
+  it('reads in Arabic too', async () => {
+    await i18n.changeLanguage('ar')
+    roster.getClassPage.mockResolvedValue(page())
+    at()
+    expect(await screen.findByText('القائمة')).toBeInTheDocument()
+  })
+})

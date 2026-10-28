@@ -24,6 +24,10 @@ const ChallengesPage = lazy(() => import('./teacher/ChallengesPage.jsx'))
 const CertificatesPage = lazy(() => import('./certificates/CertificatesPage.jsx'))
 const AdminCertificatesPage = lazy(() => import('./certificates/AdminCertificatesPage.jsx'))
 const ClassCertificatesPage = lazy(() => import('./certificates/ClassCertificatesPage.jsx'))
+const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage.jsx'))
+const InstitutesPage = lazy(() => import('./institutes/InstitutesPage.jsx'))
+const InstituteAdminPage = lazy(() => import('./institutes/InstituteAdminPage.jsx'))
+const ClassPage = lazy(() => import('./institutes/ClassPage.jsx'))
 const VerifyPage = lazy(() => import('./certificates/VerifyPage.jsx'))
 const TestIntroPage = lazy(() => import('./tests/TestIntroPage.jsx'))
 const TestResultPage = lazy(() => import('./tests/TestResultPage.jsx'))
@@ -39,6 +43,7 @@ const loading = (
 //   /login   /home   /courses   /course/:slug   /path/:path   /course/:slug/lesson/:lessonId   /teacher
 //   /test/:testId (intro)   /test/:testId/take (the timed test)   /test/:testId/result
 //   /certificates (a student's own)   /teacher/class/:classId/certificates (read only)   /admin/certificates (managers)
+//   /teacher/class/:classId (the class page: roster, progress, tests)   /admin/institutes (platform admin)   /admin/institute (institute admin)
 //   /verify/:certificateId  PUBLIC: no sign-in, so it sits outside the guard
 //   /lesson/:id  (the old address)  ->  redirects to the course route
 export default function App() {
@@ -49,6 +54,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route path="/" element={null} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/change-password" element={<ChangePasswordPage />} />
           <Route path="/course/:slug/lesson/:lessonId" element={<LabPage />} />
           <Route path="/course/:slug/lesson/:lessonId/parent-tips" element={<ParentTipsPage />} />
           <Route path="/test/:testId/take" element={<TestSessionPage />} />
@@ -63,11 +69,14 @@ export default function App() {
             <Route path="/test/:testId" element={<TestIntroPage />} />
             <Route path="/test/:testId/result" element={<TestResultPage />} />
             <Route path="/teacher" element={<TeacherPage />} />
+            <Route path="/teacher/class/:classId" element={<ClassPage />} />
             <Route path="/teacher/class/:classId/heatmap" element={<HeatmapPage />} />
             <Route path="/teacher/class/:classId/challenges" element={<ChallengesPage />} />
             <Route path="/teacher/class/:classId/certificates" element={<ClassCertificatesPage />} />
             <Route path="/certificates" element={<CertificatesPage />} />
             <Route path="/admin/certificates" element={<AdminCertificatesPage />} />
+            <Route path="/admin/institutes" element={<InstitutesPage />} />
+            <Route path="/admin/institute" element={<InstituteAdminPage />} />
             <Route path="/teacher/tests" element={<TestsListPage />} />
             <Route path="/teacher/tests/new" element={<TestBuilderPage />} />
             <Route path="/teacher/tests/:testId/edit" element={<TestBuilderPage />} />

@@ -69,4 +69,9 @@
 .institute-list button { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-3); text-align: start; font: inherit; color: var(--ds-text); background: none; border: 0; border-radius: var(--ds-radius-md); padding: var(--ds-space-2) var(--ds-space-3); min-block-size: 44px; cursor: pointer; }
 .institute-list button:hover, .institute-list button:focus-visible { background: var(--ds-surface-2); }
 .institute-option-text { display: flex; flex-direction: column; }
-@media (max-width: 720px) { .institute-chip .institute-role { display: none; } .institute-chip { max-inline-size: 150px; } }
+/* the top bar has room for the chip only on wide screens; below that the same information is the first thing in the user menu */
+.institute-in-menu { display: none; border-block-end: 1px solid var(--ds-border); padding-block-end: var(--ds-space-2); margin-block-end: var(--ds-space-2); }
+.institute-menu-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2); margin: 0; padding: var(--ds-space-2) var(--ds-space-3); }
+.institute-in-menu button { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-3); inline-size: 100%; text-align: start; font: inherit; color: var(--ds-text); background: none; border: 0; border-radius: var(--ds-radius-md); padding: var(--ds-space-2) var(--ds-space-3); min-block-size: 44px; cursor: pointer; }
+.institute-in-menu button:hover, .institute-in-menu button:focus-visible { background: var(--ds-surface-2); }
+@media (max-width: 1100px) { .institute-chip, .institute-switcher { display: none; } .institute-in-menu { display: block; } }

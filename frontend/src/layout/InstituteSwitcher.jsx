@@ -14,8 +14,9 @@ export function rolesText(t, roles = []) {
 /**
  * Shows which institute the person is working in and the role they have there. With one membership it is only a label; with
  * several it is a menu. Switching is a call to the server (which checks the membership); the app then reloads for the new institute.
+ * variant 'menu' is the same thing as a section of the user menu: on narrow screens the top bar has no room for it.
  */
-export default function InstituteSwitcher() {
+export default function InstituteSwitcher({ variant = 'bar' }) {
   const { t } = useTranslation()
   const { session, switchInstitute } = useAuth()
   const toast = useToast()
@@ -51,6 +52,41 @@ export default function InstituteSwitcher() {
   }, [open])
 
   if (session.local || !current) return null
+
+  async function choose(institute) {
+    if (institute === current.institute) return setOpen(false)
+    setBusy(true)
+    try {
+      await switchInstitute(institute)
+    } catch (e) {
+      setBusy(false)
+      setOpen(false)
+      toast.error(e?.message || t('institute.switchFailed'))
+    }
+  }
+
+  if (variant === 'menu') {
+    return (
+      <div className="institute-in-menu" role="group" aria-label={t('institute.workingIn', { title: current.title })}>
+        <p className="institute-menu-head">
+          <Building2 size={16} aria-hidden="true" />
+          <span className="institute-title">{current.title}</span>
+          {current.roles.length > 0 && <span className="institute-role">{rolesText(t, current.roles)}</span>}
+        </p>
+        {institutes.length > 1 &&
+          institutes.map((i) => (
+            <button key={i.institute} type="button" role="menuitemradio" aria-checked={i.institute === current.institute} disabled={busy} data-testid={`institute-menu-option-${i.institute}`} onClick={() => choose(i.institute)}>
+              <span className="institute-option-text">
+                <span className="institute-title">{i.title}</span>
+                <span className="institute-role">{rolesText(t, i.roles)}</span>
+              </span>
+              {i.institute === current.institute && <Check size={16} aria-hidden="true" />}
+            </button>
+          ))}
+      </div>
+    )
+  }
+
   const label = (
     <>
       <Building2 size={16} aria-hidden="true" />
@@ -64,18 +100,6 @@ export default function InstituteSwitcher() {
         {label}
       </p>
     )
-  }
-
-  async function choose(institute) {
-    if (institute === current.institute) return setOpen(false)
-    setBusy(true)
-    try {
-      await switchInstitute(institute)
-    } catch (e) {
-      setBusy(false)
-      setOpen(false)
-      toast.error(e?.message || t('institute.switchFailed'))
-    }
   }
 
   return (

@@ -4,6 +4,7 @@
 //   session  { role: 'student' | 'teacher' | 'admin', local, ... } when authed
 
 export const LOGIN_PATH = '/login'
+export const CHANGE_PASSWORD_PATH = '/change-password'
 
 /** Where a role lands after signing in: students on their home, teachers and admins on the teacher home. */
 export const roleHome = (role) => (role === 'teacher' || role === 'admin' ? '/teacher' : role === 'manager' ? '/admin/certificates' : '/home')
@@ -17,6 +18,12 @@ export const CERTIFICATE_MANAGER_ROLE = 'Code Lab Certificate Manager'
 /** Admins (System Manager) and Certificate Managers approve, revoke and reissue certificates. The server decides again on every call. */
 export const canManageCertificates = (session) =>
   Boolean(session) && !session.local && (session.role === 'admin' || session.role === 'manager' || (session.roles ?? []).includes(CERTIFICATE_MANAGER_ROLE))
+
+/** Institute management: /admin/institutes is for the platform admin, /admin/institute for an institute admin (and the platform admin). */
+export const isPlatformArea = (pathname) => pathname === '/admin/institutes' || pathname.startsWith('/admin/institutes/')
+export const isInstituteAdminArea = (pathname) => pathname === '/admin/institute' || pathname.startsWith('/admin/institute/')
+export const canManageInstitutes = (session) => Boolean(session) && !session.local && Boolean(session.platformAdmin)
+export const canAdministerInstitute = (session) => Boolean(session) && !session.local && session.role === 'admin' && Boolean(session.institute)
 
 export const isManagerArea = (pathname) => pathname === '/admin' || pathname.startsWith('/admin/')
 
@@ -60,14 +67,20 @@ export function decide({ status, session, pathname, search = '' }) {
     return { action: 'redirect', to: loginPathFor(pathname, search) }
   }
 
-  // authed
+  // authed. A person who still has the temporary password may see only the page that changes it.
+  if (!session.local && session.mustChangePassword) {
+    return pathname === CHANGE_PASSWORD_PATH ? { action: 'allow' } : { action: 'redirect', to: CHANGE_PASSWORD_PATH }
+  }
+  if (pathname === CHANGE_PASSWORD_PATH) return { action: 'redirect', to: session.local ? '/home' : roleHome(session.role) }
   const home = session.local ? '/home' : roleHome(session.role)
   if (pathname === LOGIN_PATH) return { action: 'redirect', to: (!session.local && nextFromSearch(search)) || home }
   if (pathname === '/') return { action: 'redirect', to: home }
   if (isTeacherArea(pathname) && (session.local || !isTeacherRole(session.role))) {
     return { action: 'redirect', to: session.role === 'manager' && !session.local ? home : '/home' }
   }
-  if (isManagerArea(pathname) && !canManageCertificates(session)) {
+  if (isPlatformArea(pathname) && !canManageInstitutes(session)) return { action: 'redirect', to: home }
+  if (isInstituteAdminArea(pathname) && !canAdministerInstitute(session)) return { action: 'redirect', to: home }
+  if (isManagerArea(pathname) && !isPlatformArea(pathname) && !isInstituteAdminArea(pathname) && !canManageCertificates(session)) {
     return { action: 'redirect', to: home }
   }
   return { action: 'allow' }

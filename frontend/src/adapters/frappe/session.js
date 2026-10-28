@@ -16,6 +16,7 @@ export function getSession() {
       role: info.role,
       image: asUrl(info.image),
       language: info.language ?? null,
+      mustChangePassword: Boolean(info.must_change_password), // still the temporary password: the app shows only the change-password page
       platformAdmin: Boolean(info.platform_admin),
       institute: info.institute ?? null, // { name, title }: the institute the person is working in (null for a platform admin who has not picked one)
       institutes: info.institutes ?? [], // [{ institute, title, roles: ['Teacher', ...], active }]
@@ -35,6 +36,13 @@ export function getSession() {
  */
 export async function switchInstitute(institute) {
   await post('switch_institute', { institute })
+  session = null
+  return getSession()
+}
+
+/** Replace the password (the server checks the old one). Resolves to the refreshed session. Rejects with an ApiError (401 = old password wrong). */
+export async function changePassword(oldPassword, newPassword) {
+  await post('change_password', { old_password: oldPassword, new_password: newPassword })
   session = null
   return getSession()
 }

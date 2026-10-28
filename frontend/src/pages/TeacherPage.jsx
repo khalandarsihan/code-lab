@@ -25,6 +25,7 @@ export default function TeacherPage() {
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState('name')
   const [open, setOpen] = useState(null) // { cls, overview, student }
+  const [only, setOnly] = useState('') // the class switcher: '' = every class
 
   return (
     <div className="page">
@@ -53,6 +54,15 @@ export default function TeacherPage() {
               <label htmlFor="student-search" className="ds-sr-only">{t('teacherHome.searchStudents')}</label>
               <input id="student-search" type="search" placeholder={t('teacherHome.searchStudents')} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
             </div>
+            {classes.length > 1 && (
+              <label className="sort-box">
+                <span>{t('classPage.switch')}</span>
+                <select value={only} onChange={(e) => setOnly(e.target.value)} data-testid="home-class-switcher">
+                  <option value="">{t('classPage.everyClass')}</option>
+                  {classes.map((c) => <option key={c.name} value={c.name}>{c.title}</option>)}
+                </select>
+              </label>
+            )}
             <label className="sort-box">
               <span>{t('teacherHome.sortBy')}</span>
               <select value={sort} onChange={(e) => setSort(e.target.value)}>
@@ -60,7 +70,7 @@ export default function TeacherPage() {
               </select>
             </label>
           </div>
-          {classes.map((cls) => (
+          {classes.filter((c) => !only || c.name === only).map((cls) => (
             <ClassSection key={cls.name} cls={cls} query={query} sort={sort} onOpenStudent={(c, overview, student) => setOpen({ cls: c, overview, student })} />
           ))}
         </>

@@ -1,0 +1,34 @@
+// Institutes, memberships, classes and rosters (codelab/institute_api.py). Rows keep the server's field names, in camelCase.
+import { camelKeys } from '../camelKeys.js'
+import { get, post } from './api.js'
+
+// Platform admin
+export const listInstitutes = async () => camelKeys(await get('list_institutes'))
+export const getInstitute = async (institute) => camelKeys(await get('get_institute', { institute }))
+export const saveInstitute = async (data, institute) => camelKeys(await post('save_institute', { data: JSON.stringify(data), institute }))
+export const setInstituteStatus = async (institute, status) => camelKeys(await post('set_institute_status', { institute, status }))
+export const addInstituteAdmin = async (institute, user, fullName) => camelKeys(await post('add_institute_admin', { institute, user, full_name: fullName }))
+
+// Institute admin
+export const getInstituteAdminOverview = async () => camelKeys(await get('get_institute_admin_overview'))
+export const listMemberships = async ({ role, status, search } = {}) => camelKeys(await get('list_memberships', { role, status, search }))
+export const saveMembership = async (m) =>
+  camelKeys(await post('save_membership', { user: m.user, role: m.role, is_practice: m.isPractice ? 1 : 0, note: m.note, start_date: m.startDate, end_date: m.endDate }))
+export const endInstituteMembership = async (name) => camelKeys(await post('end_institute_membership', { name }))
+export const saveClass = async (data) => camelKeys(await post('save_class', { data: JSON.stringify(data) }))
+export const archiveClass = async (className, archived = true) => camelKeys(await post('archive_class', { class_name: className, archived: archived ? 1 : 0 }))
+export const getAuditLog = async () => camelKeys(await get('get_audit_log'))
+
+// Rosters (institute admin; a teacher too when the institute allows it)
+export const addClassStudents = async (className, students) => camelKeys(await post('add_class_students', { class_name: className, students: JSON.stringify(students) }))
+export const removeClassStudent = async (className, student) => camelKeys(await post('remove_class_student', { class_name: className, student }))
+export const moveClassStudent = async (student, fromClass, toClass) => camelKeys(await post('move_class_student', { student, from_class: fromClass, to_class: toClass }))
+export const getRosterCandidates = async (className, search) => camelKeys(await get('get_roster_candidates', { class_name: className, search }))
+
+// Bulk import of accounts and memberships from a CSV (institute admin; the platform admin for the institute they have open)
+export const previewRosterImport = async (csvText, { createClasses = false } = {}) => camelKeys(await post('preview_roster_import', { csv_text: csvText, create_classes: createClasses ? 1 : 0 }))
+export const runRosterImport = async (csvText, { createClasses = false, practice = false } = {}) =>
+  camelKeys(await post('run_roster_import', { csv_text: csvText, create_classes: createClasses ? 1 : 0, practice: practice ? 1 : 0 }))
+
+// Teachers
+export const getClassPage = async (className) => camelKeys(await get('get_class_page', { class_name: className }))

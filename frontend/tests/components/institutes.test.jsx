@@ -42,6 +42,15 @@ describe('InstituteSwitcher', () => {
     expect(screen.queryByTestId('institute-switcher')).toBeNull()
   })
 
+  it('as part of the user menu (narrow screens) it shows the same institute and lets the person switch', async () => {
+    const user = userEvent.setup()
+    auth.session = two
+    render(<ToastProvider><InstituteSwitcher variant="menu" /></ToastProvider>)
+    expect(screen.getByRole('group')).toHaveTextContent('School A')
+    await user.click(screen.getByTestId('institute-menu-option-B'))
+    expect(auth.switchInstitute).toHaveBeenCalledWith('B')
+  })
+
   it('shows nothing in demo mode or without an institute', () => {
     show({ local: true, institute: null, institutes: [] })
     expect(screen.queryByTestId('institute-chip')).toBeNull()

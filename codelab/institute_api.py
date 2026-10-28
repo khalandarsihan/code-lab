@@ -676,6 +676,37 @@ def get_class_page(class_name):
 	}
 
 
+MAX_CSV_CHARS = 1_000_000
+
+
+def _csv_text(value) -> str:
+	if not isinstance(value, str) or not value.strip():
+		raise InvalidAttempt(_("The file is empty."))
+	if len(value) > MAX_CSV_CHARS:
+		raise InvalidAttempt(_("The file is too large."))
+	return value
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def preview_roster_import(csv_text, create_classes=0, institute=None):
+	"""Read a CSV of people (see codelab/roster_csv.py for the columns) and say what an import would do, row by row: accounts to create,
+	memberships to add, class changes, rows already done, and every error with its line number. Writes nothing."""
+	from codelab.roster_import import build_plan
+
+	_user, institute = _require_institute_admin(institute)
+	return build_plan(institute, _csv_text(csv_text), create_classes=bool(cint(create_classes)))
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def run_roster_import(csv_text, create_classes=0, practice=0, institute=None):
+	"""Do the import (all or nothing; it plans again from the same file and refuses when there is any error). `created` lists each NEW
+	account with its one-time temporary password for the credentials sheet. Nothing is stored or logged; ask once, keep the sheet."""
+	from codelab.roster_import import run_import
+
+	_user, institute = _require_institute_admin(institute)
+	return run_import(institute, _csv_text(csv_text), create_classes=bool(cint(create_classes)), is_practice=bool(cint(practice)))
+
+
 @frappe.whitelist(allow_guest=True)
 def get_audit_log(institute=None, limit=100):
 	"""The audit trail: who changed which institute, membership, class or roster, and when. Newest first; an institute admin reads their
