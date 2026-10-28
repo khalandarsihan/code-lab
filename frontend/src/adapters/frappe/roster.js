@@ -24,6 +24,9 @@ export const setMembershipCourses = async (memberships, courses) =>
   camelKeys(await post('set_membership_courses', { memberships: JSON.stringify(memberships), courses: JSON.stringify(courses) }))
 export const searchUsers = async (query) => camelKeys(await get('search_users', { query }))
 
+// New one-time passwords for people (shown once, nothing is stored)
+export const resetMemberPasswords = async (memberships) => camelKeys(await post('reset_member_passwords', { memberships: JSON.stringify(memberships) }))
+
 // Institute admin
 export const getInstituteAdminOverview = async () => camelKeys(await get('get_institute_admin_overview'))
 export const listMemberships = async ({ role, status, search } = {}) => camelKeys(await get('list_memberships', { role, status, search }))

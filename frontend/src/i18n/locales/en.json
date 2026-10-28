@@ -2736,6 +2736,20 @@
     }
   },
   "instituteAdmin": {
+    "reset": {
+      "button": "Reset password",
+      "for": "Reset the password of {{name}}",
+      "forSelected_one": "Reset passwords for {{count}} selected",
+      "forSelected_other": "Reset passwords for {{count}} selected",
+      "titleOne": "Reset the password of {{name}}?",
+      "titleMany": "Reset the passwords of {{count}} people?",
+      "text": "Each person gets a new one-time password. The old password stops working and any open sign-in ends. They must choose their own password at the next sign-in. You will see the new passwords once, on the next screen.",
+      "confirm": "Make new passwords",
+      "doneTitle": "New passwords",
+      "once": "Write these down or download the sheet now. They are not stored anywhere and cannot be shown again.",
+      "download": "Download the sheet",
+      "password": "Temporary password"
+    },
     "courses": {
       "col": "Courses",
       "all": "All courses",

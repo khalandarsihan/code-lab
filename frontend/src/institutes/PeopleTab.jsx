@@ -1,7 +1,7 @@
-import { BookOpen, Plus, Search, UserMinus } from 'lucide-react'
+import { BookOpen, Download, KeyRound, Plus, Search, UserMinus } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { endInstituteMembership, listCourseChoices, listMemberships, saveMembership, searchUsers, setMembershipCourses } from '../adapters/rosterAdapter.js'
+import { endInstituteMembership, listCourseChoices, listMemberships, resetMemberPasswords, saveMembership, searchUsers, setMembershipCourses } from '../adapters/rosterAdapter.js'
 import { errorText, useAsync } from '../hooks/useAsync.js'
 import Alert from '../ui/Alert.jsx'
 import Badge from '../ui/Badge.jsx'
@@ -13,7 +13,9 @@ import Modal from '../ui/Modal.jsx'
 import Skeleton from '../ui/Skeleton.jsx'
 import TextField from '../ui/TextField.jsx'
 import { useToast } from '../ui/Toast.jsx'
-import { MEMBERSHIP_ROLES } from './forms.js'
+import { useAuth } from '../auth/AuthContext.jsx'
+import { download } from './download.js'
+import { credentialsCsv, MEMBERSHIP_ROLES } from './forms.js'
 import { rolesText } from '../layout/InstituteSwitcher.jsx'
 
 /** Everyone who has (or had) a role in this institute: add a role to a person, end a membership. Ending takes access away at once. */
@@ -26,6 +28,9 @@ export default function PeopleTab({ onChanged }) {
   const [adding, setAdding] = useState(false)
   const [ending, setEnding] = useState(null)
   const [picked, setPicked] = useState([]) // membership names ticked in the table
+  const [resetting, setResetting] = useState(null) // memberships whose passwords are about to be reset
+  const { session } = useAuth()
+  const canReset = (m) => m.active && (m.role !== 'Institute Admin' || session?.platformAdmin)
   const [choosing, setChoosing] = useState(null) // memberships (students) whose courses are being chosen
   const isStudent = (m) => m.role === 'Student'
   const list = useAsync(() => listMemberships({ role: role || undefined, status: status || undefined, search: search.trim() || undefined }), [role, status, search])
@@ -71,6 +76,7 @@ export default function PeopleTab({ onChanged }) {
           </label>
         </div>
         <div className="inst-actions">
+          <Button iconStart={<KeyRound size={18} aria-hidden="true" />} disabled={!picked.length} onClick={() => setResetting(list.data.filter((m) => picked.includes(m.name)))} data-testid="reset-selected">{t('instituteAdmin.reset.forSelected', { count: picked.length })}</Button>
           <Button iconStart={<BookOpen size={18} aria-hidden="true" />} disabled={!picked.length} onClick={() => setChoosing(list.data.filter((m) => picked.includes(m.name)))} data-testid="choose-courses-selected">{t('instituteAdmin.courses.forSelected', { count: picked.length })}</Button>
           <Button variant="primary" iconStart={<Plus size={18} aria-hidden="true" />} onClick={() => setAdding(true)}>{t('instituteAdmin.people.add')}</Button>
         </div>
@@ -115,6 +121,7 @@ export default function PeopleTab({ onChanged }) {
                     <td>{m.note}</td>
                     <td className="inst-row-actions">
                       {isStudent(m) && m.active && <Button size="sm" iconStart={<BookOpen size={16} aria-hidden="true" />} onClick={() => setChoosing([m])} aria-label={t('instituteAdmin.courses.chooseFor', { name: m.fullName })}>{t('instituteAdmin.courses.choose')}</Button>}
+                      {canReset(m) && <Button size="sm" iconStart={<KeyRound size={16} aria-hidden="true" />} onClick={() => setResetting([m])} aria-label={t('instituteAdmin.reset.for', { name: m.fullName })}>{t('instituteAdmin.reset.button')}</Button>}
                       {m.active && <Button size="sm" iconStart={<UserMinus size={16} aria-hidden="true" />} onClick={() => setEnding(m)} aria-label={t('instituteAdmin.people.endFor', { name: m.fullName, role: rolesText(t, [m.role]) })}>{t('instituteAdmin.people.end')}</Button>}
                     </td>
                   </tr>
@@ -124,6 +131,7 @@ export default function PeopleTab({ onChanged }) {
           </div>
         </Card>
       )}
+      {resetting && <ResetPasswords people={resetting} onClose={() => setResetting(null)} onDone={() => setPicked([])} />}
       {choosing && <ChooseCourses people={choosing} onClose={() => setChoosing(null)} onSaved={() => (setChoosing(null), setPicked([]), list.reload())} />}
       {adding && <AddMembership onClose={() => setAdding(false)} onSaved={() => (setAdding(false), list.reload(), onChanged())} />}
       {ending && (
@@ -261,6 +269,53 @@ function ChooseCourses({ people, onClose, onSaved }) {
           ))}
         </fieldset>
       )}
+    </Modal>
+  )
+}
+
+/** Confirm, then make new one-time passwords. They are shown here once (and as a downloadable sheet); the server stores none of them. */
+function ResetPasswords({ people, onClose, onDone }) {
+  const { t } = useTranslation()
+  const [saving, setSaving] = useState(false)
+  const [problem, setProblem] = useState('')
+  const [result, setResult] = useState(null)
+
+  async function run() {
+    setSaving(true)
+    setProblem('')
+    try {
+      setResult((await resetMemberPasswords(people.map((p) => p.name))).reset)
+      onDone()
+    } catch (e) {
+      setProblem(errorText(e))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (result) {
+    const rows = result.map((r) => ({ username: r.username, fullName: r.fullName, role: r.role, class: '', temporaryPassword: r.temporaryPassword }))
+    return (
+      <Modal wide title={t('instituteAdmin.reset.doneTitle')} onClose={onClose} footer={<><Button iconStart={<Download size={18} aria-hidden="true" />} onClick={() => download(`passwords-${new Date().toISOString().slice(0, 10)}.csv`, credentialsCsv(rows))} data-testid="download-passwords">{t('instituteAdmin.reset.download')}</Button><Button variant="primary" onClick={onClose}>{t('common.close')}</Button></>}>
+        <Alert tone="warning">{t('instituteAdmin.reset.once')}</Alert>
+        <div className="table-scroll">
+          <table className="student-table" data-testid="reset-result">
+            <thead><tr><th scope="col">{t('instituteAdmin.people.col.person')}</th><th scope="col">{t('instituteAdmin.people.col.username')}</th><th scope="col">{t('instituteAdmin.reset.password')}</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.username}><th scope="row">{r.fullName}</th><td dir="ltr">{r.username}</td><td dir="ltr"><code>{r.temporaryPassword}</code></td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Modal>
+    )
+  }
+  const title = people.length === 1 ? t('instituteAdmin.reset.titleOne', { name: people[0].fullName }) : t('instituteAdmin.reset.titleMany', { count: people.length })
+  return (
+    <Modal title={title} onClose={onClose} footer={<><Button onClick={onClose}>{t('common.cancel')}</Button><Button variant="primary" loading={saving} onClick={run} data-testid="confirm-reset">{t('instituteAdmin.reset.confirm')}</Button></>}>
+      <p>{t('instituteAdmin.reset.text')}</p>
+      {problem && <Alert tone="error">{problem}</Alert>}
     </Modal>
   )
 }

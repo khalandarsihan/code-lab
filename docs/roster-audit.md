@@ -130,8 +130,7 @@ Known gaps (not done, on purpose or for lack of scope):
   first institute's final test, so certificates that depend on a final test need a final test per institute. Today that means creating the final test
   for each institute and pointing the course at one; a per-institute setting is the proper fix and is not built.
 * Logo and signature images are uploaded in the app (institute settings; the provider's signature on the Institutes page). Done after the first release of this job.
-* No password reset for accounts without an email: Frappe's reset sends an email, and these accounts have none. There is no screen that makes a new
-  temporary password; an administrator can set one in the Frappe desk (User form), and that password is not marked "must be changed".
+* Password reset for accounts without an email: done after the first release (People tab, *Reset password*; see the README).
 * The command `codelab-import-students` still creates students in the default institute; the *Import* screen replaces it for everyone else.
 * Plan limits (max students and teachers) only warn.
 

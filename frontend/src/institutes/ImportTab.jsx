@@ -8,21 +8,11 @@ import Badge from '../ui/Badge.jsx'
 import Button from '../ui/Button.jsx'
 import Card from '../ui/Card.jsx'
 import { useToast } from '../ui/Toast.jsx'
+import { download } from './download.js'
 import { credentialsCsv, IMPORT_TEMPLATE } from './forms.js'
 import { rolesText } from '../layout/InstituteSwitcher.jsx'
 
 const ACTION_TONE = { create: 'success', add_membership: 'primary', update: 'primary', skip: 'neutral', error: 'danger' }
-
-function download(name, text) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  document.body.append(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
 
 /**
  * Create accounts and memberships from a CSV. First a preview (nothing is written), then the import. The temporary passwords come back

@@ -32,3 +32,4 @@ export const removeProviderSignature = unavailable
 export const listCourseChoices = unavailable
 export const setMembershipCourses = unavailable
 export const searchUsers = unavailable
+export const resetMemberPasswords = unavailable

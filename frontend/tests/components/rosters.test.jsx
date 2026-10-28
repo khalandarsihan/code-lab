@@ -10,7 +10,7 @@ vi.mock('../../src/adapters/rosterAdapter.js', () => ({
   getInstituteAdminOverview: vi.fn(), listMemberships: vi.fn(), saveMembership: vi.fn(), endInstituteMembership: vi.fn(), saveClass: vi.fn(),
   archiveClass: vi.fn(), getAuditLog: vi.fn(), addClassStudents: vi.fn(), removeClassStudent: vi.fn(), moveClassStudent: vi.fn(),
   uploadInstituteImage: vi.fn(), removeInstituteImage: vi.fn(), getCertificateProvider: vi.fn(), saveCertificateProvider: vi.fn(), uploadProviderSignature: vi.fn(), removeProviderSignature: vi.fn(),
-  listCourseChoices: vi.fn(), setMembershipCourses: vi.fn(), searchUsers: vi.fn(),
+  resetMemberPasswords: vi.fn(), listCourseChoices: vi.fn(), setMembershipCourses: vi.fn(), searchUsers: vi.fn(),
   getRosterCandidates: vi.fn(), getClassPage: vi.fn(), exportUrl: vi.fn((format) => `/api/method/codelab.api.export_institute_data?format=${format}`),
 }))
 vi.mock('../../src/adapters/courseAdapter.js', () => ({ listClasses: vi.fn() }))
@@ -212,6 +212,43 @@ describe('the institute admin page', () => {
     await userEvent.click(await within(dialog).findByTestId('course-web'))
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(roster.setMembershipCourses).toHaveBeenCalledWith(['M1', 'M2'], ['web']))
+  })
+
+  it('resets passwords after asking, shows the new ones once and offers the sheet', async () => {
+    roster.listMemberships.mockResolvedValue([
+      { name: 'M1', user: 'a@x.test', fullName: 'Asha Verma', username: 'st_asha', role: 'Student', status: 'Active', active: true, courses: [] },
+      { name: 'M9', user: 'ad@x.test', fullName: 'Head Admin', username: 'ad_head', role: 'Institute Admin', status: 'Active', active: true },
+    ])
+    auth.session = { ...auth.session, platformAdmin: true }
+    roster.resetMemberPasswords.mockResolvedValue({ reset: [{ username: 'st_asha', fullName: 'Asha Verma', role: 'Student', temporaryPassword: 'Abcdefgh23' }] })
+    const created = vi.fn(() => 'blob:x')
+    globalThis.URL.createObjectURL = created
+    globalThis.URL.revokeObjectURL = vi.fn()
+    inApp(<InstituteAdminPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: 'People' }))
+    const table = await screen.findByTestId('people-table')
+    expect(within(table).queryByRole('button', { name: /Reset the password of Head Admin/ })).not.toBeNull() // platform admin in this session
+    await userEvent.click(within(table).getByRole('button', { name: /Reset the password of Asha Verma/ }))
+    expect(roster.resetMemberPasswords).not.toHaveBeenCalled() // it asks first
+    await userEvent.click(screen.getByTestId('confirm-reset'))
+    await waitFor(() => expect(roster.resetMemberPasswords).toHaveBeenCalledWith(['M1']))
+    expect(await screen.findByText('Abcdefgh23')).toBeInTheDocument()
+    expect(screen.getByText(/cannot be shown again/)).toBeInTheDocument()
+    await userEvent.click(screen.getByTestId('download-passwords'))
+    expect(created).toHaveBeenCalled()
+  })
+
+  it('an institute admin (not the platform admin) gets no reset button on administrators', async () => {
+    auth.session = { ...auth.session, platformAdmin: false }
+    roster.listMemberships.mockResolvedValue([
+      { name: 'M9', user: 'ad@x.test', fullName: 'Head Admin', username: 'ad_head', role: 'Institute Admin', status: 'Active', active: true },
+      { name: 'M1', user: 'a@x.test', fullName: 'Asha Verma', username: 'st_asha', role: 'Student', status: 'Active', active: true, courses: [] },
+    ])
+    inApp(<InstituteAdminPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: 'People' }))
+    const table = await screen.findByTestId('people-table')
+    expect(within(table).queryByRole('button', { name: /Reset the password of Head Admin/ })).toBeNull()
+    expect(within(table).getByRole('button', { name: /Reset the password of Asha Verma/ })).toBeInTheDocument()
   })
 
   it('suggests people while typing in Add a role', async () => {

@@ -338,6 +338,14 @@ people already in their own institute, never other schools' accounts (to add som
 On the student's side, course cards are laid out by how many courses there are (1, 2, 3 across, 2 + 2, 3 + 3, and so on), so the last row is never a
 single stray card.
 
+### Lost a temporary password
+
+*Institute → People*: press **Reset password** on a row, or tick several students and press **Reset passwords for N selected**. Each person gets a new
+one-time password (the old one stops working and open sign-ins end), and must choose their own at the next sign-in. The new passwords are shown once
+on screen and can be downloaded as a sheet; the server stores none of them and the activity log records only who was reset. An institute admin can
+reset students, teachers and certificate managers whose account belongs to their institute alone; someone who also has a role at another school, an
+institute admin, or a platform admin can be reset only by the platform admin.
+
 ### Who signs a certificate
 
 Hira Computing Systems provides the course, so **every certificate carries the provider's signature**: name, title (*Lead Instructor & Program
