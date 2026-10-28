@@ -44,10 +44,16 @@ for (const course of ['sql-intermediate', 'sql-advanced']) {
   })
 }
 
-test('the catalogue lists both new SQL courses', async ({ page }) => {
+test('the catalogue has one SQL card that opens a path page with the three levels as ordinary cards', async ({ page }) => {
   await page.goto('/#/courses')
-  await expect(page.getByText('SQL Intermediate').first()).toBeVisible()
-  await expect(page.getByText('SQL Advanced').first()).toBeVisible()
+  await page.getByRole('button', { name: /^Databases/ }).click()
+  await expect(page.getByRole('article')).toHaveCount(1)
+  await page.getByRole('link', { name: /^SQL/ }).click()
+  await expect(page).toHaveURL(/#\/path\/sql$/)
+  await expect(page.getByRole('article')).toHaveCount(3)
+  for (const title of ['SQL Fundamentals', 'SQL Intermediate', 'SQL Advanced']) await expect(page.getByRole('article').filter({ hasText: title })).toHaveCount(1)
+  await page.getByRole('article').filter({ hasText: 'SQL Advanced' }).getByRole('link').first().click()
+  await expect(page.getByRole('heading', { name: 'SQL Advanced', level: 1 })).toBeVisible()
 })
 
 test('a runaway recursive query stops with a friendly message, and the editor still works', async ({ page }) => {
