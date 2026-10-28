@@ -1,3 +1,4 @@
+import { gridProps } from '../home/gridLayout.js'
 import { CheckCircle2, Flame, History } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { listCourses, getHome } from '../adapters/courseAdapter.js'
@@ -66,7 +67,7 @@ function HomeContent({ home, courses, user }) {
       <section aria-labelledby="my-courses">
         <div className="section-head"><h2 id="my-courses">{t('home.myCourses')}</h2></div>
         {myCourses.length ? (
-          <div className="course-row">
+          <div className="course-row balanced" {...gridProps(myCourses.length)}>
             {myCourses.map((c) => <CourseCard key={c.slug} course={c} variant="progress" />)}
           </div>
         ) : (

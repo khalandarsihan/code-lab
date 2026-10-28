@@ -325,6 +325,19 @@ After migrating, the patch `set_up_provider_and_schools` names the default insti
 *Default Institute*) and adds *Afwan English Medium School* and *TechEthica Islamic Tech Academy* as ordinary institutes linked to their existing
 certificate look. Afwan and TechEthica are just examples of schools: any other school is added the same way and gets its own classes.
 
+### Which courses a student can open
+
+By default a student sees every course. On *Institute → People*, tick students (or use the **Courses** button on a row), choose the courses they
+may open, and Save; *All courses* gives every course back. It is a list on the student's membership, checked by the server on every course, lesson,
+attempt and progress call, so a hidden course cannot be reached by typing its address. Progress already made is kept. Teachers, administrators and
+the platform admin are never limited (nor is a student who also holds a teacher role in the same institute).
+
+*Add a role* suggests people while you type (two letters or more). The platform admin searches every account; an institute admin searches only the
+people already in their own institute, never other schools' accounts (to add someone from elsewhere, type the exact email or username).
+
+On the student's side, course cards are laid out by how many courses there are (1, 2, 3 across, 2 + 2, 3 + 3, and so on), so the last row is never a
+single stray card.
+
 ### Who signs a certificate
 
 Hira Computing Systems provides the course, so **every certificate carries the provider's signature**: name, title (*Lead Instructor & Program

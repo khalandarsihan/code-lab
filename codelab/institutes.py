@@ -219,6 +219,29 @@ def is_certificate_manager_here(user=None) -> bool:
 	return bool(roles & {CERTIFICATE_MANAGER, INSTITUTE_ADMIN})
 
 
+def course_limit(user=None) -> set[str] | None:
+	"""The courses this person may open, or None for "every course".
+
+	Only a person who is *just a student* in their active institute is limited, and only when their Student membership lists courses
+	(an empty list means every course). Teachers, administrators, certificate managers and the platform admin are never limited, and
+	neither is someone with no membership (a legacy account)."""
+	user = _user(user)
+	if user in ("Guest", "Administrator") or is_platform_admin(user):
+		return None
+	institute = active_institute(user)
+	mine = [m for m in active_memberships(user) if m.institute == institute]
+	if not mine or any(m.role != STUDENT for m in mine):
+		return None
+	names = [m.name for m in mine]
+	courses = frappe.get_all("Lab Membership Course", filters={"parent": ["in", names], "parenttype": "Lab Institute Membership"}, pluck="course")
+	return set(courses) if courses else None
+
+
+def can_open_course(course: str | None, user=None) -> bool:
+	limit = course_limit(user)
+	return limit is None or course in limit
+
+
 def class_scope_where(user=None, alias: str = "c", certificates: bool = False) -> str:
 	"""A SQL condition on `alias` (a Lab Class row): the classes the user may reach in the active institute.
 

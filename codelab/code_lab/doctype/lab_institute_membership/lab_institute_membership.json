@@ -14,7 +14,9 @@
   "start_date",
   "end_date",
   "is_practice",
-  "note"
+  "note",
+  "section_courses",
+  "courses"
  ],
  "fields": [
   {
@@ -81,6 +83,18 @@
    "fieldtype": "Small Text",
    "label": "Note",
    "description": "For example: Intern, practice only."
+  },
+  {
+   "fieldname": "section_courses",
+   "fieldtype": "Section Break",
+   "label": "Courses (students)"
+  },
+  {
+   "fieldname": "courses",
+   "fieldtype": "Table",
+   "label": "Courses",
+   "options": "Lab Membership Course",
+   "description": "A student with courses listed here sees only those courses. Empty means every course."
   }
  ],
  "index_web_pages_for_search": 0,

@@ -10,6 +10,7 @@ vi.mock('../../src/adapters/rosterAdapter.js', () => ({
   getInstituteAdminOverview: vi.fn(), listMemberships: vi.fn(), saveMembership: vi.fn(), endInstituteMembership: vi.fn(), saveClass: vi.fn(),
   archiveClass: vi.fn(), getAuditLog: vi.fn(), addClassStudents: vi.fn(), removeClassStudent: vi.fn(), moveClassStudent: vi.fn(),
   uploadInstituteImage: vi.fn(), removeInstituteImage: vi.fn(), getCertificateProvider: vi.fn(), saveCertificateProvider: vi.fn(), uploadProviderSignature: vi.fn(), removeProviderSignature: vi.fn(),
+  listCourseChoices: vi.fn(), setMembershipCourses: vi.fn(), searchUsers: vi.fn(),
   getRosterCandidates: vi.fn(), getClassPage: vi.fn(), exportUrl: vi.fn((format) => `/api/method/codelab.api.export_institute_data?format=${format}`),
 }))
 vi.mock('../../src/adapters/courseAdapter.js', () => ({ listClasses: vi.fn() }))
@@ -48,6 +49,8 @@ beforeEach(async () => {
   await i18n.changeLanguage('en')
   auth.session = { fullName: 'Hira', user: 'admin@x.test', role: 'admin', platformAdmin: true, institute: { name: 'A', title: 'School A' }, institutes: [], local: false }
 })
+
+beforeEach(() => roster.searchUsers.mockResolvedValue([]))
 
 describe('the institutes page (platform admin)', () => {
   beforeEach(() => roster.getCertificateProvider.mockResolvedValue({ name: 'Hira Computing Systems', signatoryName: 'Khalandar Sihan', signatoryTitle: 'Lead Instructor & Program Coordinator', signatureImage: '' }))
@@ -182,6 +185,45 @@ describe('the institute admin page', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(roster.saveMembership).toHaveBeenCalled())
     expect(roster.saveMembership.mock.calls[0][0]).toMatchObject({ user: 'te_tara', role: 'Teacher' })
+  })
+
+  it('chooses the courses of selected students, and an empty choice means every course', async () => {
+    roster.listMemberships.mockResolvedValue([
+      { name: 'M1', user: 'a@x.test', fullName: 'Asha Verma', username: 'st_asha', role: 'Student', status: 'Active', active: true, courses: [] },
+      { name: 'M2', user: 'b@x.test', fullName: 'Ravi Kumar', username: 'st_ravi', role: 'Student', status: 'Active', active: true, courses: ['python', 'web'] },
+      { name: 'M3', user: 't@x.test', fullName: 'Tara Teacher', username: 'te_tara', role: 'Teacher', status: 'Active', active: true },
+    ])
+    roster.listCourseChoices.mockResolvedValue([{ slug: 'python', title: 'Python Basics', gradeBand: 'Grades 6-8' }, { slug: 'web', title: 'HTML and CSS', gradeBand: '' }])
+    roster.setMembershipCourses.mockResolvedValue({ changed: 2 })
+    inApp(<InstituteAdminPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: 'People' }))
+    const table = await screen.findByTestId('people-table')
+    expect(within(table).getByText('All courses')).toBeInTheDocument()
+    expect(within(table).getByText('2 courses')).toBeInTheDocument()
+    expect(screen.queryByTestId('pick-M3')).toBeNull() // only students have a list of courses
+    await userEvent.click(screen.getByTestId('pick-M1'))
+    await userEvent.click(screen.getByTestId('pick-M2'))
+    await userEvent.click(screen.getByTestId('choose-courses-selected'))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText(/different courses now/)).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByTestId('all-courses')) // untick "All courses"
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(await within(dialog).findByText(/Tick at least one course/)).toBeInTheDocument()
+    await userEvent.click(await within(dialog).findByTestId('course-web'))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(roster.setMembershipCourses).toHaveBeenCalledWith(['M1', 'M2'], ['web']))
+  })
+
+  it('suggests people while typing in Add a role', async () => {
+    roster.listMemberships.mockResolvedValue([])
+    roster.searchUsers.mockResolvedValue([{ user: 'st_rayyan', fullName: 'Rayyan', username: 'st_rayyan' }])
+    inApp(<InstituteAdminPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: 'People' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Add a role' }))
+    await userEvent.type(screen.getByTestId('user-input'), 'ray')
+    await waitFor(() => expect(roster.searchUsers).toHaveBeenCalledWith('ray'))
+    await waitFor(() => expect(screen.getByTestId('user-suggestions').querySelectorAll('option')).toHaveLength(1))
+    expect(screen.getByTestId('user-suggestions').querySelector('option').value).toBe('st_rayyan')
   })
 
   it('settings: the institute admin sends only the look and contact fields, and the signatory is read only', async () => {

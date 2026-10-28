@@ -18,6 +18,12 @@ export const saveCertificateProvider = async (p) =>
 export const uploadProviderSignature = async (data) => camelKeys(await post('upload_provider_signature', { data }))
 export const removeProviderSignature = async () => camelKeys(await post('remove_provider_signature'))
 
+// Which courses a student may open, and name suggestions while typing in Add a role
+export const listCourseChoices = async () => camelKeys(await get('list_course_choices'))
+export const setMembershipCourses = async (memberships, courses) =>
+  camelKeys(await post('set_membership_courses', { memberships: JSON.stringify(memberships), courses: JSON.stringify(courses) }))
+export const searchUsers = async (query) => camelKeys(await get('search_users', { query }))
+
 // Institute admin
 export const getInstituteAdminOverview = async () => camelKeys(await get('get_institute_admin_overview'))
 export const listMemberships = async ({ role, status, search } = {}) => camelKeys(await get('list_memberships', { role, status, search }))

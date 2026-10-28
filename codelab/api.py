@@ -50,8 +50,8 @@ from codelab.translations_util import has_translation, pick, request_language
 # helpers
 # ---------------------------------------------------------------------------
 def _published_lesson(lesson_id: str) -> frappe._dict:
-	lesson = frappe.db.get_value("Lab Lesson", lesson_id, ["name", "runtime", "is_published"], as_dict=True)
-	if not lesson or not lesson.is_published:
+	lesson = frappe.db.get_value("Lab Lesson", lesson_id, ["name", "runtime", "is_published", "course"], as_dict=True)
+	if not lesson or not lesson.is_published or not institutes.can_open_course(lesson.course, frappe.session.user):
 		# Same answer for "missing" and "unpublished", so ids of hidden lessons are not revealed.
 		frappe.throw(_("Lesson {0} was not found.").format(lesson_id), frappe.DoesNotExistError)
 	return lesson
@@ -255,6 +255,9 @@ def list_lessons(track=None):
 		filters=filters,
 		fields=["name", "track", "course", "title", "grade", "runtime", "sequence", "skills", "translations"],
 	)
+	limit = institutes.course_limit(frappe.session.user)
+	if limit is not None:  # a student given only some courses sees only their lessons
+		lessons = [lesson for lesson in lessons if lesson.course in limit]
 	for lesson in lessons:
 		lesson.title = pick(lesson.translations, "title", lesson.title)
 	tracks = {t.name: t for t in frappe.get_all("Lab Track", fields=["name", "title", "sequence"])}
@@ -877,6 +880,9 @@ def _student_progress(user: str):
 def _course_rows(user: str, course_slug=None):
 	"""[(course, lesson rows with this student's status, course totals)] for published courses."""
 	courses, by_course, task_counts = _published_catalog(course_slug)
+	limit = institutes.course_limit(user)
+	if limit is not None:
+		courses = [c for c in courses if c.name in limit]
 	completed, last, attempted = _student_progress(user)
 	out = []
 	for course in courses:
@@ -1412,6 +1418,7 @@ from codelab.institute_api import (  # noqa: E402,F401
 	get_institute,
 	get_institute_admin_overview,
 	get_roster_candidates,
+	list_course_choices,
 	list_institutes,
 	list_memberships,
 	move_class_student,
@@ -1424,7 +1431,9 @@ from codelab.institute_api import (  # noqa: E402,F401
 	save_class,
 	save_institute,
 	save_membership,
+	search_users,
 	set_institute_status,
+	set_membership_courses,
 	upload_institute_image,
 	upload_provider_signature,
 )

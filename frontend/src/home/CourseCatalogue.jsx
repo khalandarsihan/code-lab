@@ -1,3 +1,4 @@
+import { gridProps } from './gridLayout.js'
 import { useTranslation } from 'react-i18next'
 import { Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -113,10 +114,10 @@ export default function CourseCatalogue({ courses, user }) {
           {started.length > 0 && (
             <section aria-labelledby="catalogue-started">
               <h3 id="catalogue-started" className="catalogue-band">{t('courses.inProgress')}</h3>
-              <div className="course-grid">{started.map(card)}</div>
+              <div className="course-grid balanced" {...gridProps(started.length)}>{started.map(card)}</div>
             </section>
           )}
-          {rest.length > 0 && <div className="course-grid">{rest.map(card)}</div>}
+          {rest.length > 0 && <div className="course-grid balanced" {...gridProps(rest.length)}>{rest.map(card)}</div>}
         </>
       )}
     </div>

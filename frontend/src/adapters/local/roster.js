@@ -29,3 +29,6 @@ export const getCertificateProvider = unavailable
 export const saveCertificateProvider = unavailable
 export const uploadProviderSignature = unavailable
 export const removeProviderSignature = unavailable
+export const listCourseChoices = unavailable
+export const setMembershipCourses = unavailable
+export const searchUsers = unavailable

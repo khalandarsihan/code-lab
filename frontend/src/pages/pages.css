@@ -88,11 +88,12 @@
 .grade-select select:focus-visible { outline: none; border-color: var(--ds-focus); box-shadow: 0 0 0 3px rgb(26 86 219 / 0.25); }
 .catalogue-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-3); }
 .catalogue-count { margin: 0; color: var(--ds-text-muted); font-size: var(--ds-text-sm); font-weight: var(--ds-weight-medium); }
-/* One grid, no band headings: 1 / 2 / 3 / 4 cards per row; every card as tall as its row. */
-.catalogue .course-grid { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 640px) { .catalogue .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .catalogue .course-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1280px) { .catalogue .course-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Cards per row come from how many courses there are (home/gridLayout.js), so the last row is never one lonely card; every card as tall as its row. */
+.balanced { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .balanced { grid-template-columns: repeat(var(--cols-md, 2), minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .balanced { grid-template-columns: repeat(var(--cols-lg, 3), minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .balanced { grid-template-columns: repeat(var(--cols-xl, 4), minmax(0, 1fr)); } }
+.balanced[data-count="1"] { max-inline-size: 560px; }
 .catalogue .course-card { block-size: 100%; }
 /* The path page: each level is a course card with its level name above it. */
 .path-levels-grid { list-style: none; margin: 0; padding: 0; }

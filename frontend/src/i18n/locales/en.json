@@ -2736,6 +2736,26 @@
     }
   },
   "instituteAdmin": {
+    "courses": {
+      "col": "Courses",
+      "all": "All courses",
+      "some_one": "{{count}} course",
+      "some_other": "{{count}} courses",
+      "choose": "Courses",
+      "chooseFor": "Choose the courses of {{name}}",
+      "pick": "Select {{name}}",
+      "selectAll": "Select all students",
+      "forSelected_one": "Courses for {{count}} selected",
+      "forSelected_other": "Courses for {{count}} selected",
+      "titleOne": "Courses of {{name}}",
+      "titleMany": "Courses of {{count}} students",
+      "hint": "The student sees and can open only the ticked courses. Progress already made is kept. Tick \"All courses\" to give every course.",
+      "differ": "These students have different courses now. Saving gives them all the same list.",
+      "allCourses": "All courses",
+      "needOne": "Tick at least one course, or choose \"All courses\".",
+      "saved_one": "Courses saved for {{count}} student.",
+      "saved_other": "Courses saved for {{count}} students."
+    },
     "title": "Institute",
     "heading": "{{title}}",
     "intro": "Classes, people, certificate look and the activity log of your institute.",

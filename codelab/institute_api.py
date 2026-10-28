@@ -396,6 +396,7 @@ def list_memberships(role=None, status=None, search=None, institute=None, limit=
 		values,
 		as_dict=True,
 	)
+	courses = _courses_of([r.name for r in rows])
 	return [
 		{
 			"name": r.name,
@@ -408,6 +409,7 @@ def list_memberships(role=None, status=None, search=None, institute=None, limit=
 			"is_practice": bool(r.is_practice),
 			"start_date": str(r.start_date) if r.start_date else None,
 			"end_date": str(r.end_date) if r.end_date else None,
+			"courses": courses.get(r.name, []),  # empty = every course (only students are limited)
 			"note": r.note or "",
 		}
 		for r in rows
@@ -431,6 +433,80 @@ def save_membership(user, role, is_practice=0, note=None, start_date=None, end_d
 	)  # fmt: skip
 	audit.log("membership changed" if existed else "membership added", institute, "Lab Institute Membership", name, f"{found}: {role}")
 	return {"membership": name, "warnings": _counts_warnings(institute)}
+
+
+def _courses_of(memberships: list[str]) -> dict[str, list[str]]:
+	out: dict[str, list[str]] = {}
+	if memberships:
+		for row in frappe.get_all("Lab Membership Course", filters={"parent": ["in", memberships], "parenttype": "Lab Institute Membership"}, fields=["parent", "course"], order_by="idx asc"):
+			out.setdefault(row.parent, []).append(row.course)
+	return out
+
+
+@frappe.whitelist(allow_guest=True)
+def list_course_choices():
+	"""The published courses an institute admin can give to a student (slug, title, grade band)."""
+	_require_institute_admin()
+	rows = frappe.get_all("Lab Course", filters={"is_published": 1}, fields=["name", "title", "grade_band", "sequence"], order_by="sequence asc, title asc")
+	return [{"slug": r.name, "title": r.title, "grade_band": r.grade_band or ""} for r in rows]
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def set_membership_courses(memberships, courses, institute=None):
+	"""Choose the courses of one or more *student* memberships of the institute. `memberships` and `courses` are JSON lists. An empty
+	`courses` list gives back every course. Takes effect at once; progress already made is kept."""
+	import json
+
+	actor, institute = _require_institute_admin(institute)
+	try:
+		names, chosen = json.loads(memberships), json.loads(courses)
+	except (TypeError, ValueError):
+		raise InvalidAttempt(_("The request is not valid.")) from None
+	if not isinstance(names, list) or not isinstance(chosen, list) or not names or len(names) > MAX_PEOPLE or len(chosen) > 200:
+		raise InvalidAttempt(_("Choose the people and the courses."))
+	chosen = list(dict.fromkeys(str(c) for c in chosen))
+	for course in chosen:
+		if not frappe.db.exists("Lab Course", {"name": course, "is_published": 1}):
+			raise InvalidAttempt(_("Course {0} was not found.").format(course))
+	done = 0
+	for name in dict.fromkeys(str(n) for n in names):
+		row = frappe.db.get_value("Lab Institute Membership", name, ["name", "institute", "user", "role_in_institute"], as_dict=True)
+		if not row or row.institute != institute:
+			_not_found(_("Membership"))
+		if row.role_in_institute != inst.STUDENT:
+			raise InvalidAttempt(_("Only students can be given a list of courses."))
+		doc = frappe.get_doc("Lab Institute Membership", name)
+		doc.set("courses", [{"course": c} for c in chosen])
+		doc.save(ignore_permissions=True)
+		audit.log("student courses changed", institute, "Lab Institute Membership", name, f"{row.user}: {', '.join(chosen) or 'all courses'}")
+		done += 1
+	return {"changed": done, "courses": chosen}
+
+
+@frappe.whitelist(allow_guest=True)
+def search_users(query, limit=8):
+	"""Suggestions while typing a name in *Add a role*. The platform admin searches every account. An institute admin searches only the
+	people already in their institute (any role, any status), never other schools' accounts: to add someone from elsewhere they type
+	the exact email or username."""
+	user, institute = _require_institute_admin()
+	text = (query or "").strip()
+	if len(text) < 2:
+		return []
+	text = text_arg(text, "query", 80)
+	like = f"%{text}%"
+	limit = min(max(cint(limit) or 8, 1), 20)
+	where = "u.enabled = 1 and u.name not in ('Administrator', 'Guest') and (u.full_name like %s or u.username like %s or u.name like %s)"
+	values = [like, like, like]
+	scope = ""
+	if not is_admin(user):
+		scope = "and exists (select 1 from `tabLab Institute Membership` m where m.user = u.name and m.institute = %s)"
+		values.append(institute)
+	rows = frappe.db.sql(
+		f"select u.name, u.full_name, u.username from `tabUser` u where {where} {scope} order by u.full_name asc limit {limit}",
+		values,
+		as_dict=True,
+	)
+	return [{"user": inst.handle_for(r.name), "full_name": r.full_name or r.name, "username": r.username or ""} for r in rows]
 
 
 def _counts_warnings(institute: str) -> list[str]:
