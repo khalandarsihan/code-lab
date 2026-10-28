@@ -383,7 +383,11 @@ class TestReports(ApiCase):
 			overview = api.get_certificate_overview()
 		self.assertNotIn("rows", overview)
 		self.assertTrue(overview["signing_key_configured"])
-		self.assertEqual([o["title"] for o in overview["organisations"] if o["title"] in ("Test Academy", "Other Academy")], ["Other Academy", "Test Academy"])
+		# a manager is offered the organisations of their own institute (its classes' and its own); the platform admin is offered all
+		self.assertEqual([o["title"] for o in overview["organisations"] if o["title"] in ("Test Academy", "Other Academy")], ["Test Academy"])
+		with as_user("Administrator"):
+			everything = api.get_certificate_overview()
+		self.assertEqual([o["title"] for o in everything["organisations"] if o["title"] in ("Test Academy", "Other Academy")], ["Other Academy", "Test Academy"])
 		self.assertIn(other, [c["name"] for c in overview["classes"]])
 		self.assertIn(COURSE_NAME, [c["name"] for c in overview["courses"]])
 		self.assertIn({"course": COURSE_NAME, "title": "Cert Course", "reason": "no_final_test"}, overview["courses_not_issuing"])
@@ -401,7 +405,10 @@ class TestReports(ApiCase):
 		with as_user(self.t1):
 			report = api.get_class_certificates(self.class1)
 		by_student = {r["student"]: r["status"] for r in report["rows"]}
-		self.assertEqual(by_student, {self.students[0]: "waiting", self.students[1]: "revoked", self.students[2]: "approved", self.students[3]: "not_eligible"})
+		from codelab.institutes import handle_for
+
+		# a teacher sees usernames, not emails
+		self.assertEqual(by_student, {handle_for(self.students[0]): "waiting", handle_for(self.students[1]): "revoked", handle_for(self.students[2]): "approved", handle_for(self.students[3]): "not_eligible"})
 		self.assertFalse(report["is_manager"])
 		with as_user(self.t2), self.assertRaises(frappe.DoesNotExistError):
 			api.get_class_certificates(self.class1)
@@ -526,7 +533,7 @@ class TestSessionAndRoute(ApiCase):
 			with as_user(user):
 				info = api.get_session()
 			self.assertEqual((info["role"], info["roles"]), (role, roles))
-			self.assertEqual(set(info), {"user", "full_name", "roles", "role", "image", "language"})  # no new keys
+			self.assertEqual(set(info), {"user", "full_name", "roles", "role", "image", "language", "platform_admin", "institute", "institutes", "must_change_password"})  # the institute keys of Job 10 and nothing else
 
 	def test_a_user_who_only_manages_certificates_is_a_manager_and_may_use_code_lab(self):
 		only = frappe.get_doc({"doctype": "User", "email": "ce.only@codelab.test", "first_name": "Only", "send_welcome_email": 0, "roles": [{"role": "Code Lab Certificate Manager"}]}).insert(ignore_permissions=True).name
