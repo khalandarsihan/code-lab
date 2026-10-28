@@ -149,8 +149,12 @@ def _role_of(user: str) -> str:
 
 @frappe.whitelist(allow_guest=True)
 def get_session():
-	"""Who is logged in, for the React app. `role` decides where they land: student, teacher or admin."""
-	user = _require_user()
+	"""Who is logged in, for the React app. `role` decides where they land: student, teacher or admin.
+	`must_change_password` is true while the password is still the temporary one; the app then shows only the change-password page."""
+	from codelab.accounts import must_change_password
+	from codelab.guards import require_user
+
+	user = require_user(allow_pending_password_change=True)
 	roles = _context_roles(user)
 	current = institutes.active_institute(user)
 	return {
@@ -158,12 +162,24 @@ def get_session():
 		"full_name": frappe.db.get_value("User", user, "full_name") or user,
 		"roles": sorted(roles & {STUDENT_ROLE, TEACHER_ROLE, ADMIN_ROLE, CERTIFICATE_MANAGER_ROLE, institutes.INSTITUTE_ADMIN_ROLE}),
 		"role": _role_of(user),
+		"must_change_password": must_change_password(user),
 		"platform_admin": is_admin(user),
 		"institute": {"name": current, "title": frappe.db.get_value("Lab Institute", current, "title")} if current else None,
 		"institutes": institutes.memberships_summary(user),
 		"image": frappe.db.get_value("User", user, "user_image") or None,
 		"language": frappe.db.get_value("User", user, "language") or None,
 	}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def change_password(old_password, new_password):
+	"""Replace the temporary (or any) password. The old one must be right; the new one is at least 10 characters and different."""
+	from codelab.accounts import change_own_password
+	from codelab.guards import require_user
+
+	user = require_user(allow_pending_password_change=True)
+	change_own_password(user, old_password, new_password)
+	return {"changed": True}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -1377,3 +1393,22 @@ from codelab.certificates.api import (  # noqa: E402,F401
 	verify_certificate,
 )
 from codelab.class_heatmap import get_class_heatmap, get_heatmap_cell  # noqa: E402,F401
+from codelab.institute_api import (  # noqa: E402,F401
+	add_class_students,
+	add_institute_admin,
+	archive_class,
+	end_institute_membership,
+	get_audit_log,
+	get_class_page,
+	get_institute,
+	get_institute_admin_overview,
+	get_roster_candidates,
+	list_institutes,
+	list_memberships,
+	move_class_student,
+	remove_class_student,
+	save_class,
+	save_institute,
+	save_membership,
+	set_institute_status,
+)

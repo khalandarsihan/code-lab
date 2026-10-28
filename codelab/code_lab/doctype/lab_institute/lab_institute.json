@@ -19,6 +19,7 @@
   "contact_name",
   "contact_email",
   "contact_phone",
+  "teachers_may_edit_rosters",
   "section_certificates",
   "certificate_organisation",
   "section_plan",
@@ -140,6 +141,13 @@
    "fieldtype": "Int",
    "label": "Max Teachers",
    "description": "0 = no limit. Only a warning is shown when it is passed."
+  },
+  {
+   "fieldname": "teachers_may_edit_rosters",
+   "fieldtype": "Check",
+   "label": "Teachers may edit their class rosters",
+   "default": "0",
+   "description": "Off: only the institute admin changes who is in a class. On: a teacher can add and remove students of their own classes."
   }
  ],
  "index_web_pages_for_search": 0,
@@ -172,7 +180,7 @@
    "read": 1,
    "report": 1,
    "share": 0,
-   "write": 1,
+   "write": 0,
    "role": "Code Lab Institute Admin"
   }
  ],

@@ -290,3 +290,45 @@ def has_certificate_permission(doc, ptype=None, user=None, debug=False):
 	if TEACHER in roles and ptype in READ_TYPES and doc.get("lab_class") and inst.can_access_class(user, doc.get("lab_class")):
 		return None
 	return False
+
+
+# ---------------------------------------------------------------------------
+# Institutes and memberships: the platform admin reaches all; an institute admin their own institute and its memberships (and may add or
+# change memberships there, never elsewhere); everyone else only reads their own memberships.
+# ---------------------------------------------------------------------------
+def institute_query_conditions(user=None):
+	user = _user(user)
+	if is_admin(user):
+		return ""
+	institute = active_institute(user)
+	if institute and INSTITUTE_ADMIN in active_roles(user):
+		return f"`tabLab Institute`.name = {frappe.db.escape(institute)}"
+	return "1=0"
+
+
+def has_institute_permission(doc, ptype=None, user=None, debug=False):
+	user = _user(user)
+	if is_admin(user):
+		return None
+	if ptype in READ_TYPES and doc.name == active_institute(user) and INSTITUTE_ADMIN in active_roles(user):
+		return None
+	return False
+
+
+def membership_query_conditions(user=None):
+	user = _user(user)
+	if is_admin(user):
+		return ""
+	institute = active_institute(user)
+	if institute and INSTITUTE_ADMIN in active_roles(user):
+		return f"`tabLab Institute Membership`.institute = {frappe.db.escape(institute)}"
+	return "1=0"
+
+
+def has_membership_permission(doc, ptype=None, user=None, debug=False):
+	user = _user(user)
+	if is_admin(user):
+		return None
+	if INSTITUTE_ADMIN in active_roles(user) and doc.get("institute") == active_institute(user):
+		return None
+	return False

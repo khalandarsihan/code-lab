@@ -34,6 +34,9 @@ permission_query_conditions = {
 	"Lab Test": "codelab.permissions.test_query_conditions",
 	"Lab Test Attempt": "codelab.permissions.test_attempt_query_conditions",
 	"Lab Certificate": "codelab.permissions.certificate_query_conditions",
+	"Lab Audit Log": "codelab.audit.query_conditions",
+	"Lab Institute": "codelab.permissions.institute_query_conditions",
+	"Lab Institute Membership": "codelab.permissions.membership_query_conditions",
 }
 
 has_permission = {
@@ -44,6 +47,9 @@ has_permission = {
 	"Lab Test": "codelab.permissions.has_test_permission",
 	"Lab Test Attempt": "codelab.permissions.has_test_attempt_permission",
 	"Lab Certificate": "codelab.permissions.has_certificate_permission",
+	"Lab Audit Log": "codelab.audit.has_permission",
+	"Lab Institute": "codelab.permissions.has_institute_permission",
+	"Lab Institute Membership": "codelab.permissions.has_membership_permission",
 }
 
 # New rows get their institute from the class, the test or the student's membership (codelab/institutes.py).
