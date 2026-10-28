@@ -167,7 +167,7 @@ jobs:
       - name: Pure-Python unit tests (progress arithmetic, student CSV reader, public task specs agree with the JavaScript ones)
         run: |
           cd codelab-src
-          python -m unittest codelab.tests.test_stats codelab.tests.test_student_csv codelab.tests.test_assess_rules codelab.tests.test_heatmap_rules codelab.tests.test_taskspec codelab.tests.test_leaderboard codelab.tests.test_rewards_rules codelab.tests.test_certificate_rules codelab.tests.test_paths codelab.tests.test_final_tests
+          python -m unittest codelab.tests.test_stats codelab.tests.test_student_csv codelab.tests.test_assess_rules codelab.tests.test_heatmap_rules codelab.tests.test_taskspec codelab.tests.test_leaderboard codelab.tests.test_rewards_rules codelab.tests.test_certificate_rules codelab.tests.test_paths codelab.tests.test_final_tests codelab.tests.test_roster_csv
 
       - name: Start the marker service (the integration tests talk to the real one)
         run: |
@@ -183,7 +183,7 @@ jobs:
           CODELAB_REQUIRE_RENDERER: "1"
         run: bench --site "$SITE" run-tests --app codelab
 
-      - name: Certificates in a real browser on this site (a student finishes a course and its final test, a manager approves, the student downloads the PDF, a guest checks it)
+      - name: Certificates and institutes in a real browser on this site (institutes: two schools, a CSV import, switching, a student sees only themselves; certificates: a student finishes a course and its final test, a manager approves, the student downloads the PDF, a guest checks it)
         working-directory: /home/runner/frappe-bench
         run: |
           set -e
@@ -206,6 +206,9 @@ jobs:
           CODELAB_STUDENT=student1@codelab.test CODELAB_STUDENT_PASSWORD="$(awk '$1=="student1@codelab.test"{print $2}' /tmp/seed.txt)" \
           CODELAB_ADMIN=Administrator CODELAB_ADMIN_PASSWORD=admin \
           npm run test:e2e:certificates
+          # institutes: the platform admin creates two, imports people from a CSV, a teacher with two memberships switches, a student sees only themselves
+          CODELAB_URL=http://127.0.0.1:8000 CODELAB_SITE=e2e.localhost CODELAB_ADMIN=Administrator CODELAB_ADMIN_PASSWORD=admin \
+          npm run test:e2e:institutes
 
       - name: The migration patches can be run again on a finished site (they change nothing)
         working-directory: /home/runner/frappe-bench
@@ -214,6 +217,10 @@ jobs:
           bench --site "$SITE" execute codelab.patches.create_courses_from_tracks.execute
           bench --site "$SITE" execute codelab.patches.create_courses_from_tracks.execute
           bench --site "$SITE" execute codelab.patches.make_codelab_users_website_users.execute
+          # Job 10: the default institute and the usernames (adds only; a second run changes nothing)
+          bench --site "$SITE" execute codelab.patches.create_default_institute.execute
+          bench --site "$SITE" execute codelab.patches.create_default_institute.execute
+          bench --site "$SITE" execute codelab.patches.ensure_usernames.execute
 
       - name: The import command and the demo seed run, twice
         working-directory: /home/runner/frappe-bench

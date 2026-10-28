@@ -55,6 +55,7 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [Feature tour](#feature-tour)
 * [Install on a Frappe server](#install-on-a-frappe-server)
 * [Accounts, roles and classes](#accounts-roles-and-classes)
+* [Institutes, memberships and classes (one site, many customers)](#institutes-memberships-and-classes-one-site-many-customers) (the model with a diagram, who sees what, the screens, onboarding a school, onboarding interns, the CSV import, privacy, audit, export and deletion, deploy steps)
 * [Routes and role redirects](#routes-and-role-redirects)
 * [Courses: adding a course and assigning lessons](#courses-adding-a-course-and-assigning-lessons)
 * [Architecture](#architecture)
@@ -117,7 +118,7 @@ Then open `https://<site>/codelab`. A logged-out visitor sees the app's own logi
 
 ## Accounts, roles and classes
 
-Accounts are created by admins; the app has no sign-up page. Users sign in on the app's own page
+Accounts are created by admins; the app has no sign-up page. (People now belong to **institutes** through memberships; see [Institutes, memberships and classes](#institutes-memberships-and-classes-one-site-many-customers). The command below puts students in the default institute; for any other institute use the *Import* screen.) Users sign in on the app's own page
 (`/codelab#/login`, which uses Frappe's session cookie and CSRF token). Students land on `/home`, teachers and
 admins on `/teacher` (admins also get a link to the Frappe desk).
 
@@ -155,6 +156,170 @@ bench --site <site> codelab-import-students students.csv --class CLASS-00001 --s
   printed. The file is git-ignored (`codelab-passwords-*.csv`); hand the passwords out and delete it.
   With `--send-reset-emails` no password is made; Frappe's standard reset email is sent instead (the site needs a
   default outgoing email account).
+
+## Institutes, memberships and classes (one site, many customers)
+
+Code Lab can serve several schools or academies from **one site**. This is *single-site multi-tenancy with scoping*: all customers share one
+database and one code base, and every person, class, test, attempt and certificate belongs to exactly one **institute**; the server checks the
+caller's membership on every request and every list. Courses and lessons are shared and are never copied per institute. (A separate site per
+customer is possible later without changing the model: install the app on a new site and export/import with the tools below. It is not needed
+for the scoping to be safe.)
+
+```mermaid
+erDiagram
+    INSTITUTE ||--o{ MEMBERSHIP : "has people"
+    INSTITUTE ||--o{ CLASS : "owns"
+    INSTITUTE ||--o| ORGANISATION : "certificate look"
+    USER ||--o{ MEMBERSHIP : "holds"
+    CLASS ||--o{ CLASS_TEACHER : "co-teachers"
+    CLASS ||--o{ CLASS_STUDENT : "roster"
+    CLASS }o--o{ TEST : "is given"
+    INSTITUTE ||--o{ TEST : "owns"
+    INSTITUTE ||--o{ ATTEMPT : "carries"
+    INSTITUTE ||--o{ CERTIFICATE : "issues"
+    INSTITUTE ||--o{ AUDIT_LOG : "records"
+    INSTITUTE {
+        string code "unique, never changes"
+        string title "can be renamed"
+        string status "Active | Suspended"
+        int max_students "soft warning only"
+        int max_teachers "soft warning only"
+        bool teachers_may_edit_rosters
+    }
+    MEMBERSHIP {
+        string role "Institute Admin | Teacher | Student | Certificate Manager"
+        string status "Active | Ended"
+        date start_date
+        date end_date
+        bool is_practice "interns, left out of real numbers"
+        string note
+    }
+    CLASS {
+        string status "Active | Archived"
+        bool is_practice
+        string teacher "lead teacher, always counts"
+    }
+```
+
+| Thing | What it is |
+| --- | --- |
+| **Lab Institute** | A customer. `code` (unique, never changes), `title` (rename freely), contact details, status Active/Suspended, plan and limits (stored; passing a limit only shows a warning), *Teachers may edit their class rosters*. Its certificate look (display name, logo, colours, signatory name and title, signature image, ID prefix) lives in the linked **Lab Organisation**, which is what certificates are drawn from; nothing about drawing certificates changed. |
+| **Lab Institute Membership** | One person, one institute, one role (Institute Admin, Teacher, Student or Certificate Manager), Active or Ended, optional start and end dates (the end date is the last day of access), a practice flag and a note ("Intern, practice only"). Unique per (user, institute, role). A person can hold several, in several institutes. |
+| **Lab Class** | Belongs to exactly one institute (never changes). A lead teacher (`teacher`, as before) plus co-teachers (`teachers`), a roster (`students`), status Active/Archived (history is kept), a practice flag. Everyone on it must hold the matching active membership in the class's institute. |
+| Tests, test attempts, task attempts, progress, badges, certificates | Carry an `institute` (set from the class, the test or the student's membership when the row is made; never typed in). Progress and badges are one row per *person*, so they are reached through rosters. |
+| **Platform admin** | The existing admin (`System Manager`). Sees every institute and needs no membership. |
+| **Code Lab Institute Admin** | New role, kept in step with memberships (so are `Code Lab Teacher`, `Code Lab Student` and `Code Lab Certificate Manager`, which keep working as before). |
+
+**Who sees what** (decided on the server, never by the page):
+
+| Person | Reaches, in the institute they have open |
+| --- | --- |
+| Student | Their own data only (their attempts, tests, results, certificates, progress). |
+| Teacher | The classes where they are lead teacher or co-teacher, and those classes' students, attempts, marks, tests, heatmap and certificates. A student is shown as a **display name and a username**, never an email. |
+| Institute Admin | Everything of that institute and nothing of any other: classes, memberships, rosters, tests, certificates, contact details and certificate look (not the signatory, the ID prefix, the plan or the status), the activity log, the export. |
+| Certificate Manager | The certificates of that institute. |
+| Platform admin | Everything, in every institute; creates and suspends institutes and sets their signatory. |
+
+* **Ending a membership removes access at once** (the next request is refused); the person's data stays with the institute and they stay on
+  past rosters as history. **Suspending an institute** blocks everyone who only belongs to it. Nothing is deleted by either.
+* **The active institute.** A person with one membership goes straight in. A person with several sees their institute and role in the header
+  and can switch (on a narrow screen the same choice is the first thing in the user menu). Switching is a call to the server that checks the
+  membership; the app then reloads for the new institute. A teacher at one school who is a student at another sees, in each, only that
+  school's data and only the role they have there.
+* **Accounts made before institutes** are attached to **Default Institute** by the migration (rename it freely); a Code Lab role given in the
+  Frappe desk to a person who has never had a membership for it gives them that membership in the default institute, so desk-made accounts keep working.
+
+### The screens
+
+| | |
+| --- | --- |
+| **Institutes (platform admin).** Every institute with its status, usage (students, teachers, classes, practice accounts), plan warning; create, edit (including the signatory), suspend, add the first administrator, open one to manage it. | ![Institutes](docs/screenshots/institutes-list.png) |
+| **Institute: classes.** Create, edit and archive classes; each class has its own page. | ![Classes](docs/screenshots/institute-classes.png) |
+| **Institute: people.** Add a role to a person by email or username, end a membership, practice accounts marked. | ![People](docs/screenshots/institute-people.png) |
+| **Institute: import.** Preview first, then create; the credentials sheet is one download. | ![Import preview](docs/screenshots/institute-import.png) |
+| **Institute: settings, export, activity.** Contact and certificate look; the data export; who changed what. | ![Settings](docs/screenshots/institute-settings.png) ![Activity](docs/screenshots/institute-activity.png) |
+| **Class page (teachers).** Class switcher, roster (name and username only) with progress, tests set for the class; adding and removing students only if the institute allows it. | ![Class page](docs/screenshots/class-page.png) |
+| **Switching institute.** Name and role in the header; a menu when there are several. | ![Switcher](docs/screenshots/institute-switcher.png) |
+| **First sign-in.** A new account's temporary password must be replaced before anything else. | ![Change password](docs/screenshots/change-password.png) |
+| **Arabic, dark.** The same screens mirror in right-to-left and follow the dark theme. | ![Institutes, Arabic](docs/screenshots/institutes-list-ar.png) ![Class page, dark](docs/screenshots/class-page-dark.png) |
+
+### Onboarding a new school
+
+1. **Platform admin:** *Institutes → New institute*. Give the name, a short code (letters, digits, dashes; it never changes), the signatory name and
+   title for its certificates, optionally the plan limits. Upload the logo and the signature image in the Frappe desk (*Lab Organisation*, linked
+   from the institute) if the school has them; until then certificates use the colours and text.
+2. **Platform admin:** *Add admin* on the institute's row: type an existing user's email or username, or an email and a full name to create the
+   account. A new account's temporary password is shown **once**; give it to the person, who must change it at the first sign-in.
+3. **Institute admin** signs in, *Institute → Import*: upload (or paste) a CSV, tick *create missing classes* if the classes do not exist yet, press
+   *Check the file*, read the preview, fix any line it lists, then *Create the accounts* and download the **credentials sheet**. Hand each person
+   their own line. The sheet is the only place the temporary passwords exist.
+4. Check *Classes* and *People*; teachers sign in and see their classes. Turn on *Teachers may edit their class rosters* (platform admin, in the
+   institute's settings) only if you want teachers to add and remove students themselves.
+
+**The CSV.** Columns `full_name` and `role` (`Student` or `Teacher`) are required; `username`, `email`, `existing_username` and `class` are optional.
+
+```csv
+full_name,role,username,email,existing_username,class
+Asha Verma,Student,,,,Grade 6A
+Khalid Al-Sayed,Teacher,,,,Grade 6A
+عائشة الأحمد,Student,,,,Grade 6A
+Meena Iyer,Student,st_meena,,,Grade 6A
+Ravi Kumar,Student,,ravi@family.example,,Grade 6A
+Tara Teacher,Teacher,,,te_tara,Grade 6A
+```
+
+* **Usernames** are unique across all institutes. With none given one is made up: `st_<firstname>` or `te_<firstname>` (accents folded); if that is
+  taken, `.<initials>` is added (`st_asha.av`), then a number. Names with no ASCII letters (Arabic) get `st_student`, `st_student2`, ... unless you give a
+  username. Sign-in works with the username or an email.
+* **Who is the same person.** An account is matched **only** by its `email` or by the `existing_username` you name; then the import *adds a membership*
+  and creates nothing. A `username` that already belongs to someone not in this institute is an error, never a silent merge, and two people with the same
+  name are never merged: re-importing the same file finds the rows already done ("Already done") and creates nothing twice.
+* **Nothing is created unless the whole file is right.** Every problem is listed with its line number in the preview; the import plans again from the same
+  file, refuses if there is any problem, and otherwise does everything in one transaction (all or nothing). Up to 500 rows per file.
+* **Passwords.** Each new account gets a one-time temporary password, returned once in the answer and offered as the credentials sheet; it is not logged,
+  stored, emailed or put in the activity log, and the account must choose its own password at the first sign-in (until then it can do nothing else).
+  Never commit a credentials sheet.
+
+### Onboarding interns
+
+1. Create the **student account first**: an Institute Admin imports the intern (*Import*, tick *these are practice accounts*) or adds a role to an
+   existing user (*People → Add a role → Student*, tick *Practice account*, note *Intern, practice only*).
+2. When the intern is also to teach or assist, give the **same person a Teacher membership** (*People → Add a role → Teacher*); it is a second membership
+   on the same account, not a second account. List them as a co-teacher of a class if they should see it (*Classes → Edit → Other teachers*).
+3. Put interns on a **practice class** (*Practice class* on the class form) or mark their memberships as practice. Practice accounts and classes are shown
+   with a *Practice* badge and are left out of the real numbers: the usage counts, a class's completion figure, peer comparisons on leaderboards and the
+   institute-wide certificate eligibility report. Their own work and certificates still exist.
+4. End the membership with an end date or *End* when the internship is over; access stops at once and the history stays.
+
+### Privacy, audit, export and deletion
+
+* **Teachers see a display name and a username** for each student, in every list, heatmap cell, result and certificate view (the page sends the username
+  back and the server checks it against the class). Institute admins and certificate managers see the account, because they manage it. Every
+  account has a username (a migration gives one to the accounts that had none).
+* **The activity log** (*Institute → Activity*) records who changed an institute, a membership, a class or a roster, and when: one line per change, only names,
+  roles and counts, never a password. An institute admin reads their own institute's lines.
+* **Export** (*Institute → Settings → Export*, or `/api/method/codelab.api.export_institute_data?format=json|csv`): JSON, or a ZIP of CSV files, of that
+  institute's people, classes, tests, results, attempts, progress, certificates and activity log; never passwords. Every export is logged.
+* **A departing customer**: [docs/institute-data-export-and-deletion.md](docs/institute-data-export-and-deletion.md) is a written procedure (suspend, export,
+  confirm, count, delete by hand in a stated order). Nothing is deleted by the app on its own.
+* The decisions and what existed before are in [docs/roster-audit.md](docs/roster-audit.md).
+
+### Deploy steps for institutes
+
+```bash
+bench --site <site> backup --with-files     # always first
+bench get-app / git pull                    # the new code
+bench --site <site> migrate                 # new doctypes and fields; patches run once:
+                                            #   create_default_institute  - "Default Institute", memberships for every existing Code Lab user,
+                                            #                               institute on every class, test, attempt, progress row, badge and certificate
+                                            #   ensure_usernames          - a username for every account that had none
+cd apps/codelab/frontend && npm ci && npm run build:frappe     # the screens
+bench --site <site> restart
+```
+
+Both patches only add; run them again and they change nothing. Migrate also switches on *Allow login using username* in System Settings (needed for
+accounts that have no email) and keeps the Code Lab roles up to date. Lessons, tests' contents, attempts' contents and issued certificates are not rewritten.
+After migrating, rename *Default Institute* (*Lab Institute*, field *Name*) to what it really is and set its signatory.
 
 ## Routes and role redirects
 
