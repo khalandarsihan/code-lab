@@ -16,9 +16,9 @@
 /* ---- Top bar ---- */
 .app-shell { display: flex; flex-direction: column; }
 .app-topbar { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--ds-surface) 92%, transparent); backdrop-filter: blur(8px); border-block-end: 1px solid var(--ds-border); }
-.app-topbar-inner { max-inline-size: var(--ds-content-width); margin-inline: auto; padding-inline: var(--ds-space-4); min-block-size: var(--ds-topbar-height); display: flex; align-items: center; gap: var(--ds-space-5); }
+.app-topbar-inner { max-inline-size: var(--ds-content-width); margin-inline: auto; padding-inline: var(--ds-space-4); min-block-size: var(--ds-topbar-height); display: flex; align-items: center; flex-wrap: wrap; gap: var(--ds-space-1) var(--ds-space-5); }
 .app-brand { text-decoration: none; border-radius: var(--ds-radius-sm); }
-.app-nav { display: flex; gap: var(--ds-space-1); margin-inline-end: auto; }
+.app-nav { display: flex; flex-wrap: wrap; gap: var(--ds-space-1); margin-inline-end: auto; }
 .app-nav a { display: inline-flex; align-items: center; gap: var(--ds-space-2); padding: var(--ds-space-2) var(--ds-space-3); border-radius: var(--ds-radius-md); color: var(--ds-text-muted); text-decoration: none; font-weight: var(--ds-weight-medium); min-block-size: 40px; }
 .app-nav a:hover { background: var(--ds-surface-2); color: var(--ds-text); }
 .app-nav a[aria-current='page'] { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); font-weight: var(--ds-weight-bold); }
