@@ -1,0 +1,274 @@
+{
+  "id": "wi-transitions",
+  "track": "HTML/CSS",
+  "course": "web-intermediate",
+  "runtime": "web",
+  "title": "Transitions",
+  "ar": {
+    "title": "الانتقالات"
+  },
+  "grade": 10,
+  "story": "When something changes suddenly, the eye can miss it. A transition makes a change take a short time, so the page feels smooth. Use them for small, helpful feedback: hovering and focusing. Used carefully, they never get in the way.",
+  "learning_objectives": [
+    "Change a button when the pointer is over it (:hover) and when it has keyboard focus (:focus-visible)",
+    "Animate the change with transition-property, duration and timing",
+    "Move a card with transform",
+    "Switch transitions off for people who prefer reduced motion"
+  ],
+  "starter": {
+    "html": "<main>\n  <h1>Green Hills Bakery</h1>\n  <p>Pick your favourite and press the button.</p>\n  <article class=\"card\"><h2>Sourdough</h2><p>Slow-risen for eighteen hours.</p></article>\n  <button class=\"btn\" type=\"button\">Order now</button>\n</main>\n",
+    "css": "\n .btn { background-color: #2f6f4e; color: #ffffff; border: 0; border-radius: 8px; padding: 0.75rem 1.25rem; font-size: 1rem; }\n .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }\n ",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "hover",
+      "instruction": "Make the button respond when the pointer is over it. Add `.btn:hover { background-color: #1f4f38; }` (a darker green). The button's text must still be easy to read on both greens.",
+      "hints": [
+        "`:hover` is true while the pointer is over the element.",
+        "Choose a darker shade of the same colour so the white text keeps its contrast."
+      ],
+      "solution": {
+        "html": "<main>\n  <h1>Green Hills Bakery</h1>\n  <p>Pick your favourite and press the button.</p>\n  <article class=\"card\"><h2>Sourdough</h2><p>Slow-risen for eighteen hours.</p></article>\n  <button class=\"btn\" type=\"button\">Order now</button>\n</main>\n",
+        "css": "\n .btn { background-color: #2f6f4e; color: #ffffff; border: 0; border-radius: 8px; padding: 0.75rem 1.25rem; font-size: 1rem; }\n .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }\n \n.btn:hover {\n  background-color: #1f4f38;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "On hover the button turns darker",
+          "selector": ".btn",
+          "setup": [
+            {
+              "selector": ".btn",
+              "state": "hover"
+            }
+          ],
+          "computed": {
+            "property": "background-color",
+            "value": "#1f4f38"
+          },
+          "hint": "Add a .btn:hover rule with a different background-color."
+        },
+        {
+          "label": "Without hover it is still the normal green",
+          "selector": ".btn",
+          "computed": {
+            "property": "background-color",
+            "value": "#2f6f4e"
+          },
+          "hint": "Keep the normal colour in .btn."
+        },
+        {
+          "label": "The hover text is readable",
+          "selector": ".btn",
+          "setup": [
+            {
+              "selector": ".btn",
+              "state": "hover"
+            }
+          ],
+          "contrast": 4.5,
+          "hint": "White on the dark green should have enough contrast."
+        }
+      ]
+    },
+    {
+      "id": "transition",
+      "instruction": "Right now the colour jumps. Add a transition to `.btn`: `transition: background-color 0.2s ease;`. It names what changes (`background-color`), how long it takes (`0.2s`, a fifth of a second) and the speed curve (`ease`). Keep it short: under half a second.",
+      "hints": [
+        "Write the `transition` in the normal `.btn` rule, not in `:hover`.",
+        "`transition: background-color 0.2s ease;`"
+      ],
+      "solution": {
+        "html": "<main>\n  <h1>Green Hills Bakery</h1>\n  <p>Pick your favourite and press the button.</p>\n  <article class=\"card\"><h2>Sourdough</h2><p>Slow-risen for eighteen hours.</p></article>\n  <button class=\"btn\" type=\"button\">Order now</button>\n</main>\n",
+        "css": "\n .btn { background-color: #2f6f4e; color: #ffffff; border: 0; border-radius: 8px; padding: 0.75rem 1.25rem; font-size: 1rem; }\n .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }\n \n.btn:hover {\n  background-color: #1f4f38;\n}\n.btn {\n  transition: background-color 0.2s ease;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The button animates its background colour",
+          "selector": ".btn",
+          "computed": {
+            "property": "transition-property",
+            "includes": "background-color"
+          },
+          "hint": "Add transition: background-color 0.2s ease; to .btn."
+        },
+        {
+          "label": "The change takes 0.1 to 0.5 seconds",
+          "selector": ".btn",
+          "computed": {
+            "property": "transition-duration",
+            "min": 0.1,
+            "max": 0.5
+          },
+          "hint": "Choose a duration between 0.1s and 0.5s."
+        }
+      ]
+    },
+    {
+      "id": "lift",
+      "instruction": "Make the card lift a little when you hover over it: `.card:hover { transform: translateY(-4px); }`. Add `transition: transform 0.2s ease;` to `.card` so that it glides. A tiny move is enough; big movements are distracting.",
+      "hints": [
+        "`translateY(-4px)` moves the card 4px up.",
+        "The `transition` goes in `.card`, the `transform` in `.card:hover`."
+      ],
+      "solution": {
+        "html": "<main>\n  <h1>Green Hills Bakery</h1>\n  <p>Pick your favourite and press the button.</p>\n  <article class=\"card\"><h2>Sourdough</h2><p>Slow-risen for eighteen hours.</p></article>\n  <button class=\"btn\" type=\"button\">Order now</button>\n</main>\n",
+        "css": "\n .btn { background-color: #2f6f4e; color: #ffffff; border: 0; border-radius: 8px; padding: 0.75rem 1.25rem; font-size: 1rem; }\n .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }\n \n.btn:hover {\n  background-color: #1f4f38;\n}\n.btn {\n  transition: background-color 0.2s ease;\n}\n.card {\n  transition: transform 0.2s ease;\n}\n.card:hover {\n  transform: translateY(-4px);\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "On hover the card moves up",
+          "selector": ".card",
+          "setup": [
+            {
+              "selector": ".card",
+              "state": "hover"
+            }
+          ],
+          "computed": {
+            "property": "transform",
+            "includes": "translatey(-4px)"
+          },
+          "hint": "Add .card:hover { transform: translateY(-4px); }"
+        },
+        {
+          "label": "Normally the card does not move",
+          "selector": ".card",
+          "computed": {
+            "property": "transform",
+            "value": "none"
+          },
+          "hint": "No transform without hover."
+        },
+        {
+          "label": "The card animates its movement",
+          "selector": ".card",
+          "computed": [
+            {
+              "property": "transition-property",
+              "includes": "transform"
+            },
+            {
+              "property": "transition-duration",
+              "min": 0.1,
+              "max": 0.5
+            }
+          ],
+          "hint": "Add transition: transform 0.2s ease; to .card."
+        }
+      ]
+    },
+    {
+      "id": "focus",
+      "instruction": "People who use a keyboard never hover! Give the button the same feedback with `:focus-visible`: `.btn:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 3px; }`. Then the keyboard user sees a clear ring when they Tab to the button.",
+      "hints": [
+        "`:focus-visible` is true when the element has focus and the browser thinks a ring is helpful (keyboard use).",
+        "`outline-offset` leaves a small gap between the button and the ring."
+      ],
+      "solution": {
+        "html": "<main>\n  <h1>Green Hills Bakery</h1>\n  <p>Pick your favourite and press the button.</p>\n  <article class=\"card\"><h2>Sourdough</h2><p>Slow-risen for eighteen hours.</p></article>\n  <button class=\"btn\" type=\"button\">Order now</button>\n</main>\n",
+        "css": "\n .btn { background-color: #2f6f4e; color: #ffffff; border: 0; border-radius: 8px; padding: 0.75rem 1.25rem; font-size: 1rem; }\n .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }\n \n.btn:hover {\n  background-color: #1f4f38;\n}\n.btn {\n  transition: background-color 0.2s ease;\n}\n.card {\n  transition: transform 0.2s ease;\n}\n.card:hover {\n  transform: translateY(-4px);\n}\n.btn:focus-visible {\n  outline: 3px solid #1a5fb4;\n  outline-offset: 3px;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "A focused button shows a ring of at least 3px",
+          "selector": ".btn",
+          "setup": [
+            {
+              "selector": ".btn",
+              "state": "focus"
+            }
+          ],
+          "computed": [
+            {
+              "property": "outline-style",
+              "value": "solid"
+            },
+            {
+              "property": "outline-width",
+              "min": 3
+            },
+            {
+              "property": "outline-offset",
+              "value": "3px"
+            }
+          ],
+          "hint": "Add a .btn:focus-visible rule with outline: 3px solid ..."
+        },
+        {
+          "label": "A button that is not focused shows no ring",
+          "selector": ".btn",
+          "computed": {
+            "property": "outline-style",
+            "value": "none"
+          },
+          "hint": "The ring is only for :focus-visible."
+        }
+      ]
+    },
+    {
+      "id": "reduced",
+      "instruction": "Some people feel unwell from motion on screens and set their device to reduce motion. Respect that: add `@media (prefers-reduced-motion: reduce) { .btn, .card { transition: none; } .card:hover { transform: none; } }`. The colours still change, but nothing moves or fades.",
+      "hints": [
+        "`prefers-reduced-motion: reduce` is true when the person asked for less motion.",
+        "Inside it turn the transitions off and cancel the movement."
+      ],
+      "solution": {
+        "html": "<main>\n  <h1>Green Hills Bakery</h1>\n  <p>Pick your favourite and press the button.</p>\n  <article class=\"card\"><h2>Sourdough</h2><p>Slow-risen for eighteen hours.</p></article>\n  <button class=\"btn\" type=\"button\">Order now</button>\n</main>\n",
+        "css": "\n .btn { background-color: #2f6f4e; color: #ffffff; border: 0; border-radius: 8px; padding: 0.75rem 1.25rem; font-size: 1rem; }\n .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }\n \n.btn:hover {\n  background-color: #1f4f38;\n}\n.btn {\n  transition: background-color 0.2s ease;\n}\n.card {\n  transition: transform 0.2s ease;\n}\n.card:hover {\n  transform: translateY(-4px);\n}\n.btn:focus-visible {\n  outline: 3px solid #1a5fb4;\n  outline-offset: 3px;\n}\n@media (prefers-reduced-motion: reduce) {\n  .btn, .card {\n    transition: none;\n  }\n  .card:hover {\n    transform: none;\n  }\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "With reduced motion there is no transition on the button or card",
+          "selector": ".btn, .card",
+          "at": {
+            "reducedMotion": true
+          },
+          "computed": {
+            "property": "transition-property",
+            "value": "none"
+          },
+          "hint": "Inside the media query set transition: none;"
+        },
+        {
+          "label": "With reduced motion the card does not move on hover",
+          "selector": ".card",
+          "at": {
+            "reducedMotion": true
+          },
+          "setup": [
+            {
+              "selector": ".card",
+              "state": "hover"
+            }
+          ],
+          "computed": {
+            "property": "transform",
+            "value": "none"
+          },
+          "hint": "Inside the media query: .card:hover { transform: none; }"
+        },
+        {
+          "label": "Without it the transitions are still there",
+          "selector": ".btn",
+          "computed": {
+            "property": "transition-duration",
+            "min": 0.1
+          },
+          "hint": "The media query must not remove them for everybody."
+        },
+        {
+          "label": "The rule is written as a media query",
+          "selector": "body",
+          "cssIncludes": "@media (prefers-reduced-motion: reduce)",
+          "hint": "Use @media (prefers-reduced-motion: reduce)."
+        }
+      ]
+    }
+  ]
+}

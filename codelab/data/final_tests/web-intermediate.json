@@ -1,0 +1,259 @@
+{
+  "course": "web-intermediate",
+  "title": "HTML & CSS Intermediate - final test",
+  "duration_minutes": 45,
+  "pass_percentage": 50,
+  "kinds": [
+    "mcq",
+    "code"
+  ],
+  "instructions": "Answer every question. For the building tasks, start from the starter code and meet the checks listed in the task. You can run your page as often as you like.",
+  "items": [
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Which element is meant for the group of links that move around the site?",
+      "options": [
+        "<nav>",
+        "<aside>",
+        "<section>",
+        "<footer>"
+      ],
+      "correct_option": 0,
+      "explanation": "nav marks the navigation landmark."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "How many <main> elements should a page have?",
+      "options": [
+        "One in every section",
+        "As many as you like",
+        "Exactly one",
+        "None: a div does the same job"
+      ],
+      "correct_option": 2,
+      "explanation": "A page has one main landmark."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Which order of headings is correct?",
+      "options": [
+        "h1, h3, h2",
+        "h1, h2, h3, h2",
+        "h2, h1, h3",
+        "h1, h1, h4"
+      ],
+      "correct_option": 1,
+      "explanation": "Never skip a level when going down."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What joins a <label> to its <input>?",
+      "options": [
+        "They are in the same paragraph",
+        "They share a class",
+        "The label comes before the input",
+        "The label's for matches the input's id"
+      ],
+      "correct_option": 3,
+      "explanation": "for and id make the connection."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Which attribute stops a form being sent with an empty box?",
+      "options": [
+        "required",
+        "mandatory",
+        "nonempty",
+        "validate"
+      ],
+      "correct_option": 0,
+      "explanation": "required is the built-in check."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "A number box has min=\"8\" max=\"14\". A visitor types 20 and presses Send. What happens?",
+      "options": [
+        "The value is changed to 14",
+        "The form is sent and the server fixes it",
+        "The browser refuses to send and shows a message",
+        "Nothing: min and max are only hints"
+      ],
+      "correct_option": 2,
+      "explanation": "Built-in validation blocks the submit."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What does scope=\"col\" on a <th> say?",
+      "options": [
+        "The column is narrower",
+        "The heading applies to the cells in its column",
+        "The column is coloured",
+        "The column is merged with the next"
+      ],
+      "correct_option": 1,
+      "explanation": "scope tells assistive technology which way a heading points."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Which element gives a table a title that screen readers announce?",
+      "options": [
+        "<title>",
+        "<legend>",
+        "<thead>",
+        "<caption>"
+      ],
+      "correct_option": 3,
+      "explanation": "caption is the first child of table."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Which is the best alt text for a photo of a round loaf on a board on a bakery menu?",
+      "options": [
+        "A round loaf of bread on a board",
+        "image",
+        "bread.png",
+        "Photo"
+      ],
+      "correct_option": 0,
+      "explanation": "Describe what the picture shows."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What contrast ratio does WCAG AA ask for normal-size text?",
+      "options": [
+        "At least 2 : 1",
+        "At least 10 : 1",
+        "At least 4.5 : 1",
+        "Exactly 21 : 1"
+      ],
+      "correct_option": 2,
+      "explanation": "4.5 : 1 for normal text, 3 : 1 for large text."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "A box has width 300px, padding 20px, a 2px border and box-sizing: border-box. How wide is it on screen?",
+      "options": [
+        "342px",
+        "300px",
+        "340px",
+        "320px"
+      ],
+      "correct_option": 1,
+      "explanation": "border-box includes padding and border in the width."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What does margin: 0 auto do to a block that has a max-width?",
+      "options": [
+        "Moves it to the right",
+        "Removes its width",
+        "Centres it from left to right",
+        "Adds padding"
+      ],
+      "correct_option": 2,
+      "explanation": "Auto side margins share the free space equally."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "A badge with position: absolute should sit in the corner of its card. What does the card need?",
+      "options": [
+        "display: flex",
+        "overflow: hidden",
+        "float: left",
+        "position: relative"
+      ],
+      "correct_option": 3,
+      "explanation": "An absolute box is placed against its nearest positioned ancestor."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Which property spreads flex items to the two ends of the row?",
+      "options": [
+        "justify-content: space-between",
+        "align-items: center",
+        "flex-wrap: wrap",
+        "gap: auto"
+      ],
+      "correct_option": 0,
+      "explanation": "justify-content works along the main axis."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What does flex: 1 1 220px mean?",
+      "options": [
+        "One row, one column, 220px tall",
+        "Grow 1, shrink 1, ideal width 220px",
+        "Order 1, width 220px",
+        "Margin 1px, padding 220px"
+      ],
+      "correct_option": 1,
+      "explanation": "grow, shrink, basis."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "After :root { --brand: green; } how do you use the colour?",
+      "options": [
+        "color: --brand;",
+        "color: $brand;",
+        "color: var(--brand);",
+        "color: brand();"
+      ],
+      "correct_option": 2,
+      "explanation": "var() reads a custom property."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Which media query is the mobile-first way to say \"from 800px wide, use a row\"?",
+      "options": [
+        "@media (max-width: 800px)",
+        "@media (row: 800px)",
+        "@media (width: min)",
+        "@media (min-width: 800px)"
+      ],
+      "correct_option": 3,
+      "explanation": "Small screens are the default; min-width adds rules for bigger ones."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What is a kind way to treat visitors who ask their device for reduced motion?",
+      "options": [
+        "Turn off or reduce animations and transitions inside @media (prefers-reduced-motion: reduce)",
+        "Make the animation faster",
+        "Ignore it: motion helps everybody",
+        "Show a warning message"
+      ],
+      "correct_option": 0,
+      "explanation": "Respect the setting."
+    },
+    {
+      "item_type": "Code task",
+      "marks": 5,
+      "lesson": "wi-semantic-structure",
+      "task_id": "header"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 5,
+      "lesson": "wi-forms-validation",
+      "task_id": "name"
+    }
+  ]
+}

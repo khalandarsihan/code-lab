@@ -1,0 +1,276 @@
+{
+  "id": "wa-keyframes",
+  "track": "HTML/CSS",
+  "course": "web-advanced",
+  "runtime": "web",
+  "title": "Keyframe animations",
+  "ar": {
+    "title": "حركات الإطارات المفتاحية"
+  },
+  "grade": 11,
+  "story": "A transition goes from one state to another. A keyframe animation can run a whole sequence by itself, once or forever. Motion should help (draw the eye, show that something is loading), never trap or upset anybody, so you will also learn to turn it off.",
+  "learning_objectives": [
+    "Define @keyframes and attach them with animation",
+    "Loop an animation and set its duration, delay and fill mode",
+    "Animate transform and opacity, which are cheap for the browser",
+    "Respect prefers-reduced-motion"
+  ],
+  "starter": {
+    "html": "<main>\n  <section class=\"hero\">\n    <h1>Plant Studio</h1>\n    <p>Houseplants for every windowsill.</p>\n    <span class=\"badge\">New arrivals</span>\n  </section>\n  <p class=\"loading-text\" hidden>Loading the plants&hellip;</p>\n  <div class=\"spinner\" role=\"status\" aria-label=\"Loading\"></div>\n  <ul class=\"steps\">\n    <li class=\"step\">Choose a plant</li>\n    <li class=\"step\">Pick a pot</li>\n    <li class=\"step\">We deliver</li>\n  </ul>\n</main>\n",
+    "css": ".spinner { width: 32px; height: 32px; border: 4px solid #d1d5db; border-top-color: #166534; border-radius: 50%; }\n.badge { display: inline-block; background: #166534; color: #fff; padding: 4px 12px; border-radius: 999px; }\n",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "fade",
+      "instruction": "Make the hero fade in and slide up when the page loads. Define the keyframes: `@keyframes fade-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }`. Then use them: `.hero { animation: fade-in 0.6s ease-out both; }` (name, duration, speed curve, and `both` so it holds the first and last frames).",
+      "hints": [
+        "`@keyframes` names the animation; `animation:` on an element uses the name.",
+        "Keep it quick: well under a second."
+      ],
+      "solution": {
+        "html": "<main>\n  <section class=\"hero\">\n    <h1>Plant Studio</h1>\n    <p>Houseplants for every windowsill.</p>\n    <span class=\"badge\">New arrivals</span>\n  </section>\n  <p class=\"loading-text\" hidden>Loading the plants&hellip;</p>\n  <div class=\"spinner\" role=\"status\" aria-label=\"Loading\"></div>\n  <ul class=\"steps\">\n    <li class=\"step\">Choose a plant</li>\n    <li class=\"step\">Pick a pot</li>\n    <li class=\"step\">We deliver</li>\n  </ul>\n</main>\n",
+        "css": ".spinner { width: 32px; height: 32px; border: 4px solid #d1d5db; border-top-color: #166534; border-radius: 50%; }\n.badge { display: inline-block; background: #166534; color: #fff; padding: 4px 12px; border-radius: 999px; }\n@keyframes fade-in {\n  from { opacity: 0; transform: translateY(12px); }\n  to { opacity: 1; transform: none; }\n}\n.hero {\n  animation: fade-in 0.6s ease-out both;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The fade-in keyframes exist",
+          "selector": "body",
+          "keyframes": "fade-in",
+          "hint": "Write @keyframes fade-in { ... }"
+        },
+        {
+          "label": "The hero uses them",
+          "selector": ".hero",
+          "computed": {
+            "property": "animation-name",
+            "value": "fade-in"
+          },
+          "hint": "Add animation: fade-in 0.6s ease-out both;"
+        },
+        {
+          "label": "It lasts under a second",
+          "selector": ".hero",
+          "computed": {
+            "property": "animation-duration",
+            "min": 0.2,
+            "max": 1
+          },
+          "hint": "Use a duration of 1s or less."
+        }
+      ]
+    },
+    {
+      "id": "pulse",
+      "instruction": "Draw attention to the badge with a gentle pulse that repeats. `@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }` and `.badge { animation: pulse 2s ease-in-out infinite; }`. `infinite` repeats forever. Use it sparingly: something that always moves is tiring.",
+      "hints": [
+        "Percentages mark the moments: 0% is the start, 100% the end.",
+        "`0%, 100%` lists two moments with the same style."
+      ],
+      "solution": {
+        "html": "<main>\n  <section class=\"hero\">\n    <h1>Plant Studio</h1>\n    <p>Houseplants for every windowsill.</p>\n    <span class=\"badge\">New arrivals</span>\n  </section>\n  <p class=\"loading-text\" hidden>Loading the plants&hellip;</p>\n  <div class=\"spinner\" role=\"status\" aria-label=\"Loading\"></div>\n  <ul class=\"steps\">\n    <li class=\"step\">Choose a plant</li>\n    <li class=\"step\">Pick a pot</li>\n    <li class=\"step\">We deliver</li>\n  </ul>\n</main>\n",
+        "css": ".spinner { width: 32px; height: 32px; border: 4px solid #d1d5db; border-top-color: #166534; border-radius: 50%; }\n.badge { display: inline-block; background: #166534; color: #fff; padding: 4px 12px; border-radius: 999px; }\n@keyframes fade-in {\n  from { opacity: 0; transform: translateY(12px); }\n  to { opacity: 1; transform: none; }\n}\n.hero {\n  animation: fade-in 0.6s ease-out both;\n}\n@keyframes pulse {\n  0%, 100% { transform: scale(1); }\n  50% { transform: scale(1.08); }\n}\n.badge {\n  animation: pulse 2s ease-in-out infinite;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The pulse keyframes exist",
+          "selector": "body",
+          "keyframes": "pulse",
+          "hint": "Write @keyframes pulse { ... }"
+        },
+        {
+          "label": "The badge pulses forever",
+          "selector": ".badge",
+          "computed": [
+            {
+              "property": "animation-name",
+              "value": "pulse"
+            },
+            {
+              "property": "animation-iteration-count",
+              "value": "infinite"
+            }
+          ],
+          "hint": "Add animation: pulse 2s ease-in-out infinite;"
+        },
+        {
+          "label": "It only changes transform (cheap to draw)",
+          "selector": "body",
+          "cssIncludes": "scale(1.08)",
+          "hint": "Animate transform and opacity."
+        }
+      ]
+    },
+    {
+      "id": "spin",
+      "instruction": "Make the spinner turn: `@keyframes spin { to { transform: rotate(360deg); } }` and `.spinner { animation: spin 1s linear infinite; }`. (Only a `to` is needed: the start is the element's normal state. `linear` keeps the speed constant.)",
+      "hints": [
+        "A full turn is `360deg`.",
+        "`linear` is best for a constant spin; `ease` would slow down at each turn."
+      ],
+      "solution": {
+        "html": "<main>\n  <section class=\"hero\">\n    <h1>Plant Studio</h1>\n    <p>Houseplants for every windowsill.</p>\n    <span class=\"badge\">New arrivals</span>\n  </section>\n  <p class=\"loading-text\" hidden>Loading the plants&hellip;</p>\n  <div class=\"spinner\" role=\"status\" aria-label=\"Loading\"></div>\n  <ul class=\"steps\">\n    <li class=\"step\">Choose a plant</li>\n    <li class=\"step\">Pick a pot</li>\n    <li class=\"step\">We deliver</li>\n  </ul>\n</main>\n",
+        "css": ".spinner { width: 32px; height: 32px; border: 4px solid #d1d5db; border-top-color: #166534; border-radius: 50%; }\n.badge { display: inline-block; background: #166534; color: #fff; padding: 4px 12px; border-radius: 999px; }\n@keyframes fade-in {\n  from { opacity: 0; transform: translateY(12px); }\n  to { opacity: 1; transform: none; }\n}\n.hero {\n  animation: fade-in 0.6s ease-out both;\n}\n@keyframes pulse {\n  0%, 100% { transform: scale(1); }\n  50% { transform: scale(1.08); }\n}\n.badge {\n  animation: pulse 2s ease-in-out infinite;\n}\n@keyframes spin {\n  to { transform: rotate(360deg); }\n}\n.spinner {\n  animation: spin 1s linear infinite;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The spin keyframes exist",
+          "selector": "body",
+          "keyframes": "spin",
+          "cssIncludes": "rotate(360deg)",
+          "hint": "Write @keyframes spin { to { transform: rotate(360deg); } }"
+        },
+        {
+          "label": "The spinner turns forever at a steady speed",
+          "selector": ".spinner",
+          "computed": [
+            {
+              "property": "animation-name",
+              "value": "spin"
+            },
+            {
+              "property": "animation-iteration-count",
+              "value": "infinite"
+            },
+            {
+              "property": "animation-duration",
+              "value": "1s"
+            }
+          ],
+          "hint": "Add animation: spin 1s linear infinite;"
+        }
+      ]
+    },
+    {
+      "id": "stagger",
+      "instruction": "Make the three steps appear one after another. Give `.step` the fade-in animation with a start hidden: `.step { animation: fade-in 0.5s ease-out both; }`. Then delay the second and third: `.step:nth-child(2) { animation-delay: 0.2s; }` and `.step:nth-child(3) { animation-delay: 0.4s; }`. A stagger like this helps the eye follow.",
+      "hints": [
+        "`animation-delay` waits before starting. `both` keeps the first frame (hidden) during the wait.",
+        "Reuse the `fade-in` keyframes you already wrote."
+      ],
+      "solution": {
+        "html": "<main>\n  <section class=\"hero\">\n    <h1>Plant Studio</h1>\n    <p>Houseplants for every windowsill.</p>\n    <span class=\"badge\">New arrivals</span>\n  </section>\n  <p class=\"loading-text\" hidden>Loading the plants&hellip;</p>\n  <div class=\"spinner\" role=\"status\" aria-label=\"Loading\"></div>\n  <ul class=\"steps\">\n    <li class=\"step\">Choose a plant</li>\n    <li class=\"step\">Pick a pot</li>\n    <li class=\"step\">We deliver</li>\n  </ul>\n</main>\n",
+        "css": ".spinner { width: 32px; height: 32px; border: 4px solid #d1d5db; border-top-color: #166534; border-radius: 50%; }\n.badge { display: inline-block; background: #166534; color: #fff; padding: 4px 12px; border-radius: 999px; }\n@keyframes fade-in {\n  from { opacity: 0; transform: translateY(12px); }\n  to { opacity: 1; transform: none; }\n}\n.hero {\n  animation: fade-in 0.6s ease-out both;\n}\n@keyframes pulse {\n  0%, 100% { transform: scale(1); }\n  50% { transform: scale(1.08); }\n}\n.badge {\n  animation: pulse 2s ease-in-out infinite;\n}\n@keyframes spin {\n  to { transform: rotate(360deg); }\n}\n.spinner {\n  animation: spin 1s linear infinite;\n}\n.step {\n  animation: fade-in 0.5s ease-out both;\n}\n.step:nth-child(2) { animation-delay: 0.2s; }\n.step:nth-child(3) { animation-delay: 0.4s; }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The steps use the fade-in animation",
+          "selector": ".step",
+          "minCount": 3,
+          "computed": {
+            "property": "animation-name",
+            "value": "fade-in"
+          },
+          "hint": "Add animation: fade-in 0.5s ease-out both;"
+        },
+        {
+          "label": "The second step waits 0.2s",
+          "selector": ".step:nth-child(2)",
+          "computed": {
+            "property": "animation-delay",
+            "value": "0.2s"
+          },
+          "hint": "Add animation-delay: 0.2s;"
+        },
+        {
+          "label": "The third step waits 0.4s",
+          "selector": ".step:nth-child(3)",
+          "computed": {
+            "property": "animation-delay",
+            "value": "0.4s"
+          },
+          "hint": "Add animation-delay: 0.4s;"
+        },
+        {
+          "label": "The first step starts at once",
+          "selector": ".step:nth-child(1)",
+          "computed": {
+            "property": "animation-delay",
+            "value": "0s"
+          },
+          "hint": "Do not delay the first one."
+        }
+      ]
+    },
+    {
+      "id": "reduced",
+      "instruction": "Some people get dizzy or distracted by motion and ask their device for reduced motion. Respect it. Add `@media (prefers-reduced-motion: reduce)` with: `.hero, .badge, .step { animation: none; }` and, for the spinner (which tells people something is loading), show words instead of motion: `.spinner { animation: none; display: none; }` and `.loading-text { display: block; }`. The `.loading-text` paragraph is normally hidden by its `hidden` attribute, so in the media query also add `.loading-text[hidden] { display: block; }`.",
+      "hints": [
+        "The `hidden` attribute hides things; CSS can show them again with `display: block`.",
+        "Outside the media query everything keeps moving as before."
+      ],
+      "solution": {
+        "html": "<main>\n  <section class=\"hero\">\n    <h1>Plant Studio</h1>\n    <p>Houseplants for every windowsill.</p>\n    <span class=\"badge\">New arrivals</span>\n  </section>\n  <p class=\"loading-text\" hidden>Loading the plants&hellip;</p>\n  <div class=\"spinner\" role=\"status\" aria-label=\"Loading\"></div>\n  <ul class=\"steps\">\n    <li class=\"step\">Choose a plant</li>\n    <li class=\"step\">Pick a pot</li>\n    <li class=\"step\">We deliver</li>\n  </ul>\n</main>\n",
+        "css": ".spinner { width: 32px; height: 32px; border: 4px solid #d1d5db; border-top-color: #166534; border-radius: 50%; }\n.badge { display: inline-block; background: #166534; color: #fff; padding: 4px 12px; border-radius: 999px; }\n@keyframes fade-in {\n  from { opacity: 0; transform: translateY(12px); }\n  to { opacity: 1; transform: none; }\n}\n.hero {\n  animation: fade-in 0.6s ease-out both;\n}\n@keyframes pulse {\n  0%, 100% { transform: scale(1); }\n  50% { transform: scale(1.08); }\n}\n.badge {\n  animation: pulse 2s ease-in-out infinite;\n}\n@keyframes spin {\n  to { transform: rotate(360deg); }\n}\n.spinner {\n  animation: spin 1s linear infinite;\n}\n.step {\n  animation: fade-in 0.5s ease-out both;\n}\n.step:nth-child(2) { animation-delay: 0.2s; }\n.step:nth-child(3) { animation-delay: 0.4s; }\n@media (prefers-reduced-motion: reduce) {\n  .hero, .badge, .step {\n    animation: none;\n  }\n  .spinner {\n    animation: none;\n    display: none;\n  }\n  .loading-text[hidden] {\n    display: block;\n  }\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Reduced motion: nothing animates",
+          "selector": ".hero, .badge, .step",
+          "at": {
+            "reducedMotion": true
+          },
+          "minCount": 5,
+          "computed": {
+            "property": "animation-name",
+            "value": "none"
+          },
+          "hint": "Inside the media query: animation: none;"
+        },
+        {
+          "label": "Reduced motion: the spinner is replaced by words",
+          "selector": ".loading-text",
+          "at": {
+            "reducedMotion": true
+          },
+          "computed": {
+            "property": "display",
+            "value": "block"
+          },
+          "hint": "Show the paragraph: .loading-text[hidden] { display: block; }"
+        },
+        {
+          "label": "Reduced motion: the spinner is hidden",
+          "selector": ".spinner",
+          "at": {
+            "reducedMotion": true
+          },
+          "computed": {
+            "property": "display",
+            "value": "none"
+          },
+          "hint": "Add display: none; inside the query."
+        },
+        {
+          "label": "Normal motion: the badge still pulses",
+          "selector": ".badge",
+          "computed": {
+            "property": "animation-name",
+            "value": "pulse"
+          },
+          "hint": "The query must only apply when reduced motion is asked for."
+        },
+        {
+          "label": "Normal motion: the loading words stay hidden",
+          "selector": ".loading-text",
+          "computed": {
+            "property": "display",
+            "value": "none"
+          },
+          "hint": "Outside the query, hidden stays hidden."
+        },
+        {
+          "label": "The CSS has the media query",
+          "selector": "body",
+          "cssIncludes": "@media (prefers-reduced-motion: reduce)",
+          "hint": "Use @media (prefers-reduced-motion: reduce)."
+        }
+      ]
+    }
+  ]
+}

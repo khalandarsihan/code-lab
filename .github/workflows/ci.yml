@@ -45,6 +45,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser smoke test (local mode)
         run: npm run test:smoke
+      - name: Web checker in Chromium (computed values equal the browser's at 360 and 1024 px, same answers as jsdom, page policy blocks remote images and fonts, every web solution agrees with a real browser)
+        run: npm run test:web-checks
       - name: Browser tests of the whole app in Frappe mode (login, roles, courses, labs, teacher home, rewards, themes; mock site) and axe accessibility checks in light, dark and Arabic
         run: npm run test:app
       - name: Bundle sizes (first page, all chunks)

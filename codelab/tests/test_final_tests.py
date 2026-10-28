@@ -11,13 +11,15 @@ ROOT = Path(__file__).resolve().parents[2]
 LESSONS = [json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "frontend" / "src" / "lessons").glob("*.json"))]
 COURSES = json.loads((ROOT / "codelab" / "data" / "courses.json").read_text(encoding="utf-8"))
 PY_COURSES = ("python-intermediate", "python-advanced")
+SQL_COURSES = ("sql-intermediate", "sql-advanced")
+WEB_COURSES = ("web-intermediate", "web-advanced")  # Job 9b: no trace tables, so their specs list their own "kinds"
 PY_KEYS = {"label", "hint", "stdin", "stdoutEquals", "stdoutIncludes", "stdoutMatches", "minLines", "assert", "sourceIncludes"}
 
 
 class TestFinalTests(unittest.TestCase):
 	def test_every_new_course_has_a_valid_mixed_final_test(self):
 		specs = read_specs()
-		self.assertEqual(sorted(s["course"] for s in specs if s["course"].startswith("python")), sorted(PY_COURSES))
+		self.assertEqual(sorted(s["course"] for s in specs), sorted(PY_COURSES + WEB_COURSES + SQL_COURSES))
 		for spec in specs:
 			self.assertEqual(spec_problems(spec, LESSONS), [], spec["course"])
 
@@ -95,3 +97,17 @@ class TestPythonCourses(unittest.TestCase):
 
 if __name__ == "__main__":
 	unittest.main()
+
+
+class TestWebCourses(unittest.TestCase):
+	def test_the_web_path_is_consistent(self):
+		for course in ("html-css-basics",) + WEB_COURSES:
+			spec = next(c for c in COURSES if c["slug"] == course)
+			self.assertEqual(spec["path"], "web")
+			self.assertEqual(path_problems(spec, COURSES), [])
+
+	def test_web_final_tests_list_their_kinds_and_total_28_marks(self):
+		for spec in read_specs():
+			if spec["course"] in WEB_COURSES:
+				self.assertEqual(spec["kinds"], ["mcq", "code"])
+				self.assertEqual(sum(i["marks"] for i in spec["items"]), 28)

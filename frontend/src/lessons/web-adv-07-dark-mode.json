@@ -1,0 +1,338 @@
+{
+  "id": "wa-dark-mode",
+  "track": "HTML/CSS",
+  "course": "web-advanced",
+  "runtime": "web",
+  "title": "Dark mode",
+  "ar": {
+    "title": "الوضع الداكن"
+  },
+  "grade": 11,
+  "story": "Many people set their device to dark mode, at night or for comfort. CSS can read that setting with `prefers-color-scheme`. The trick is to put every colour in a variable, and change the variables, not every rule.",
+  "learning_objectives": [
+    "Put every colour into a custom property",
+    "Redefine the properties inside @media (prefers-color-scheme: dark)",
+    "Check contrast in both schemes",
+    "Use color-scheme so built-in controls match",
+    "Soften images in dark mode"
+  ],
+  "starter": {
+    "html": "<header class=\"top\"><h1>Plant Studio</h1></header>\n<main>\n  <article class=\"card\">\n    <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n    <h2>Today's special</h2>\n    <p>A <a href=\"#care\">fern care kit</a> for beginners.</p>\n    <label for=\"mail\">Email</label>\n    <input id=\"mail\" type=\"email\">\n    <button type=\"button\">Remind me</button>\n  </article>\n</main>\n",
+    "css": "body { background-color: #ffffff; color: #1f2937; font-family: Arial, sans-serif; }\n .card { background-color: #f3f4f6; border: 1px solid #9ca3af; padding: 1rem; max-width: 24rem; }\n a { color: #1d4ed8; }\n button { background-color: #1d4ed8; color: #ffffff; border: 0; padding: 0.5rem 1rem; }\n ",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "vars",
+      "instruction": "Move the colours into variables on `:root`: `--bg: #ffffff; --text: #1f2937; --surface: #f3f4f6; --border: #9ca3af; --link: #1d4ed8;`. Then use them: `body` gets `var(--bg)` and `var(--text)`, `.card` gets `var(--surface)` and `var(--border)`, `a` and `button` use `var(--link)`. The page must look the same as before.",
+      "hints": [
+        "Declare once on `:root`, use with `var(--name)`.",
+        "Five variables: bg, text, surface, border, link."
+      ],
+      "solution": {
+        "html": "<header class=\"top\"><h1>Plant Studio</h1></header>\n<main>\n  <article class=\"card\">\n    <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n    <h2>Today's special</h2>\n    <p>A <a href=\"#care\">fern care kit</a> for beginners.</p>\n    <label for=\"mail\">Email</label>\n    <input id=\"mail\" type=\"email\">\n    <button type=\"button\">Remind me</button>\n  </article>\n</main>\n",
+        "css": ":root {\n  --bg: #ffffff;\n  --text: #1f2937;\n  --surface: #f3f4f6;\n  --border: #9ca3af;\n  --link: #1d4ed8;\n}\nbody { background-color: var(--bg); color: var(--text); font-family: Arial, sans-serif; }\n.card { background-color: var(--surface); border: 1px solid var(--border); padding: 1rem; max-width: 24rem; }\na { color: var(--link); }\nbutton { background-color: var(--link); color: #ffffff; border: 0; padding: 0.5rem 1rem; }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The five variables exist",
+          "selector": "html",
+          "computed": [
+            {
+              "property": "--bg",
+              "value": "#ffffff"
+            },
+            {
+              "property": "--text",
+              "value": "#1f2937"
+            },
+            {
+              "property": "--surface",
+              "value": "#f3f4f6"
+            },
+            {
+              "property": "--border",
+              "value": "#9ca3af"
+            },
+            {
+              "property": "--link",
+              "value": "#1d4ed8"
+            }
+          ],
+          "hint": "Declare --bg, --text, --surface, --border and --link."
+        },
+        {
+          "label": "The body uses them",
+          "selector": "body",
+          "cssIncludes": [
+            "var(--bg)",
+            "var(--text)"
+          ],
+          "computed": [
+            {
+              "property": "background-color",
+              "value": "#ffffff"
+            },
+            {
+              "property": "color",
+              "value": "#1f2937"
+            }
+          ],
+          "hint": "Use var(--bg) and var(--text)."
+        },
+        {
+          "label": "The card, link and button use them",
+          "selector": ".card",
+          "cssIncludes": [
+            "var(--surface)",
+            "var(--border)",
+            "var(--link)"
+          ],
+          "computed": [
+            {
+              "property": "background-color",
+              "value": "#f3f4f6"
+            },
+            {
+              "property": "border-top-color",
+              "value": "#9ca3af"
+            }
+          ],
+          "hint": "Use var(--surface), var(--border) and var(--link)."
+        },
+        {
+          "label": "The button still looks the same",
+          "selector": "button",
+          "computed": {
+            "property": "background-color",
+            "value": "#1d4ed8"
+          },
+          "hint": "Its background should be var(--link)."
+        }
+      ]
+    },
+    {
+      "id": "dark",
+      "instruction": "Add the dark scheme. Below the `:root` rule write `@media (prefers-color-scheme: dark) { :root { --bg: #111827; --text: #f3f4f6; --surface: #1f2937; --border: #6b7280; --link: #93c5fd; } }`. Only the variables change: nothing else in the CSS. The checks look at the page as light and as dark.",
+      "hints": [
+        "Dark mode needs different values, not just inverted colours: avoid pure black and pure white.",
+        "The button's text must change too: see the next task."
+      ],
+      "solution": {
+        "html": "<header class=\"top\"><h1>Plant Studio</h1></header>\n<main>\n  <article class=\"card\">\n    <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n    <h2>Today's special</h2>\n    <p>A <a href=\"#care\">fern care kit</a> for beginners.</p>\n    <label for=\"mail\">Email</label>\n    <input id=\"mail\" type=\"email\">\n    <button type=\"button\">Remind me</button>\n  </article>\n</main>\n",
+        "css": ":root {\n  --bg: #ffffff;\n  --text: #1f2937;\n  --surface: #f3f4f6;\n  --border: #9ca3af;\n  --link: #1d4ed8;\n}\nbody { background-color: var(--bg); color: var(--text); font-family: Arial, sans-serif; }\n.card { background-color: var(--surface); border: 1px solid var(--border); padding: 1rem; max-width: 24rem; }\na { color: var(--link); }\nbutton { background-color: var(--link); color: #ffffff; border: 0; padding: 0.5rem 1rem; }\n@media (prefers-color-scheme: dark) {\n  :root {\n    --bg: #111827;\n    --text: #f3f4f6;\n    --surface: #1f2937;\n    --border: #6b7280;\n    --link: #93c5fd;\n  }\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Light scheme: white page",
+          "selector": "body",
+          "at": {
+            "scheme": "light"
+          },
+          "computed": {
+            "property": "background-color",
+            "value": "#ffffff"
+          },
+          "hint": "Keep the light variables in :root."
+        },
+        {
+          "label": "Dark scheme: dark page",
+          "selector": "body",
+          "at": {
+            "scheme": "dark"
+          },
+          "computed": {
+            "property": "background-color",
+            "value": "#111827"
+          },
+          "hint": "In the media query set --bg: #111827;"
+        },
+        {
+          "label": "Dark scheme: light text",
+          "selector": "body",
+          "at": {
+            "scheme": "dark"
+          },
+          "computed": {
+            "property": "color",
+            "value": "#f3f4f6"
+          },
+          "hint": "In the media query set --text: #f3f4f6;"
+        },
+        {
+          "label": "Dark scheme: dark card",
+          "selector": ".card",
+          "at": {
+            "scheme": "dark"
+          },
+          "computed": {
+            "property": "background-color",
+            "value": "#1f2937"
+          },
+          "hint": "Set --surface in the media query."
+        },
+        {
+          "label": "The CSS reads the setting",
+          "selector": "body",
+          "cssIncludes": "@media (prefers-color-scheme: dark)",
+          "hint": "Use @media (prefers-color-scheme: dark)."
+        }
+      ]
+    },
+    {
+      "id": "contrast",
+      "instruction": "In dark mode the light-blue `--link` is used as the button background with white text: white on light blue is hard to read! Give the button its own text variable. Add `--on-link: #ffffff;` to `:root` and `--on-link: #111827;` inside the dark media query, and set `button { color: var(--on-link); }`. Then both schemes must have text contrast of at least 4.5 everywhere.",
+      "hints": [
+        "Pair every background variable with a text variable that works on it.",
+        "Dark text on light blue is fine."
+      ],
+      "solution": {
+        "html": "<header class=\"top\"><h1>Plant Studio</h1></header>\n<main>\n  <article class=\"card\">\n    <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n    <h2>Today's special</h2>\n    <p>A <a href=\"#care\">fern care kit</a> for beginners.</p>\n    <label for=\"mail\">Email</label>\n    <input id=\"mail\" type=\"email\">\n    <button type=\"button\">Remind me</button>\n  </article>\n</main>\n",
+        "css": ":root {\n  --bg: #ffffff;\n  --text: #1f2937;\n  --surface: #f3f4f6;\n  --border: #9ca3af;\n  --link: #1d4ed8;\n  --on-link: #ffffff;\n}\n@media (prefers-color-scheme: dark) {\n  :root {\n    --bg: #111827;\n    --text: #f3f4f6;\n    --surface: #1f2937;\n    --border: #6b7280;\n    --link: #93c5fd;\n    --on-link: #111827;\n  }\n}\nbody { background-color: var(--bg); color: var(--text); font-family: Arial, sans-serif; }\n.card { background-color: var(--surface); border: 1px solid var(--border); padding: 1rem; max-width: 24rem; }\na { color: var(--link); }\nbutton { background-color: var(--link); color: var(--on-link); border: 0; padding: 0.5rem 1rem; }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Light: all text has contrast 4.5",
+          "selector": "body",
+          "at": {
+            "scheme": "light"
+          },
+          "contrast": 4.5,
+          "hint": "Check every colour pair."
+        },
+        {
+          "label": "Dark: all text has contrast 4.5",
+          "selector": "body",
+          "at": {
+            "scheme": "dark"
+          },
+          "contrast": 4.5,
+          "hint": "In dark mode the button text must be dark."
+        },
+        {
+          "label": "Dark: the button text is dark",
+          "selector": "button",
+          "at": {
+            "scheme": "dark"
+          },
+          "computed": {
+            "property": "color",
+            "value": "#111827"
+          },
+          "hint": "Set --on-link: #111827; in the dark query."
+        },
+        {
+          "label": "Light: the button text is white",
+          "selector": "button",
+          "at": {
+            "scheme": "light"
+          },
+          "computed": {
+            "property": "color",
+            "value": "#ffffff"
+          },
+          "hint": "Set --on-link: #ffffff; in :root."
+        }
+      ]
+    },
+    {
+      "id": "color-scheme",
+      "instruction": "The email box and the scrollbar are drawn by the browser, and they would stay light in dark mode. Tell the browser that the page supports both: `:root { color-scheme: light dark; }` (add it to the existing `:root` rule). Also give the input an explicit border with a variable: `input { border: 1px solid var(--border); }`.",
+      "hints": [
+        "`color-scheme: light dark` lets the browser pick built-in colours for the active scheme.",
+        "Edit the first `:root` rule; do not add a second one."
+      ],
+      "solution": {
+        "html": "<header class=\"top\"><h1>Plant Studio</h1></header>\n<main>\n  <article class=\"card\">\n    <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n    <h2>Today's special</h2>\n    <p>A <a href=\"#care\">fern care kit</a> for beginners.</p>\n    <label for=\"mail\">Email</label>\n    <input id=\"mail\" type=\"email\">\n    <button type=\"button\">Remind me</button>\n  </article>\n</main>\n",
+        "css": ":root {\n  --bg: #ffffff;\n  --text: #1f2937;\n  --surface: #f3f4f6;\n  --border: #9ca3af;\n  --link: #1d4ed8;\n  --on-link: #ffffff;\n  color-scheme: light dark;\n}\n@media (prefers-color-scheme: dark) {\n  :root {\n    --bg: #111827;\n    --text: #f3f4f6;\n    --surface: #1f2937;\n    --border: #6b7280;\n    --link: #93c5fd;\n    --on-link: #111827;\n  }\n}\nbody { background-color: var(--bg); color: var(--text); font-family: Arial, sans-serif; }\n.card { background-color: var(--surface); border: 1px solid var(--border); padding: 1rem; max-width: 24rem; }\na { color: var(--link); }\nbutton { background-color: var(--link); color: var(--on-link); border: 0; padding: 0.5rem 1rem; }\ninput { border: 1px solid var(--border); }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The page declares it supports both schemes",
+          "selector": "html",
+          "computed": {
+            "property": "color-scheme",
+            "value": "light dark"
+          },
+          "hint": "Add color-scheme: light dark; to :root."
+        },
+        {
+          "label": "The input has a themed border",
+          "selector": "input",
+          "at": {
+            "scheme": "dark"
+          },
+          "computed": {
+            "property": "border-top-color",
+            "value": "#6b7280"
+          },
+          "hint": "Add input { border: 1px solid var(--border); }"
+        },
+        {
+          "label": "The input border is light-mode grey in light mode",
+          "selector": "input",
+          "at": {
+            "scheme": "light"
+          },
+          "computed": {
+            "property": "border-top-color",
+            "value": "#9ca3af"
+          },
+          "hint": "The variable gives #9ca3af in light mode."
+        }
+      ]
+    },
+    {
+      "id": "images",
+      "instruction": "Bright pictures glare on a dark page. Dim them a little in dark mode only: inside a dark-scheme media query add `img { filter: brightness(0.85); }`. In light mode pictures stay as they are. (Add a separate `@media (prefers-color-scheme: dark)` block at the end.)",
+      "hints": [
+        "`filter: brightness(0.85)` makes the picture 15% darker.",
+        "Light mode must keep `filter: none`."
+      ],
+      "solution": {
+        "html": "<header class=\"top\"><h1>Plant Studio</h1></header>\n<main>\n  <article class=\"card\">\n    <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n    <h2>Today's special</h2>\n    <p>A <a href=\"#care\">fern care kit</a> for beginners.</p>\n    <label for=\"mail\">Email</label>\n    <input id=\"mail\" type=\"email\">\n    <button type=\"button\">Remind me</button>\n  </article>\n</main>\n",
+        "css": ":root {\n  --bg: #ffffff;\n  --text: #1f2937;\n  --surface: #f3f4f6;\n  --border: #9ca3af;\n  --link: #1d4ed8;\n  --on-link: #ffffff;\n  color-scheme: light dark;\n}\n@media (prefers-color-scheme: dark) {\n  :root {\n    --bg: #111827;\n    --text: #f3f4f6;\n    --surface: #1f2937;\n    --border: #6b7280;\n    --link: #93c5fd;\n    --on-link: #111827;\n  }\n}\nbody { background-color: var(--bg); color: var(--text); font-family: Arial, sans-serif; }\n.card { background-color: var(--surface); border: 1px solid var(--border); padding: 1rem; max-width: 24rem; }\na { color: var(--link); }\nbutton { background-color: var(--link); color: var(--on-link); border: 0; padding: 0.5rem 1rem; }\ninput { border: 1px solid var(--border); }\n@media (prefers-color-scheme: dark) {\n  img { filter: brightness(0.85); }\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Dark: pictures are dimmed",
+          "selector": "img",
+          "at": {
+            "scheme": "dark"
+          },
+          "computed": {
+            "property": "filter",
+            "value": "brightness(0.85)"
+          },
+          "hint": "Add img { filter: brightness(0.85); } in the dark media query."
+        },
+        {
+          "label": "Light: pictures are unchanged",
+          "selector": "img",
+          "at": {
+            "scheme": "light"
+          },
+          "computed": {
+            "property": "filter",
+            "value": "none"
+          },
+          "hint": "Only dim in dark mode."
+        },
+        {
+          "label": "Text is still readable in both schemes",
+          "selector": "body",
+          "at": {
+            "scheme": "dark"
+          },
+          "contrast": 4.5,
+          "hint": "Keep the contrast at 4.5."
+        }
+      ]
+    }
+  ]
+}

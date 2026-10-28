@@ -27,7 +27,59 @@ const SQL_CONDITIONS = SQL_KEYS.filter((k) => !['label', 'hint'].includes(k))
 const RUNTIMES = ['python', 'web', 'sql', 'activity'] // "activity": a lesson made of non-code tasks (quiz, match, sort, ...)
 const TASK_FIELDS = ['id', 'type', 'instruction', 'hints', 'example', 'spec', 'solution', 'skills', 'ar']
 const BRANDS = /\b(google|facebook|instagram|whatsapp|tiktok|youtube|paypal|amazon|microsoft|netflix|snapchat|twitter|telegram|gmail|outlook|chrome|firefox|safari|android|iphone|roblox|minecraft|fortnite|pubg|discord|linkedin|ebay|mastercard|samsung|huawei)\b/i
-const WEB_KEYS = ['label', 'hint', 'selector', 'exists', 'minCount', 'maxCount', 'textIncludes', 'textMinLength', 'attribute', 'style']
+const WEB_PAGE_KEYS = ['at', 'setup', 'computed', 'contrast', 'noHorizontalScroll', 'a11y', 'validity', 'cssIncludes', 'keyframes'] // page-level checks (README: Test schema - HTML/CSS)
+const WEB_KEYS = ['label', 'hint', 'selector', 'exists', 'minCount', 'maxCount', 'textIncludes', 'textMinLength', 'attribute', 'style', ...WEB_PAGE_KEYS]
+const A11Y_RULES = ['img-alt', 'label', 'heading-order', 'one-h1', 'landmarks', 'button-name', 'link-name', 'link-text', 'table', 'radio-group', 'no-positive-tabindex', 'unique-ids', 'aria-refs']
+const LANDMARKS = ['header', 'nav', 'main', 'footer', 'aside', 'search']
+
+// The shape of the page-level web test keys, so a typo in a lesson fails here and not silently in a student's browser.
+function webPageProblems(test) {
+  const out = []
+  const obj = (v) => v && typeof v === 'object' && !Array.isArray(v)
+  const list = (v) => (Array.isArray(v) ? v : [v])
+  if (test.at !== undefined) {
+    if (!obj(test.at)) out.push('"at" must be an object')
+    else {
+      for (const k of Object.keys(test.at)) if (!['width', 'height', 'scheme', 'reducedMotion', 'container'].includes(k)) out.push(`"at" has an unknown key "${k}"`)
+      for (const k of ['width', 'height', 'container']) if (test.at[k] !== undefined && !(Number.isFinite(test.at[k]) && test.at[k] >= 100 && test.at[k] <= 4000)) out.push(`"at.${k}" must be a number from 100 to 4000`)
+      if (test.at.scheme !== undefined && !['light', 'dark'].includes(test.at.scheme)) out.push('"at.scheme" must be "light" or "dark"')
+      if (test.at.reducedMotion !== undefined && typeof test.at.reducedMotion !== 'boolean') out.push('"at.reducedMotion" must be true or false')
+    }
+  }
+  if (test.setup !== undefined) {
+    if (!Array.isArray(test.setup) || !test.setup.length) out.push('"setup" must be a list of steps')
+    else for (const s of test.setup) if (!obj(s) || typeof s.selector !== 'string' || !['checked', 'open', 'value', 'state'].some((k) => s[k] !== undefined) || (s.state !== undefined && !['hover', 'focus', 'active'].includes(s.state))) out.push('each "setup" step needs a selector and one of checked / open / value / state (hover, focus, active)')
+  }
+  if (test.computed !== undefined) {
+    for (const c of list(test.computed)) {
+      if (!obj(c) || typeof c.property !== 'string') { out.push('"computed" needs a property'); continue }
+      for (const k of Object.keys(c)) if (!['property', 'value', 'oneOf', 'includes', 'pattern', 'min', 'max'].includes(k)) out.push(`"computed" has an unknown key "${k}"`)
+      if (!['value', 'oneOf', 'includes', 'pattern', 'min', 'max'].some((k) => c[k] !== undefined)) out.push('"computed" needs value, oneOf, includes, pattern, min or max')
+      if (c.oneOf !== undefined && !(Array.isArray(c.oneOf) && c.oneOf.length)) out.push('"computed.oneOf" must be a list')
+      if (c.pattern !== undefined) { try { new RegExp(c.pattern, 'i') } catch { out.push('"computed.pattern" is not a valid regular expression') } }
+    }
+  }
+  if (test.contrast !== undefined) {
+    const min = typeof test.contrast === 'number' ? test.contrast : test.contrast?.min
+    if (!(Number.isFinite(min) && min >= 1 && min <= 21)) out.push('"contrast" must be a number (or {min}) from 1 to 21')
+  }
+  if (test.noHorizontalScroll !== undefined && (test.noHorizontalScroll !== true || !Number.isFinite(test.at?.width))) out.push('"noHorizontalScroll" must be true and needs "at": {"width": ...}')
+  if (test.a11y !== undefined) {
+    for (const a of list(test.a11y)) {
+      const rule = typeof a === 'string' ? a : a?.rule
+      if (!A11Y_RULES.includes(rule)) out.push(`unknown a11y rule "${rule}" (known: ${A11Y_RULES.join(', ')})`)
+      if (rule === 'landmarks' && !(obj(a) && Array.isArray(a.has) && a.has.length && a.has.every((x) => LANDMARKS.includes(x)))) out.push(`the landmarks rule needs {"rule": "landmarks", "has": [${LANDMARKS.join(', ')}]}`)
+    }
+  }
+  if (test.validity !== undefined) {
+    if (!Array.isArray(test.validity) || !test.validity.length) out.push('"validity" must be a list of cases')
+    else for (const c of test.validity) if (!obj(c) || !['valid', 'flag'].some((k) => c[k] !== undefined) || (c.value === undefined && c.checked === undefined)) out.push('each "validity" case needs a value (or checked) and valid and/or flag')
+  }
+  for (const k of ['cssIncludes', 'keyframes']) {
+    if (test[k] !== undefined && !(list(test[k]).length && list(test[k]).every((x) => typeof x === 'string' && x.trim()))) out.push(`"${k}" must be text or a list of text`)
+  }
+  return out
+}
 
 // The built-in courses (shared with the Frappe app and the local demo mode).
 const courses = JSON.parse(readFileSync(join(root, '..', 'codelab', 'data', 'courses.json'), 'utf8'))
@@ -102,6 +154,7 @@ for (const { file, data: l } of lessons) {
       for (const k of Object.keys(test)) if (!allowed.includes(k)) problem(where, `unknown test key "${k}"`)
       if (l.runtime === 'python' && !PY_CONDITIONS.some((k) => test[k] !== undefined)) problem(where, 'has no condition')
       if (l.runtime === 'web' && !test.selector) problem(where, 'needs a selector')
+      if (l.runtime === 'web') for (const p of webPageProblems(test)) problem(where, p)
       if (l.runtime === 'sql') {
         if (!SQL_CONDITIONS.some((k) => test[k] !== undefined)) problem(where, 'has no condition')
         if (test.resultEquals && typeof test.resultEquals.solutionQuery !== 'string') problem(where, 'resultEquals needs a solutionQuery')
@@ -303,6 +356,15 @@ for (const { data: l } of lessons) {
       if (l.runtime === 'sql') await sqlExtraChecks(l, t, taskIndex, results)
     } catch (e) {
       problem(`${l.id}/${t.id}`, `checker crashed: ${e.message}`)
+    }
+  }
+
+  // A web task must need new work: the previous task's solution must not already pass every test of this one.
+  if (l.runtime === 'web') {
+    for (const [i, t] of l.tasks.entries()) {
+      if (i === 0 || (t.type && t.type !== 'code') || (l.tasks[i - 1].type && l.tasks[i - 1].type !== 'code')) continue
+      const { results } = await check(asCode(l, l.tasks[i - 1].solution), t.tests, i)
+      if (results.every((r) => r.pass)) problem(`${l.id}/${t.id}`, 'is already passed by the previous task\'s solution (the task asks for nothing new)')
     }
   }
 

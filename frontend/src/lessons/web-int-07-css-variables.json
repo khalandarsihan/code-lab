@@ -1,0 +1,309 @@
+{
+  "id": "wi-css-variables",
+  "track": "HTML/CSS",
+  "course": "web-intermediate",
+  "runtime": "web",
+  "title": "CSS variables",
+  "ar": {
+    "title": "متغيرات CSS"
+  },
+  "grade": 9,
+  "story": "The bakery's green is typed in four places. If the owner wants blue, you have to find all four! A CSS custom property (a variable) lets you write a value once and use it everywhere. Change it in one place and the whole page follows.",
+  "learning_objectives": [
+    "Declare a custom property on :root and read it with var()",
+    "Give var() a fallback value",
+    "Override a variable inside one section",
+    "See why one change in one place is better"
+  ],
+  "starter": {
+    "html": "<header><h1>Green Hills Bakery</h1></header>\n<main>\n  <p>Fresh bread every morning. <a href=\"#menu\">See the menu</a>.</p>\n  <button class=\"btn\">Order now</button>\n  <section class=\"note\"><h2>Today only</h2><p>Free butter with every loaf.</p></section>\n</main>\n",
+    "css": "h1 { color: #2f6f4e; }\n a { color: #2f6f4e; }\n .btn { background-color: #2f6f4e; color: #ffffff; border: 0; padding: 8px 16px; border-radius: 8px; }\n .note { border-left: 6px solid #2f6f4e; padding: 8px 16px; border-radius: 8px; }\n ",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "define",
+      "instruction": "Declare the green once. Add a `:root` rule with a custom property `--brand: #2f6f4e;` (custom property names start with two dashes). `:root` is the whole page, so every element can use it.",
+      "hints": [
+        "`:root { --brand: #2f6f4e; }`",
+        "The name starts with `--`. You can choose any name after it."
+      ],
+      "solution": {
+        "html": "<header><h1>Green Hills Bakery</h1></header>\n<main>\n  <p>Fresh bread every morning. <a href=\"#menu\">See the menu</a>.</p>\n  <button class=\"btn\">Order now</button>\n  <section class=\"note\"><h2>Today only</h2><p>Free butter with every loaf.</p></section>\n</main>\n",
+        "css": ":root {\n  --brand: #2f6f4e;\n}\nh1 { color: #2f6f4e; }\na { color: #2f6f4e; }\n.btn { background-color: #2f6f4e; color: #ffffff; border: 0; padding: 8px 16px; border-radius: 8px; }\n.note { border-left: 6px solid #2f6f4e; padding: 8px 16px; border-radius: 8px; }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The page declares --brand",
+          "selector": "html",
+          "computed": {
+            "property": "--brand",
+            "value": "#2f6f4e"
+          },
+          "hint": "Write :root { --brand: #2f6f4e; }"
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "instruction": "Now use it. Replace the four `#2f6f4e` values (in `h1`, `a`, `.btn` and `.note`) with `var(--brand)`. The page must look exactly the same.",
+      "hints": [
+        "`color: var(--brand);`",
+        "Each of the four rules has one `#2f6f4e` to replace."
+      ],
+      "solution": {
+        "html": "<header><h1>Green Hills Bakery</h1></header>\n<main>\n  <p>Fresh bread every morning. <a href=\"#menu\">See the menu</a>.</p>\n  <button class=\"btn\">Order now</button>\n  <section class=\"note\"><h2>Today only</h2><p>Free butter with every loaf.</p></section>\n</main>\n",
+        "css": ":root {\n  --brand: #2f6f4e;\n}\nh1 { color: var(--brand); }\na { color: var(--brand); }\n.btn { background-color: var(--brand); color: #ffffff; border: 0; padding: 8px 16px; border-radius: 8px; }\n.note { border-left: 6px solid var(--brand); padding: 8px 16px; border-radius: 8px; }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The h1 uses the variable",
+          "selector": "h1",
+          "cssIncludes": "color: var(--brand)",
+          "hint": "Use color: var(--brand);"
+        },
+        {
+          "label": "The h1 is still green",
+          "selector": "h1",
+          "computed": {
+            "property": "color",
+            "value": "#2f6f4e"
+          },
+          "hint": "The result must stay #2f6f4e."
+        },
+        {
+          "label": "The link is green",
+          "selector": "a",
+          "computed": {
+            "property": "color",
+            "value": "#2f6f4e"
+          },
+          "hint": "Use color: var(--brand);"
+        },
+        {
+          "label": "The button is green",
+          "selector": ".btn",
+          "computed": {
+            "property": "background-color",
+            "value": "#2f6f4e"
+          },
+          "hint": "Use background-color: var(--brand);"
+        },
+        {
+          "label": "The note border is green",
+          "selector": ".note",
+          "computed": {
+            "property": "border-left-color",
+            "value": "#2f6f4e"
+          },
+          "hint": "Use border-left: 6px solid var(--brand);"
+        },
+        {
+          "label": "Only the :root rule contains the colour code",
+          "selector": "html",
+          "cssIncludes": "var(--brand)",
+          "hint": "Every #2f6f4e except the one in :root should become var(--brand)."
+        }
+      ]
+    },
+    {
+      "id": "more",
+      "instruction": "Variables are not only for colours. In `:root` add `--space: 1rem;` and `--radius: 8px;`. Use `var(--space)` for the `padding` of `.note` and `var(--radius)` for the `border-radius` of both `.btn` and `.note`.",
+      "hints": [
+        "Several variables can live in the same `:root` rule.",
+        "`padding: var(--space);` and `border-radius: var(--radius);`"
+      ],
+      "solution": {
+        "html": "<header><h1>Green Hills Bakery</h1></header>\n<main>\n  <p>Fresh bread every morning. <a href=\"#menu\">See the menu</a>.</p>\n  <button class=\"btn\">Order now</button>\n  <section class=\"note\"><h2>Today only</h2><p>Free butter with every loaf.</p></section>\n</main>\n",
+        "css": ":root {\n  --brand: #2f6f4e;\n  --space: 1rem;\n  --radius: 8px;\n}\nh1 { color: var(--brand); }\na { color: var(--brand); }\n.btn { background-color: var(--brand); color: #ffffff; border: 0; padding: 8px 16px; border-radius: var(--radius); }\n.note { border-left: 6px solid var(--brand); padding: var(--space); border-radius: var(--radius); }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "--space and --radius are declared",
+          "selector": "html",
+          "computed": [
+            {
+              "property": "--space",
+              "value": "1rem"
+            },
+            {
+              "property": "--radius",
+              "value": "8px"
+            }
+          ],
+          "hint": "Add --space: 1rem; and --radius: 8px; to :root."
+        },
+        {
+          "label": "The note uses the space variable",
+          "selector": ".note",
+          "cssIncludes": "var(--space)",
+          "computed": {
+            "property": "padding-top",
+            "value": "16px"
+          },
+          "hint": "Use padding: var(--space);"
+        },
+        {
+          "label": "The button and the note use the radius variable",
+          "selector": ".btn, .note",
+          "cssIncludes": "var(--radius)",
+          "computed": {
+            "property": "border-top-left-radius",
+            "value": "8px"
+          },
+          "hint": "Use border-radius: var(--radius);"
+        }
+      ]
+    },
+    {
+      "id": "fallback",
+      "instruction": "A variable might be missing. `var()` can take a fallback after a comma: `var(--name, fallback)`. Give `.note h2` the colour `var(--note-title, #7c2d12)`. Nobody has declared `--note-title`, so the fallback is used. Then check that the title is easy to read (contrast 4.5).",
+      "hints": [
+        "`color: var(--note-title, #7c2d12);` uses `#7c2d12` unless `--note-title` exists.",
+        "A dark brown on white has plenty of contrast."
+      ],
+      "solution": {
+        "html": "<header><h1>Green Hills Bakery</h1></header>\n<main>\n  <p>Fresh bread every morning. <a href=\"#menu\">See the menu</a>.</p>\n  <button class=\"btn\">Order now</button>\n  <section class=\"note\"><h2>Today only</h2><p>Free butter with every loaf.</p></section>\n</main>\n",
+        "css": ":root {\n  --brand: #2f6f4e;\n  --space: 1rem;\n  --radius: 8px;\n}\nh1 { color: var(--brand); }\na { color: var(--brand); }\n.btn { background-color: var(--brand); color: #ffffff; border: 0; padding: 8px 16px; border-radius: var(--radius); }\n.note { border-left: 6px solid var(--brand); padding: var(--space); border-radius: var(--radius); }\n.note h2 { color: var(--note-title, #7c2d12); }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The note title uses a fallback",
+          "selector": ".note h2",
+          "cssIncludes": "var(--note-title, #7c2d12)",
+          "hint": "Write color: var(--note-title, #7c2d12);"
+        },
+        {
+          "label": "The fallback colour is used",
+          "selector": ".note h2",
+          "computed": {
+            "property": "color",
+            "value": "#7c2d12"
+          },
+          "hint": "Since --note-title does not exist, the colour should be #7c2d12."
+        },
+        {
+          "label": "The title can be read",
+          "selector": ".note h2",
+          "contrast": 4.5,
+          "hint": "Keep the contrast at 4.5 or more."
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "instruction": "Variables follow the cascade: they can be redefined inside one part of the page. Give the `.note` section a dark look by redefining variables only there: `.note { --surface: #1f2937; --text: #f9fafb; background-color: var(--surface); color: var(--text); }`. Then add `body { color: #1f2937; }`. Keep every piece of text readable (contrast 4.5).",
+      "hints": [
+        "A variable declared on `.note` is only visible inside `.note`.",
+        "The note's `h2` has its own colour from the last task: make it light too with `.note h2 { color: var(--text); }` so that it can be read on the dark background."
+      ],
+      "solution": {
+        "html": "<header><h1>Green Hills Bakery</h1></header>\n<main>\n  <p>Fresh bread every morning. <a href=\"#menu\">See the menu</a>.</p>\n  <button class=\"btn\">Order now</button>\n  <section class=\"note\"><h2>Today only</h2><p>Free butter with every loaf.</p></section>\n</main>\n",
+        "css": ":root {\n  --brand: #2f6f4e;\n  --space: 1rem;\n  --radius: 8px;\n}\nh1 { color: var(--brand); }\na { color: var(--brand); }\n.btn { background-color: var(--brand); color: #ffffff; border: 0; padding: 8px 16px; border-radius: var(--radius); }\n.note { border-left: 6px solid var(--brand); padding: var(--space); border-radius: var(--radius); }\n.note h2 { color: var(--note-title, #7c2d12); }\nbody { color: #1f2937; }\n.note {\n  --surface: #1f2937;\n  --text: #f9fafb;\n  background-color: var(--surface);\n  color: var(--text);\n}\n.note h2 { color: var(--text); }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The note has a dark background from a variable",
+          "selector": ".note",
+          "computed": [
+            {
+              "property": "background-color",
+              "value": "#1f2937"
+            },
+            {
+              "property": "--surface",
+              "value": "#1f2937"
+            }
+          ],
+          "hint": "Use background-color: var(--surface); with --surface: #1f2937 declared on .note."
+        },
+        {
+          "label": "The page body is not dark",
+          "selector": "body",
+          "computed": {
+            "property": "background-color",
+            "value": "rgba(0, 0, 0, 0)"
+          },
+          "hint": "Do not redefine --surface on :root."
+        },
+        {
+          "label": "Text in the note is light",
+          "selector": ".note p",
+          "computed": {
+            "property": "color",
+            "value": "#f9fafb"
+          },
+          "hint": "Use color: var(--text);"
+        },
+        {
+          "label": "All text is readable",
+          "selector": "main",
+          "contrast": 4.5,
+          "hint": "The title in the note also needs a light colour."
+        }
+      ]
+    },
+    {
+      "id": "rebrand",
+      "instruction": "The owner wants blue. Change one line: set `--brand` to `#1a5fb4`. Do not touch anything else. If you did it right, the title, link, button and note edge all turn blue by themselves.",
+      "hints": [
+        "Only the value inside the `:root` rule needs to change.",
+        "`--brand: #1a5fb4;`"
+      ],
+      "solution": {
+        "html": "<header><h1>Green Hills Bakery</h1></header>\n<main>\n  <p>Fresh bread every morning. <a href=\"#menu\">See the menu</a>.</p>\n  <button class=\"btn\">Order now</button>\n  <section class=\"note\"><h2>Today only</h2><p>Free butter with every loaf.</p></section>\n</main>\n",
+        "css": ":root {\n  --brand: #1a5fb4;\n  --space: 1rem;\n  --radius: 8px;\n}\nh1 { color: var(--brand); }\na { color: var(--brand); }\n.btn { background-color: var(--brand); color: #ffffff; border: 0; padding: 8px 16px; border-radius: var(--radius); }\n.note { border-left: 6px solid var(--brand); padding: var(--space); border-radius: var(--radius); }\n.note h2 { color: var(--note-title, #7c2d12); }\nbody { color: #1f2937; }\n.note {\n  --surface: #1f2937;\n  --text: #f9fafb;\n  background-color: var(--surface);\n  color: var(--text);\n}\n.note h2 { color: var(--text); }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The brand variable is blue",
+          "selector": "html",
+          "computed": {
+            "property": "--brand",
+            "value": "#1a5fb4"
+          },
+          "hint": "Set --brand: #1a5fb4;"
+        },
+        {
+          "label": "The title, link and button follow",
+          "selector": "h1",
+          "computed": {
+            "property": "color",
+            "value": "#1a5fb4"
+          },
+          "hint": "These should follow without any other edit."
+        },
+        {
+          "label": "The button is blue",
+          "selector": ".btn",
+          "computed": {
+            "property": "background-color",
+            "value": "#1a5fb4"
+          },
+          "hint": "Its background should follow --brand."
+        },
+        {
+          "label": "The note edge is blue",
+          "selector": ".note",
+          "computed": {
+            "property": "border-left-color",
+            "value": "#1a5fb4"
+          },
+          "hint": "Its border colour should follow --brand."
+        },
+        {
+          "label": "Button text is readable",
+          "selector": ".btn",
+          "contrast": 4.5,
+          "hint": "White on this blue has enough contrast."
+        }
+      ]
+    }
+  ]
+}

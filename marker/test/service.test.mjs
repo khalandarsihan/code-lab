@@ -104,6 +104,28 @@ describe('marking', () => {
     assert.deepEqual(passes(r), [true, true, false])
   })
 
+  test('web: page-level checks (viewport, variables, contrast, accessibility, validity) run in the sandbox', async () => {
+    const r = await marker.post({
+      runtime: 'web',
+      code: {
+        html: '<main><h1>Shop</h1><label for="e">Email</label><input id="e" type="email" required><img src="a.png" alt="A shop"></main>',
+        css: ':root{--c:#1a1a1a} body{background:#fff;color:var(--c)} main{display:flex;flex-direction:column} @media (min-width:600px){main{flex-direction:row}}',
+        js: '',
+      },
+      tests: [
+        { label: 'row when wide', selector: 'main', at: { width: 1024 }, computed: { property: 'flex-direction', value: 'row' } },
+        { label: 'column when narrow', selector: 'main', at: { width: 360 }, computed: { property: 'flex-direction', value: 'column' } },
+        { label: 'variable', selector: 'body', computed: { property: 'color', value: '#1a1a1a' } },
+        { label: 'contrast', selector: 'body', contrast: 7 },
+        { label: 'labels and alt', selector: 'body', a11y: ['label', 'img-alt'] },
+        { label: 'email rule', selector: '#e', validity: [{ value: 'nope', flag: 'typeMismatch' }, { value: 'a@b.co', valid: true }] },
+        { label: 'no sideways scroll', selector: 'body', at: { width: 360 }, noHorizontalScroll: true },
+        { label: 'wrong on purpose', selector: 'main', at: { width: 360 }, computed: { property: 'flex-direction', value: 'row' } },
+      ],
+    })
+    assert.deepEqual(passes(r), [true, true, true, true, true, true, true, false], JSON.stringify(r.body))
+  })
+
   test('a busy service says 503 instead of piling up work', async () => {
     const slow = python('while True:\n    pass', [{ label: 'x', stdoutIncludes: 'x' }])
     const calls = [marker.post(slow), marker.post(slow), marker.post(slow)]

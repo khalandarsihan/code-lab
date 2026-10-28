@@ -1187,6 +1187,35 @@ Every test has a `label`, a CSS `selector`, an optional `hint`, and any of:
 For reliable style checks, ask the student to style the tested selector directly (rather than relying
 on inheritance).
 
+#### Page-level checks (Intermediate and Advanced web courses)
+
+These keys can be added to any web test. They need no layout engine: they read the page's `<style>` text with a small CSS
+parser and cascade in `webChecksCore.js`, so the browser iframe, the marker (jsdom) and `npm run verify-lessons` give the same
+answer. (jsdom's own `getComputedStyle` ignores `@media`, leaves `var(--x)` unresolved and has no layout, so `style` is not used
+for these.) A test still needs a `selector`; use `body` for a whole-page rule.
+
+| Key | Passes when |
+| --- | --- |
+| `at` | Not a condition: the conditions to evaluate the other keys under: `{ "width": 360, "height": 640, "scheme": "dark", "reducedMotion": true, "container": 320 }`. Defaults: 1024 x 768, light, motion allowed. `container` is the width every `@container` query sees |
+| `computed` | Every matching element's cascaded value equals `value` (compared like `style`, but after resolving `var()`, `calc()`/`min()`/`max()`/`clamp()`, `rem`/`em`/`vw`/`vh` to px, and the media / container queries for `at`). Other forms: `oneOf: [..]`, `includes`, `pattern` (a regular expression), `min` / `max` (numbers). `{ "property": "flex-direction", "value": "row" }`, or a list of these |
+| `contrast` | Every text-bearing element in the selection has a contrast ratio of at least this number (WCAG: 4.5 for normal text, 3 for large). `4.5` or `{ "min": 4.5 }`. Text on a picture or gradient cannot be measured and fails |
+| `noHorizontalScroll` | `true`, with `at.width`. Rule-based (there is no layout): no visible element has a fixed pixel `width`, `min-width` or `width="..."` (plus padding and border unless `box-sizing: border-box`) wider than that screen, ignoring boxes inside an `overflow-x: auto/scroll/hidden` ancestor and `max-width: 100%` |
+| `a11y` | A rule name, a list, or `{ "rule": ... }`. Rules: `img-alt` (every `img` has a non-empty `alt`, or `role="presentation"` with an empty one), `label` (every form control has a label by `for`/`id`, wrapping, `aria-label` or `aria-labelledby`; a placeholder does not count), `heading-order` (starts at h1 unless `startAt`, never skips a level), `one-h1`, `landmarks` (`{ "rule": "landmarks", "has": ["header","nav","main","footer"] }`; exactly one `main`), `button-name`, `link-name`, `link-text` (no "click here"), `table` (caption and `th scope`), `radio-group` (radios in a `fieldset` with a `legend`), `no-positive-tabindex`, `unique-ids`, `aria-refs` (every `aria-controls` / `-labelledby` / `-describedby` points at an id) |
+| `validity` | HTML5 validation state. A list of cases run on every matching control: `{ "value": "abc", "valid": false, "flag": "typeMismatch" }` (`value` or `checked` is set first and put back after; `flag` is a `ValidityState` flag such as `valueMissing`, `patternMismatch`, `rangeUnderflow`, `tooShort`) |
+| `setup` | Not a condition: steps applied before the test and undone after, to test CSS-only state: `[{ "selector": "#tab2", "checked": true }, { "selector": "details", "open": true }, { "selector": "#q", "value": "x" }, { "selector": ".btn", "state": "hover" }]` (`state` is `hover`, `focus` or `active`; `:hover`, `:focus`, `:focus-visible`, `:focus-within` and `:active` are false in every other test) |
+| `cssIncludes` | The CSS (comments removed, spaces collapsed, case ignored) contains this text, or all of the texts in a list: `"@container"`, `"@media (prefers-reduced-motion: reduce)"` |
+| `keyframes` | An `@keyframes` rule with this name (or all these names) exists |
+
+What the cascade understands: `@media` (width, height, orientation, `prefers-color-scheme`, `prefers-reduced-motion`, range syntax,
+`and` / `or` / `not`), `@container` (by the width given in `at.container`), `@supports` (assumed true unless `not`), `@layer` (flattened, layer
+order ignored), selectors by `matches` with proper specificity, `!important`, inheritance, custom properties with fallbacks, and the shorthands `margin`,
+`padding`, `inset`, `gap`, `flex`, `flex-flow`, `border` (and its sides), `background`, `overflow`, `animation` and `transition` (the name and duration only). **Not supported:**
+CSS nesting, `@property`, `:hover` and other states except through `setup`, `calc()` with percentages, the `font` shorthand, and anything about real layout (sizes of boxes, wrapping).
+Values that depend on layout come back as declared (`margin: 0 auto` is `auto`, a grid's tracks are the text of `grid-template-columns`). Chromium's own values were compared with these on a test page at 360, 700, 1000 and 1024 px (`npm run test:web-checks`).
+
+The student's page is shown (and checked) under a Content-Security-Policy: pictures only from the app's own folder or `data:` addresses, no
+remote fonts, styles, frames or connections, forms go nowhere.
+
 ### Test schema - SQL (`runtime: "sql"`)
 
 Every test has a `label` and an optional `hint` (written to point at the likely mistake, never the
@@ -3502,6 +3531,88 @@ docker build -f marker/Dockerfile -t codelab-marker . && docker restart <marker 
 ```
 
 Screenshots: `docs/screenshots/python-path-catalogue.png`, `python-path-course.png`, `pyi-functions-task1.png` and `pya-classes-task1.png` (written by `frontend/tests/python-path.spec.js`).
+
+## HTML & CSS Intermediate and Advanced (`web-intermediate`, `web-advanced`)
+
+Two courses in the category **Web** that continue *HTML & CSS Basics*, built for the learning-path idea (Basics, Intermediate, Advanced). They use the ordinary web workspace (HTML, CSS and JS tabs with a live preview) and the page-level checks described under [Page-level checks](#page-level-checks-intermediate-and-advanced-web-courses); **no lesson uses JavaScript**, because the checker never runs a student's script (the "accessible components" lesson uses `details`, radio-button tabs and `popover` instead). A gap audit written before the work is in [docs/web-gap-audit.md](docs/web-gap-audit.md).
+
+**Learning path.** Both courses are levels of the `web` path (see [Learning paths](#learning-paths-and-the-python-courses-job-9a)): `html-css-basics` is the Beginner level (its `path` and `level` fields were added by this job as metadata only; no lesson, test or progress row changed), `web-intermediate` recommends it, and `web-advanced` recommends `web-intermediate`. The catalogue shows one card for the path; `paths.web.title` and `.description` are in both locale files.
+
+### HTML & CSS Intermediate (Grades 8-10): 10 lessons, 57 tasks
+
+| # | Lesson | Tasks |
+| --- | --- | --- |
+| 1 | Semantic page structure | header and `h1`, `nav` with a list, `main` and `section`, `article`s, `footer`, no leftover `div` |
+| 2 | Forms and built-in validation | labels, `type=email` and `required`, number `min`/`max`, `pattern` and `title`, `select` and a radio group in a `fieldset`, `textarea` and a submit button (tested with validity cases) |
+| 3 | Tables | caption, head and body, `scope`, `colspan`, collapsed borders and padding, zebra stripes and contrast |
+| 4 | Accessibility basics | fix six problems: alt text, link text, a label, a button name, heading order, contrast and the focus ring |
+| 5 | The box model and positioning | `border-box`, centring with `max-width`, margins, a corner badge with `relative`/`absolute`, a sticky header |
+| 6 | Flexbox layouts | a menu row, a spread header, a card row, wrapping with `flex: 1 1 220px`, centring, an auto margin |
+| 7 | CSS variables | declare, use, more variables, a fallback, a scoped override, rebrand with one line |
+| 8 | Responsive design with media queries | viewport tag, fluid images, mobile-first column, `min-width` breakpoint, `clamp()`, tap targets, a three-width check |
+| 9 | Transitions | hover, `transition`, a lifting card, `:focus-visible`, `prefers-reduced-motion` |
+| 10 | Mini project: a small business page | six checkpoints: structure, a contact form, variables, flexbox, responsive, polish and an accessibility sweep |
+
+### HTML & CSS Advanced (Grades 10-12): 9 lessons, 47 tasks
+
+| # | Lesson | Tasks |
+| --- | --- | --- |
+| 1 | CSS Grid | `repeat`, `fr`, `auto-fit` with `minmax`, spanning columns and rows, `place-items` |
+| 2 | Page layout with grid areas | tracks, `grid-template-areas`, `100vh` rows, a narrow reflow, visual order versus reading order |
+| 3 | Container queries | `container-type`, `@container`, a picture that resizes, a named container, three sizes of one card |
+| 4 | Keyframe animations | fade in, a looping pulse, a spinner, a stagger with `animation-delay`, reduced motion (a spinner becomes words) |
+| 5 | Accessible accordion and tabs | `details`/`summary` groups, open styling, radio-button tabs, `:checked ~`, keyboard focus on the tabs |
+| 6 | A pop-up and a skip link | `popovertarget`, a name by `aria-labelledby`, a close button, styling and `::backdrop`, a skip link |
+| 7 | Dark mode | variables, `prefers-color-scheme`, contrast in both schemes, `color-scheme`, dimmed pictures |
+| 8 | Performance basics | image `width`/`height`, `fetchpriority` and lazy loading, `aspect-ratio`, an auto-fit gallery, an audit |
+| 9 | Final project: a landing page | six checkpoints (content, layout, components, theme, motion and container queries, performance) and a 100-point rubric ([docs/web-project-rubric.md](docs/web-project-rubric.md)) |
+
+* **Pictures** are three original SVG files in `frontend/public/images/` (`bakery.svg`, `bakery-wide.svg`, `plant.svg`); nothing is loaded from the internet. The student page runs under a Content-Security-Policy (see the test schema above) that blocks remote images and fonts.
+* **Lessons build a page task by task.** Each task's `solution` is the whole page so far; `npm run verify-lessons` checks that every solution passes its task, that the starter fails the first task, **and (new, for every web lesson) that the previous task's solution does not already pass the next task**, so no task asks for nothing.
+* **Translations.** Each lesson and course has an Arabic title (and the courses an Arabic description); all of it is a developer's draft listed in [docs/translation-review.md](docs/translation-review.md). Stories, instructions and hints are English only, as in the other code courses.
+* **Curriculum tags** ("Topics related to ..."), their caveats and the rubric's status are in [docs/curriculum-notes.md](docs/curriculum-notes.md).
+
+### Final tests (certificates)
+
+A certificate needs the course's final test (see [Certificates of completion](#certificates-of-completion)). The web courses use the same mechanism as the Python courses (see [Final tests](#final-tests) under Job 9a): `codelab/data/final_tests/web-intermediate.json` and `web-advanced.json`, each with 18 multiple-choice questions and 2 build tasks (28 marks, 45 minutes, pass mark 50%), created as **Draft** tests by
+
+```
+bench --site <site> codelab-create-final-tests --teacher teacher@school.example [--class CLASS-00001] [--link-course]
+```
+
+* The web specs carry `"kinds": ["mcq", "code"]` because a web course has no trace tables; `spec_problems` (`codelab/final_tests.py`) otherwise asks for multiple choice, code and trace-table questions. That one line in the checker is this job's only change to Job 9a's code.
+* The two build tasks of each test are the first tasks of two lessons (they start from the lesson's starter page). Later tasks build on earlier ones, so they are not used in a test.
+
+### Deploying the web courses
+
+1. **Pull the new code**, then `bench --site <site> migrate` (no new fields from this job; 9a's path fields and patch are needed).
+2. **Build the front end:** `cd frontend && npm ci && npm run build:frappe`, then `npm run check-no-solutions`.
+3. **Import the lessons:** `bench --site <site> codelab-import-lessons` (adds the two courses and their 19 lessons; idempotent). `bench migrate` (step 1) also runs 9a's `attach_courses_to_paths` patch, which puts `html-css-basics` on the `web` path.
+4. **Rebuild the marker image** (`docker build -f marker/Dockerfile -t codelab-marker .` from the repository root) and restart it: `webChecksCore.js` gained the page-level checks and the marker needs the new copy. `cd marker && npm run verify-lessons` shows every reference solution passes through the sandbox.
+5. **Create the final tests** with the command above, then check them in the teacher's test builder.
+6. `bench restart`.
+
+### How these courses were verified
+
+| What | How | Where it runs |
+| --- | --- | --- |
+| Every solution passes its task, every starter fails, no task is already passed by the one before | `npm run verify-lessons` (jsdom, the same `webChecksCore.js`) | CI, frontend job |
+| The checker's page-level keys behave (viewport, variables, contrast, accessibility, validity, state, `noHorizontalScroll`) | `tests/unit/webChecks.test.mjs` (`npm run test:unit`) | CI |
+| The checker's computed values equal Chromium's own at 360, 700, 1000 and 1024 px; Chromium and jsdom agree on every solution of both courses; a real page of the stated width does not scroll sideways wherever a test says so; the page policy blocks remote images and fonts | `npm run test:web-checks` (`tests/web-checks-browser.spec.js`) | CI, frontend job, needs Chromium |
+| The marker marks every reference solution of every lesson in its sandbox, and a web job with the new keys | `cd marker && npm run verify-lessons`, `marker/test/service.test.mjs` | CI, marker job |
+| The first lesson of each course passes task by task in the real app | `tests/web-courses.spec.js` (`npm run test:smoke`) | CI |
+| The shipped final tests are well formed (both Python and web specs) | `python -m unittest codelab.tests.test_final_tests` | CI |
+| Import twice changes nothing; the final tests are created once | `codelab/tests/test_web_courses.py` | **needs a bench: not run where it was written** |
+
+### Web courses: known limits
+
+* **No layout engine.** The checker works out styles with a small cascade (not Chromium's), so values that depend on layout come back as written (`margin: 0 auto` is `auto`; a grid's tracks are the text of `grid-template-columns`). `noHorizontalScroll` is a rule about fixed pixel widths, not a measurement. Student CSS that uses features outside the list in the test schema (CSS nesting, the `font` shorthand, `calc()` with percentages) is read as unknown and a `computed` test on it fails.
+* **Equivalent CSS can fail a test.** Tests are written leniently where it is easy (`1fr 1fr 1fr` or `repeat(3, 1fr)`), but a student who reaches the same look another way (for example `margin-inline: auto` instead of `margin: 0 auto`) may be marked wrong. The hints say what the check looks for.
+* **The `<head>` cannot be edited.** Students write the page body only, so `lang` and `<title>` are not taught or checked; a viewport `<meta>` typed at the top of the HTML is parsed into the page and is checked by selector. It changes nothing in the preview.
+* **CSS-only tabs are not true ARIA tabs** (no `role="tablist"`, no arrow-key rule beyond the radio group's own). They are keyboard-usable and labelled, which is the point of the lesson; the text says so. A real site would add a little JavaScript.
+* **Browser versions.** Container queries, `popover`, `details name=`, `:focus-visible` and `aspect-ratio` need a current browser. The preview and the checks ran in Chromium only.
+* **Not verified:** screen readers (NVDA, JAWS, VoiceOver, TalkBack), Firefox and Safari, touch screens, and the 360 px layouts on a real phone. The 100-point rubric and the final-test questions have not been reviewed by a teacher.
+* **The Frappe tests** in `codelab/tests/test_web_courses.py`, the import of the new lessons on a site, and `codelab-create-final-tests` against a database were **not run** (no bench was available). Run them before relying on timed tests or certificates for these courses.
 
 ## Themes, motion, sound, Bit and rewards
 

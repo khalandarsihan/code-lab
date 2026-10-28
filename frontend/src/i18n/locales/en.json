@@ -979,6 +979,10 @@
     "sql": {
       "title": "SQL",
       "description": "Ask questions of databases, from SELECT to joins, window functions and table design. Three levels, each a course of its own. Taught with SQLite."
+    },
+    "web": {
+      "title": "Web design",
+      "description": "From your first page to responsive layouts, accessible components and a landing-page project. Three levels, each a course of its own."
     }
   },
   "home": {

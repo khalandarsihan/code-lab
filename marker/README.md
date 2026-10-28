@@ -31,6 +31,7 @@ sequenceDiagram
   `webDocument.js`, `webChecksCore.js`): one source of truth for tests. `npm run verify-lessons` in `frontend/` still
   passes, and `node scripts/verify-lessons.mjs` here marks all 56 reference solutions through the sandbox.
 * Python runs in Pyodide, HTML/CSS in jsdom, SQL in sql.js, all inside the child process.
+* **Page-level web checks** (`at`, `computed`, `contrast`, `a11y`, `validity`, `noHorizontalScroll`, `setup`, `cssIncludes`, `keyframes`; see the README's test schema) are part of `webChecksCore.js`, so they run here too, in jsdom, with a small CSS cascade of their own instead of `getComputedStyle` (jsdom has no layout and ignores `@media`). Layout-dependent values are not measured. `test/service.test.mjs` sends a job that uses them; the marker image must be rebuilt for the new courses.
 
 ## Contract
 

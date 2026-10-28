@@ -1,0 +1,219 @@
+{
+  "id": "wi-tables",
+  "track": "HTML/CSS",
+  "course": "web-intermediate",
+  "runtime": "web",
+  "title": "Tables",
+  "ar": {
+    "title": "الجداول"
+  },
+  "grade": 9,
+  "story": "A table is the right tool when information has rows and columns, like a price list or a timetable. (It is the wrong tool for page layout.) Build the bakery's price list so that it makes sense to everyone, including people using a screen reader.",
+  "learning_objectives": [
+    "Build a table with caption, header and body rows",
+    "Use th with scope so cells have headings",
+    "Style a table with collapsed borders, padding and zebra stripes"
+  ],
+  "starter": {
+    "html": "<h1>Bakery price list</h1>\n<p>All prices are in rupees.</p>\n",
+    "css": "/* Write your CSS below */\n",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "table",
+      "instruction": "Add a `<table>` with a `<caption>` \"Bread prices\". A `<thead>` holds one row (`<tr>`) of three column headings (`<th>`): Item, Weight, Price. A `<tbody>` holds three rows of `<td>` cells: for example Sourdough, 800 g, 120.",
+      "hints": [
+        "Rows are `<tr>`. Heading cells are `<th>`; normal cells are `<td>`.",
+        "The `<caption>` is the first thing inside `<table>`."
+      ],
+      "solution": {
+        "html": "<h1>Bakery price list</h1>\n<p>All prices are in rupees.</p>\n\n <table>\n   <caption>Bread prices</caption>\n   <thead>\n     <tr><th>Item</th><th>Weight</th><th>Price</th></tr>\n   </thead>\n   <tbody>\n     <tr><td>Sourdough</td><td>800 g</td><td>120</td></tr>\n     <tr><td>Seed rolls</td><td>6 rolls</td><td>90</td></tr>\n     <tr><td>Date cake</td><td>500 g</td><td>150</td></tr>\n   </tbody>\n </table>\n",
+        "css": "/* Write your CSS below */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is a table with a caption",
+          "selector": "table caption",
+          "textIncludes": "bread",
+          "hint": "Add <caption>Bread prices</caption> as the first tag in the table."
+        },
+        {
+          "label": "The head row has three column headings",
+          "selector": "table thead th",
+          "minCount": 3,
+          "hint": "Put three <th> in the <thead> row."
+        },
+        {
+          "label": "The body has three rows",
+          "selector": "table tbody tr",
+          "minCount": 3,
+          "hint": "Add three <tr> rows in <tbody>."
+        },
+        {
+          "label": "Each body row has three cells",
+          "selector": "table tbody td",
+          "minCount": 6,
+          "hint": "Each row needs three cells."
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "instruction": "A screen reader reads each cell together with its headings, but only if you say which way a heading points. Add `scope=\"col\"` to the three column headings. Then make the first cell of each body row a `<th scope=\"row\">` (the item's name) instead of a `<td>`.",
+      "hints": [
+        "`scope=\"col\"` says the heading is for the column under it; `scope=\"row\"` for the row beside it.",
+        "In each body row change the first `<td>` into `<th scope=\"row\">...</th>`."
+      ],
+      "solution": {
+        "html": "<h1>Bakery price list</h1>\n<p>All prices are in rupees.</p>\n\n <table>\n   <caption>Bread prices</caption>\n   <thead>\n     <tr><th scope=\"col\">Item</th><th scope=\"col\">Weight</th><th scope=\"col\">Price</th></tr>\n   </thead>\n   <tbody>\n     <tr><th scope=\"row\">Sourdough</th><td>800 g</td><td>120</td></tr>\n     <tr><th scope=\"row\">Seed rolls</th><td>6 rolls</td><td>90</td></tr>\n     <tr><th scope=\"row\">Date cake</th><td>500 g</td><td>150</td></tr>\n   </tbody>\n </table>\n",
+        "css": "/* Write your CSS below */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Column headings have scope=\"col\"",
+          "selector": "thead th[scope=col]",
+          "minCount": 3,
+          "hint": "Add scope=\"col\" to the three headings."
+        },
+        {
+          "label": "Each body row starts with a row heading",
+          "selector": "tbody th[scope=row]",
+          "minCount": 3,
+          "hint": "Make the first cell of every body row <th scope=\"row\">."
+        },
+        {
+          "label": "The table passes the table rules",
+          "selector": "table",
+          "a11y": "table",
+          "hint": "Needs a caption and every <th> must have a scope."
+        }
+      ]
+    },
+    {
+      "id": "colspan",
+      "instruction": "Add a last row to the body: a cell that spans all three columns, saying \"Order 24 hours ahead for parties\". Use `colspan=\"3\"` on a `<td>`.",
+      "hints": [
+        "`colspan=\"3\"` makes one cell as wide as three.",
+        "The row has just one cell: `<tr><td colspan=\"3\">...</td></tr>`."
+      ],
+      "solution": {
+        "html": "<h1>Bakery price list</h1>\n<p>All prices are in rupees.</p>\n\n <table>\n   <caption>Bread prices</caption>\n   <thead>\n     <tr><th scope=\"col\">Item</th><th scope=\"col\">Weight</th><th scope=\"col\">Price</th></tr>\n   </thead>\n   <tbody>\n     <tr><th scope=\"row\">Sourdough</th><td>800 g</td><td>120</td></tr>\n     <tr><th scope=\"row\">Seed rolls</th><td>6 rolls</td><td>90</td></tr>\n     <tr><th scope=\"row\">Date cake</th><td>500 g</td><td>150</td></tr>\n     <tr><td colspan=\"3\">Order 24 hours ahead for parties</td></tr>\n   </tbody>\n </table>\n",
+        "css": "/* Write your CSS below */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "A cell spans three columns",
+          "selector": "tbody td[colspan=\"3\"]",
+          "textIncludes": "24 hours",
+          "hint": "Add <td colspan=\"3\">."
+        },
+        {
+          "label": "The body now has four rows",
+          "selector": "tbody tr",
+          "minCount": 4,
+          "hint": "Add one more <tr> to the body."
+        }
+      ]
+    },
+    {
+      "id": "borders",
+      "instruction": "Time for CSS. Make the table's borders join into single lines with `border-collapse: collapse;`. Give every `th` and `td` a `1px solid` border (any dark colour) and `padding: 8px`.",
+      "hints": [
+        "`table { border-collapse: collapse; }` removes the gap between cells.",
+        "Select both cell types at once: `th, td { border: 1px solid #555; padding: 8px; }`."
+      ],
+      "solution": {
+        "html": "<h1>Bakery price list</h1>\n<p>All prices are in rupees.</p>\n\n <table>\n   <caption>Bread prices</caption>\n   <thead>\n     <tr><th scope=\"col\">Item</th><th scope=\"col\">Weight</th><th scope=\"col\">Price</th></tr>\n   </thead>\n   <tbody>\n     <tr><th scope=\"row\">Sourdough</th><td>800 g</td><td>120</td></tr>\n     <tr><th scope=\"row\">Seed rolls</th><td>6 rolls</td><td>90</td></tr>\n     <tr><th scope=\"row\">Date cake</th><td>500 g</td><td>150</td></tr>\n     <tr><td colspan=\"3\">Order 24 hours ahead for parties</td></tr>\n   </tbody>\n </table>\n",
+        "css": "/* Write your CSS below */\ntable {\n  border-collapse: collapse;\n}\nth, td {\n  border: 1px solid #555;\n  padding: 8px;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Table borders are collapsed",
+          "selector": "table",
+          "computed": {
+            "property": "border-collapse",
+            "value": "collapse"
+          },
+          "hint": "Use border-collapse: collapse; on table."
+        },
+        {
+          "label": "Cells have a border",
+          "selector": "th, td",
+          "computed": [
+            {
+              "property": "border-top-width",
+              "min": 1
+            },
+            {
+              "property": "border-top-style",
+              "value": "solid"
+            }
+          ],
+          "hint": "Give th and td a border of 1px solid."
+        },
+        {
+          "label": "Cells have padding",
+          "selector": "th, td",
+          "computed": {
+            "property": "padding-left",
+            "min": 8
+          },
+          "hint": "Add padding: 8px; to th and td."
+        }
+      ]
+    },
+    {
+      "id": "zebra",
+      "instruction": "Make long tables easier to read with zebra stripes: give the even body rows a pale background with `tbody tr:nth-child(even)`. Also align the price column to the right: `td:last-child { text-align: right; }`. Keep the text easy to read: the contrast must stay at 4.5 or more.",
+      "hints": [
+        "`:nth-child(even)` picks every second row.",
+        "Use a light colour such as `#f3e8d0` and dark text (`color: #222`)."
+      ],
+      "solution": {
+        "html": "<h1>Bakery price list</h1>\n<p>All prices are in rupees.</p>\n\n <table>\n   <caption>Bread prices</caption>\n   <thead>\n     <tr><th scope=\"col\">Item</th><th scope=\"col\">Weight</th><th scope=\"col\">Price</th></tr>\n   </thead>\n   <tbody>\n     <tr><th scope=\"row\">Sourdough</th><td>800 g</td><td>120</td></tr>\n     <tr><th scope=\"row\">Seed rolls</th><td>6 rolls</td><td>90</td></tr>\n     <tr><th scope=\"row\">Date cake</th><td>500 g</td><td>150</td></tr>\n     <tr><td colspan=\"3\">Order 24 hours ahead for parties</td></tr>\n   </tbody>\n </table>\n",
+        "css": "/* Write your CSS below */\ntable {\n  border-collapse: collapse;\n}\nth, td {\n  border: 1px solid #555;\n  padding: 8px;\n}\ntbody tr:nth-child(even) {\n  background-color: #f3e8d0;\n  color: #222;\n}\ntd:last-child {\n  text-align: right;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Even body rows have a solid background",
+          "selector": "tbody tr:nth-child(even)",
+          "computed": {
+            "property": "background-color",
+            "pattern": "^rgb\\("
+          },
+          "hint": "Give tbody tr:nth-child(even) a background-color."
+        },
+        {
+          "label": "Odd rows are not coloured the same way",
+          "selector": "tbody tr:nth-child(odd)",
+          "computed": {
+            "property": "background-color",
+            "pattern": "^rgba\\(0, 0, 0, 0\\)$"
+          },
+          "hint": "Only the even rows should have the stripe."
+        },
+        {
+          "label": "Prices are right-aligned",
+          "selector": "tbody td:last-child",
+          "computed": {
+            "property": "text-align",
+            "value": "right"
+          },
+          "hint": "Add td:last-child { text-align: right; }."
+        },
+        {
+          "label": "The text can still be read",
+          "selector": "table",
+          "contrast": 4.5,
+          "hint": "Use dark text on a pale stripe."
+        }
+      ]
+    }
+  ]
+}

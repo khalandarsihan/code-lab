@@ -1,0 +1,267 @@
+{
+  "id": "wi-box-model-positioning",
+  "track": "HTML/CSS",
+  "course": "web-intermediate",
+  "runtime": "web",
+  "title": "The box model and positioning",
+  "ar": {
+    "title": "نموذج الصندوق والتموضع"
+  },
+  "grade": 9,
+  "story": "Every element is a box: content, padding, border and margin. Knowing how big a box really is stops layouts from breaking. Then you will place a badge on a card and keep the header at the top while the page scrolls.",
+  "learning_objectives": [
+    "Use box-sizing: border-box so widths mean what they say",
+    "Centre a block with max-width and auto margins",
+    "Place an element inside another with position: relative and absolute",
+    "Keep a header in view with position: sticky"
+  ],
+  "starter": {
+    "html": "<header class=\"site-header\"><h1>Green Hills Bakery</h1></header>\n<main>\n  <article class=\"card\">\n    <h2>Sourdough</h2>\n    <p>Slow-risen for eighteen hours.</p>\n  </article>\n  <article class=\"card\">\n    <h2>Seed rolls</h2>\n    <p>Sesame, sunflower and flax.</p>\n  </article>\n</main>\n",
+    "css": "/* Write your CSS below */\n",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "sizing",
+      "instruction": "Give each `.card` a `width` of `300px`, `padding` of `20px` and a `2px solid` border. By default the width is only the content, so the card is wider than 300px! Add `box-sizing: border-box;` so that 300px is the whole box.",
+      "hints": [
+        "With `content-box` the real width is width + padding + border. `border-box` includes them.",
+        "Put `box-sizing: border-box;` in the `.card` rule."
+      ],
+      "solution": {
+        "html": "<header class=\"site-header\"><h1>Green Hills Bakery</h1></header>\n<main>\n  <article class=\"card\">\n    <h2>Sourdough</h2>\n    <p>Slow-risen for eighteen hours.</p>\n  </article>\n  <article class=\"card\">\n    <h2>Seed rolls</h2>\n    <p>Sesame, sunflower and flax.</p>\n  </article>\n</main>\n",
+        "css": "/* Write your CSS below */\n.card {\n  width: 300px;\n  padding: 20px;\n  border: 2px solid #92400e;\n  box-sizing: border-box;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Cards are 300px wide",
+          "selector": ".card",
+          "computed": {
+            "property": "width",
+            "value": "300px"
+          },
+          "hint": "Set width: 300px;"
+        },
+        {
+          "label": "Cards have 20px padding",
+          "selector": ".card",
+          "computed": [
+            {
+              "property": "padding-left",
+              "value": "20px"
+            },
+            {
+              "property": "padding-top",
+              "value": "20px"
+            }
+          ],
+          "hint": "Set padding: 20px;"
+        },
+        {
+          "label": "Cards have a 2px solid border",
+          "selector": ".card",
+          "computed": [
+            {
+              "property": "border-top-width",
+              "value": "2px"
+            },
+            {
+              "property": "border-top-style",
+              "value": "solid"
+            }
+          ],
+          "hint": "Set border: 2px solid ...;"
+        },
+        {
+          "label": "The width includes padding and border",
+          "selector": ".card",
+          "computed": {
+            "property": "box-sizing",
+            "value": "border-box"
+          },
+          "hint": "Add box-sizing: border-box;"
+        }
+      ]
+    },
+    {
+      "id": "centre",
+      "instruction": "Put a limit on the page width and centre it. Give `main` a `max-width` of `700px` and `margin: 0 auto;` (zero above and below, auto left and right). Auto side margins split the free space equally.",
+      "hints": [
+        "`max-width` stops the box from growing wider than 700px but lets it be narrower.",
+        "`margin: 0 auto;` centres a block that has a width."
+      ],
+      "solution": {
+        "html": "<header class=\"site-header\"><h1>Green Hills Bakery</h1></header>\n<main>\n  <article class=\"card\">\n    <h2>Sourdough</h2>\n    <p>Slow-risen for eighteen hours.</p>\n  </article>\n  <article class=\"card\">\n    <h2>Seed rolls</h2>\n    <p>Sesame, sunflower and flax.</p>\n  </article>\n</main>\n",
+        "css": "/* Write your CSS below */\n.card {\n  width: 300px;\n  padding: 20px;\n  border: 2px solid #92400e;\n  box-sizing: border-box;\n}\nmain {\n  max-width: 700px;\n  margin: 0 auto;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "main has a maximum width of 700px",
+          "selector": "main",
+          "computed": {
+            "property": "max-width",
+            "value": "700px"
+          },
+          "hint": "Add max-width: 700px; to main."
+        },
+        {
+          "label": "main is centred with auto margins",
+          "selector": "main",
+          "computed": [
+            {
+              "property": "margin-left",
+              "value": "auto"
+            },
+            {
+              "property": "margin-right",
+              "value": "auto"
+            },
+            {
+              "property": "margin-top",
+              "value": "0px"
+            }
+          ],
+          "hint": "Add margin: 0 auto;"
+        }
+      ]
+    },
+    {
+      "id": "space",
+      "instruction": "Space the cards out: add `margin-bottom: 16px;` to `.card`. Margins are the space outside a box; padding is the space inside it. Then add `margin-top: 24px;` to the `.site-header h1` so the title does not touch the top of the page.",
+      "hints": [
+        "Margin is outside the border, padding is inside it.",
+        "`.card { margin-bottom: 16px; }` and `.site-header h1 { margin-top: 24px; }`"
+      ],
+      "solution": {
+        "html": "<header class=\"site-header\"><h1>Green Hills Bakery</h1></header>\n<main>\n  <article class=\"card\">\n    <h2>Sourdough</h2>\n    <p>Slow-risen for eighteen hours.</p>\n  </article>\n  <article class=\"card\">\n    <h2>Seed rolls</h2>\n    <p>Sesame, sunflower and flax.</p>\n  </article>\n</main>\n",
+        "css": "/* Write your CSS below */\n.card {\n  width: 300px;\n  padding: 20px;\n  border: 2px solid #92400e;\n  box-sizing: border-box;\n}\nmain {\n  max-width: 700px;\n  margin: 0 auto;\n}\n.card {\n  margin-bottom: 16px;\n}\n.site-header h1 {\n  margin-top: 24px;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Cards have a 16px bottom margin",
+          "selector": ".card",
+          "computed": {
+            "property": "margin-bottom",
+            "value": "16px"
+          },
+          "hint": "Add margin-bottom: 16px; to .card."
+        },
+        {
+          "label": "The title has a 24px top margin",
+          "selector": ".site-header h1",
+          "computed": {
+            "property": "margin-top",
+            "value": "24px"
+          },
+          "hint": "Add margin-top: 24px; to .site-header h1."
+        }
+      ]
+    },
+    {
+      "id": "badge",
+      "instruction": "Add a \"New\" badge in the corner of the first card. Put `<span class=\"badge\">New</span>` as the first thing inside the first `<article>`. Then: `.card` gets `position: relative;` (it becomes the anchor), and `.badge` gets `position: absolute; top: 8px; right: 8px;`. An absolute box is placed against its nearest positioned parent.",
+      "hints": [
+        "Without `position: relative` on the card, the badge would sit in the corner of the whole page.",
+        "`.badge { position: absolute; top: 8px; right: 8px; background: #b91c1c; color: #fff; padding: 2px 8px; }`"
+      ],
+      "solution": {
+        "html": "<header class=\"site-header\"><h1>Green Hills Bakery</h1></header>\n<main>\n  <article class=\"card\">\n    <span class=\"badge\">New</span>\n    <h2>Sourdough</h2>\n    <p>Slow-risen for eighteen hours.</p>\n  </article>\n  <article class=\"card\">\n    <h2>Seed rolls</h2>\n    <p>Sesame, sunflower and flax.</p>\n  </article>\n</main>\n",
+        "css": "/* Write your CSS below */\n.card {\n  width: 300px;\n  padding: 20px;\n  border: 2px solid #92400e;\n  box-sizing: border-box;\n}\nmain {\n  max-width: 700px;\n  margin: 0 auto;\n}\n.card {\n  margin-bottom: 16px;\n}\n.site-header h1 {\n  margin-top: 24px;\n}\n.card {\n  position: relative;\n}\n.badge {\n  position: absolute;\n  top: 8px;\n  right: 8px;\n  background: #b91c1c;\n  color: #ffffff;\n  padding: 2px 8px;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The first card has a New badge",
+          "selector": "article.card:first-of-type .badge",
+          "textIncludes": "new",
+          "hint": "Add <span class=\"badge\">New</span> inside the first article."
+        },
+        {
+          "label": "Cards are positioned relative",
+          "selector": ".card",
+          "computed": {
+            "property": "position",
+            "value": "relative"
+          },
+          "hint": "Add position: relative; to .card."
+        },
+        {
+          "label": "The badge is absolutely placed 8px from the top right",
+          "selector": ".badge",
+          "computed": [
+            {
+              "property": "position",
+              "value": "absolute"
+            },
+            {
+              "property": "top",
+              "value": "8px"
+            },
+            {
+              "property": "right",
+              "value": "8px"
+            }
+          ],
+          "hint": "Give .badge position: absolute; top: 8px; right: 8px;"
+        },
+        {
+          "label": "The badge text can be read",
+          "selector": ".badge",
+          "contrast": 4.5,
+          "hint": "Use light text on a dark badge."
+        }
+      ]
+    },
+    {
+      "id": "sticky",
+      "instruction": "Keep the header in view while the page scrolls. Give `.site-header` `position: sticky;`, `top: 0;`, a white `background-color` (so the text under it is hidden) and `z-index: 10;` (so it stays above the cards).",
+      "hints": [
+        "`sticky` behaves like normal until you scroll past it, then it sticks at `top`.",
+        "`z-index` only works on a positioned element, and a higher number is closer to you."
+      ],
+      "solution": {
+        "html": "<header class=\"site-header\"><h1>Green Hills Bakery</h1></header>\n<main>\n  <article class=\"card\">\n    <span class=\"badge\">New</span>\n    <h2>Sourdough</h2>\n    <p>Slow-risen for eighteen hours.</p>\n  </article>\n  <article class=\"card\">\n    <h2>Seed rolls</h2>\n    <p>Sesame, sunflower and flax.</p>\n  </article>\n</main>\n",
+        "css": "/* Write your CSS below */\n.card {\n  width: 300px;\n  padding: 20px;\n  border: 2px solid #92400e;\n  box-sizing: border-box;\n}\nmain {\n  max-width: 700px;\n  margin: 0 auto;\n}\n.card {\n  margin-bottom: 16px;\n}\n.site-header h1 {\n  margin-top: 24px;\n}\n.card {\n  position: relative;\n}\n.badge {\n  position: absolute;\n  top: 8px;\n  right: 8px;\n  background: #b91c1c;\n  color: #ffffff;\n  padding: 2px 8px;\n}\n.site-header {\n  position: sticky;\n  top: 0;\n  background-color: white;\n  z-index: 10;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The header is sticky at the top",
+          "selector": ".site-header",
+          "computed": [
+            {
+              "property": "position",
+              "value": "sticky"
+            },
+            {
+              "property": "top",
+              "value": "0px"
+            }
+          ],
+          "hint": "Add position: sticky; top: 0;"
+        },
+        {
+          "label": "The header has a solid white background",
+          "selector": ".site-header",
+          "computed": {
+            "property": "background-color",
+            "value": "white"
+          },
+          "hint": "Add background-color: white;"
+        },
+        {
+          "label": "The header is above the cards",
+          "selector": ".site-header",
+          "computed": {
+            "property": "z-index",
+            "min": 1
+          },
+          "hint": "Add z-index: 10;"
+        }
+      ]
+    }
+  ]
+}

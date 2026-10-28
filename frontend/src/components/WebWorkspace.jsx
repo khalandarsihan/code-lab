@@ -24,7 +24,7 @@ export default function WebWorkspace({ code, onCodeChange, runner, toolbar }) {
     return () => clearTimeout(id)
   }, [code, live]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const srcDoc = lastRun?.code ? buildDocument(lastRun.code, { base: appBase }) : ''
+  const srcDoc = lastRun?.code ? buildDocument(lastRun.code, { base: appBase, csp: true }) : ''
   const active = TABS.find((t) => t.key === tab)
   const visibleTabs = TABS.filter((t) => t.key !== 'js' || code.js?.trim() || tab === 'js')
 

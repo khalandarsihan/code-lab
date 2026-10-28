@@ -3,6 +3,11 @@
   "title": "SQL Intermediate: final test",
   "duration_minutes": 45,
   "pass_percentage": 50,
+  "kinds": [
+    "mcq",
+    "code",
+    "fillblanks"
+  ],
   "instructions": "Answer every question. The code questions run your SQL against the lesson's database and check the result. You can use Check as often as you like. This course uses SQLite.",
   "items": [
     {

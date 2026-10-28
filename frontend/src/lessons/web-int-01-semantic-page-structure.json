@@ -1,0 +1,230 @@
+{
+  "id": "wi-semantic-structure",
+  "track": "HTML/CSS",
+  "course": "web-intermediate",
+  "runtime": "web",
+  "title": "Semantic page structure",
+  "ar": {
+    "title": "بنية الصفحة الدلالية"
+  },
+  "grade": 8,
+  "story": "A page made only of `<div>` tags works, but a screen reader, a search engine and the next programmer cannot tell which part is the menu and which is the main story. Semantic tags name the parts. Rebuild the Green Hills Bakery page with them.",
+  "learning_objectives": [
+    "Use header, nav, main, section, article and footer for the parts of a page",
+    "Keep headings in order (h1, then h2, then h3)",
+    "Tell when a div is the right tag and when it is not"
+  ],
+  "starter": {
+    "html": "<div class=\"top\"><div class=\"name\">Green Hills Bakery</div><div class=\"links\"><a href=\"#menu\">Menu</a> <a href=\"#visit\">Visit</a></div></div>\n<div class=\"content\">\n<div class=\"intro\"><div class=\"big\">Fresh bread every morning</div><p>We bake bread, rolls and cakes from local flour.</p></div>\n</div>\n<div class=\"bottom\">Open every day, 7am to 6pm</div>\n",
+    "css": "/* Write your CSS below */\n",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "header",
+      "instruction": "Replace the top `<div class=\"top\">` with a `<header>`. Make the bakery name an `<h1>` heading (not a div). Keep the two links inside the header for now.",
+      "example": "<header>\n  <h1>My Shop</h1>\n</header>",
+      "hints": [
+        "`<header>` goes around the top part of the page. Its name is a heading, so use `<h1>`.",
+        "Write `<header><h1>Green Hills Bakery</h1> ... </header>` and keep the two `<a>` links inside it."
+      ],
+      "solution": {
+        "html": "<header><h1>Green Hills Bakery</h1><a href=\"#menu\">Menu</a> <a href=\"#visit\">Visit</a></header>\n<div class=\"content\">\n<div class=\"intro\"><div class=\"big\">Fresh bread every morning</div><p>We bake bread, rolls and cakes from local flour.</p></div>\n</div>\n<div class=\"bottom\">Open every day, 7am to 6pm</div>\n",
+        "css": "/* Write your CSS below */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The page has a header",
+          "selector": "header",
+          "hint": "Use <header>...</header> for the top of the page."
+        },
+        {
+          "label": "The header holds the h1 heading with the bakery name",
+          "selector": "header h1",
+          "textIncludes": "bakery",
+          "hint": "Put <h1>Green Hills Bakery</h1> inside the header."
+        },
+        {
+          "label": "The two links are still in the header",
+          "selector": "header a",
+          "minCount": 2,
+          "hint": "Keep the Menu and Visit links inside the header."
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "instruction": "The links are a list of places to go, so wrap them in a `<nav>`. Inside the `<nav>`, put them in a bulleted list: `<ul>` with one `<li>` for each link.",
+      "hints": [
+        "`<nav>` goes around the group of links, inside the header.",
+        "Inside `<nav>` write `<ul>`, and put each `<a>` inside its own `<li>`."
+      ],
+      "solution": {
+        "html": "<header>\n  <h1>Green Hills Bakery</h1>\n  <nav>\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#visit\">Visit</a></li>\n    </ul>\n  </nav>\n</header>\n<div class=\"content\">\n<div class=\"intro\"><div class=\"big\">Fresh bread every morning</div><p>We bake bread, rolls and cakes from local flour.</p></div>\n</div>\n<div class=\"bottom\">Open every day, 7am to 6pm</div>\n",
+        "css": "/* Write your CSS below */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is a nav inside the header",
+          "selector": "header nav",
+          "hint": "Wrap the links in <nav> inside the header."
+        },
+        {
+          "label": "The nav has a list with two items",
+          "selector": "nav ul li",
+          "minCount": 2,
+          "hint": "Use <ul> with an <li> for each link."
+        },
+        {
+          "label": "Both links are in the nav list",
+          "selector": "nav li a",
+          "minCount": 2,
+          "hint": "Each <li> should hold one <a> link."
+        },
+        {
+          "label": "The link text says where it goes",
+          "selector": "nav",
+          "a11y": "link-text",
+          "hint": "Give each link words that say where it goes."
+        }
+      ]
+    },
+    {
+      "id": "main",
+      "instruction": "Replace the `<div class=\"content\">` with `<main>` (a page has only one `main`: its main content). Replace the intro `<div>` with a `<section>`, and turn \"Fresh bread every morning\" into an `<h2>` heading.",
+      "hints": [
+        "`<main>` replaces the `content` div. There must be only one `<main>` on the page.",
+        "Inside it, use `<section>` for the intro, and `<h2>` for the big words."
+      ],
+      "solution": {
+        "html": "<header>\n  <h1>Green Hills Bakery</h1>\n  <nav>\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#visit\">Visit</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section>\n    <h2>Fresh bread every morning</h2>\n    <p>We bake bread, rolls and cakes from local flour.</p>\n  </section>\n</main>\n<div class=\"bottom\">Open every day, 7am to 6pm</div>\n",
+        "css": "/* Write your CSS below */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is exactly one main",
+          "selector": "main",
+          "minCount": 1,
+          "maxCount": 1,
+          "hint": "Use one <main>...</main> around the main content."
+        },
+        {
+          "label": "The intro is a section inside main",
+          "selector": "main section",
+          "hint": "Use <section> inside <main> for the intro."
+        },
+        {
+          "label": "The section has an h2 heading",
+          "selector": "main section h2",
+          "textIncludes": "fresh bread",
+          "hint": "Use <h2> for \"Fresh bread every morning\"."
+        },
+        {
+          "label": "Headings go in order",
+          "selector": "body",
+          "a11y": "heading-order",
+          "hint": "h1 first, then h2: do not skip a level."
+        }
+      ]
+    },
+    {
+      "id": "articles",
+      "instruction": "Add a second `<section id=\"menu\">` inside `<main>` with an `<h2>` \"Our menu\". Inside it add three `<article>` elements: each has an `<h3>` with a bread name and a `<p>` that describes it. An `<article>` makes sense on its own, like a product card.",
+      "hints": [
+        "Put the new `<section id=\"menu\">` after the intro section, still inside `<main>`.",
+        "Each `<article>` needs an `<h3>` (the bread's name) and a `<p>` (the description)."
+      ],
+      "solution": {
+        "html": "<header>\n  <h1>Green Hills Bakery</h1>\n  <nav>\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#visit\">Visit</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section>\n    <h2>Fresh bread every morning</h2>\n    <p>We bake bread, rolls and cakes from local flour.</p>\n  </section>\n  <section id=\"menu\">\n    <h2>Our menu</h2>\n    <article>\n      <h3>Sourdough loaf</h3>\n      <p>Slow-risen for eighteen hours.</p>\n    </article>\n    <article>\n      <h3>Seed rolls</h3>\n      <p>Sesame, sunflower and flax.</p>\n    </article>\n    <article>\n      <h3>Date cake</h3>\n      <p>Sticky, sweet and baked fresh.</p>\n    </article>\n  </section>\n</main>\n<div class=\"bottom\">Open every day, 7am to 6pm</div>\n",
+        "css": "/* Write your CSS below */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is a menu section with an id",
+          "selector": "main section#menu",
+          "hint": "Use <section id=\"menu\"> inside <main>."
+        },
+        {
+          "label": "The menu has an h2",
+          "selector": "#menu h2",
+          "textIncludes": "menu",
+          "hint": "Add <h2>Our menu</h2>."
+        },
+        {
+          "label": "There are three articles in the menu",
+          "selector": "#menu article",
+          "minCount": 3,
+          "hint": "Add three <article> elements."
+        },
+        {
+          "label": "Each article has an h3 and a paragraph",
+          "selector": "#menu article h3",
+          "minCount": 3,
+          "hint": "Each article needs an <h3> and a <p>."
+        },
+        {
+          "label": "Each article has a description",
+          "selector": "#menu article p",
+          "minCount": 3,
+          "hint": "Add a <p> to every article."
+        },
+        {
+          "label": "Headings still go in order",
+          "selector": "body",
+          "a11y": "heading-order",
+          "hint": "Use h3 only below an h2."
+        }
+      ]
+    },
+    {
+      "id": "footer",
+      "instruction": "Replace the last `<div class=\"bottom\">` with a `<footer>` that holds a `<p>`. Then check that no plain `<div>` is left: every part of the page now has a tag that says what it is. Give the Visit link a place to go: add `id=\"visit\"` to the footer.",
+      "hints": [
+        "`<footer>` is for the end of the page. Put the opening hours in a `<p>` inside it.",
+        "A footer can have an id too: `<footer id=\"visit\">`."
+      ],
+      "solution": {
+        "html": "<header>\n  <h1>Green Hills Bakery</h1>\n  <nav>\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#visit\">Visit</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section>\n    <h2>Fresh bread every morning</h2>\n    <p>We bake bread, rolls and cakes from local flour.</p>\n  </section>\n  <section id=\"menu\">\n    <h2>Our menu</h2>\n    <article>\n      <h3>Sourdough loaf</h3>\n      <p>Slow-risen for eighteen hours.</p>\n    </article>\n    <article>\n      <h3>Seed rolls</h3>\n      <p>Sesame, sunflower and flax.</p>\n    </article>\n    <article>\n      <h3>Date cake</h3>\n      <p>Sticky, sweet and baked fresh.</p>\n    </article>\n  </section>\n</main>\n<footer id=\"visit\">\n  <p>Open every day, 7am to 6pm</p>\n</footer>\n",
+        "css": "/* Write your CSS below */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is a footer with the opening hours",
+          "selector": "footer p",
+          "textIncludes": "open",
+          "hint": "Use <footer><p>...</p></footer>."
+        },
+        {
+          "label": "The footer is the Visit link's target",
+          "selector": "footer#visit",
+          "hint": "Add id=\"visit\" to the footer."
+        },
+        {
+          "label": "No plain div is left",
+          "selector": "body",
+          "maxCount": 1,
+          "hint": "Every div should now be a header, nav, main, section, article or footer."
+        },
+        {
+          "label": "The page has all four landmarks",
+          "selector": "body",
+          "a11y": {
+            "rule": "landmarks",
+            "has": [
+              "header",
+              "nav",
+              "main",
+              "footer"
+            ]
+          },
+          "hint": "You need a header, a nav, one main and a footer."
+        }
+      ]
+    }
+  ]
+}

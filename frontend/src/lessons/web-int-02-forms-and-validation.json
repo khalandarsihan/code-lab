@@ -1,0 +1,279 @@
+{
+  "id": "wi-forms-validation",
+  "track": "HTML/CSS",
+  "course": "web-intermediate",
+  "runtime": "web",
+  "title": "Forms and built-in validation",
+  "ar": {
+    "title": "النماذج والتحقق المدمج"
+  },
+  "grade": 8,
+  "story": "Forms let visitors talk back to a page. The browser can already check many things for you (is it an email? is it filled in?) before anything is sent. You will build a sign-up form for the Bread Club and let HTML do the checking.",
+  "learning_objectives": [
+    "Build a form with labelled fields",
+    "Use input types and attributes (required, min, max, pattern) for built-in validation",
+    "Group radio buttons in a fieldset with a legend"
+  ],
+  "starter": {
+    "html": "<h1>Join the Bread Club</h1>\n<p>Members get a free loaf on their birthday.</p>\n",
+    "css": "/* Write your CSS below */\n",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "name",
+      "instruction": "Add a `<form>`. Inside it put a text field for the member's name with a `<label>` joined to it: the label's `for` must match the input's `id`.",
+      "hints": [
+        "A label and an input are joined when `<label for=\"name\">` and `<input id=\"name\">` use the same word.",
+        "Write `<form><label for=\"name\">Your name</label> <input id=\"name\" name=\"name\" type=\"text\"></form>`."
+      ],
+      "solution": {
+        "html": "<h1>Join the Bread Club</h1>\n<p>Members get a free loaf on their birthday.</p>\n<form>\n  <p>\n    <label for=\"name\">Your name</label>\n    <input id=\"name\" name=\"name\" type=\"text\">\n  </p>\n</form>\n",
+        "css": "/* Write your CSS below */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is a form",
+          "selector": "form",
+          "hint": "Add <form>...</form>."
+        },
+        {
+          "label": "The form has a text input",
+          "selector": "form input[type=text]",
+          "hint": "Add an <input type=\"text\"> inside the form."
+        },
+        {
+          "label": "The input has a label joined to it",
+          "selector": "form",
+          "a11y": "label",
+          "hint": "Join <label for=\"...\"> to <input id=\"...\">."
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "instruction": "Add an email field with its label, inside a `<p>`. It must be `type=\"email\"` and `required`. Then try it: the browser will refuse an empty box or a word that is not an email address.",
+      "hints": [
+        "`type=\"email\"` makes the browser check the shape of the address. `required` means it cannot be left empty.",
+        "`<input id=\"email\" name=\"email\" type=\"email\" required>`"
+      ],
+      "solution": {
+        "html": "<h1>Join the Bread Club</h1>\n<p>Members get a free loaf on their birthday.</p>\n<form>\n  <p>\n    <label for=\"name\">Your name</label>\n    <input id=\"name\" name=\"name\" type=\"text\">\n  </p>\n  <p>\n    <label for=\"email\">Email address</label>\n    <input id=\"email\" name=\"email\" type=\"email\" required>\n  </p>\n</form>\n",
+        "css": "/* Write your CSS below */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is an email field that is required",
+          "selector": "input[type=email][required]",
+          "hint": "Use type=\"email\" and the word required."
+        },
+        {
+          "label": "The email field checks for a missing or wrong address",
+          "selector": "input[type=email]",
+          "validity": [
+            {
+              "value": "",
+              "flag": "valueMissing"
+            },
+            {
+              "value": "nope",
+              "flag": "typeMismatch"
+            },
+            {
+              "value": "sam@example.org",
+              "valid": true
+            }
+          ],
+          "hint": "Add required and type=\"email\"."
+        },
+        {
+          "label": "Both fields have labels",
+          "selector": "form",
+          "a11y": "label",
+          "hint": "Every field needs a <label for=\"...\"> joined to its id."
+        }
+      ]
+    },
+    {
+      "id": "age",
+      "instruction": "The club is for ages 8 to 14. Add a number field (with a label) for the age: `type=\"number\"`, `min=\"8\"`, `max=\"14\"` and `required`.",
+      "hints": [
+        "`min` and `max` give the smallest and biggest number allowed.",
+        "`<input id=\"age\" name=\"age\" type=\"number\" min=\"8\" max=\"14\" required>`"
+      ],
+      "solution": {
+        "html": "<h1>Join the Bread Club</h1>\n<p>Members get a free loaf on their birthday.</p>\n<form>\n  <p>\n    <label for=\"name\">Your name</label>\n    <input id=\"name\" name=\"name\" type=\"text\">\n  </p>\n  <p>\n    <label for=\"email\">Email address</label>\n    <input id=\"email\" name=\"email\" type=\"email\" required>\n  </p>\n  <p>\n    <label for=\"age\">Age (8 to 14)</label>\n    <input id=\"age\" name=\"age\" type=\"number\" min=\"8\" max=\"14\" required>\n  </p>\n</form>\n",
+        "css": "/* Write your CSS below */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is a number field",
+          "selector": "input[type=number]",
+          "hint": "Use type=\"number\"."
+        },
+        {
+          "label": "Ages below 8 or above 14 are refused, 10 is accepted",
+          "selector": "input[type=number]",
+          "validity": [
+            {
+              "value": "5",
+              "flag": "rangeUnderflow"
+            },
+            {
+              "value": "20",
+              "flag": "rangeOverflow"
+            },
+            {
+              "value": "",
+              "flag": "valueMissing"
+            },
+            {
+              "value": "10",
+              "valid": true
+            }
+          ],
+          "hint": "Set min=\"8\" and max=\"14\" and required."
+        },
+        {
+          "label": "Every field has a label",
+          "selector": "form",
+          "a11y": "label",
+          "hint": "Join a <label> to the age field."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "instruction": "Members get a card code with three capital letters and two digits, such as `ABC12`. Add a text field `id=\"code\"` with a label. Use the `pattern` attribute (`[A-Z]{3}[0-9]{2}`) and a `title` that explains the rule in words, and make it `required`.",
+      "hints": [
+        "`pattern` holds a regular expression. `[A-Z]{3}` means three capital letters, `[0-9]{2}` means two digits.",
+        "`title` is the sentence the browser shows when the pattern is not matched."
+      ],
+      "solution": {
+        "html": "<h1>Join the Bread Club</h1>\n<p>Members get a free loaf on their birthday.</p>\n<form>\n  <p>\n    <label for=\"name\">Your name</label>\n    <input id=\"name\" name=\"name\" type=\"text\">\n  </p>\n  <p>\n    <label for=\"email\">Email address</label>\n    <input id=\"email\" name=\"email\" type=\"email\" required>\n  </p>\n  <p>\n    <label for=\"age\">Age (8 to 14)</label>\n    <input id=\"age\" name=\"age\" type=\"number\" min=\"8\" max=\"14\" required>\n  </p>\n  <p>\n    <label for=\"code\">Card code</label>\n    <input id=\"code\" name=\"code\" type=\"text\" required pattern=\"[A-Z]{3}[0-9]{2}\" title=\"Three capital letters then two digits, like ABC12\">\n  </p>\n</form>\n",
+        "css": "/* Write your CSS below */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is a required code field",
+          "selector": "input#code[required]",
+          "hint": "Add id=\"code\" and required."
+        },
+        {
+          "label": "The pattern accepts ABC12 and refuses abc12 and ABC1",
+          "selector": "input#code",
+          "validity": [
+            {
+              "value": "ABC12",
+              "valid": true
+            },
+            {
+              "value": "abc12",
+              "flag": "patternMismatch"
+            },
+            {
+              "value": "ABC1",
+              "flag": "patternMismatch"
+            }
+          ],
+          "hint": "Use pattern=\"[A-Z]{3}[0-9]{2}\"."
+        },
+        {
+          "label": "A title explains the rule",
+          "selector": "input#code",
+          "attribute": {
+            "name": "title"
+          },
+          "hint": "Add a title=\"...\" that says what the code looks like."
+        },
+        {
+          "label": "Every field has a label",
+          "selector": "form",
+          "a11y": "label",
+          "hint": "Join a <label> to the code field."
+        }
+      ]
+    },
+    {
+      "id": "choices",
+      "instruction": "Add two more fields. A `<select>` (with a label) where the member picks a favourite bread, with at least three `<option>` choices. And a group of two radio buttons (`name=\"pickup\"`): \"Collect\" and \"Delivery\", each with its own label, inside a `<fieldset>` with a `<legend>` that says \"How will you get it?\".",
+      "hints": [
+        "Radio buttons that belong together share the same `name`. The `<fieldset>` and its `<legend>` give the group a question.",
+        "A `<select>` needs `<option>` tags inside; label it like an input."
+      ],
+      "solution": {
+        "html": "<h1>Join the Bread Club</h1>\n<p>Members get a free loaf on their birthday.</p>\n<form>\n  <p>\n    <label for=\"name\">Your name</label>\n    <input id=\"name\" name=\"name\" type=\"text\">\n  </p>\n  <p>\n    <label for=\"email\">Email address</label>\n    <input id=\"email\" name=\"email\" type=\"email\" required>\n  </p>\n  <p>\n    <label for=\"age\">Age (8 to 14)</label>\n    <input id=\"age\" name=\"age\" type=\"number\" min=\"8\" max=\"14\" required>\n  </p>\n  <p>\n    <label for=\"code\">Card code</label>\n    <input id=\"code\" name=\"code\" type=\"text\" required pattern=\"[A-Z]{3}[0-9]{2}\" title=\"Three capital letters then two digits, like ABC12\">\n  </p>\n  <p>\n    <label for=\"bread\">Favourite bread</label>\n    <select id=\"bread\" name=\"bread\">\n      <option>Sourdough</option>\n      <option>Seed rolls</option>\n      <option>Date cake</option>\n    </select>\n  </p>\n  <fieldset>\n    <legend>How will you get it?</legend>\n    <input type=\"radio\" id=\"collect\" name=\"pickup\" value=\"collect\" checked>\n    <label for=\"collect\">Collect</label>\n    <input type=\"radio\" id=\"delivery\" name=\"pickup\" value=\"delivery\">\n    <label for=\"delivery\">Delivery</label>\n  </fieldset>\n</form>\n",
+        "css": "/* Write your CSS below */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is a select with three choices",
+          "selector": "select option",
+          "minCount": 3,
+          "hint": "Add at least three <option> tags."
+        },
+        {
+          "label": "There are two radio buttons in a fieldset",
+          "selector": "fieldset input[type=radio]",
+          "minCount": 2,
+          "hint": "Put two radio inputs inside a <fieldset>."
+        },
+        {
+          "label": "The fieldset has a legend",
+          "selector": "fieldset legend",
+          "textIncludes": "how",
+          "hint": "Add <legend>How will you get it?</legend>."
+        },
+        {
+          "label": "The radio group and every label are right",
+          "selector": "form",
+          "a11y": [
+            "label",
+            "radio-group"
+          ],
+          "hint": "Give each radio and the select a <label> joined by for/id."
+        }
+      ]
+    },
+    {
+      "id": "send",
+      "instruction": "Finish the form: add a `<textarea>` (with a label) for a message with `maxlength=\"200\"`, and a submit `<button type=\"submit\">` that says \"Join the club\". A button must say what it does.",
+      "hints": [
+        "`<textarea id=\"note\" name=\"note\" maxlength=\"200\"></textarea>` with a `<label for=\"note\">`.",
+        "`<button type=\"submit\">Join the club</button>` goes at the end of the form."
+      ],
+      "solution": {
+        "html": "<h1>Join the Bread Club</h1>\n<p>Members get a free loaf on their birthday.</p>\n<form>\n  <p>\n    <label for=\"name\">Your name</label>\n    <input id=\"name\" name=\"name\" type=\"text\">\n  </p>\n  <p>\n    <label for=\"email\">Email address</label>\n    <input id=\"email\" name=\"email\" type=\"email\" required>\n  </p>\n  <p>\n    <label for=\"age\">Age (8 to 14)</label>\n    <input id=\"age\" name=\"age\" type=\"number\" min=\"8\" max=\"14\" required>\n  </p>\n  <p>\n    <label for=\"code\">Card code</label>\n    <input id=\"code\" name=\"code\" type=\"text\" required pattern=\"[A-Z]{3}[0-9]{2}\" title=\"Three capital letters then two digits, like ABC12\">\n  </p>\n  <p>\n    <label for=\"bread\">Favourite bread</label>\n    <select id=\"bread\" name=\"bread\">\n      <option>Sourdough</option>\n      <option>Seed rolls</option>\n      <option>Date cake</option>\n    </select>\n  </p>\n  <fieldset>\n    <legend>How will you get it?</legend>\n    <input type=\"radio\" id=\"collect\" name=\"pickup\" value=\"collect\" checked>\n    <label for=\"collect\">Collect</label>\n    <input type=\"radio\" id=\"delivery\" name=\"pickup\" value=\"delivery\">\n    <label for=\"delivery\">Delivery</label>\n  </fieldset>\n  <p>\n    <label for=\"note\">A message for the bakers</label>\n    <textarea id=\"note\" name=\"note\" maxlength=\"200\"></textarea>\n  </p>\n  <button type=\"submit\">Join the club</button>\n</form>\n",
+        "css": "/* Write your CSS below */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is a labelled textarea with a length limit",
+          "selector": "textarea[maxlength=\"200\"]",
+          "hint": "Add a <textarea maxlength=\"200\">."
+        },
+        {
+          "label": "There is a submit button with words on it",
+          "selector": "form button[type=submit]",
+          "textIncludes": "join",
+          "hint": "Add <button type=\"submit\">Join the club</button>."
+        },
+        {
+          "label": "Every field has a label and the button has a name",
+          "selector": "form",
+          "a11y": [
+            "label",
+            "button-name"
+          ],
+          "hint": "Join a <label> to the textarea and give the button text."
+        }
+      ]
+    }
+  ]
+}

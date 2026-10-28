@@ -1,0 +1,982 @@
+{
+  "id": "wa-landing-page",
+  "track": "HTML/CSS",
+  "course": "web-advanced",
+  "runtime": "web",
+  "title": "Final project: a landing page",
+  "ar": {
+    "title": "المشروع النهائي: صفحة هبوط"
+  },
+  "grade": 12,
+  "story": "Build a landing page for Nila Plant Studio (or change the business to one of your own: keep the same parts). You will work in six checkpoints. Each checkpoint adds a new skill from this course and must keep passing the earlier ones. At the end, check yourself against the rubric.\n\nRubric (100 points). The checks mark most of it for you; your teacher marks the rest.\n\n- Structure and meaning, 15 points: landmarks, one h1, headings in order, ids and links that make sense (checked).\n- Layout, 20 points: a grid for the plant cards and the hero, a layout that works at 360, 800 and 1280 pixels wide, nothing scrolling sideways (checked).\n- Components, 15 points: a working accordion, working CSS-only tabs and a labelled form (checked).\n- Accessibility, 20 points: alt text, labels, contrast of 4.5 in light and in dark, a visible focus ring, a skip link (checked).\n- Theme, 10 points: colours in variables and a dark mode (checked).\n- Motion and performance, 10 points: one calm animation that respects reduced motion, image sizes and lazy loading (checked).\n- Content and design, 10 points: your own words and a design someone would want to use (marked by your teacher).\n",
+  "learning_objectives": [
+    "Plan a real page in checkpoints",
+    "Combine grid, flexbox, container queries, animation, dark mode and performance",
+    "Review your own work against a rubric"
+  ],
+  "starter": {
+    "html": "",
+    "css": "/* The CSS starts in checkpoint 2 */\n",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "cp1-content",
+      "instruction": "Checkpoint 1: content and structure (HTML only). Write the page: the viewport `<meta>`; a skip link `<a class=\"skip\" href=\"#main\">`; a `<header class=\"site-header\">` with a brand link and a `<nav aria-label=\"Main\">` list of four links; `<main id=\"main\">` with a `.hero` (a `.hero-text` with the `<h1>` and a paragraph and a link `.cta`, plus a picture), `#features` (an `<h2>`, then `.features` holding three `.slot` wrappers, each with an `<article class=\"card\">` with a picture, an `<h3>` and a `<p>`), `#care` (an `<h2>` and an ordered list of three steps), `#faq` (an `<h2>` and three `<details name=\"faq\">`, the first `open`), and `#join` (an `<h2>` and a form with a labelled name and email, both required, and a submit button); then a `<footer>`. Use `images/plant.svg` with alt text. Text can be your own.",
+      "hints": [
+        "Follow the shape of the lessons in this course. The `.slot` wrappers are there for the container queries in checkpoint 5.",
+        "The ids to include: `main`, `features`, `care`, `faq`, `join`."
+      ],
+      "solution": {
+        "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<a class=\"skip\" href=\"#main\">Skip to the main content</a>\n<header class=\"site-header\">\n  <a class=\"brand\" href=\"#main\">Nila Plant Studio</a>\n  <nav aria-label=\"Main\">\n    <ul>\n      <li><a href=\"#features\">Plants</a></li>\n      <li><a href=\"#care\">Care</a></li>\n      <li><a href=\"#faq\">Questions</a></li>\n      <li><a href=\"#join\">Join</a></li>\n    </ul>\n  </nav>\n</header>\n<main id=\"main\">\n  <section class=\"hero\">\n    <div class=\"hero-text\">\n      <h1>Plants that make a house a home</h1>\n      <p>Healthy houseplants, simple care guides and friendly advice, delivered to your door.</p>\n      <a class=\"cta\" href=\"#join\">Get our care calendar</a>\n    </div>\n    <img src=\"images/plant.svg\" alt=\"A leafy plant in an orange pot\">\n  </section>\n  <section id=\"features\">\n    <h2>Our favourite plants</h2>\n    <div class=\"features\">\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\"><div><h3>Easy fern</h3><p>Loves damp soil and soft light.</p></div></article></div>\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\"><div><h3>Sunny cactus</h3><p>Needs almost no water.</p></div></article></div>\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\"><div><h3>Calm palm</h3><p>Grows tall in a bright corner.</p></div></article></div>\n    </div>\n  </section>\n    <section id=\"care\">\n      <h2>Care in three steps</h2>\n      <ol>\n        <li>Light: bright, without harsh midday sun.</li>\n        <li>Water: when the top of the soil feels dry.</li>\n        <li>Soil: a light mix, in a pot with drainage holes.</li>\n      </ol>\n    </section>\n  <section id=\"faq\">\n    <h2>Questions people ask</h2>\n    <details name=\"faq\" open>\n      <summary>Do you deliver plants?</summary>\n      <p>Yes, across the city, in two days.</p>\n    </details>\n    <details name=\"faq\">\n      <summary>What if my plant arrives damaged?</summary>\n      <p>Send us a photo and we will replace it.</p>\n    </details>\n    <details name=\"faq\">\n      <summary>Can I return a plant?</summary>\n      <p>Within seven days, if it is healthy.</p>\n    </details>\n  </section>\n  <section id=\"join\">\n    <h2>Get the care calendar</h2>\n    <form>\n      <p>\n        <label for=\"jname\">Your name</label>\n        <input id=\"jname\" name=\"name\" type=\"text\" required>\n      </p>\n      <p>\n        <label for=\"jemail\">Email address</label>\n        <input id=\"jemail\" name=\"email\" type=\"email\" required>\n      </p>\n      <button type=\"submit\">Send me the calendar</button>\n    </form>\n  </section>\n</main>\n<footer>\n  <p>Nila Plant Studio. Open Tuesday to Sunday.</p>\n</footer>\n",
+        "css": "/* The CSS starts in checkpoint 2 */\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The viewport tag is there",
+          "selector": "meta[name=viewport]",
+          "attribute": {
+            "name": "content",
+            "includes": "width=device-width"
+          },
+          "hint": "Add the viewport meta."
+        },
+        {
+          "label": "The skip link is first and has a target",
+          "selector": "body > a.skip:first-of-type",
+          "attribute": {
+            "name": "href",
+            "value": "#main"
+          },
+          "hint": "Add the skip link at the top."
+        },
+        {
+          "label": "Landmarks, one h1, headings in order",
+          "selector": "body",
+          "a11y": [
+            {
+              "rule": "landmarks",
+              "has": [
+                "header",
+                "nav",
+                "main",
+                "footer"
+              ]
+            },
+            "one-h1",
+            "heading-order"
+          ],
+          "hint": "header, nav, one main, footer; one h1; h2 then h3."
+        },
+        {
+          "label": "The four sections exist",
+          "selector": "main > section#features, main > section#care, main > section#faq, main > section#join",
+          "minCount": 4,
+          "hint": "Give the sections ids."
+        },
+        {
+          "label": "The hero has a heading, text, a link and a picture",
+          "selector": ".hero .hero-text h1, .hero .hero-text p, .hero .hero-text a.cta, .hero img",
+          "minCount": 4,
+          "hint": "Fill the hero."
+        },
+        {
+          "label": "There are three plant cards",
+          "selector": ".features .slot article.card",
+          "minCount": 3,
+          "hint": "Three .slot wrappers with an article each."
+        },
+        {
+          "label": "Each card has a picture, a heading and a paragraph",
+          "selector": ".card img, .card h3, .card p",
+          "minCount": 9,
+          "hint": "Fill each card."
+        },
+        {
+          "label": "The care steps are a list",
+          "selector": "#care ol li",
+          "minCount": 3,
+          "hint": "Use an ordered list with three items."
+        },
+        {
+          "label": "The FAQ is an accordion with the first one open",
+          "selector": "#faq details[name=faq]",
+          "minCount": 3,
+          "hint": "Three <details name=\"faq\">."
+        },
+        {
+          "label": "Exactly one question starts open",
+          "selector": "#faq details[open]",
+          "minCount": 1,
+          "maxCount": 1,
+          "hint": "Only the first has open."
+        },
+        {
+          "label": "The form is labelled and required",
+          "selector": "#join form",
+          "a11y": [
+            "label",
+            "button-name"
+          ],
+          "hint": "Name and email with labels, required."
+        },
+        {
+          "label": "Alt text, links and ids are right",
+          "selector": "body",
+          "a11y": [
+            "img-alt",
+            "link-text",
+            "unique-ids"
+          ],
+          "hint": "alt on every image; no \"click here\"; unique ids."
+        }
+      ]
+    },
+    {
+      "id": "cp2-layout",
+      "instruction": "Checkpoint 2: layout. Write the CSS for the page frame (`* { box-sizing: border-box; }`, centred `main` with a `max-width`, images that shrink, header with flex). Use grid for the hero: one column on a phone, two columns (`1.2fr 1fr`) from `800px`. Use grid for `.features`: `repeat(auto-fit, minmax(14rem, 1fr))` with a `gap`. Nothing may scroll sideways at 360, 800 or 1280 pixels.",
+      "hints": [
+        "Mobile first: the single column is the default; the media query adds the second.",
+        "The same ideas as lessons 1 and 2, with `auto-fit` doing the responsive work."
+      ],
+      "solution": {
+        "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<a class=\"skip\" href=\"#main\">Skip to the main content</a>\n<header class=\"site-header\">\n  <a class=\"brand\" href=\"#main\">Nila Plant Studio</a>\n  <nav aria-label=\"Main\">\n    <ul>\n      <li><a href=\"#features\">Plants</a></li>\n      <li><a href=\"#care\">Care</a></li>\n      <li><a href=\"#faq\">Questions</a></li>\n      <li><a href=\"#join\">Join</a></li>\n    </ul>\n  </nav>\n</header>\n<main id=\"main\">\n  <section class=\"hero\">\n    <div class=\"hero-text\">\n      <h1>Plants that make a house a home</h1>\n      <p>Healthy houseplants, simple care guides and friendly advice, delivered to your door.</p>\n      <a class=\"cta\" href=\"#join\">Get our care calendar</a>\n    </div>\n    <img src=\"images/plant.svg\" alt=\"A leafy plant in an orange pot\">\n  </section>\n  <section id=\"features\">\n    <h2>Our favourite plants</h2>\n    <div class=\"features\">\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\"><div><h3>Easy fern</h3><p>Loves damp soil and soft light.</p></div></article></div>\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\"><div><h3>Sunny cactus</h3><p>Needs almost no water.</p></div></article></div>\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\"><div><h3>Calm palm</h3><p>Grows tall in a bright corner.</p></div></article></div>\n    </div>\n  </section>\n    <section id=\"care\">\n      <h2>Care in three steps</h2>\n      <ol>\n        <li>Light: bright, without harsh midday sun.</li>\n        <li>Water: when the top of the soil feels dry.</li>\n        <li>Soil: a light mix, in a pot with drainage holes.</li>\n      </ol>\n    </section>\n  <section id=\"faq\">\n    <h2>Questions people ask</h2>\n    <details name=\"faq\" open>\n      <summary>Do you deliver plants?</summary>\n      <p>Yes, across the city, in two days.</p>\n    </details>\n    <details name=\"faq\">\n      <summary>What if my plant arrives damaged?</summary>\n      <p>Send us a photo and we will replace it.</p>\n    </details>\n    <details name=\"faq\">\n      <summary>Can I return a plant?</summary>\n      <p>Within seven days, if it is healthy.</p>\n    </details>\n  </section>\n  <section id=\"join\">\n    <h2>Get the care calendar</h2>\n    <form>\n      <p>\n        <label for=\"jname\">Your name</label>\n        <input id=\"jname\" name=\"name\" type=\"text\" required>\n      </p>\n      <p>\n        <label for=\"jemail\">Email address</label>\n        <input id=\"jemail\" name=\"email\" type=\"email\" required>\n      </p>\n      <button type=\"submit\">Send me the calendar</button>\n    </form>\n  </section>\n</main>\n<footer>\n  <p>Nila Plant Studio. Open Tuesday to Sunday.</p>\n</footer>\n",
+        "css": "* { box-sizing: border-box; }\nbody { margin: 0; font-family: Arial, sans-serif; line-height: 1.5; }\nmain { max-width: 64rem; margin: 0 auto; padding: 0 1rem; }\nimg { max-width: 100%; height: auto; display: block; }\n.site-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem; }\n.site-header ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0; padding: 0; }\n.hero {\n  display: grid;\n  grid-template-columns: 1fr;\n  gap: 2rem;\n  align-items: center;\n}\n.features {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));\n  gap: 1rem;\n}\n@media (min-width: 800px) {\n  .hero {\n    grid-template-columns: 1.2fr 1fr;\n  }\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The hero is one column on a phone",
+          "selector": ".hero",
+          "at": {
+            "width": 360
+          },
+          "computed": [
+            {
+              "property": "display",
+              "value": "grid"
+            },
+            {
+              "property": "grid-template-columns",
+              "value": "1fr"
+            }
+          ],
+          "hint": "grid-template-columns: 1fr; by default."
+        },
+        {
+          "label": "The hero is two columns from 800px",
+          "selector": ".hero",
+          "at": {
+            "width": 800
+          },
+          "computed": {
+            "property": "grid-template-columns",
+            "value": "1.2fr 1fr"
+          },
+          "hint": "@media (min-width: 800px) { .hero { grid-template-columns: 1.2fr 1fr; } }"
+        },
+        {
+          "label": "The plant cards adapt by themselves",
+          "selector": ".features",
+          "computed": [
+            {
+              "property": "display",
+              "value": "grid"
+            },
+            {
+              "property": "grid-template-columns",
+              "pattern": "auto-(fit|fill), minmax\\(14rem|auto-(fit|fill), minmax\\(224px"
+            },
+            {
+              "property": "column-gap",
+              "min": 8
+            }
+          ],
+          "hint": "repeat(auto-fit, minmax(14rem, 1fr)) with a gap."
+        },
+        {
+          "label": "The header uses flex",
+          "selector": ".site-header",
+          "computed": [
+            {
+              "property": "display",
+              "value": "flex"
+            },
+            {
+              "property": "justify-content",
+              "value": "space-between"
+            }
+          ],
+          "hint": "display: flex; justify-content: space-between;"
+        },
+        {
+          "label": "The main content is centred and limited",
+          "selector": "main",
+          "computed": [
+            {
+              "property": "max-width",
+              "min": 600
+            },
+            {
+              "property": "margin-left",
+              "value": "auto"
+            }
+          ],
+          "hint": "max-width and auto margins."
+        },
+        {
+          "label": "Pictures shrink",
+          "selector": "img",
+          "minCount": 4,
+          "computed": {
+            "property": "max-width",
+            "value": "100%"
+          },
+          "hint": "max-width: 100%; height: auto;"
+        },
+        {
+          "label": "No sideways scroll at 360px",
+          "selector": "body",
+          "at": {
+            "width": 360
+          },
+          "noHorizontalScroll": true,
+          "hint": "Find the fixed width."
+        },
+        {
+          "label": "No sideways scroll at 800px",
+          "selector": "body",
+          "at": {
+            "width": 800
+          },
+          "noHorizontalScroll": true,
+          "hint": "Find the fixed width."
+        },
+        {
+          "label": "No sideways scroll at 1280px",
+          "selector": "body",
+          "at": {
+            "width": 1280
+          },
+          "noHorizontalScroll": true,
+          "hint": "Find the fixed width."
+        },
+        {
+          "label": "Checkpoint 1 still passes",
+          "selector": "body",
+          "a11y": [
+            {
+              "rule": "landmarks",
+              "has": [
+                "header",
+                "nav",
+                "main",
+                "footer"
+              ]
+            },
+            "one-h1",
+            "heading-order",
+            "img-alt",
+            "label",
+            "button-name",
+            "link-text",
+            "unique-ids"
+          ],
+          "hint": "Keep the HTML."
+        }
+      ]
+    },
+    {
+      "id": "cp3-components",
+      "instruction": "Checkpoint 3: components. Replace the ordered list in `#care` with CSS-only tabs (radios `c1`-`c3` named `care`, labels Light, Water, Soil, panels `panel1`-`panel3`, the first radio checked). Style: the accordion (pointer on summaries, border, a pale fill on the open one); the tabs (radios hidden with `opacity: 0`, never `display: none`; the chosen tab filled; a focus ring on the tab when its radio has focus); the skip link (off screen, visible on focus); the form fields filling their box. The tabs must work: choosing Water shows the Water panel only.",
+      "hints": [
+        "Lesson 5 shows the tabs pattern; lesson 6 the skip link.",
+        "Panels are hidden by default and shown by `#c2:checked ~ .panel2` and so on."
+      ],
+      "solution": {
+        "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<a class=\"skip\" href=\"#main\">Skip to the main content</a>\n<header class=\"site-header\">\n  <a class=\"brand\" href=\"#main\">Nila Plant Studio</a>\n  <nav aria-label=\"Main\">\n    <ul>\n      <li><a href=\"#features\">Plants</a></li>\n      <li><a href=\"#care\">Care</a></li>\n      <li><a href=\"#faq\">Questions</a></li>\n      <li><a href=\"#join\">Join</a></li>\n    </ul>\n  </nav>\n</header>\n<main id=\"main\">\n  <section class=\"hero\">\n    <div class=\"hero-text\">\n      <h1>Plants that make a house a home</h1>\n      <p>Healthy houseplants, simple care guides and friendly advice, delivered to your door.</p>\n      <a class=\"cta\" href=\"#join\">Get our care calendar</a>\n    </div>\n    <img src=\"images/plant.svg\" alt=\"A leafy plant in an orange pot\">\n  </section>\n  <section id=\"features\">\n    <h2>Our favourite plants</h2>\n    <div class=\"features\">\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\"><div><h3>Easy fern</h3><p>Loves damp soil and soft light.</p></div></article></div>\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\"><div><h3>Sunny cactus</h3><p>Needs almost no water.</p></div></article></div>\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\"><div><h3>Calm palm</h3><p>Grows tall in a bright corner.</p></div></article></div>\n    </div>\n  </section>\n    <section id=\"care\">\n      <h2>Care in three steps</h2>\n      <div class=\"tabs\">\n        <input type=\"radio\" name=\"care\" id=\"c1\" checked>\n        <label for=\"c1\">Light</label>\n        <input type=\"radio\" name=\"care\" id=\"c2\">\n        <label for=\"c2\">Water</label>\n        <input type=\"radio\" name=\"care\" id=\"c3\">\n        <label for=\"c3\">Soil</label>\n        <div class=\"panel panel1\"><p>Most houseplants like bright light without harsh midday sun.</p></div>\n        <div class=\"panel panel2\"><p>Water when the top of the soil feels dry, and let extra water drain away.</p></div>\n        <div class=\"panel panel3\"><p>Use a light potting mix with holes in the pot so roots can breathe.</p></div>\n      </div>\n    </section>\n  <section id=\"faq\">\n    <h2>Questions people ask</h2>\n    <details name=\"faq\" open>\n      <summary>Do you deliver plants?</summary>\n      <p>Yes, across the city, in two days.</p>\n    </details>\n    <details name=\"faq\">\n      <summary>What if my plant arrives damaged?</summary>\n      <p>Send us a photo and we will replace it.</p>\n    </details>\n    <details name=\"faq\">\n      <summary>Can I return a plant?</summary>\n      <p>Within seven days, if it is healthy.</p>\n    </details>\n  </section>\n  <section id=\"join\">\n    <h2>Get the care calendar</h2>\n    <form>\n      <p>\n        <label for=\"jname\">Your name</label>\n        <input id=\"jname\" name=\"name\" type=\"text\" required>\n      </p>\n      <p>\n        <label for=\"jemail\">Email address</label>\n        <input id=\"jemail\" name=\"email\" type=\"email\" required>\n      </p>\n      <button type=\"submit\">Send me the calendar</button>\n    </form>\n  </section>\n</main>\n<footer>\n  <p>Nila Plant Studio. Open Tuesday to Sunday.</p>\n</footer>\n",
+        "css": "* { box-sizing: border-box; }\nbody { margin: 0; font-family: Arial, sans-serif; line-height: 1.5; }\nmain { max-width: 64rem; margin: 0 auto; padding: 0 1rem; }\nimg { max-width: 100%; height: auto; display: block; }\n.site-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem; }\n.site-header ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0; padding: 0; }\n.hero {\n  display: grid;\n  grid-template-columns: 1fr;\n  gap: 2rem;\n  align-items: center;\n}\n.features {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));\n  gap: 1rem;\n}\n@media (min-width: 800px) {\n  .hero {\n    grid-template-columns: 1.2fr 1fr;\n  }\n}\ndetails { border: 1px solid #6b8f7a; border-radius: 8px; margin-bottom: 0.5rem; }\nsummary { cursor: pointer; padding: 0.75rem; font-weight: 600; }\ndetails[open] summary { background-color: #dff3e6; }\n.tabs input { position: absolute; opacity: 0; }\n.tabs label { display: inline-block; padding: 0.5rem 1rem; cursor: pointer; border: 1px solid #6b8f7a; }\n.tabs input:checked + label { background-color: #1f6f43; color: #ffffff; }\n.tabs input:focus-visible + label { outline: 3px solid #1a5fb4; outline-offset: 2px; }\n.panel { display: none; padding: 1rem; border: 1px solid #6b8f7a; }\n#c1:checked ~ .panel1, #c2:checked ~ .panel2, #c3:checked ~ .panel3 { display: block; }\ninput[type=text], input[type=email] { width: 100%; padding: 0.5rem; font: inherit; }\nform { max-width: 28rem; }\n.skip { position: absolute; left: -999px; }\n.skip:focus { left: 1rem; top: 1rem; background-color: #ffffff; color: #111111; padding: 0.5rem 1rem; }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There are three tab radios and labels",
+          "selector": "#care .tabs input[type=radio][name=care]",
+          "minCount": 3,
+          "hint": "Three radios named care."
+        },
+        {
+          "label": "The first panel shows at the start",
+          "selector": ".panel1",
+          "computed": {
+            "property": "display",
+            "value": "block"
+          },
+          "hint": "Show .panel1 when #c1 is checked."
+        },
+        {
+          "label": "Choosing Water shows only the Water panel",
+          "selector": ".panel2",
+          "setup": [
+            {
+              "selector": "#c2",
+              "checked": true
+            }
+          ],
+          "computed": {
+            "property": "display",
+            "value": "block"
+          },
+          "hint": "#c2:checked ~ .panel2 { display: block; }"
+        },
+        {
+          "label": "Choosing Water hides the Light panel",
+          "selector": ".panel1",
+          "setup": [
+            {
+              "selector": "#c2",
+              "checked": true
+            }
+          ],
+          "computed": {
+            "property": "display",
+            "value": "none"
+          },
+          "hint": "Only one panel shows."
+        },
+        {
+          "label": "Choosing Soil shows the Soil panel",
+          "selector": ".panel3",
+          "setup": [
+            {
+              "selector": "#c3",
+              "checked": true
+            }
+          ],
+          "computed": {
+            "property": "display",
+            "value": "block"
+          },
+          "hint": "#c3:checked ~ .panel3 { display: block; }"
+        },
+        {
+          "label": "The tab radios can still be reached by keyboard",
+          "selector": ".tabs input",
+          "computed": [
+            {
+              "property": "opacity",
+              "value": "0"
+            },
+            {
+              "property": "display",
+              "oneOf": [
+                "inline-block",
+                "inline"
+              ]
+            }
+          ],
+          "hint": "opacity: 0; position: absolute; never display: none."
+        },
+        {
+          "label": "The focused tab shows a ring",
+          "selector": "#c1 + label",
+          "setup": [
+            {
+              "selector": "#c1",
+              "state": "focus"
+            }
+          ],
+          "computed": [
+            {
+              "property": "outline-style",
+              "value": "solid"
+            },
+            {
+              "property": "outline-width",
+              "min": 3
+            }
+          ],
+          "hint": "input:focus-visible + label { outline: 3px solid ...; }"
+        },
+        {
+          "label": "The accordion is styled and the open one is filled",
+          "selector": "#faq summary",
+          "setup": [
+            {
+              "selector": "#faq details",
+              "open": true
+            }
+          ],
+          "computed": [
+            {
+              "property": "cursor",
+              "value": "pointer"
+            },
+            {
+              "property": "background-color",
+              "pattern": "^rgb\\("
+            }
+          ],
+          "hint": "cursor: pointer; details[open] summary { background-color: ... }"
+        },
+        {
+          "label": "The skip link is hidden off-screen then shown on focus",
+          "selector": ".skip",
+          "setup": [
+            {
+              "selector": ".skip",
+              "state": "focus"
+            }
+          ],
+          "computed": {
+            "property": "left",
+            "value": "16px"
+          },
+          "hint": "left: -999px; .skip:focus { left: 1rem; }"
+        },
+        {
+          "label": "The skip link is off screen normally",
+          "selector": ".skip",
+          "computed": {
+            "property": "left",
+            "value": "-999px"
+          },
+          "hint": "position: absolute; left: -999px;"
+        },
+        {
+          "label": "Form fields fill their box",
+          "selector": "#join input[type=text], #join input[type=email]",
+          "minCount": 2,
+          "computed": {
+            "property": "width",
+            "value": "100%"
+          },
+          "hint": "width: 100%;"
+        },
+        {
+          "label": "Labels, alt text and headings are still right",
+          "selector": "body",
+          "a11y": [
+            {
+              "rule": "landmarks",
+              "has": [
+                "header",
+                "nav",
+                "main",
+                "footer"
+              ]
+            },
+            "one-h1",
+            "heading-order",
+            "img-alt",
+            "label",
+            "button-name",
+            "link-text",
+            "unique-ids"
+          ],
+          "hint": "Keep the earlier checkpoints passing."
+        }
+      ]
+    },
+    {
+      "id": "cp4-theme",
+      "instruction": "Checkpoint 4: theme and dark mode. Put the colours in variables on `:root` (at least `--bg`, `--text`, `--surface`, `--brand`, `--on-brand`, `--border`) with `color-scheme: light dark;`, and redefine them inside `@media (prefers-color-scheme: dark)`. Use them for the body, links, headings, cards, buttons (including the `.cta` link), tabs and fields. In both schemes every piece of text must have a contrast of 4.5. Hint: a pale brand colour in dark mode needs dark text on it (`--on-brand`).",
+      "hints": [
+        "Lesson 7 has the whole recipe.",
+        "Replace colour codes in your rules with `var(--name)`; keep the structure of the rules."
+      ],
+      "solution": {
+        "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<a class=\"skip\" href=\"#main\">Skip to the main content</a>\n<header class=\"site-header\">\n  <a class=\"brand\" href=\"#main\">Nila Plant Studio</a>\n  <nav aria-label=\"Main\">\n    <ul>\n      <li><a href=\"#features\">Plants</a></li>\n      <li><a href=\"#care\">Care</a></li>\n      <li><a href=\"#faq\">Questions</a></li>\n      <li><a href=\"#join\">Join</a></li>\n    </ul>\n  </nav>\n</header>\n<main id=\"main\">\n  <section class=\"hero\">\n    <div class=\"hero-text\">\n      <h1>Plants that make a house a home</h1>\n      <p>Healthy houseplants, simple care guides and friendly advice, delivered to your door.</p>\n      <a class=\"cta\" href=\"#join\">Get our care calendar</a>\n    </div>\n    <img src=\"images/plant.svg\" alt=\"A leafy plant in an orange pot\">\n  </section>\n  <section id=\"features\">\n    <h2>Our favourite plants</h2>\n    <div class=\"features\">\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\"><div><h3>Easy fern</h3><p>Loves damp soil and soft light.</p></div></article></div>\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\"><div><h3>Sunny cactus</h3><p>Needs almost no water.</p></div></article></div>\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\"><div><h3>Calm palm</h3><p>Grows tall in a bright corner.</p></div></article></div>\n    </div>\n  </section>\n    <section id=\"care\">\n      <h2>Care in three steps</h2>\n      <div class=\"tabs\">\n        <input type=\"radio\" name=\"care\" id=\"c1\" checked>\n        <label for=\"c1\">Light</label>\n        <input type=\"radio\" name=\"care\" id=\"c2\">\n        <label for=\"c2\">Water</label>\n        <input type=\"radio\" name=\"care\" id=\"c3\">\n        <label for=\"c3\">Soil</label>\n        <div class=\"panel panel1\"><p>Most houseplants like bright light without harsh midday sun.</p></div>\n        <div class=\"panel panel2\"><p>Water when the top of the soil feels dry, and let extra water drain away.</p></div>\n        <div class=\"panel panel3\"><p>Use a light potting mix with holes in the pot so roots can breathe.</p></div>\n      </div>\n    </section>\n  <section id=\"faq\">\n    <h2>Questions people ask</h2>\n    <details name=\"faq\" open>\n      <summary>Do you deliver plants?</summary>\n      <p>Yes, across the city, in two days.</p>\n    </details>\n    <details name=\"faq\">\n      <summary>What if my plant arrives damaged?</summary>\n      <p>Send us a photo and we will replace it.</p>\n    </details>\n    <details name=\"faq\">\n      <summary>Can I return a plant?</summary>\n      <p>Within seven days, if it is healthy.</p>\n    </details>\n  </section>\n  <section id=\"join\">\n    <h2>Get the care calendar</h2>\n    <form>\n      <p>\n        <label for=\"jname\">Your name</label>\n        <input id=\"jname\" name=\"name\" type=\"text\" required>\n      </p>\n      <p>\n        <label for=\"jemail\">Email address</label>\n        <input id=\"jemail\" name=\"email\" type=\"email\" required>\n      </p>\n      <button type=\"submit\">Send me the calendar</button>\n    </form>\n  </section>\n</main>\n<footer>\n  <p>Nila Plant Studio. Open Tuesday to Sunday.</p>\n</footer>\n",
+        "css": "* { box-sizing: border-box; }\nbody { margin: 0; font-family: Arial, sans-serif; line-height: 1.5; }\nmain { max-width: 64rem; margin: 0 auto; padding: 0 1rem; }\nimg { max-width: 100%; height: auto; display: block; }\n.site-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem; }\n.site-header ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0; padding: 0; }\n.hero {\n  display: grid;\n  grid-template-columns: 1fr;\n  gap: 2rem;\n  align-items: center;\n}\n.features {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));\n  gap: 1rem;\n}\n@media (min-width: 800px) {\n  .hero {\n    grid-template-columns: 1.2fr 1fr;\n  }\n}\ndetails { border: 1px solid #6b8f7a; border-radius: 8px; margin-bottom: 0.5rem; }\nsummary { cursor: pointer; padding: 0.75rem; font-weight: 600; }\ndetails[open] summary { background-color: #dff3e6; }\n.tabs input { position: absolute; opacity: 0; }\n.tabs label { display: inline-block; padding: 0.5rem 1rem; cursor: pointer; border: 1px solid #6b8f7a; }\n.tabs input:checked + label { background-color: #1f6f43; color: #ffffff; }\n.tabs input:focus-visible + label { outline: 3px solid #1a5fb4; outline-offset: 2px; }\n.panel { display: none; padding: 1rem; border: 1px solid #6b8f7a; }\n#c1:checked ~ .panel1, #c2:checked ~ .panel2, #c3:checked ~ .panel3 { display: block; }\ninput[type=text], input[type=email] { width: 100%; padding: 0.5rem; font: inherit; }\nform { max-width: 28rem; }\n.skip { position: absolute; left: -999px; }\n.skip:focus { left: 1rem; top: 1rem; background-color: #ffffff; color: #111111; padding: 0.5rem 1rem; }\n:root {\n  --bg: #f7fbf8;\n  --text: #14231a;\n  --surface: #ffffff;\n  --brand: #1f6f43;\n  --on-brand: #ffffff;\n  --border: #6b8f7a;\n  color-scheme: light dark;\n}\n@media (prefers-color-scheme: dark) {\n  :root {\n    --bg: #0f1a14;\n    --text: #e8f3ec;\n    --surface: #16261d;\n    --brand: #7ad4a0;\n    --on-brand: #0f1a14;\n    --border: #4f7a62;\n  }\n}\nbody { background-color: var(--bg); color: var(--text); }\na { color: var(--brand); }\nh1, h2, h3 { color: var(--brand); }\n.card { background-color: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }\n.cta, button { display: inline-block; background-color: var(--brand); color: var(--on-brand); border: 0; border-radius: 8px; padding: 0.75rem 1.25rem; font-size: 1rem; text-decoration: none; }\n.tabs input:checked + label { background-color: var(--brand); color: var(--on-brand); }\ndetails, .panel, .tabs label { border-color: var(--border); }\ndetails[open] summary { background-color: var(--surface); }\ninput[type=text], input[type=email] { background-color: var(--surface); color: var(--text); border: 1px solid var(--border); }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The six variables exist",
+          "selector": "html",
+          "computed": [
+            {
+              "property": "--bg",
+              "pattern": "^#"
+            },
+            {
+              "property": "--text",
+              "pattern": "^#"
+            },
+            {
+              "property": "--surface",
+              "pattern": "^#"
+            },
+            {
+              "property": "--brand",
+              "pattern": "^#"
+            },
+            {
+              "property": "--on-brand",
+              "pattern": "^#"
+            },
+            {
+              "property": "--border",
+              "pattern": "^#"
+            }
+          ],
+          "hint": "Declare the variables on :root."
+        },
+        {
+          "label": "The page declares both schemes",
+          "selector": "html",
+          "computed": {
+            "property": "color-scheme",
+            "value": "light dark"
+          },
+          "hint": "color-scheme: light dark;"
+        },
+        {
+          "label": "The page uses the variables",
+          "selector": "body",
+          "cssIncludes": [
+            "var(--bg)",
+            "var(--text)",
+            "var(--brand)",
+            "var(--surface)",
+            "var(--on-brand)"
+          ],
+          "hint": "var(--bg), var(--text), var(--brand) ..."
+        },
+        {
+          "label": "Light: a light page",
+          "selector": "body",
+          "at": {
+            "scheme": "light"
+          },
+          "computed": {
+            "property": "background-color",
+            "pattern": "^rgb\\((2[0-9]{2}|1[89][0-9]),"
+          },
+          "hint": "Light variables on :root."
+        },
+        {
+          "label": "Dark: a dark page",
+          "selector": "body",
+          "at": {
+            "scheme": "dark"
+          },
+          "computed": {
+            "property": "background-color",
+            "pattern": "^rgb\\(([0-9]|[1-5][0-9]),"
+          },
+          "hint": "Dark variables in the media query."
+        },
+        {
+          "label": "Light: all text has contrast 4.5",
+          "selector": "body",
+          "at": {
+            "scheme": "light"
+          },
+          "contrast": 4.5,
+          "hint": "Check each colour pair."
+        },
+        {
+          "label": "Dark: all text has contrast 4.5",
+          "selector": "body",
+          "at": {
+            "scheme": "dark"
+          },
+          "contrast": 4.5,
+          "hint": "Pale brand colour needs dark text on it."
+        },
+        {
+          "label": "Dark: the call-to-action is readable",
+          "selector": ".cta",
+          "at": {
+            "scheme": "dark"
+          },
+          "contrast": 4.5,
+          "hint": "Use var(--on-brand) for its text."
+        },
+        {
+          "label": "Dark: the chosen tab is readable",
+          "selector": "#c2 + label",
+          "at": {
+            "scheme": "dark"
+          },
+          "setup": [
+            {
+              "selector": "#c2",
+              "checked": true
+            }
+          ],
+          "contrast": 4.5,
+          "hint": "Use var(--on-brand) for the chosen tab text."
+        },
+        {
+          "label": "The earlier checkpoints still pass",
+          "selector": "body",
+          "a11y": [
+            {
+              "rule": "landmarks",
+              "has": [
+                "header",
+                "nav",
+                "main",
+                "footer"
+              ]
+            },
+            "one-h1",
+            "heading-order",
+            "img-alt",
+            "label",
+            "button-name",
+            "link-text",
+            "unique-ids"
+          ],
+          "hint": "Keep them."
+        }
+      ]
+    },
+    {
+      "id": "cp5-motion-container",
+      "instruction": "Checkpoint 5: motion and container queries. Add one calm animation: a `fade-in` keyframe animation (under a second) on `.hero-text`. Add a small transition on the `.cta` link and a visible focus ring (`outline` of at least 3px on `:focus-visible`) for links, buttons and fields. Switch the animation and the transition off with `@media (prefers-reduced-motion: reduce)`. Then make each `.slot` a named container (`container: slot / inline-size`) and, with `@container slot (min-width: 22rem)`, turn the `.card` into a two-column grid (`6rem 1fr`, picture beside the text); otherwise the card stays stacked.",
+      "hints": [
+        "Lessons 4 and 3 have the pieces.",
+        "Use `both` in the animation so the hero is hidden before it starts and stays visible after."
+      ],
+      "solution": {
+        "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<a class=\"skip\" href=\"#main\">Skip to the main content</a>\n<header class=\"site-header\">\n  <a class=\"brand\" href=\"#main\">Nila Plant Studio</a>\n  <nav aria-label=\"Main\">\n    <ul>\n      <li><a href=\"#features\">Plants</a></li>\n      <li><a href=\"#care\">Care</a></li>\n      <li><a href=\"#faq\">Questions</a></li>\n      <li><a href=\"#join\">Join</a></li>\n    </ul>\n  </nav>\n</header>\n<main id=\"main\">\n  <section class=\"hero\">\n    <div class=\"hero-text\">\n      <h1>Plants that make a house a home</h1>\n      <p>Healthy houseplants, simple care guides and friendly advice, delivered to your door.</p>\n      <a class=\"cta\" href=\"#join\">Get our care calendar</a>\n    </div>\n    <img src=\"images/plant.svg\" alt=\"A leafy plant in an orange pot\">\n  </section>\n  <section id=\"features\">\n    <h2>Our favourite plants</h2>\n    <div class=\"features\">\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\"><div><h3>Easy fern</h3><p>Loves damp soil and soft light.</p></div></article></div>\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\"><div><h3>Sunny cactus</h3><p>Needs almost no water.</p></div></article></div>\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\"><div><h3>Calm palm</h3><p>Grows tall in a bright corner.</p></div></article></div>\n    </div>\n  </section>\n    <section id=\"care\">\n      <h2>Care in three steps</h2>\n      <div class=\"tabs\">\n        <input type=\"radio\" name=\"care\" id=\"c1\" checked>\n        <label for=\"c1\">Light</label>\n        <input type=\"radio\" name=\"care\" id=\"c2\">\n        <label for=\"c2\">Water</label>\n        <input type=\"radio\" name=\"care\" id=\"c3\">\n        <label for=\"c3\">Soil</label>\n        <div class=\"panel panel1\"><p>Most houseplants like bright light without harsh midday sun.</p></div>\n        <div class=\"panel panel2\"><p>Water when the top of the soil feels dry, and let extra water drain away.</p></div>\n        <div class=\"panel panel3\"><p>Use a light potting mix with holes in the pot so roots can breathe.</p></div>\n      </div>\n    </section>\n  <section id=\"faq\">\n    <h2>Questions people ask</h2>\n    <details name=\"faq\" open>\n      <summary>Do you deliver plants?</summary>\n      <p>Yes, across the city, in two days.</p>\n    </details>\n    <details name=\"faq\">\n      <summary>What if my plant arrives damaged?</summary>\n      <p>Send us a photo and we will replace it.</p>\n    </details>\n    <details name=\"faq\">\n      <summary>Can I return a plant?</summary>\n      <p>Within seven days, if it is healthy.</p>\n    </details>\n  </section>\n  <section id=\"join\">\n    <h2>Get the care calendar</h2>\n    <form>\n      <p>\n        <label for=\"jname\">Your name</label>\n        <input id=\"jname\" name=\"name\" type=\"text\" required>\n      </p>\n      <p>\n        <label for=\"jemail\">Email address</label>\n        <input id=\"jemail\" name=\"email\" type=\"email\" required>\n      </p>\n      <button type=\"submit\">Send me the calendar</button>\n    </form>\n  </section>\n</main>\n<footer>\n  <p>Nila Plant Studio. Open Tuesday to Sunday.</p>\n</footer>\n",
+        "css": "* { box-sizing: border-box; }\nbody { margin: 0; font-family: Arial, sans-serif; line-height: 1.5; }\nmain { max-width: 64rem; margin: 0 auto; padding: 0 1rem; }\nimg { max-width: 100%; height: auto; display: block; }\n.site-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem; }\n.site-header ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0; padding: 0; }\n.hero {\n  display: grid;\n  grid-template-columns: 1fr;\n  gap: 2rem;\n  align-items: center;\n}\n.features {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));\n  gap: 1rem;\n}\n@media (min-width: 800px) {\n  .hero {\n    grid-template-columns: 1.2fr 1fr;\n  }\n}\ndetails { border: 1px solid #6b8f7a; border-radius: 8px; margin-bottom: 0.5rem; }\nsummary { cursor: pointer; padding: 0.75rem; font-weight: 600; }\ndetails[open] summary { background-color: #dff3e6; }\n.tabs input { position: absolute; opacity: 0; }\n.tabs label { display: inline-block; padding: 0.5rem 1rem; cursor: pointer; border: 1px solid #6b8f7a; }\n.tabs input:checked + label { background-color: #1f6f43; color: #ffffff; }\n.tabs input:focus-visible + label { outline: 3px solid #1a5fb4; outline-offset: 2px; }\n.panel { display: none; padding: 1rem; border: 1px solid #6b8f7a; }\n#c1:checked ~ .panel1, #c2:checked ~ .panel2, #c3:checked ~ .panel3 { display: block; }\ninput[type=text], input[type=email] { width: 100%; padding: 0.5rem; font: inherit; }\nform { max-width: 28rem; }\n.skip { position: absolute; left: -999px; }\n.skip:focus { left: 1rem; top: 1rem; background-color: #ffffff; color: #111111; padding: 0.5rem 1rem; }\n:root {\n  --bg: #f7fbf8;\n  --text: #14231a;\n  --surface: #ffffff;\n  --brand: #1f6f43;\n  --on-brand: #ffffff;\n  --border: #6b8f7a;\n  color-scheme: light dark;\n}\n@media (prefers-color-scheme: dark) {\n  :root {\n    --bg: #0f1a14;\n    --text: #e8f3ec;\n    --surface: #16261d;\n    --brand: #7ad4a0;\n    --on-brand: #0f1a14;\n    --border: #4f7a62;\n  }\n}\nbody { background-color: var(--bg); color: var(--text); }\na { color: var(--brand); }\nh1, h2, h3 { color: var(--brand); }\n.card { background-color: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }\n.cta, button { display: inline-block; background-color: var(--brand); color: var(--on-brand); border: 0; border-radius: 8px; padding: 0.75rem 1.25rem; font-size: 1rem; text-decoration: none; }\n.tabs input:checked + label { background-color: var(--brand); color: var(--on-brand); }\ndetails, .panel, .tabs label { border-color: var(--border); }\ndetails[open] summary { background-color: var(--surface); }\ninput[type=text], input[type=email] { background-color: var(--surface); color: var(--text); border: 1px solid var(--border); }\n@keyframes fade-in {\n  from { opacity: 0; transform: translateY(12px); }\n  to { opacity: 1; transform: none; }\n}\n.hero-text { animation: fade-in 0.6s ease-out both; }\n.cta { transition: background-color 0.2s ease; }\n.cta:hover { filter: brightness(1.15); }\n.cta:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 3px; }\n@media (prefers-reduced-motion: reduce) {\n  .hero-text { animation: none; }\n  .cta { transition: none; }\n}\n.slot { container: slot / inline-size; }\n.card { display: block; }\n@container slot (min-width: 22rem) {\n  .card { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; align-items: center; }\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The fade-in keyframes exist",
+          "selector": "body",
+          "keyframes": "fade-in",
+          "hint": "Write @keyframes fade-in."
+        },
+        {
+          "label": "The hero text fades in, quickly",
+          "selector": ".hero-text",
+          "computed": [
+            {
+              "property": "animation-name",
+              "value": "fade-in"
+            },
+            {
+              "property": "animation-duration",
+              "max": 1
+            }
+          ],
+          "hint": "animation: fade-in 0.6s ease-out both;"
+        },
+        {
+          "label": "With reduced motion there is no animation",
+          "selector": ".hero-text",
+          "at": {
+            "reducedMotion": true
+          },
+          "computed": {
+            "property": "animation-name",
+            "value": "none"
+          },
+          "hint": "animation: none inside the query."
+        },
+        {
+          "label": "The call-to-action animates its colour",
+          "selector": ".cta",
+          "computed": [
+            {
+              "property": "transition-property",
+              "includes": "background-color"
+            },
+            {
+              "property": "transition-duration",
+              "min": 0.1,
+              "max": 0.5
+            }
+          ],
+          "hint": "transition: background-color 0.2s ease;"
+        },
+        {
+          "label": "With reduced motion the transition is off",
+          "selector": ".cta",
+          "at": {
+            "reducedMotion": true
+          },
+          "computed": {
+            "property": "transition-property",
+            "value": "none"
+          },
+          "hint": "transition: none inside the query."
+        },
+        {
+          "label": "A focused link shows a ring",
+          "selector": "a.cta",
+          "setup": [
+            {
+              "selector": "a.cta",
+              "state": "focus"
+            }
+          ],
+          "computed": [
+            {
+              "property": "outline-style",
+              "value": "solid"
+            },
+            {
+              "property": "outline-width",
+              "min": 3
+            }
+          ],
+          "hint": "a:focus-visible { outline: 3px solid ...; }"
+        },
+        {
+          "label": "A focused field shows a ring",
+          "selector": "#jname",
+          "setup": [
+            {
+              "selector": "#jname",
+              "state": "focus"
+            }
+          ],
+          "computed": [
+            {
+              "property": "outline-style",
+              "value": "solid"
+            },
+            {
+              "property": "outline-width",
+              "min": 3
+            }
+          ],
+          "hint": "input:focus-visible { outline: 3px solid ...; }"
+        },
+        {
+          "label": "Each slot is a named container",
+          "selector": ".slot",
+          "minCount": 3,
+          "computed": [
+            {
+              "property": "container-name",
+              "value": "slot"
+            },
+            {
+              "property": "container-type",
+              "value": "inline-size"
+            }
+          ],
+          "hint": "container: slot / inline-size;"
+        },
+        {
+          "label": "A wide slot makes the card a two-column grid",
+          "selector": ".card",
+          "at": {
+            "container": 400
+          },
+          "computed": [
+            {
+              "property": "display",
+              "value": "grid"
+            },
+            {
+              "property": "grid-template-columns",
+              "value": "6rem 1fr"
+            }
+          ],
+          "hint": "@container slot (min-width: 22rem) { .card { display: grid; grid-template-columns: 6rem 1fr; } }"
+        },
+        {
+          "label": "A narrow slot keeps the card stacked",
+          "selector": ".card",
+          "at": {
+            "container": 250
+          },
+          "computed": {
+            "property": "display",
+            "value": "block"
+          },
+          "hint": "The grid is only inside the query."
+        },
+        {
+          "label": "The earlier checkpoints still pass",
+          "selector": "body",
+          "at": {
+            "scheme": "dark"
+          },
+          "contrast": 4.5,
+          "a11y": [
+            {
+              "rule": "landmarks",
+              "has": [
+                "header",
+                "nav",
+                "main",
+                "footer"
+              ]
+            },
+            "one-h1",
+            "heading-order",
+            "img-alt",
+            "label",
+            "button-name",
+            "link-text",
+            "unique-ids"
+          ],
+          "hint": "Keep them: contrast in dark mode, no sideways scroll, accessibility."
+        },
+        {
+          "label": "No sideways scroll at 360px",
+          "selector": "body",
+          "at": {
+            "width": 360
+          },
+          "noHorizontalScroll": true,
+          "hint": "Check the new rules."
+        }
+      ]
+    },
+    {
+      "id": "cp6-performance",
+      "instruction": "Checkpoint 6: performance and the final audit. Give every `<img>` its `width` and `height` attributes (`240` and `160` for these pictures) and keep the alt text. The hero picture is the first thing seen: `fetchpriority=\"high\"`, never lazy. The three card pictures are lower down: `loading=\"lazy\"` and `decoding=\"async\"`. Give the pictures an `aspect-ratio` in CSS so that their space is reserved. Then run the final audit: every accessibility rule, contrast 4.5 in both schemes, no sideways scroll at three widths, and reduced motion respected. When everything passes, go through the rubric at the top of this lesson.",
+      "hints": [
+        "This is lesson 8 applied to your page.",
+        "Only the hero picture is not lazy."
+      ],
+      "solution": {
+        "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<a class=\"skip\" href=\"#main\">Skip to the main content</a>\n<header class=\"site-header\">\n  <a class=\"brand\" href=\"#main\">Nila Plant Studio</a>\n  <nav aria-label=\"Main\">\n    <ul>\n      <li><a href=\"#features\">Plants</a></li>\n      <li><a href=\"#care\">Care</a></li>\n      <li><a href=\"#faq\">Questions</a></li>\n      <li><a href=\"#join\">Join</a></li>\n    </ul>\n  </nav>\n</header>\n<main id=\"main\">\n  <section class=\"hero\">\n    <div class=\"hero-text\">\n      <h1>Plants that make a house a home</h1>\n      <p>Healthy houseplants, simple care guides and friendly advice, delivered to your door.</p>\n      <a class=\"cta\" href=\"#join\">Get our care calendar</a>\n    </div>\n    <img src=\"images/plant.svg\" alt=\"A leafy plant in an orange pot\" width=\"240\" height=\"160\" fetchpriority=\"high\">\n  </section>\n  <section id=\"features\">\n    <h2>Our favourite plants</h2>\n    <div class=\"features\">\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\" width=\"240\" height=\"160\" loading=\"lazy\" decoding=\"async\"><div><h3>Easy fern</h3><p>Loves damp soil and soft light.</p></div></article></div>\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\" width=\"240\" height=\"160\" loading=\"lazy\" decoding=\"async\"><div><h3>Sunny cactus</h3><p>Needs almost no water.</p></div></article></div>\n      <div class=\"slot\"><article class=\"card\"><img src=\"images/plant.svg\" alt=\"A small potted plant\" width=\"240\" height=\"160\" loading=\"lazy\" decoding=\"async\"><div><h3>Calm palm</h3><p>Grows tall in a bright corner.</p></div></article></div>\n    </div>\n  </section>\n    <section id=\"care\">\n      <h2>Care in three steps</h2>\n      <div class=\"tabs\">\n        <input type=\"radio\" name=\"care\" id=\"c1\" checked>\n        <label for=\"c1\">Light</label>\n        <input type=\"radio\" name=\"care\" id=\"c2\">\n        <label for=\"c2\">Water</label>\n        <input type=\"radio\" name=\"care\" id=\"c3\">\n        <label for=\"c3\">Soil</label>\n        <div class=\"panel panel1\"><p>Most houseplants like bright light without harsh midday sun.</p></div>\n        <div class=\"panel panel2\"><p>Water when the top of the soil feels dry, and let extra water drain away.</p></div>\n        <div class=\"panel panel3\"><p>Use a light potting mix with holes in the pot so roots can breathe.</p></div>\n      </div>\n    </section>\n  <section id=\"faq\">\n    <h2>Questions people ask</h2>\n    <details name=\"faq\" open>\n      <summary>Do you deliver plants?</summary>\n      <p>Yes, across the city, in two days.</p>\n    </details>\n    <details name=\"faq\">\n      <summary>What if my plant arrives damaged?</summary>\n      <p>Send us a photo and we will replace it.</p>\n    </details>\n    <details name=\"faq\">\n      <summary>Can I return a plant?</summary>\n      <p>Within seven days, if it is healthy.</p>\n    </details>\n  </section>\n  <section id=\"join\">\n    <h2>Get the care calendar</h2>\n    <form>\n      <p>\n        <label for=\"jname\">Your name</label>\n        <input id=\"jname\" name=\"name\" type=\"text\" required>\n      </p>\n      <p>\n        <label for=\"jemail\">Email address</label>\n        <input id=\"jemail\" name=\"email\" type=\"email\" required>\n      </p>\n      <button type=\"submit\">Send me the calendar</button>\n    </form>\n  </section>\n</main>\n<footer>\n  <p>Nila Plant Studio. Open Tuesday to Sunday.</p>\n</footer>\n",
+        "css": "* { box-sizing: border-box; }\nbody { margin: 0; font-family: Arial, sans-serif; line-height: 1.5; }\nmain { max-width: 64rem; margin: 0 auto; padding: 0 1rem; }\nimg { max-width: 100%; height: auto; display: block; }\n.site-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem; }\n.site-header ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0; padding: 0; }\n.hero {\n  display: grid;\n  grid-template-columns: 1fr;\n  gap: 2rem;\n  align-items: center;\n}\n.features {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));\n  gap: 1rem;\n}\n@media (min-width: 800px) {\n  .hero {\n    grid-template-columns: 1.2fr 1fr;\n  }\n}\ndetails { border: 1px solid #6b8f7a; border-radius: 8px; margin-bottom: 0.5rem; }\nsummary { cursor: pointer; padding: 0.75rem; font-weight: 600; }\ndetails[open] summary { background-color: #dff3e6; }\n.tabs input { position: absolute; opacity: 0; }\n.tabs label { display: inline-block; padding: 0.5rem 1rem; cursor: pointer; border: 1px solid #6b8f7a; }\n.tabs input:checked + label { background-color: #1f6f43; color: #ffffff; }\n.tabs input:focus-visible + label { outline: 3px solid #1a5fb4; outline-offset: 2px; }\n.panel { display: none; padding: 1rem; border: 1px solid #6b8f7a; }\n#c1:checked ~ .panel1, #c2:checked ~ .panel2, #c3:checked ~ .panel3 { display: block; }\ninput[type=text], input[type=email] { width: 100%; padding: 0.5rem; font: inherit; }\nform { max-width: 28rem; }\n.skip { position: absolute; left: -999px; }\n.skip:focus { left: 1rem; top: 1rem; background-color: #ffffff; color: #111111; padding: 0.5rem 1rem; }\n:root {\n  --bg: #f7fbf8;\n  --text: #14231a;\n  --surface: #ffffff;\n  --brand: #1f6f43;\n  --on-brand: #ffffff;\n  --border: #6b8f7a;\n  color-scheme: light dark;\n}\n@media (prefers-color-scheme: dark) {\n  :root {\n    --bg: #0f1a14;\n    --text: #e8f3ec;\n    --surface: #16261d;\n    --brand: #7ad4a0;\n    --on-brand: #0f1a14;\n    --border: #4f7a62;\n  }\n}\nbody { background-color: var(--bg); color: var(--text); }\na { color: var(--brand); }\nh1, h2, h3 { color: var(--brand); }\n.card { background-color: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }\n.cta, button { display: inline-block; background-color: var(--brand); color: var(--on-brand); border: 0; border-radius: 8px; padding: 0.75rem 1.25rem; font-size: 1rem; text-decoration: none; }\n.tabs input:checked + label { background-color: var(--brand); color: var(--on-brand); }\ndetails, .panel, .tabs label { border-color: var(--border); }\ndetails[open] summary { background-color: var(--surface); }\ninput[type=text], input[type=email] { background-color: var(--surface); color: var(--text); border: 1px solid var(--border); }\n@keyframes fade-in {\n  from { opacity: 0; transform: translateY(12px); }\n  to { opacity: 1; transform: none; }\n}\n.hero-text { animation: fade-in 0.6s ease-out both; }\n.cta { transition: background-color 0.2s ease; }\n.cta:hover { filter: brightness(1.15); }\n.cta:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 3px; }\n@media (prefers-reduced-motion: reduce) {\n  .hero-text { animation: none; }\n  .cta { transition: none; }\n}\n.slot { container: slot / inline-size; }\n.card { display: block; }\n@container slot (min-width: 22rem) {\n  .card { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; align-items: center; }\n}\n.hero img { aspect-ratio: 3 / 2; object-fit: contain; width: 100%; }\n.card img { aspect-ratio: 3 / 2; object-fit: contain; width: 100%; }\nfooter { min-height: 3rem; padding: 1rem; text-align: center; }\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Every image has width and height",
+          "selector": "img[width][height]",
+          "minCount": 4,
+          "hint": "Add width=\"240\" height=\"160\"."
+        },
+        {
+          "label": "The hero picture is high priority and not lazy",
+          "selector": ".hero img[fetchpriority=high]:not([loading=lazy])",
+          "hint": "fetchpriority=\"high\" on the hero picture only."
+        },
+        {
+          "label": "The card pictures are lazy and async",
+          "selector": ".card img[loading=lazy][decoding=async]",
+          "minCount": 3,
+          "hint": "loading=\"lazy\" decoding=\"async\"."
+        },
+        {
+          "label": "Pictures reserve their shape",
+          "selector": "img",
+          "minCount": 4,
+          "computed": {
+            "property": "aspect-ratio",
+            "pattern": "^3 ?/ ?2$"
+          },
+          "hint": "aspect-ratio: 3 / 2;"
+        },
+        {
+          "label": "Every picture comes from the app",
+          "selector": "img[src^=\"images/\"]",
+          "minCount": 4,
+          "hint": "Only use files in images/."
+        },
+        {
+          "label": "Every accessibility rule passes",
+          "selector": "body",
+          "a11y": [
+            {
+              "rule": "landmarks",
+              "has": [
+                "header",
+                "nav",
+                "main",
+                "footer"
+              ]
+            },
+            "one-h1",
+            "heading-order",
+            "img-alt",
+            "label",
+            "button-name",
+            "link-text",
+            "unique-ids"
+          ],
+          "hint": "landmarks, one h1, heading order, alt, labels, button names, link text, unique ids."
+        },
+        {
+          "label": "Light: contrast 4.5",
+          "selector": "body",
+          "at": {
+            "scheme": "light"
+          },
+          "contrast": 4.5,
+          "hint": "Check the colours."
+        },
+        {
+          "label": "Dark: contrast 4.5",
+          "selector": "body",
+          "at": {
+            "scheme": "dark"
+          },
+          "contrast": 4.5,
+          "hint": "Check the colours."
+        },
+        {
+          "label": "No sideways scroll at 360px",
+          "selector": "body",
+          "at": {
+            "width": 360
+          },
+          "noHorizontalScroll": true,
+          "hint": "Look for fixed widths."
+        },
+        {
+          "label": "No sideways scroll at 800px",
+          "selector": "body",
+          "at": {
+            "width": 800
+          },
+          "noHorizontalScroll": true,
+          "hint": "Look for fixed widths."
+        },
+        {
+          "label": "No sideways scroll at 1280px",
+          "selector": "body",
+          "at": {
+            "width": 1280
+          },
+          "noHorizontalScroll": true,
+          "hint": "Look for fixed widths."
+        },
+        {
+          "label": "Reduced motion switches the animation off",
+          "selector": ".hero-text",
+          "at": {
+            "reducedMotion": true
+          },
+          "computed": {
+            "property": "animation-name",
+            "value": "none"
+          },
+          "hint": "Keep the reduced-motion query."
+        },
+        {
+          "label": "The tabs and the accordion still work",
+          "selector": ".panel3",
+          "setup": [
+            {
+              "selector": "#c3",
+              "checked": true
+            }
+          ],
+          "computed": {
+            "property": "display",
+            "value": "block"
+          },
+          "hint": "Choosing Soil shows the Soil panel."
+        }
+      ]
+    }
+  ]
+}

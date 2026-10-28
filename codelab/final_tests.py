@@ -57,10 +57,9 @@ def spec_problems(spec: dict, lessons: list[dict]) -> list[str]:
 			kinds.add(task.get("type") or "code")
 		else:
 			problems.append(f"{where}: unknown item_type {item.get('item_type')}")
-	# Python banks also hold trace tables; the SQL banks mix multiple choice, code and a typed "predict the rows" answer.
-	for needed in ("mcq", "code", "trace_table" if str(course).startswith("python") else "fillblanks"):
+	for needed in spec.get("kinds") or ("mcq", "code", "trace_table"):  # a course with no trace tables (the web courses) lists its own kinds
 		if needed not in kinds:
-			problems.append(f"{course}: the bank has no {needed} question (a final test mixes multiple choice, code and {'trace tables' if needed == 'trace_table' else 'typed answers'})")
+			problems.append(f"{course}: the bank has no {needed} question (a final test mixes multiple choice, code and trace tables)")
 	return problems
 
 

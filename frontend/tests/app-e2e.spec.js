@@ -290,8 +290,8 @@ test.describe('student journey', () => {
     await expect(cards.first()).toContainText('SQL Fundamentals')
     await page.getByRole('button', { name: 'All', exact: true }).click()
     await page.getByRole('searchbox', { name: 'Search courses' }).fill('page')
-    await expect(cards).toHaveCount(1)
-    await expect(cards.first()).toContainText('HTML & CSS')
+    await expect(cards).toHaveCount(1) // the Web design path card (three HTML & CSS levels) is one card
+    await expect(cards.first()).toContainText('Web design')
     await page.getByRole('searchbox', { name: 'Search courses' }).fill('zzzz')
     await expect(page.getByRole('heading', { name: 'No courses match' })).toBeVisible()
     await page.getByRole('button', { name: 'Clear filters' }).click()

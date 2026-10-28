@@ -1,0 +1,292 @@
+{
+  "id": "wi-flexbox",
+  "track": "HTML/CSS",
+  "course": "web-intermediate",
+  "runtime": "web",
+  "title": "Flexbox layouts",
+  "ar": {
+    "title": "تخطيطات فلكس بوكس"
+  },
+  "grade": 9,
+  "story": "Flexbox lays items out in a row or a column and shares out the space between them. It is the tool for menus, card rows and centring. You will give the bakery page its layout.",
+  "learning_objectives": [
+    "Turn a container into a flex container",
+    "Use gap, justify-content and align-items",
+    "Let items grow, shrink and wrap with the flex shorthand",
+    "Centre something both ways"
+  ],
+  "starter": {
+    "html": "<header class=\"site-header\">\n  <h1>Green Hills Bakery</h1>\n  <nav>\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#about\">About</a></li>\n      <li><a href=\"#visit\">Visit</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section class=\"hero\">\n    <h2>Fresh bread every morning</h2>\n  </section>\n  <section class=\"cards\">\n    <article class=\"card\"><h3>Sourdough</h3><p>Slow-risen for eighteen hours.</p></article>\n    <article class=\"card\"><h3>Seed rolls</h3><p>Sesame, sunflower and flax.</p></article>\n    <article class=\"card\"><h3>Date cake</h3><p>Sticky, sweet and baked fresh.</p></article>\n  </section>\n</main>\n",
+    "css": "/* Write your CSS below */\n",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "row",
+      "instruction": "Make the navigation list a row. Select `nav ul` and give it `display: flex;`, `gap: 1rem;`, `list-style: none;` and `padding: 0;`. The `<li>` items become flex items, side by side.",
+      "hints": [
+        "`display: flex` on the parent puts the children in a row by default.",
+        "`gap: 1rem` is the space between items (1rem = 16px)."
+      ],
+      "solution": {
+        "html": "<header class=\"site-header\">\n  <h1>Green Hills Bakery</h1>\n  <nav>\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#about\">About</a></li>\n      <li><a href=\"#visit\">Visit</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section class=\"hero\">\n    <h2>Fresh bread every morning</h2>\n  </section>\n  <section class=\"cards\">\n    <article class=\"card\"><h3>Sourdough</h3><p>Slow-risen for eighteen hours.</p></article>\n    <article class=\"card\"><h3>Seed rolls</h3><p>Sesame, sunflower and flax.</p></article>\n    <article class=\"card\"><h3>Date cake</h3><p>Sticky, sweet and baked fresh.</p></article>\n  </section>\n</main>\n",
+        "css": "/* Write your CSS below */\nnav ul {\n  display: flex;\n  gap: 1rem;\n  list-style: none;\n  padding: 0;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The nav list is a flex container",
+          "selector": "nav ul",
+          "computed": [
+            {
+              "property": "display",
+              "value": "flex"
+            },
+            {
+              "property": "flex-direction",
+              "value": "row"
+            }
+          ],
+          "hint": "Add display: flex; to nav ul."
+        },
+        {
+          "label": "Items are 16px apart",
+          "selector": "nav ul",
+          "computed": {
+            "property": "column-gap",
+            "value": "16px"
+          },
+          "hint": "Add gap: 1rem;"
+        },
+        {
+          "label": "The bullets and indent are gone",
+          "selector": "nav ul",
+          "computed": [
+            {
+              "property": "list-style-type",
+              "value": "none"
+            },
+            {
+              "property": "padding-left",
+              "value": "0px"
+            }
+          ],
+          "hint": "Add list-style: none; padding: 0;"
+        }
+      ]
+    },
+    {
+      "id": "header",
+      "instruction": "Put the title on the left and the menu on the right. Make `.site-header` a flex container with `justify-content: space-between;` (spread the items to the two ends) and `align-items: center;` (line them up in the middle of the cross direction).",
+      "hints": [
+        "`justify-content` works along the main axis (the row); `align-items` across it.",
+        "`space-between` puts the first item at the start, the last at the end."
+      ],
+      "solution": {
+        "html": "<header class=\"site-header\">\n  <h1>Green Hills Bakery</h1>\n  <nav>\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#about\">About</a></li>\n      <li><a href=\"#visit\">Visit</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section class=\"hero\">\n    <h2>Fresh bread every morning</h2>\n  </section>\n  <section class=\"cards\">\n    <article class=\"card\"><h3>Sourdough</h3><p>Slow-risen for eighteen hours.</p></article>\n    <article class=\"card\"><h3>Seed rolls</h3><p>Sesame, sunflower and flax.</p></article>\n    <article class=\"card\"><h3>Date cake</h3><p>Sticky, sweet and baked fresh.</p></article>\n  </section>\n</main>\n",
+        "css": "/* Write your CSS below */\nnav ul {\n  display: flex;\n  gap: 1rem;\n  list-style: none;\n  padding: 0;\n}\n.site-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The header is a flex container",
+          "selector": ".site-header",
+          "computed": {
+            "property": "display",
+            "value": "flex"
+          },
+          "hint": "Add display: flex;"
+        },
+        {
+          "label": "Items are spread to the two ends",
+          "selector": ".site-header",
+          "computed": {
+            "property": "justify-content",
+            "value": "space-between"
+          },
+          "hint": "Add justify-content: space-between;"
+        },
+        {
+          "label": "Items are centred across",
+          "selector": ".site-header",
+          "computed": {
+            "property": "align-items",
+            "value": "center"
+          },
+          "hint": "Add align-items: center;"
+        }
+      ]
+    },
+    {
+      "id": "cards",
+      "instruction": "Lay the three cards out in a row, sharing the space equally. `.cards` gets `display: flex;` and `gap: 1rem;`; each `.card` gets `flex: 1;` (grow equally to fill the row).",
+      "hints": [
+        "`flex: 1` is short for `flex-grow: 1`, `flex-shrink: 1`, `flex-basis: 0`.",
+        "Put `flex: 1;` in the `.card` rule."
+      ],
+      "solution": {
+        "html": "<header class=\"site-header\">\n  <h1>Green Hills Bakery</h1>\n  <nav>\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#about\">About</a></li>\n      <li><a href=\"#visit\">Visit</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section class=\"hero\">\n    <h2>Fresh bread every morning</h2>\n  </section>\n  <section class=\"cards\">\n    <article class=\"card\"><h3>Sourdough</h3><p>Slow-risen for eighteen hours.</p></article>\n    <article class=\"card\"><h3>Seed rolls</h3><p>Sesame, sunflower and flax.</p></article>\n    <article class=\"card\"><h3>Date cake</h3><p>Sticky, sweet and baked fresh.</p></article>\n  </section>\n</main>\n",
+        "css": "/* Write your CSS below */\nnav ul {\n  display: flex;\n  gap: 1rem;\n  list-style: none;\n  padding: 0;\n}\n.site-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}\n.cards {\n  display: flex;\n  gap: 1rem;\n}\n.card {\n  flex: 1;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The cards container is a flex row with a gap",
+          "selector": ".cards",
+          "computed": [
+            {
+              "property": "display",
+              "value": "flex"
+            },
+            {
+              "property": "column-gap",
+              "value": "16px"
+            }
+          ],
+          "hint": "Add display: flex; gap: 1rem;"
+        },
+        {
+          "label": "Each card grows equally",
+          "selector": ".card",
+          "computed": [
+            {
+              "property": "flex-grow",
+              "value": "1"
+            }
+          ],
+          "hint": "Add flex: 1; to .card."
+        }
+      ]
+    },
+    {
+      "id": "wrap",
+      "instruction": "Three cards are fine on a big screen, but what if there were ten? Let the row wrap onto new lines: `.cards` gets `flex-wrap: wrap;` and `.card` gets `flex: 1 1 220px;` (grow, shrink, and an ideal width of 220px). Remove the old `flex: 1`.",
+      "hints": [
+        "`flex-wrap: wrap` lets items move to the next line when they do not fit.",
+        "In `flex: 1 1 220px` the third value is the basis: the width an item would like to have."
+      ],
+      "solution": {
+        "html": "<header class=\"site-header\">\n  <h1>Green Hills Bakery</h1>\n  <nav>\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#about\">About</a></li>\n      <li><a href=\"#visit\">Visit</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section class=\"hero\">\n    <h2>Fresh bread every morning</h2>\n  </section>\n  <section class=\"cards\">\n    <article class=\"card\"><h3>Sourdough</h3><p>Slow-risen for eighteen hours.</p></article>\n    <article class=\"card\"><h3>Seed rolls</h3><p>Sesame, sunflower and flax.</p></article>\n    <article class=\"card\"><h3>Date cake</h3><p>Sticky, sweet and baked fresh.</p></article>\n  </section>\n</main>\n",
+        "css": "nav ul {\n  display: flex;\n  gap: 1rem;\n  list-style: none;\n  padding: 0;\n}\n.site-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}\n.cards {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.card {\n  flex: 1 1 220px;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The row wraps",
+          "selector": ".cards",
+          "computed": {
+            "property": "flex-wrap",
+            "value": "wrap"
+          },
+          "hint": "Add flex-wrap: wrap;"
+        },
+        {
+          "label": "Each card wants 220px and may grow and shrink",
+          "selector": ".card",
+          "computed": [
+            {
+              "property": "flex-grow",
+              "value": "1"
+            },
+            {
+              "property": "flex-shrink",
+              "value": "1"
+            },
+            {
+              "property": "flex-basis",
+              "value": "220px"
+            }
+          ],
+          "hint": "Use flex: 1 1 220px;"
+        }
+      ]
+    },
+    {
+      "id": "centre",
+      "instruction": "Centre the words of the hero section both ways. `.hero` gets `display: flex;`, `justify-content: center;`, `align-items: center;` and `min-height: 200px;` (the section needs height for there to be anything to centre in).",
+      "hints": [
+        "`justify-content: center` centres along the row; `align-items: center` centres up and down.",
+        "Without `min-height` the box is only as tall as its text."
+      ],
+      "solution": {
+        "html": "<header class=\"site-header\">\n  <h1>Green Hills Bakery</h1>\n  <nav>\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#about\">About</a></li>\n      <li><a href=\"#visit\">Visit</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section class=\"hero\">\n    <h2>Fresh bread every morning</h2>\n  </section>\n  <section class=\"cards\">\n    <article class=\"card\"><h3>Sourdough</h3><p>Slow-risen for eighteen hours.</p></article>\n    <article class=\"card\"><h3>Seed rolls</h3><p>Sesame, sunflower and flax.</p></article>\n    <article class=\"card\"><h3>Date cake</h3><p>Sticky, sweet and baked fresh.</p></article>\n  </section>\n</main>\n",
+        "css": "nav ul {\n  display: flex;\n  gap: 1rem;\n  list-style: none;\n  padding: 0;\n}\n.site-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}\n.cards {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.card {\n  flex: 1 1 220px;\n}\n.hero {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  min-height: 200px;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The hero is a flex container",
+          "selector": ".hero",
+          "computed": {
+            "property": "display",
+            "value": "flex"
+          },
+          "hint": "Add display: flex;"
+        },
+        {
+          "label": "The hero centres its content both ways",
+          "selector": ".hero",
+          "computed": [
+            {
+              "property": "justify-content",
+              "value": "center"
+            },
+            {
+              "property": "align-items",
+              "value": "center"
+            }
+          ],
+          "hint": "Add justify-content: center; and align-items: center;"
+        },
+        {
+          "label": "The hero is at least 200px tall",
+          "selector": ".hero",
+          "computed": {
+            "property": "min-height",
+            "min": 200
+          },
+          "hint": "Add min-height: 200px;"
+        }
+      ]
+    },
+    {
+      "id": "push",
+      "instruction": "Add an \"Order now\" link as the last `<li>` of the menu: `<li class=\"order\"><a href=\"#visit\">Order now</a></li>`. Push it to the far end of the row with an auto margin: `.order { margin-left: auto; }`. In flexbox, an auto margin takes all the free space.",
+      "hints": [
+        "Auto margins in flexbox soak up the free space on that side.",
+        "`.order { margin-left: auto; }`"
+      ],
+      "solution": {
+        "html": "<header class=\"site-header\">\n  <h1>Green Hills Bakery</h1>\n  <nav>\n    <ul>\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#about\">About</a></li>\n      <li><a href=\"#visit\">Visit</a></li>\n     <li class=\"order\"><a href=\"#visit\">Order now</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <section class=\"hero\">\n    <h2>Fresh bread every morning</h2>\n  </section>\n  <section class=\"cards\">\n    <article class=\"card\"><h3>Sourdough</h3><p>Slow-risen for eighteen hours.</p></article>\n    <article class=\"card\"><h3>Seed rolls</h3><p>Sesame, sunflower and flax.</p></article>\n    <article class=\"card\"><h3>Date cake</h3><p>Sticky, sweet and baked fresh.</p></article>\n  </section>\n</main>\n",
+        "css": "nav ul {\n  display: flex;\n  gap: 1rem;\n  list-style: none;\n  padding: 0;\n}\n.site-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}\n.cards {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n.card {\n  flex: 1 1 220px;\n}\n.hero {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  min-height: 200px;\n}\n.order {\n  margin-left: auto;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "There is an Order now link in the menu",
+          "selector": "nav li.order a",
+          "textIncludes": "order",
+          "hint": "Add <li class=\"order\"><a href=\"#visit\">Order now</a></li>."
+        },
+        {
+          "label": "It is pushed to the end by an auto margin",
+          "selector": "li.order",
+          "computed": {
+            "property": "margin-left",
+            "value": "auto"
+          },
+          "hint": "Add margin-left: auto;"
+        },
+        {
+          "label": "The menu is still a flex row",
+          "selector": "nav ul",
+          "computed": {
+            "property": "display",
+            "value": "flex"
+          },
+          "hint": "Keep display: flex; on nav ul."
+        }
+      ]
+    }
+  ]
+}

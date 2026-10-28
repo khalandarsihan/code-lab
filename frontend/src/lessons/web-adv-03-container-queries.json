@@ -1,0 +1,266 @@
+{
+  "id": "wa-container-queries",
+  "track": "HTML/CSS",
+  "course": "web-advanced",
+  "runtime": "web",
+  "title": "Container queries",
+  "ar": {
+    "title": "استعلامات الحاوية"
+  },
+  "grade": 11,
+  "story": "A media query asks about the window. But a component (a card, a widget) may sit in a wide main area on one page and a narrow sidebar on another, with the same window. A container query asks about the space the component is given, so one card works everywhere.",
+  "learning_objectives": [
+    "Make an element a container with container-type",
+    "Change a component with @container",
+    "Name a container",
+    "Choose between a media query and a container query"
+  ],
+  "starter": {
+    "html": "<main class=\"page\">\n  <section class=\"wide-slot\">\n    <article class=\"card\">\n      <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n      <div class=\"text\">\n        <h2>Sourdough</h2>\n        <p>Slow-risen for eighteen hours with a crisp crust.</p>\n      </div>\n    </article>\n  </section>\n  <aside class=\"narrow-slot\">\n    <article class=\"card\">\n      <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n      <div class=\"text\">\n        <h2>Sourdough</h2>\n        <p>Slow-risen for eighteen hours with a crisp crust.</p>\n      </div>\n    </article>\n  </aside>\n</main>\n",
+    "css": "img { max-width: 100%; height: auto; display: block; }\n.card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; }\n",
+    "js": ""
+  },
+  "tasks": [
+    {
+      "id": "container",
+      "instruction": "The same `.card` is placed in a wide slot (`.wide-slot`) and a narrow slot (`.narrow-slot`). To query a slot's size, make both containers: `.wide-slot, .narrow-slot { container-type: inline-size; }` (`inline-size` = the width). A container's children can now ask about its width.",
+      "hints": [
+        "Only an element marked as a container can be asked about.",
+        "`container-type: inline-size` tracks the width."
+      ],
+      "solution": {
+        "html": "<main class=\"page\">\n  <section class=\"wide-slot\">\n    <article class=\"card\">\n      <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n      <div class=\"text\">\n        <h2>Sourdough</h2>\n        <p>Slow-risen for eighteen hours with a crisp crust.</p>\n      </div>\n    </article>\n  </section>\n  <aside class=\"narrow-slot\">\n    <article class=\"card\">\n      <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n      <div class=\"text\">\n        <h2>Sourdough</h2>\n        <p>Slow-risen for eighteen hours with a crisp crust.</p>\n      </div>\n    </article>\n  </aside>\n</main>\n",
+        "css": "img { max-width: 100%; height: auto; display: block; }\n.card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; }\n.wide-slot, .narrow-slot {\n  container-type: inline-size;\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "Both slots are containers",
+          "selector": ".wide-slot, .narrow-slot",
+          "minCount": 2,
+          "computed": {
+            "property": "container-type",
+            "value": "inline-size"
+          },
+          "hint": "Add container-type: inline-size;"
+        },
+        {
+          "label": "The cards are not containers",
+          "selector": ".card",
+          "computed": {
+            "property": "container-type",
+            "value": "normal"
+          },
+          "hint": "Only the slots are containers."
+        }
+      ]
+    },
+    {
+      "id": "query",
+      "instruction": "Make the card a row (picture left, text right) when its container is at least `400px` wide. Add `@container (min-width: 400px) { .card { display: flex; gap: 1rem; align-items: center; } }`. Below 400px the card stays stacked (picture above the text). The checks pretend the container is 500px, then 300px wide.",
+      "hints": [
+        "The syntax is just like `@media`, but with `@container`.",
+        "Put `display: flex` only inside the query."
+      ],
+      "solution": {
+        "html": "<main class=\"page\">\n  <section class=\"wide-slot\">\n    <article class=\"card\">\n      <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n      <div class=\"text\">\n        <h2>Sourdough</h2>\n        <p>Slow-risen for eighteen hours with a crisp crust.</p>\n      </div>\n    </article>\n  </section>\n  <aside class=\"narrow-slot\">\n    <article class=\"card\">\n      <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n      <div class=\"text\">\n        <h2>Sourdough</h2>\n        <p>Slow-risen for eighteen hours with a crisp crust.</p>\n      </div>\n    </article>\n  </aside>\n</main>\n",
+        "css": "img { max-width: 100%; height: auto; display: block; }\n.card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; }\n.wide-slot, .narrow-slot {\n  container-type: inline-size;\n}\n@container (min-width: 400px) {\n  .card {\n    display: flex;\n    gap: 1rem;\n    align-items: center;\n  }\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "In a 500px container the card is a row",
+          "selector": ".card",
+          "at": {
+            "container": 500
+          },
+          "computed": [
+            {
+              "property": "display",
+              "value": "flex"
+            },
+            {
+              "property": "align-items",
+              "value": "center"
+            }
+          ],
+          "hint": "Add @container (min-width: 400px) { .card { display: flex; } }"
+        },
+        {
+          "label": "In a 300px container the card is stacked",
+          "selector": ".card",
+          "at": {
+            "container": 300
+          },
+          "computed": {
+            "property": "display",
+            "value": "block"
+          },
+          "hint": "Keep display: flex inside the query only."
+        },
+        {
+          "label": "The CSS uses a container query",
+          "selector": "body",
+          "cssIncludes": "@container",
+          "hint": "Use @container, not @media."
+        }
+      ]
+    },
+    {
+      "id": "image",
+      "instruction": "In the row layout the picture should be about 40% of the card instead of the full width. Inside the container query add `.card img { width: 40%; flex: none; }`. In the stacked layout the picture stays at its normal size.",
+      "hints": [
+        "Put the rule inside the same `@container` block.",
+        "`flex: none` stops a flex item from shrinking or growing."
+      ],
+      "solution": {
+        "html": "<main class=\"page\">\n  <section class=\"wide-slot\">\n    <article class=\"card\">\n      <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n      <div class=\"text\">\n        <h2>Sourdough</h2>\n        <p>Slow-risen for eighteen hours with a crisp crust.</p>\n      </div>\n    </article>\n  </section>\n  <aside class=\"narrow-slot\">\n    <article class=\"card\">\n      <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n      <div class=\"text\">\n        <h2>Sourdough</h2>\n        <p>Slow-risen for eighteen hours with a crisp crust.</p>\n      </div>\n    </article>\n  </aside>\n</main>\n",
+        "css": "img { max-width: 100%; height: auto; display: block; }\n.card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; }\n.wide-slot, .narrow-slot {\n  container-type: inline-size;\n}\n@container (min-width: 400px) {\n  .card {\n    display: flex;\n    gap: 1rem;\n    align-items: center;\n  }\n}\n@container (min-width: 400px) {\n  .card img {\n    width: 40%;\n    flex: none;\n  }\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "In a wide container the picture is 40% wide",
+          "selector": ".card img",
+          "at": {
+            "container": 500
+          },
+          "computed": [
+            {
+              "property": "width",
+              "value": "40%"
+            },
+            {
+              "property": "flex-grow",
+              "value": "0"
+            }
+          ],
+          "hint": "Inside the query: width: 40%;"
+        },
+        {
+          "label": "In a narrow container the picture has no set width",
+          "selector": ".card img",
+          "at": {
+            "container": 300
+          },
+          "computed": {
+            "property": "width",
+            "value": "auto"
+          },
+          "hint": "Keep width: 40% inside the query only."
+        }
+      ]
+    },
+    {
+      "id": "named",
+      "instruction": "When there are several containers, give them names so a query asks about the right one. Replace the slots' `container-type` rule with the shorthand `container: slot / inline-size;` (name `slot`, type `inline-size`) and change the query to `@container slot (min-width: 400px)`.",
+      "hints": [
+        "`container: name / type` is a shorthand for `container-name` and `container-type`.",
+        "The name goes between `@container` and the condition."
+      ],
+      "solution": {
+        "html": "<main class=\"page\">\n  <section class=\"wide-slot\">\n    <article class=\"card\">\n      <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n      <div class=\"text\">\n        <h2>Sourdough</h2>\n        <p>Slow-risen for eighteen hours with a crisp crust.</p>\n      </div>\n    </article>\n  </section>\n  <aside class=\"narrow-slot\">\n    <article class=\"card\">\n      <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n      <div class=\"text\">\n        <h2>Sourdough</h2>\n        <p>Slow-risen for eighteen hours with a crisp crust.</p>\n      </div>\n    </article>\n  </aside>\n</main>\n",
+        "css": "img { max-width: 100%; height: auto; display: block; }\n.card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; }\n.wide-slot, .narrow-slot {\n  container: slot / inline-size;\n}\n@container slot (min-width: 400px) {\n  .card {\n    display: flex;\n    gap: 1rem;\n    align-items: center;\n  }\n  .card img {\n    width: 40%;\n    flex: none;\n  }\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "The slots are named containers",
+          "selector": ".wide-slot",
+          "computed": [
+            {
+              "property": "container-name",
+              "value": "slot"
+            },
+            {
+              "property": "container-type",
+              "value": "inline-size"
+            }
+          ],
+          "hint": "Use container: slot / inline-size;"
+        },
+        {
+          "label": "The query names the container",
+          "selector": "body",
+          "cssIncludes": "@container slot (min-width: 400px)",
+          "hint": "Write @container slot (min-width: 400px)."
+        },
+        {
+          "label": "The card is still a row in a 500px container",
+          "selector": ".card",
+          "at": {
+            "container": 500
+          },
+          "computed": {
+            "property": "display",
+            "value": "flex"
+          },
+          "hint": "Keep the rules from before."
+        }
+      ]
+    },
+    {
+      "id": "sizes",
+      "instruction": "Add a second step: the title grows in big containers. `.card h2 { font-size: 1.25rem; }` normally, `1.75rem` from `600px`. Add `@container slot (min-width: 600px) { .card h2 { font-size: 1.75rem; } }`. The same card now has three shapes depending on the room it gets: 300px, 500px and 700px.",
+      "hints": [
+        "Keep the earlier query and add a second one.",
+        "Later rules with the same selector win if they match."
+      ],
+      "solution": {
+        "html": "<main class=\"page\">\n  <section class=\"wide-slot\">\n    <article class=\"card\">\n      <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n      <div class=\"text\">\n        <h2>Sourdough</h2>\n        <p>Slow-risen for eighteen hours with a crisp crust.</p>\n      </div>\n    </article>\n  </section>\n  <aside class=\"narrow-slot\">\n    <article class=\"card\">\n      <img src=\"images/bakery.svg\" alt=\"A round loaf of bread\" width=\"240\" height=\"160\">\n      <div class=\"text\">\n        <h2>Sourdough</h2>\n        <p>Slow-risen for eighteen hours with a crisp crust.</p>\n      </div>\n    </article>\n  </aside>\n</main>\n",
+        "css": "img { max-width: 100%; height: auto; display: block; }\n.card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; }\n.wide-slot, .narrow-slot {\n  container: slot / inline-size;\n}\n@container slot (min-width: 400px) {\n  .card {\n    display: flex;\n    gap: 1rem;\n    align-items: center;\n  }\n  .card img {\n    width: 40%;\n    flex: none;\n  }\n}\n.card h2 { font-size: 1.25rem; }\n@container slot (min-width: 600px) {\n  .card h2 { font-size: 1.75rem; }\n}\n",
+        "js": ""
+      },
+      "tests": [
+        {
+          "label": "300px: stacked, small title",
+          "selector": ".card h2",
+          "at": {
+            "container": 300
+          },
+          "computed": {
+            "property": "font-size",
+            "value": "20px"
+          },
+          "hint": "Normal font-size is 1.25rem."
+        },
+        {
+          "label": "500px: row, small title",
+          "selector": ".card h2",
+          "at": {
+            "container": 500
+          },
+          "computed": {
+            "property": "font-size",
+            "value": "20px"
+          },
+          "hint": "The 600px query must not apply yet."
+        },
+        {
+          "label": "700px: row, big title",
+          "selector": ".card h2",
+          "at": {
+            "container": 700
+          },
+          "computed": {
+            "property": "font-size",
+            "value": "28px"
+          },
+          "hint": "Inside @container slot (min-width: 600px): font-size 1.75rem."
+        },
+        {
+          "label": "700px: still a row",
+          "selector": ".card",
+          "at": {
+            "container": 700
+          },
+          "computed": {
+            "property": "display",
+            "value": "flex"
+          },
+          "hint": "The 400px query still applies."
+        }
+      ]
+    }
+  ]
+}
