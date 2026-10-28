@@ -64,9 +64,11 @@ export default function CoursePage() {
             {course.estimatedHours > 0 && <Badge icon={<Clock size={12} aria-hidden="true" />}>{t('courses.page.about', { hours: formatHours(course.estimatedHours, t) })}</Badge>}
           </div>
           {next && (
-            <Button as={Link} to={`/course/${course.slug}/lesson/${next.id}`} variant="primary" size="lg" iconEnd={<ArrowRight size={18} className="ds-icon-flip" />}>
-              {startLabel}
-            </Button>
+            <div className="course-hero-cta">
+              <Button as={Link} to={`/course/${course.slug}/lesson/${next.id}`} variant="primary" size="lg" iconEnd={<ArrowRight size={18} className="ds-icon-flip" />}>
+                {startLabel}
+              </Button>
+            </div>
           )}
         </div>
         <div className="course-hero-progress">
