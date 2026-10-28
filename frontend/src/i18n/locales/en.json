@@ -953,6 +953,11 @@
     "count_other": "{{count}} courses"
   },
   "paths": {
+    "levelCount_one": "{{count}} level",
+    "levelCount_other": "{{count}} levels",
+    "chooseLevel": "Choose a level",
+    "continueLevel": "Continue {{level}}",
+    "notFoundTitle": "We can't find that learning path",
     "pathBadge": "Learning path",
     "levels": "Levels",
     "level": { "beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced" },

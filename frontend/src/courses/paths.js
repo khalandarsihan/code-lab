@@ -74,3 +74,12 @@ export function pathProblems(courses) {
   }
   return problems
 }
+
+/** "Grades 6-12": the lowest and highest grade of the levels' bands (the first band's text if none has a number). */
+export function gradeBandOf(levels) {
+  const nums = levels.flatMap((c) => (c.gradeBand ?? '').match(/\d+/g) ?? []).map(Number)
+  if (!nums.length) return levels[0]?.gradeBand ?? ''
+  const lo = Math.min(...nums)
+  const hi = Math.max(...nums)
+  return lo === hi ? `Grade ${lo}` : `Grades ${lo}-${hi}`
+}

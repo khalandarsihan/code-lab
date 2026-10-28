@@ -576,6 +576,15 @@
     "count_other": "{{count}} دورة"
   },
   "paths": {
+    "levelCount_zero": "لا مستويات",
+    "levelCount_one": "مستوى واحد",
+    "levelCount_two": "مستويان",
+    "levelCount_few": "{{count}} مستويات",
+    "levelCount_many": "{{count}} مستوى",
+    "levelCount_other": "{{count}} مستوى",
+    "chooseLevel": "اختر مستوى",
+    "continueLevel": "تابع المستوى {{level}}",
+    "notFoundTitle": "لا نجد مسار التعلّم هذا",
     "pathBadge": "مسار تعلّم",
     "levels": "المستويات",
     "level": { "beginner": "مبتدئ", "intermediate": "متوسط", "advanced": "متقدّم" },

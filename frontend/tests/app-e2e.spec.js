@@ -211,7 +211,9 @@ test.describe('student journey', () => {
     await expect(browse.getByRole('region', { name: 'Grades 6-8' })).toHaveCount(0)
 
     // open the course
-    await browse.getByRole('link', { name: /^Python Basics/ }).click()
+    await browse.getByRole('link', { name: /^Python/ }).click() // the Python learning path: one card, then its levels
+    await expect(page).toHaveURL(/#\/path\/python$/)
+    await page.getByRole('article').filter({ hasText: 'Python Basics' }).getByRole('link').first().click()
     await expect(page).toHaveURL(/#\/course\/python-basics$/)
     await expect(page.getByRole('heading', { name: 'Python Basics', level: 1 })).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Courses')

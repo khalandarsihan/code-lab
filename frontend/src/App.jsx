@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router-dom'
 import RequireAuth from './auth/RequireAuth.jsx'
 import AppShell from './layout/AppShell.jsx'
 import CoursePage from './pages/CoursePage.jsx'
+import PathPage from './pages/PathPage.jsx'
 import CoursesPage from './pages/CoursesPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LessonRedirect from './pages/LessonRedirect.jsx'
@@ -35,7 +36,7 @@ const loading = (
 // Everything sits inside the route guard (auth/RequireAuth.jsx): it sends guests to /login,
 // signed-in people to their own home, and keeps students out of the teacher area.
 //
-//   /login   /home   /courses   /course/:slug   /course/:slug/lesson/:lessonId   /teacher
+//   /login   /home   /courses   /course/:slug   /path/:path   /course/:slug/lesson/:lessonId   /teacher
 //   /test/:testId (intro)   /test/:testId/take (the timed test)   /test/:testId/result
 //   /certificates (a student's own)   /teacher/class/:classId/certificates (read only)   /admin/certificates (managers)
 //   /verify/:certificateId  PUBLIC: no sign-in, so it sits outside the guard
@@ -58,6 +59,7 @@ export default function App() {
             <Route path="/home" element={<HomePage />} />
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/course/:slug" element={<CoursePage />} />
+            <Route path="/path/:path" element={<PathPage />} />
             <Route path="/test/:testId" element={<TestIntroPage />} />
             <Route path="/test/:testId/result" element={<TestResultPage />} />
             <Route path="/teacher" element={<TeacherPage />} />
