@@ -1,7 +1,7 @@
-import { BookOpen, Download, KeyRound, Plus, Search, UserMinus } from 'lucide-react'
+import { BookOpen, CalendarClock, Download, KeyRound, Plus, Search, UserMinus } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { endInstituteMembership, listCourseChoices, listMemberships, resetMemberPasswords, saveMembership, searchUsers, setMembershipCourses } from '../adapters/rosterAdapter.js'
+import { endInstituteMembership, listCourseChoices, listMemberships, resetMemberPasswords, saveMembership, searchUsers, setMembershipAccess, setMembershipCourses } from '../adapters/rosterAdapter.js'
 import { errorText, useAsync } from '../hooks/useAsync.js'
 import Alert from '../ui/Alert.jsx'
 import Badge from '../ui/Badge.jsx'
@@ -28,14 +28,20 @@ export default function PeopleTab({ onChanged }) {
   const [adding, setAdding] = useState(false)
   const [ending, setEnding] = useState(null)
   const [picked, setPicked] = useState([]) // membership names ticked in the table
+  const [dating, setDating] = useState(null) // memberships whose last day is being set (this also brings ended ones back)
   const [resetting, setResetting] = useState(null) // memberships whose passwords are about to be reset
   const { session } = useAuth()
   const canReset = (m) => m.active && (m.role !== 'Institute Admin' || session?.platformAdmin)
+  const canDate = (m) => m.role !== 'Institute Admin' || session?.platformAdmin
   const [choosing, setChoosing] = useState(null) // memberships (students) whose courses are being chosen
   const isStudent = (m) => m.role === 'Student'
   const list = useAsync(() => listMemberships({ role: role || undefined, status: status || undefined, search: search.trim() || undefined }), [role, status, search])
 
-  const students = (list.data ?? []).filter((m) => isStudent(m) && m.active)
+  const everyone = list.data ?? []
+  const ticked = everyone.filter((m) => picked.includes(m.name))
+  const forReset = ticked.filter(canReset)
+  const forCourses = ticked.filter((m) => isStudent(m) && m.active)
+  const forDates = ticked.filter(canDate)
 
   async function end(m) {
     try {
@@ -76,8 +82,9 @@ export default function PeopleTab({ onChanged }) {
           </label>
         </div>
         <div className="inst-actions">
-          <Button iconStart={<KeyRound size={18} aria-hidden="true" />} disabled={!picked.length} onClick={() => setResetting(list.data.filter((m) => picked.includes(m.name)))} data-testid="reset-selected">{t('instituteAdmin.reset.forSelected', { count: picked.length })}</Button>
-          <Button iconStart={<BookOpen size={18} aria-hidden="true" />} disabled={!picked.length} onClick={() => setChoosing(list.data.filter((m) => picked.includes(m.name)))} data-testid="choose-courses-selected">{t('instituteAdmin.courses.forSelected', { count: picked.length })}</Button>
+          <Button iconStart={<CalendarClock size={18} aria-hidden="true" />} disabled={!forDates.length} onClick={() => setDating(forDates)} data-testid="dates-selected">{t('instituteAdmin.access.forSelected', { count: forDates.length })}</Button>
+          <Button iconStart={<KeyRound size={18} aria-hidden="true" />} disabled={!forReset.length} onClick={() => setResetting(forReset)} data-testid="reset-selected">{t('instituteAdmin.reset.forSelected', { count: forReset.length })}</Button>
+          <Button iconStart={<BookOpen size={18} aria-hidden="true" />} disabled={!forCourses.length} onClick={() => setChoosing(forCourses)} data-testid="choose-courses-selected">{t('instituteAdmin.courses.forSelected', { count: forCourses.length })}</Button>
           <Button variant="primary" iconStart={<Plus size={18} aria-hidden="true" />} onClick={() => setAdding(true)}>{t('instituteAdmin.people.add')}</Button>
         </div>
       </div>
@@ -92,8 +99,8 @@ export default function PeopleTab({ onChanged }) {
               <thead>
                 <tr>
                   <th scope="col">
-                    <input type="checkbox" aria-label={t('instituteAdmin.courses.selectAll')} checked={students.length > 0 && picked.length === students.length}
-                      onChange={(e) => setPicked(e.target.checked ? students.map((m) => m.name) : [])} disabled={!students.length} data-testid="pick-all" />
+                    <input type="checkbox" aria-label={t('instituteAdmin.access.selectAll')} checked={everyone.length > 0 && picked.length === everyone.length}
+                      onChange={(e) => setPicked(e.target.checked ? everyone.map((m) => m.name) : [])} disabled={!everyone.length} data-testid="pick-all" />
                   </th>
                   <th scope="col">{t('instituteAdmin.people.col.person')}</th>
                   <th scope="col">{t('instituteAdmin.people.col.username')}</th>
@@ -108,10 +115,8 @@ export default function PeopleTab({ onChanged }) {
                 {list.data.map((m) => (
                   <tr key={m.name}>
                     <td>
-                      {isStudent(m) && (
-                        <input type="checkbox" aria-label={t('instituteAdmin.courses.pick', { name: m.fullName })} checked={picked.includes(m.name)}
-                          onChange={(e) => setPicked(e.target.checked ? [...picked, m.name] : picked.filter((n) => n !== m.name))} data-testid={`pick-${m.name}`} />
-                      )}
+                      <input type="checkbox" aria-label={t('instituteAdmin.courses.pick', { name: m.fullName })} checked={picked.includes(m.name)}
+                        onChange={(e) => setPicked(e.target.checked ? [...picked, m.name] : picked.filter((n) => n !== m.name))} data-testid={`pick-${m.name}`} />
                     </td>
                     <th scope="row">{m.fullName}</th>
                     <td dir="ltr">{m.username || m.user}</td>
@@ -121,6 +126,7 @@ export default function PeopleTab({ onChanged }) {
                     <td>{m.note}</td>
                     <td className="inst-row-actions">
                       {isStudent(m) && m.active && <Button size="sm" iconStart={<BookOpen size={16} aria-hidden="true" />} onClick={() => setChoosing([m])} aria-label={t('instituteAdmin.courses.chooseFor', { name: m.fullName })}>{t('instituteAdmin.courses.choose')}</Button>}
+                      {!m.active && canDate(m) && <Button size="sm" iconStart={<CalendarClock size={16} aria-hidden="true" />} onClick={() => setDating([m])} aria-label={t('instituteAdmin.access.bringBackFor', { name: m.fullName })}>{t('instituteAdmin.access.bringBack')}</Button>}
                       {canReset(m) && <Button size="sm" iconStart={<KeyRound size={16} aria-hidden="true" />} onClick={() => setResetting([m])} aria-label={t('instituteAdmin.reset.for', { name: m.fullName })}>{t('instituteAdmin.reset.button')}</Button>}
                       {m.active && <Button size="sm" iconStart={<UserMinus size={16} aria-hidden="true" />} onClick={() => setEnding(m)} aria-label={t('instituteAdmin.people.endFor', { name: m.fullName, role: rolesText(t, [m.role]) })}>{t('instituteAdmin.people.end')}</Button>}
                     </td>
@@ -131,6 +137,7 @@ export default function PeopleTab({ onChanged }) {
           </div>
         </Card>
       )}
+      {dating && <SetAccess people={dating} onClose={() => setDating(null)} onSaved={() => (setDating(null), setPicked([]), list.reload(), onChanged())} />}
       {resetting && <ResetPasswords people={resetting} onClose={() => setResetting(null)} onDone={() => setPicked([])} />}
       {choosing && <ChooseCourses people={choosing} onClose={() => setChoosing(null)} onSaved={() => (setChoosing(null), setPicked([]), list.reload())} />}
       {adding && <AddMembership onClose={() => setAdding(false)} onSaved={() => (setAdding(false), list.reload(), onChanged())} />}
@@ -316,6 +323,40 @@ function ResetPasswords({ people, onClose, onDone }) {
     <Modal title={title} onClose={onClose} footer={<><Button onClick={onClose}>{t('common.cancel')}</Button><Button variant="primary" loading={saving} onClick={run} data-testid="confirm-reset">{t('instituteAdmin.reset.confirm')}</Button></>}>
       <p>{t('instituteAdmin.reset.text')}</p>
       {problem && <Alert tone="error">{problem}</Alert>}
+    </Modal>
+  )
+}
+
+/** Set the last day for these people (empty = no last day). Saving also brings ended memberships back; nothing else about them changes. */
+function SetAccess({ people, onClose, onSaved }) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const [endDate, setEndDate] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [problem, setProblem] = useState('')
+  const ended = people.filter((p) => !p.active).length
+
+  async function save() {
+    setSaving(true)
+    setProblem('')
+    try {
+      await setMembershipAccess(people.map((p) => p.name), endDate || undefined)
+      toast.success(t('instituteAdmin.access.saved', { count: people.length }))
+      onSaved()
+    } catch (e) {
+      setProblem(errorText(e))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const title = people.length === 1 ? t('instituteAdmin.access.titleOne', { name: people[0].fullName }) : t('instituteAdmin.access.titleMany', { count: people.length })
+  return (
+    <Modal title={title} onClose={onClose} footer={<><Button onClick={onClose}>{t('common.cancel')}</Button><Button variant="primary" loading={saving} onClick={save} data-testid="save-access">{t('common.save')}</Button></>}>
+      <p>{t('instituteAdmin.access.text')}</p>
+      {ended > 0 && <Alert tone="info">{t('instituteAdmin.access.endedNote', { count: ended })}</Alert>}
+      {problem && <Alert tone="error">{problem}</Alert>}
+      <TextField label={t('instituteAdmin.people.endDate')} hint={t('instituteAdmin.access.hint')} type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} data-testid="access-end-date" />
     </Modal>
   )
 }

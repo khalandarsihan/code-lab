@@ -2736,6 +2736,21 @@
     }
   },
   "instituteAdmin": {
+    "access": {
+      "forSelected_one": "Access dates for {{count}} selected",
+      "forSelected_other": "Access dates for {{count}} selected",
+      "selectAll": "Select everyone in the list",
+      "bringBack": "Bring back",
+      "bringBackFor": "Bring back {{name}}",
+      "titleOne": "Access of {{name}}",
+      "titleMany": "Access of {{count}} people",
+      "text": "Choose the last day these people can use the institute. Leave it empty for no last day. Saving also brings ended roles back. Their role, note and courses stay as they are.",
+      "hint": "Empty means no last day.",
+      "endedNote_one": "{{count}} of them is ended and will be active again.",
+      "endedNote_other": "{{count}} of them are ended and will be active again.",
+      "saved_one": "Access saved for {{count}} person.",
+      "saved_other": "Access saved for {{count}} people."
+    },
     "reset": {
       "button": "Reset password",
       "for": "Reset the password of {{name}}",

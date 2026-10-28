@@ -1434,6 +1434,7 @@ from codelab.institute_api import (  # noqa: E402,F401
 	save_membership,
 	search_users,
 	set_institute_status,
+	set_membership_access,
 	set_membership_courses,
 	upload_institute_image,
 	upload_provider_signature,

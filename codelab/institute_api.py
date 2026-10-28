@@ -555,6 +555,39 @@ def reset_member_passwords(memberships, institute=None):
 	return {"reset": done}
 
 
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def set_membership_access(memberships, end_date=None):
+	"""Bring ended memberships back and set their last day, for one or many memberships of the institute (JSON list of names, at most 500).
+
+	An empty `end_date` means "no last day". A last day in the past is refused. Roles, practice flag, note and the student's course list
+	stay as they were. An institute admin cannot change an administrator's access; the platform admin can."""
+	import json
+
+	actor, institute = _require_institute_admin(institute=None)
+	try:
+		names = json.loads(memberships)
+	except (TypeError, ValueError):
+		raise InvalidAttempt(_("The request is not valid.")) from None
+	if not isinstance(names, list) or not names or len(names) > MAX_PEOPLE:
+		raise InvalidAttempt(_("Choose the people."))
+	last_day = getdate(end_date) if end_date else None
+	if last_day and last_day < getdate():
+		raise InvalidAttempt(_("The last day cannot be in the past."))
+	platform = is_admin(actor)
+	rows = []
+	for name in dict.fromkeys(str(n) for n in names):
+		row = frappe.db.get_value("Lab Institute Membership", name, ["name", "institute", "user", "role_in_institute", "is_practice"], as_dict=True)
+		if not row or row.institute != institute:
+			_not_found(_("Membership"))
+		if row.role_in_institute == inst.INSTITUTE_ADMIN and not platform:
+			raise InvalidAttempt(_("Only the platform administrator can change an administrator's access."))
+		rows.append(row)
+	for row in rows:
+		inst.add_membership(row.user, institute, row.role_in_institute, is_practice=row.is_practice, end_date=last_day)
+		audit.log("membership dates changed", institute, "Lab Institute Membership", row.name, f"{inst.handle_for(row.user)}: {last_day or 'no last day'}")
+	return {"changed": len(rows), "warnings": _counts_warnings(institute)}
+
+
 def _counts_warnings(institute: str) -> list[str]:
 	return _institute_row(frappe.get_doc("Lab Institute", institute))["warnings"]
 

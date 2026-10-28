@@ -33,3 +33,4 @@ export const listCourseChoices = unavailable
 export const setMembershipCourses = unavailable
 export const searchUsers = unavailable
 export const resetMemberPasswords = unavailable
+export const setMembershipAccess = unavailable

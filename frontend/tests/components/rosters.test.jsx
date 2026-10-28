@@ -10,7 +10,7 @@ vi.mock('../../src/adapters/rosterAdapter.js', () => ({
   getInstituteAdminOverview: vi.fn(), listMemberships: vi.fn(), saveMembership: vi.fn(), endInstituteMembership: vi.fn(), saveClass: vi.fn(),
   archiveClass: vi.fn(), getAuditLog: vi.fn(), addClassStudents: vi.fn(), removeClassStudent: vi.fn(), moveClassStudent: vi.fn(),
   uploadInstituteImage: vi.fn(), removeInstituteImage: vi.fn(), getCertificateProvider: vi.fn(), saveCertificateProvider: vi.fn(), uploadProviderSignature: vi.fn(), removeProviderSignature: vi.fn(),
-  resetMemberPasswords: vi.fn(), listCourseChoices: vi.fn(), setMembershipCourses: vi.fn(), searchUsers: vi.fn(),
+  resetMemberPasswords: vi.fn(), setMembershipAccess: vi.fn(), listCourseChoices: vi.fn(), setMembershipCourses: vi.fn(), searchUsers: vi.fn(),
   getRosterCandidates: vi.fn(), getClassPage: vi.fn(), exportUrl: vi.fn((format) => `/api/method/codelab.api.export_institute_data?format=${format}`),
 }))
 vi.mock('../../src/adapters/courseAdapter.js', () => ({ listClasses: vi.fn() }))
@@ -200,7 +200,9 @@ describe('the institute admin page', () => {
     const table = await screen.findByTestId('people-table')
     expect(within(table).getByText('All courses')).toBeInTheDocument()
     expect(within(table).getByText('2 courses')).toBeInTheDocument()
-    expect(screen.queryByTestId('pick-M3')).toBeNull() // only students have a list of courses
+    await userEvent.click(screen.getByTestId('pick-M3')) // a teacher can be ticked, but has no list of courses: the courses button counts students only
+    expect(screen.getByTestId('choose-courses-selected')).toHaveTextContent('Courses for 0 selected')
+    await userEvent.click(screen.getByTestId('pick-M3'))
     await userEvent.click(screen.getByTestId('pick-M1'))
     await userEvent.click(screen.getByTestId('pick-M2'))
     await userEvent.click(screen.getByTestId('choose-courses-selected'))
@@ -249,6 +251,23 @@ describe('the institute admin page', () => {
     const table = await screen.findByTestId('people-table')
     expect(within(table).queryByRole('button', { name: /Reset the password of Head Admin/ })).toBeNull()
     expect(within(table).getByRole('button', { name: /Reset the password of Asha Verma/ })).toBeInTheDocument()
+  })
+
+  it('brings ended people back and sets or clears their last day', async () => {
+    roster.listMemberships.mockResolvedValue([
+      { name: 'M1', user: 'a@x.test', fullName: 'Asha Verma', username: 'st_asha', role: 'Student', status: 'Ended', active: false, courses: [] },
+      { name: 'M2', user: 'b@x.test', fullName: 'Ravi Kumar', username: 'st_ravi', role: 'Student', status: 'Ended', active: false, courses: [] },
+    ])
+    roster.setMembershipAccess.mockResolvedValue({ changed: 2 })
+    inApp(<InstituteAdminPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: 'People' }))
+    await screen.findByTestId('people-table')
+    await userEvent.click(screen.getByTestId('pick-all'))
+    await userEvent.click(screen.getByTestId('dates-selected'))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText(/2 of them are ended/)).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByTestId('save-access'))
+    await waitFor(() => expect(roster.setMembershipAccess).toHaveBeenCalledWith(['M1', 'M2'], undefined))
   })
 
   it('suggests people while typing in Add a role', async () => {

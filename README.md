@@ -338,6 +338,12 @@ people already in their own institute, never other schools' accounts (to add som
 On the student's side, course cards are laid out by how many courses there are (1, 2, 3 across, 2 + 2, 3 + 3, and so on), so the last row is never a
 single stray card.
 
+### Bringing ended people back, and last days
+
+On *Institute → People* choose **Status: Ended** (or *Any status*), tick the people (or press **Bring back** on a row) and press **Access dates for N
+selected**. Pick a last day, or leave it empty for none, and Save: ended roles become active again and nothing else changes (role, note, courses).
+The same button changes or clears the last day of people who are active. A last day in the past is refused.
+
 ### Lost a temporary password
 
 *Institute → People*: press **Reset password** on a row, or tick several students and press **Reset passwords for N selected**. Each person gets a new

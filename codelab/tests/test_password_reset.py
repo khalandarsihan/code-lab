@@ -80,3 +80,45 @@ class TestPasswordReset(FrappeTestCase):
 		for bad in ("not json", "[]", json.dumps(["x"] * 201)):
 			with self.assertRaises(frappe.ValidationError):
 				call(self.admin, api.reset_member_passwords, bad)
+
+
+class TestMembershipAccess(FrappeTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		prepare()
+		cls.A = make_institute("MA-A", "Access School A")
+		cls.admin = make_person("ma.admin@codelab.test", cls.A, inst.INSTITUTE_ADMIN)
+		cls.student = make_person("ma.student@codelab.test", cls.A, inst.STUDENT, note="Keep this")
+
+	def membership(self, user, role=inst.STUDENT):
+		return frappe.db.get_value("Lab Institute Membership", {"user": user, "institute": self.A, "role_in_institute": role})
+
+	def test_an_ended_membership_comes_back_and_keeps_its_note_and_courses(self):
+		name = self.membership(self.student)
+		inst.end_membership(name)
+		self.assertFalse(inst.has_active_membership(self.student, inst.STUDENT, self.A))
+		out = call(self.admin, api.set_membership_access, json.dumps([name]))
+		self.assertEqual(out["changed"], 1)
+		self.assertTrue(inst.has_active_membership(self.student, inst.STUDENT, self.A))
+		row = frappe.db.get_value("Lab Institute Membership", name, ["status", "end_date", "note"], as_dict=True)
+		self.assertEqual((row.status, row.end_date, row.note), ("Active", None, "Keep this"))
+		self.assertIn("Code Lab Student", frappe.get_roles(self.student))
+
+	def test_a_last_day_can_be_set_and_cleared_but_not_in_the_past(self):
+		name = self.membership(self.student)
+		call(self.admin, api.set_membership_access, json.dumps([name]), "2099-01-31")
+		self.assertEqual(str(frappe.db.get_value("Lab Institute Membership", name, "end_date")), "2099-01-31")
+		call(self.admin, api.set_membership_access, json.dumps([name]), "")
+		self.assertIsNone(frappe.db.get_value("Lab Institute Membership", name, "end_date"))
+		with self.assertRaises(frappe.ValidationError):
+			call(self.admin, api.set_membership_access, json.dumps([name]), "2001-01-01")
+
+	def test_who_may_do_it(self):
+		student_membership = self.membership(self.student)
+		with self.assertRaises(frappe.PermissionError):
+			call(self.student, api.set_membership_access, json.dumps([student_membership]))
+		with self.assertRaises(frappe.ValidationError):
+			call(self.admin, api.set_membership_access, json.dumps([self.membership(self.admin, inst.INSTITUTE_ADMIN)]))
+		with self.assertRaises(frappe.ValidationError):
+			call(self.admin, api.set_membership_access, "[]")
