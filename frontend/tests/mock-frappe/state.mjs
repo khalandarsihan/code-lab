@@ -149,7 +149,9 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
         return { course: c, rows, totals }
       })
   }
-  const courseInfo = (c) => ({ slug: c.slug, title: c.title, description: c.description, grade_band: c.grade_band, category: c.category, icon: c.icon, accent_color: c.accent_color, estimated_hours: c.estimated_hours, sequence: c.sequence, curriculum_tags: c.curriculum_tags ?? [], learning_objectives: c.learning_objectives ?? [] })
+  const courseInfo = (c) => ({ slug: c.slug, title: c.title, description: c.description, grade_band: c.grade_band, category: c.category, icon: c.icon, accent_color: c.accent_color, estimated_hours: c.estimated_hours, sequence: c.sequence, curriculum_tags: c.curriculum_tags ?? [], learning_objectives: c.learning_objectives ?? [], path: c.path ?? null, level: c.level ?? null, recommended_prerequisite: c.recommended_prerequisite ?? null })
+  const LEVELS = ['beginner', 'intermediate', 'advanced']
+  const pathLevels = (course) => (course.path ? courseRows('nobody').filter((c) => c.course.path === course.path && c.rows.length).map((c) => ({ slug: c.course.slug, title: c.course.title, grade_band: c.course.grade_band, level: c.course.level })).sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level)) : [])
   const publicRows = (rows) => rows.map(({ _last, ...r }) => r)
   const nextLesson = (rows) => {
     const open = rows.filter((r) => r.status !== 'Completed')
@@ -315,7 +317,7 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
     get_course: (u, { slug }) => {
       const found = courseRows(u.email).find((c) => c.course.slug === slug)
       if (!found) throw notFound(`Course ${slug} was not found.`)
-      return { ...courseInfo(found.course), ...found.totals, lessons: publicRows(found.rows), next_lesson_id: nextLesson(found.rows), started: found.totals.status !== 'Not started' }
+      return { ...courseInfo(found.course), ...found.totals, lessons: publicRows(found.rows), next_lesson_id: nextLesson(found.rows), started: found.totals.status !== 'Not started', path_levels: pathLevels(found.course) }
     },
 
     get_home: (u) => {

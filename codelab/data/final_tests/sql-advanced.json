@@ -1,0 +1,97 @@
+{
+  "course": "sql-advanced",
+  "title": "SQL Advanced: final test",
+  "duration_minutes": 50,
+  "pass_percentage": 50,
+  "instructions": "Answer every question. The code questions run your SQL against the lesson's database and check the result. You can use Check as often as you like. This course uses SQLite.",
+  "items": [
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Three marks are 90, 90 and 85. What rank does 85 get with RANK() OVER (ORDER BY mark DESC)?",
+      "options": [
+        "2",
+        "3",
+        "1",
+        "NULL"
+      ],
+      "correct_option": 1,
+      "explanation": "RANK gives both 90s rank 1 and then skips to 3. DENSE_RANK would give 2."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "A view is created from a SELECT. A new row is added to the table underneath. What does the view show next time?",
+      "options": [
+        "The old data, frozen when the view was made",
+        "The current data, including the new row",
+        "An error",
+        "Nothing"
+      ],
+      "correct_option": 1,
+      "explanation": "A view stores the SELECT, not the rows, and runs it each time."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Why is an index not put on every column?",
+      "options": [
+        "It makes SELECT slower",
+        "It uses space and slows down INSERT, UPDATE and DELETE",
+        "SQLite allows only one",
+        "It deletes the column"
+      ],
+      "correct_option": 1,
+      "explanation": "Every index must be kept up to date when data changes."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Two UPDATEs move stock from one product to another. Why use a transaction?",
+      "options": [
+        "It makes the UPDATEs faster",
+        "So either both changes are saved or neither is",
+        "It checks the spelling",
+        "It copies the table"
+      ],
+      "correct_option": 1,
+      "explanation": "A transaction makes a group of changes all-or-nothing."
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "sqla-ctes",
+      "task_id": "two"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "sqla-recursive",
+      "task_id": "desc"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "sqla-window-ranking",
+      "task_id": "top"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "sqla-window-time",
+      "task_id": "running"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "sqla-triggers",
+      "task_id": "sale"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 2,
+      "lesson": "sqla-recursive",
+      "task_id": "predict"
+    }
+  ]
+}

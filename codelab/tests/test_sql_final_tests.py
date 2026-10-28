@@ -1,47 +1,39 @@
-"""The SQL final tests: the data file only (no site needed). Every referenced lesson and task exists, every answer is valid."""
+"""The SQL final-test specs (pure Python, no site needed): every item points at a real task of that course."""
 
 import json
 import unittest
 from pathlib import Path
 
-from codelab.sql_final_tests import definitions, items_for
+from codelab.final_tests import read_specs, spec_problems
+from codelab.paths import path_problems
 
 ROOT = Path(__file__).resolve().parents[2]
-LESSONS = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "frontend" / "src" / "lessons").glob("*.json")}
-LESSON_BY_ID = {v["id"]: v for v in LESSONS.values()}
-COURSES = {c["slug"]: c for c in json.loads((ROOT / "codelab" / "data" / "courses.json").read_text(encoding="utf-8"))}
+LESSONS = [json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "frontend" / "src" / "lessons").glob("*.json"))]
+COURSES = json.loads((ROOT / "codelab" / "data" / "courses.json").read_text(encoding="utf-8"))
+SQL_COURSES = ("sql-intermediate", "sql-advanced")
 
 
 class TestSqlFinalTests(unittest.TestCase):
-	def test_both_courses_have_a_final_test_definition(self):
-		self.assertEqual(set(definitions()), {"sql-intermediate", "sql-advanced"})
-		self.assertTrue(set(definitions()) <= set(COURSES))
+	def specs(self):
+		return [s for s in read_specs() if s["course"].startswith("sql")]
 
-	def test_every_code_task_is_a_real_sql_code_task_of_that_course(self):
-		for course, d in definitions().items():
-			for lesson_id, task_id, marks in d["code"]:
-				lesson = LESSON_BY_ID[lesson_id]
-				self.assertEqual(lesson["course"], course)
-				self.assertEqual(lesson["runtime"], "sql")
-				task = next(t for t in lesson["tasks"] if t["id"] == task_id)
-				self.assertNotIn("type", task, f"{lesson_id}/{task_id} must be a code task")
-				self.assertGreater(marks, 0)
+	def test_both_courses_have_a_valid_final_test(self):
+		self.assertEqual(sorted(s["course"] for s in self.specs()), sorted(SQL_COURSES))
+		for spec in self.specs():
+			self.assertEqual(spec_problems(spec, LESSONS), [], spec["course"])
+			self.assertEqual(sum(1 for i in spec["items"] if i["item_type"] == "Multiple choice"), 4)
 
-	def test_multiple_choice_questions_are_valid(self):
-		for d in definitions().values():
-			self.assertEqual(len(d["mcq"]), 4)
-			for q in d["mcq"]:
-				self.assertTrue(2 <= len(q["options"]) <= 6)
-				self.assertTrue(0 <= q["correct"] < len(q["options"]))
-				self.assertEqual(len(set(q["options"])), len(q["options"]))
+	def test_code_items_are_sql_tasks_of_the_course(self):
+		for spec in self.specs():
+			for item in (i for i in spec["items"] if i["item_type"] == "Code task"):
+				lesson = next(x for x in LESSONS if x["id"] == item["lesson"])
+				self.assertEqual((lesson["course"], lesson["runtime"]), (spec["course"], "sql"))
 
-	def test_items_have_marks_and_no_duplicates(self):
-		for d in definitions().values():
-			items = items_for(d)
-			self.assertEqual(len(items), 9)
-			code = [(i["lesson"], i["task_id"]) for i in items if i["item_type"] == "Code task"]
-			self.assertEqual(len(code), len(set(code)))
-			self.assertEqual(sum(i["marks"] for i in items), 4 + 15)
+	def test_the_sql_path_is_complete_and_ordered(self):
+		sql = [c for c in COURSES if c.get("path") == "sql"]
+		self.assertEqual({c["level"]: c["slug"] for c in sql}, {"beginner": "sql-fundamentals", "intermediate": "sql-intermediate", "advanced": "sql-advanced"})
+		for course in sql:
+			self.assertEqual(path_problems(course, COURSES), [])
 
 
 if __name__ == "__main__":

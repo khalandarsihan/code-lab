@@ -1,0 +1,247 @@
+{
+  "id": "pya-final-project",
+  "track": "Python",
+  "course": "python-advanced",
+  "runtime": "python",
+  "title": "Final project: a library system, in checkpoints",
+  "ar": {
+    "title": "المشروع النهائي: نظام مكتبة على مراحل"
+  },
+  "grade": 12,
+  "story": "Build a small library system in six checkpoints. Each checkpoint adds one idea from this course: classes and type hints, methods and searching, sorting and binary search, json, regular expressions and Counter, and finally your own tests. The tests for a checkpoint mark that checkpoint, and the program you have so far is always the starting point of the next one.\n\n**Marking rubric** (suggested; your teacher may change it). Correctness, 70 percent: the tests of checkpoints 1 to 5, marked by the computer. Your own tests, 15 percent: checkpoint 6 must accept the real Library and reject broken ones, marked by the computer. Code quality, 15 percent: type hints on every method, clear names, short methods and no repeated code. Code quality is **not** marked by the computer; show your teacher.\n\nWorked example of the plan: a `Library` holds a list of `Book` objects. A method such as `checkout(title)` finds the book, changes its `available` flag and returns True or False. The books in the examples are made up.",
+  "learning_objectives": [
+    "Plan a larger program as a class with small methods",
+    "Combine classes, sorting, json, re and Counter in one project",
+    "Write tests that accept good code and reject broken code",
+    "Finish a project in checkpoints against a rubric"
+  ],
+  "starter": "# Library project\n# Checkpoint 1: the Book class.\n",
+  "tasks": [
+    {
+      "id": "cp1-book",
+      "instruction": "Checkpoint 1 (Book). Import `json`, `re` and `Counter` (you will need them later). Write a class `Book` with type hints: `__init__(self, title: str, author: str, year: int) -> None` storing the three values and setting `self.available = True`, and `__str__` returning text like `Dune by Someone (1965)`: title, ` by `, author, then the year in brackets.",
+      "example": "class Dog:\n    def __init__(self, name: str) -> None:\n        self.name = name",
+      "hints": [
+        "Start with `class Book:` and `def __init__(self, title: str, author: str, year: int) -> None:`.",
+        "Four lines in `__init__`: title, author, year and `self.available = True`.",
+        "`__str__` returns an f-string: `f\"{self.title} by {self.author} ({self.year})\"`."
+      ],
+      "solution": "import json\nimport re\nfrom collections import Counter\n\nclass Book:\n    def __init__(self, title: str, author: str, year: int) -> None:\n        self.title = title\n        self.author = author\n        self.year = year\n        self.available = True\n\n    def __str__(self) -> str:\n        return f\"{self.title} by {self.author} ({self.year})\"\n",
+      "tests": [
+        {
+          "label": "A Book keeps its title, author and year",
+          "assert": "(lambda b: (b.title, b.author, b.year))(Book(\"Desert Stars\", \"Asha Rao\", 2011)) == (\"Desert Stars\", \"Asha Rao\", 2011)",
+          "hint": "Store the three values on self."
+        },
+        {
+          "label": "A new book is available",
+          "assert": "Book(\"T\", \"A\", 2000).available is True",
+          "hint": "Set self.available = True in __init__."
+        },
+        {
+          "label": "str(book) reads Title by Author (year)",
+          "assert": "str(Book(\"Desert Stars\", \"Asha Rao\", 2011)) == \"Desert Stars by Asha Rao (2011)\"",
+          "hint": "f\"{self.title} by {self.author} ({self.year})\""
+        },
+        {
+          "label": "__init__ has type hints",
+          "assert": "Book.__init__.__annotations__ == {\"title\": str, \"author\": str, \"year\": int, \"return\": None}",
+          "hint": "Add : str, : str, : int and -> None."
+        }
+      ]
+    },
+    {
+      "id": "cp2-library",
+      "instruction": "Checkpoint 2 (Library). Write a class `Library` with a list `self.books`, `add_book(self, book)`, `find_by_author(self, author)` (titles of that author's books, ignoring capital letters, in the order they were added) and `checkout(self, title)` (returns True and marks the book unavailable, or False if it is missing or already out). Then create `library` with the four books in the example.",
+      "example": "library = Library()\nlibrary.add_book(Book(\"Monsoon Letters\", \"Asha Rao\", 1998))\nlibrary.add_book(Book(\"The Last Wicket\", \"Ravi Menon\", 2005))\nlibrary.add_book(Book(\"Desert Stars\", \"Asha Rao\", 2011))\nlibrary.add_book(Book(\"Paper Boats\", \"Meena Iyer\", 1989))",
+      "hints": [
+        "`self.books` is a list. `add_book` appends.",
+        "`find_by_author` can be one list comprehension.",
+        "`checkout` loops over the books: if the title matches and the book is available, set `available = False` and return True. After the loop return False."
+      ],
+      "solution": "import json\nimport re\nfrom collections import Counter\n\nclass Book:\n    def __init__(self, title: str, author: str, year: int) -> None:\n        self.title = title\n        self.author = author\n        self.year = year\n        self.available = True\n\n    def __str__(self) -> str:\n        return f\"{self.title} by {self.author} ({self.year})\"\n\nclass Library:\n    def __init__(self) -> None:\n        self.books: list[Book] = []\n\n    def add_book(self, book: Book) -> None:\n        self.books.append(book)\n\n    def find_by_author(self, author: str) -> list[str]:\n        return [b.title for b in self.books if b.author.lower() == author.lower()]\n\n    def checkout(self, title: str) -> bool:\n        for book in self.books:\n            if book.title == title and book.available:\n                book.available = False\n                return True\n        return False\n\nlibrary = Library()\nlibrary.add_book(Book(\"Monsoon Letters\", \"Asha Rao\", 1998))\nlibrary.add_book(Book(\"The Last Wicket\", \"Ravi Menon\", 2005))\nlibrary.add_book(Book(\"Desert Stars\", \"Asha Rao\", 2011))\nlibrary.add_book(Book(\"Paper Boats\", \"Meena Iyer\", 1989))\n",
+      "tests": [
+        {
+          "label": "The library holds four books",
+          "assert": "len(library.books) == 4",
+          "hint": "Use add_book for each."
+        },
+        {
+          "label": "find_by_author ignores capitals",
+          "assert": "library.find_by_author(\"asha rao\") == [\"Monsoon Letters\", \"Desert Stars\"]",
+          "hint": "Compare b.author.lower() with author.lower()."
+        },
+        {
+          "label": "An unknown author gives an empty list",
+          "assert": "library.find_by_author(\"Nobody\") == []",
+          "hint": "No match, no titles."
+        },
+        {
+          "label": "A book can be checked out once",
+          "assert": "[(l := Library()), l.add_book(Book(\"T\", \"A\", 2000)), l.checkout(\"T\"), l.checkout(\"T\")][2:] == [True, False]",
+          "hint": "The second checkout of the same title is False."
+        },
+        {
+          "label": "Checking out a missing book is False",
+          "assert": "Library().checkout(\"Nothing\") is False",
+          "hint": "Return False when no available book has that title."
+        }
+      ]
+    },
+    {
+      "id": "cp3-sort",
+      "instruction": "Checkpoint 3 (sorting and searching). Add three methods to `Library`: `sorted_titles()` (all titles in alphabetical order), `titles_by_year()` (titles from the oldest book to the newest, using `sorted` with a `key`), and `find_title(title)` (a **binary search** over `sorted_titles()` that returns the position, or -1).",
+      "example": "sorted(self.books, key=lambda b: b.year)",
+      "hints": [
+        "The binary search from the sorting lesson works on the list of titles.",
+        "`titles = self.sorted_titles()` then `low`, `high` and a `while low <= high:` loop.",
+        "Return `mid` when the title matches, move `low` up or `high` down otherwise."
+      ],
+      "solution": "import json\nimport re\nfrom collections import Counter\n\nclass Book:\n    def __init__(self, title: str, author: str, year: int) -> None:\n        self.title = title\n        self.author = author\n        self.year = year\n        self.available = True\n\n    def __str__(self) -> str:\n        return f\"{self.title} by {self.author} ({self.year})\"\n\nclass Library:\n    def __init__(self) -> None:\n        self.books: list[Book] = []\n\n    def add_book(self, book: Book) -> None:\n        self.books.append(book)\n\n    def find_by_author(self, author: str) -> list[str]:\n        return [b.title for b in self.books if b.author.lower() == author.lower()]\n\n    def checkout(self, title: str) -> bool:\n        for book in self.books:\n            if book.title == title and book.available:\n                book.available = False\n                return True\n        return False\n\n    def sorted_titles(self) -> list[str]:\n        return sorted(b.title for b in self.books)\n\n    def titles_by_year(self) -> list[str]:\n        return [b.title for b in sorted(self.books, key=lambda b: b.year)]\n\n    def find_title(self, title: str) -> int:\n        titles = self.sorted_titles()\n        low, high = 0, len(titles) - 1\n        while low <= high:\n            mid = (low + high) // 2\n            if titles[mid] == title:\n                return mid\n            elif titles[mid] < title:\n                low = mid + 1\n            else:\n                high = mid - 1\n        return -1\n\nlibrary = Library()\nlibrary.add_book(Book(\"Monsoon Letters\", \"Asha Rao\", 1998))\nlibrary.add_book(Book(\"The Last Wicket\", \"Ravi Menon\", 2005))\nlibrary.add_book(Book(\"Desert Stars\", \"Asha Rao\", 2011))\nlibrary.add_book(Book(\"Paper Boats\", \"Meena Iyer\", 1989))\n",
+      "tests": [
+        {
+          "label": "sorted_titles is alphabetical",
+          "assert": "library.sorted_titles() == [\"Desert Stars\", \"Monsoon Letters\", \"Paper Boats\", \"The Last Wicket\"]",
+          "hint": "sorted(b.title for b in self.books)"
+        },
+        {
+          "label": "titles_by_year goes oldest to newest",
+          "assert": "library.titles_by_year() == [\"Paper Boats\", \"Monsoon Letters\", \"The Last Wicket\", \"Desert Stars\"]",
+          "hint": "sorted(self.books, key=lambda b: b.year)"
+        },
+        {
+          "label": "find_title finds a title",
+          "assert": "library.find_title(\"Paper Boats\") == 2",
+          "hint": "\"Paper Boats\" is third in the sorted list, position 2."
+        },
+        {
+          "label": "find_title returns -1 for a missing title",
+          "assert": "library.find_title(\"No Such Book\") == -1",
+          "hint": "Return -1 when low passes high."
+        },
+        {
+          "label": "find_title uses a halving loop",
+          "sourceIncludes": "// 2",
+          "hint": "Use low, high and mid = (low + high) // 2."
+        }
+      ]
+    },
+    {
+      "id": "cp4-json",
+      "instruction": "Checkpoint 4 (saving). Add `save(self, filename)`, which writes the books to a json file as a list of dictionaries with `title`, `author`, `year` and `available`, and a static method `load(filename)` that reads the file and returns a new `Library`. Then, in your program, check out `\"Paper Boats\"`, save `library` to `\"library.json\"` and load it into `copy`.",
+      "example": "data = [{\"title\": b.title} for b in self.books]",
+      "hints": [
+        "Build the list with a comprehension: one dictionary per book.",
+        "`json.dump(data, f)` inside `with open(filename, \"w\") as f:`.",
+        "`load` makes `Library()`, loops over `json.load(f)`, rebuilds each `Book` and sets its `available` flag."
+      ],
+      "solution": "import json\nimport re\nfrom collections import Counter\n\nclass Book:\n    def __init__(self, title: str, author: str, year: int) -> None:\n        self.title = title\n        self.author = author\n        self.year = year\n        self.available = True\n\n    def __str__(self) -> str:\n        return f\"{self.title} by {self.author} ({self.year})\"\n\nclass Library:\n    def __init__(self) -> None:\n        self.books: list[Book] = []\n\n    def add_book(self, book: Book) -> None:\n        self.books.append(book)\n\n    def find_by_author(self, author: str) -> list[str]:\n        return [b.title for b in self.books if b.author.lower() == author.lower()]\n\n    def checkout(self, title: str) -> bool:\n        for book in self.books:\n            if book.title == title and book.available:\n                book.available = False\n                return True\n        return False\n\n    def sorted_titles(self) -> list[str]:\n        return sorted(b.title for b in self.books)\n\n    def titles_by_year(self) -> list[str]:\n        return [b.title for b in sorted(self.books, key=lambda b: b.year)]\n\n    def find_title(self, title: str) -> int:\n        titles = self.sorted_titles()\n        low, high = 0, len(titles) - 1\n        while low <= high:\n            mid = (low + high) // 2\n            if titles[mid] == title:\n                return mid\n            elif titles[mid] < title:\n                low = mid + 1\n            else:\n                high = mid - 1\n        return -1\n\n    def save(self, filename: str) -> None:\n        data = [{\"title\": b.title, \"author\": b.author, \"year\": b.year, \"available\": b.available} for b in self.books]\n        with open(filename, \"w\") as f:\n            json.dump(data, f)\n\n    @staticmethod\n    def load(filename: str) -> \"Library\":\n        lib = Library()\n        with open(filename) as f:\n            for item in json.load(f):\n                book = Book(item[\"title\"], item[\"author\"], item[\"year\"])\n                book.available = item[\"available\"]\n                lib.add_book(book)\n        return lib\n\nlibrary = Library()\nlibrary.add_book(Book(\"Monsoon Letters\", \"Asha Rao\", 1998))\nlibrary.add_book(Book(\"The Last Wicket\", \"Ravi Menon\", 2005))\nlibrary.add_book(Book(\"Desert Stars\", \"Asha Rao\", 2011))\nlibrary.add_book(Book(\"Paper Boats\", \"Meena Iyer\", 1989))\n\nlibrary.checkout(\"Paper Boats\")\nlibrary.save(\"library.json\")\ncopy = Library.load(\"library.json\")\n",
+      "tests": [
+        {
+          "label": "The copy has the same titles",
+          "assert": "copy.sorted_titles() == library.sorted_titles()",
+          "hint": "Load every book from the file."
+        },
+        {
+          "label": "The copy remembers that Paper Boats is out",
+          "assert": "[b.available for b in copy.books if b.title == \"Paper Boats\"] == [False]",
+          "hint": "Save and restore the available flag."
+        },
+        {
+          "label": "Years are numbers again after loading",
+          "assert": "all(isinstance(b.year, int) for b in copy.books)",
+          "hint": "json keeps numbers as numbers."
+        },
+        {
+          "label": "It uses json.dump and json.load",
+          "sourceIncludes": [
+            "json.dump(",
+            "json.load("
+          ],
+          "hint": "Use json.dump(data, f) and json.load(f)."
+        },
+        {
+          "label": "load is a static method",
+          "sourceIncludes": "@staticmethod",
+          "hint": "Put @staticmethod above def load(filename)."
+        }
+      ]
+    },
+    {
+      "id": "cp5-regex",
+      "instruction": "Checkpoint 5 (patterns and counting). Add `search(self, pattern)`, which returns the titles that match a regular expression anywhere in the title, ignoring capitals (`re.search` with `re.IGNORECASE`), and `books_per_decade()`, which returns a dictionary such as `{1990: 1}` counting books per decade (a year like 1998 belongs to decade 1990). Use `Counter`.",
+      "example": "re.search(\"^the\", \"The Last Wicket\", re.IGNORECASE)",
+      "hints": [
+        "`re.search(pattern, b.title, re.IGNORECASE)` is truthy when there is a match.",
+        "The decade of a year is `year // 10 * 10`.",
+        "`dict(Counter(b.year // 10 * 10 for b in self.books))`"
+      ],
+      "solution": "import json\nimport re\nfrom collections import Counter\n\nclass Book:\n    def __init__(self, title: str, author: str, year: int) -> None:\n        self.title = title\n        self.author = author\n        self.year = year\n        self.available = True\n\n    def __str__(self) -> str:\n        return f\"{self.title} by {self.author} ({self.year})\"\n\nclass Library:\n    def __init__(self) -> None:\n        self.books: list[Book] = []\n\n    def add_book(self, book: Book) -> None:\n        self.books.append(book)\n\n    def find_by_author(self, author: str) -> list[str]:\n        return [b.title for b in self.books if b.author.lower() == author.lower()]\n\n    def checkout(self, title: str) -> bool:\n        for book in self.books:\n            if book.title == title and book.available:\n                book.available = False\n                return True\n        return False\n\n    def sorted_titles(self) -> list[str]:\n        return sorted(b.title for b in self.books)\n\n    def titles_by_year(self) -> list[str]:\n        return [b.title for b in sorted(self.books, key=lambda b: b.year)]\n\n    def find_title(self, title: str) -> int:\n        titles = self.sorted_titles()\n        low, high = 0, len(titles) - 1\n        while low <= high:\n            mid = (low + high) // 2\n            if titles[mid] == title:\n                return mid\n            elif titles[mid] < title:\n                low = mid + 1\n            else:\n                high = mid - 1\n        return -1\n\n    def save(self, filename: str) -> None:\n        data = [{\"title\": b.title, \"author\": b.author, \"year\": b.year, \"available\": b.available} for b in self.books]\n        with open(filename, \"w\") as f:\n            json.dump(data, f)\n\n    @staticmethod\n    def load(filename: str) -> \"Library\":\n        lib = Library()\n        with open(filename) as f:\n            for item in json.load(f):\n                book = Book(item[\"title\"], item[\"author\"], item[\"year\"])\n                book.available = item[\"available\"]\n                lib.add_book(book)\n        return lib\n\n    def search(self, pattern: str) -> list[str]:\n        return [b.title for b in self.books if re.search(pattern, b.title, re.IGNORECASE)]\n\n    def books_per_decade(self) -> dict[int, int]:\n        return dict(Counter(b.year // 10 * 10 for b in self.books))\n\nlibrary = Library()\nlibrary.add_book(Book(\"Monsoon Letters\", \"Asha Rao\", 1998))\nlibrary.add_book(Book(\"The Last Wicket\", \"Ravi Menon\", 2005))\nlibrary.add_book(Book(\"Desert Stars\", \"Asha Rao\", 2011))\nlibrary.add_book(Book(\"Paper Boats\", \"Meena Iyer\", 1989))\n\nlibrary.checkout(\"Paper Boats\")\nlibrary.save(\"library.json\")\ncopy = Library.load(\"library.json\")\n",
+      "tests": [
+        {
+          "label": "search finds titles by pattern",
+          "assert": "library.search(\"st\") == [\"The Last Wicket\", \"Desert Stars\"]",
+          "hint": "\"st\" is in \"The Last Wicket\" and \"Desert Stars\" (capitals ignored)."
+        },
+        {
+          "label": "^ matches the start of a title",
+          "assert": "library.search(\"^the\") == [\"The Last Wicket\"]",
+          "hint": "search(\"^the\") finds only titles that start with The."
+        },
+        {
+          "label": "books_per_decade counts by decade",
+          "assert": "library.books_per_decade() == {1980: 1, 1990: 1, 2000: 1, 2010: 1}",
+          "hint": "year // 10 * 10 gives the decade."
+        },
+        {
+          "label": "It uses Counter",
+          "sourceIncludes": "Counter(",
+          "hint": "Count the decades with Counter."
+        }
+      ]
+    },
+    {
+      "id": "cp6-tests",
+      "instruction": "Checkpoint 6 (your own tests). Write `check_library(lib_class)`. It builds a library with `lib_class()`, adds two books, and uses `assert` to check `find_by_author` (capitals ignored), `checkout` (True, then False, and False for a missing title), `find_title` (found and missing), `search` and `titles_by_year`. It returns True, or False if an assert fails. Print `check_library(Library)`.\n\nYour tests will be tried on four broken libraries. A good set of tests rejects every one.",
+      "example": "def check_x(cls) -> bool:\n    try:\n        assert cls().something() == 1\n        return True\n    except AssertionError:\n        return False",
+      "hints": [
+        "Follow the shape of `check_clamp` from the testing lesson.",
+        "Add two books whose author differs only in capitals, so a case-sensitive search is caught.",
+        "Test the failures too: a missing title, a second checkout, a title that is not found."
+      ],
+      "solution": "import json\nimport re\nfrom collections import Counter\n\nclass Book:\n    def __init__(self, title: str, author: str, year: int) -> None:\n        self.title = title\n        self.author = author\n        self.year = year\n        self.available = True\n\n    def __str__(self) -> str:\n        return f\"{self.title} by {self.author} ({self.year})\"\n\nclass Library:\n    def __init__(self) -> None:\n        self.books: list[Book] = []\n\n    def add_book(self, book: Book) -> None:\n        self.books.append(book)\n\n    def find_by_author(self, author: str) -> list[str]:\n        return [b.title for b in self.books if b.author.lower() == author.lower()]\n\n    def checkout(self, title: str) -> bool:\n        for book in self.books:\n            if book.title == title and book.available:\n                book.available = False\n                return True\n        return False\n\n    def sorted_titles(self) -> list[str]:\n        return sorted(b.title for b in self.books)\n\n    def titles_by_year(self) -> list[str]:\n        return [b.title for b in sorted(self.books, key=lambda b: b.year)]\n\n    def find_title(self, title: str) -> int:\n        titles = self.sorted_titles()\n        low, high = 0, len(titles) - 1\n        while low <= high:\n            mid = (low + high) // 2\n            if titles[mid] == title:\n                return mid\n            elif titles[mid] < title:\n                low = mid + 1\n            else:\n                high = mid - 1\n        return -1\n\n    def save(self, filename: str) -> None:\n        data = [{\"title\": b.title, \"author\": b.author, \"year\": b.year, \"available\": b.available} for b in self.books]\n        with open(filename, \"w\") as f:\n            json.dump(data, f)\n\n    @staticmethod\n    def load(filename: str) -> \"Library\":\n        lib = Library()\n        with open(filename) as f:\n            for item in json.load(f):\n                book = Book(item[\"title\"], item[\"author\"], item[\"year\"])\n                book.available = item[\"available\"]\n                lib.add_book(book)\n        return lib\n\n    def search(self, pattern: str) -> list[str]:\n        return [b.title for b in self.books if re.search(pattern, b.title, re.IGNORECASE)]\n\n    def books_per_decade(self) -> dict[int, int]:\n        return dict(Counter(b.year // 10 * 10 for b in self.books))\n\nlibrary = Library()\nlibrary.add_book(Book(\"Monsoon Letters\", \"Asha Rao\", 1998))\nlibrary.add_book(Book(\"The Last Wicket\", \"Ravi Menon\", 2005))\nlibrary.add_book(Book(\"Desert Stars\", \"Asha Rao\", 2011))\nlibrary.add_book(Book(\"Paper Boats\", \"Meena Iyer\", 1989))\n\nlibrary.checkout(\"Paper Boats\")\nlibrary.save(\"library.json\")\ncopy = Library.load(\"library.json\")\n\ndef check_library(lib_class) -> bool:\n    try:\n        lib = lib_class()\n        lib.add_book(Book(\"A Tale\", \"Sam Roy\", 2000))\n        lib.add_book(Book(\"B Tale\", \"sam roy\", 2010))\n        assert lib.find_by_author(\"SAM ROY\") == [\"A Tale\", \"B Tale\"]\n        assert lib.checkout(\"A Tale\") is True\n        assert lib.checkout(\"A Tale\") is False\n        assert lib.checkout(\"Missing\") is False\n        assert lib.find_title(\"B Tale\") == 1\n        assert lib.find_title(\"Z\") == -1\n        assert lib.search(\"^b\") == [\"B Tale\"]\n        assert lib.titles_by_year() == [\"A Tale\", \"B Tale\"]\n        return True\n    except AssertionError:\n        return False\n\nprint(check_library(Library))\n",
+      "tests": [
+        {
+          "label": "Your tests accept the real Library",
+          "assert": "check_library(Library) is True",
+          "hint": "check_library(Library) must be True."
+        },
+        {
+          "label": "They catch a checkout that always says True",
+          "assert": "check_library(type(\"B1\", (Library,), {\"checkout\": lambda self, t: True})) is False",
+          "hint": "Check out the same book twice: the second must be False."
+        },
+        {
+          "label": "They catch an author search that cares about capitals",
+          "assert": "check_library(type(\"B2\", (Library,), {\"find_by_author\": lambda self, a: [b.title for b in self.books if b.author == a]})) is False",
+          "hint": "Search with different capitals than the stored name."
+        },
+        {
+          "label": "They catch a find_title that is always 0",
+          "assert": "check_library(type(\"B3\", (Library,), {\"find_title\": lambda self, t: 0})) is False",
+          "hint": "Check a missing title and a title that is not first."
+        },
+        {
+          "label": "They catch a wrong titles_by_year",
+          "assert": "check_library(type(\"B4\", (Library,), {\"titles_by_year\": lambda self: [b.title for b in reversed(self.books)]})) is False",
+          "hint": "Check the order of the years."
+        },
+        {
+          "label": "It prints True",
+          "stdoutMatches": "^True$",
+          "hint": "print(check_library(Library))"
+        }
+      ]
+    }
+  ]
+}

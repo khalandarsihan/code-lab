@@ -34,6 +34,7 @@ from codelab.lessons import (
 	sql_replay,
 	task_view_fields,
 )
+from codelab.paths import level_rank
 from codelab.permissions import (
 	ADMIN_ROLE,
 	is_admin,
@@ -742,7 +743,7 @@ def reveal_solution(lesson_id, task_id):
 # ---------------------------------------------------------------------------
 COURSE_FIELDS = [
 	"name", "title", "description", "grade_band", "category", "icon", "accent_color", "estimated_hours", "sequence",
-	"translations", "curriculum_tags", "learning_objectives",
+	"translations", "curriculum_tags", "learning_objectives", "learning_path", "path_level", "recommended_prerequisite",
 ]  # fmt: skip
 
 
@@ -759,7 +760,28 @@ def _course_dict(course) -> dict:
 		"sequence": course.sequence or 0,
 		"curriculum_tags": list_of(course.curriculum_tags),
 		"learning_objectives": list_of(course.learning_objectives),
+		"path": course.learning_path or None,
+		"level": course.path_level or None,
+		"recommended_prerequisite": course.recommended_prerequisite or None,
 	}
+
+
+def _path_levels(course) -> list[dict]:
+	"""The published courses (with lessons) on this course's learning path, beginner first. Empty when the course has no path."""
+	if not course.learning_path:
+		return []
+	peers = frappe.get_all(
+		"Lab Course",
+		filters={"is_published": 1, "learning_path": course.learning_path},
+		fields=["name", "title", "grade_band", "path_level", "translations"],
+	)
+	with_lessons = set(frappe.get_all("Lab Lesson", filters={"is_published": 1, "course": ["in", [p.name for p in peers]]}, pluck="course"))
+	levels = [
+		{"slug": p.name, "title": pick(p.translations, "title", p.title), "grade_band": p.grade_band or "", "level": p.path_level}
+		for p in peers
+		if p.name in with_lessons or p.name == course.name
+	]
+	return sorted(levels, key=lambda c: level_rank(c["level"]))
 
 
 def _task_counts() -> dict:
@@ -877,6 +899,7 @@ def get_course(slug):
 		],
 		"next_lesson_id": stats.next_lesson_id(rows),
 		"started": totals["status"] != stats.NOT_STARTED,
+		"path_levels": _path_levels(course),
 	}
 
 

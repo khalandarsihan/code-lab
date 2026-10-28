@@ -6,7 +6,9 @@ import { GRADES, categoriesOf, filterCourses, parseGrade, sortCourses } from '..
 import Mascot from '../mascot/Mascot.jsx'
 import EmptyState from '../ui/EmptyState.jsx'
 import Button from '../ui/Button.jsx'
+import { groupByPath } from '../courses/paths.js'
 import CourseCard from './CourseCard.jsx'
+import PathCard from './PathCard.jsx'
 
 const storageKey = (user) => `codelab.courseGrade.v1${user ? `:${user}` : ''}`
 const remembered = (user) => {
@@ -25,6 +27,10 @@ const remember = (user, grade) => {
   }
 }
 
+const card = (item) => (item.kind === 'path'
+  ? <PathCard key={`path-${item.path}`} path={item.path} levels={item.levels} />
+  : <CourseCard key={item.course.slug} course={item.course} />)
+
 /**
  * Search box, grade dropdown, category chips and one grid of courses.
  * The grade is kept in the URL (?grade=6, so it can be shared) and, as a convenience, per user in localStorage; the URL wins.
@@ -38,9 +44,12 @@ export default function CourseCatalogue({ courses, user }) {
   const grade = urlGrade !== null ? parseGrade(urlGrade) : remembered(user)
   const categories = useMemo(() => categoriesOf(courses), [courses])
   const shown = useMemo(() => sortCourses(filterCourses(courses, { category, query, grade }), grade), [courses, category, query, grade])
+  // Courses that are levels of one path (Python Beginner, Intermediate, Advanced) share one card; a path shows the levels that match the filters.
+  const items = useMemo(() => groupByPath(shown, courses), [shown, courses])
+  const isStarted = (item) => (item.kind === 'path' ? item.levels : [item.course]).some((c) => c.status === 'in_progress')
   // With a grade picked, the courses the student has started come first, in a small section of their own.
-  const started = grade ? shown.filter((c) => c.status === 'in_progress') : []
-  const rest = started.length ? shown.filter((c) => c.status !== 'in_progress') : shown
+  const started = grade ? items.filter(isStarted) : []
+  const rest = started.length ? items.filter((item) => !isStarted(item)) : items
   const filtering = Boolean(query.trim() || category || grade)
 
   const setGrade = (value) => {
@@ -87,7 +96,7 @@ export default function CourseCatalogue({ courses, user }) {
       </div>
 
       <div className="catalogue-status">
-        <p className="catalogue-count" role="status">{t('courses.count', { count: shown.length })}</p>
+        <p className="catalogue-count" role="status">{t('courses.count', { count: items.length })}</p>
         {filtering && shown.length > 0 && <Button variant="ghost" onClick={clear}>{t('courses.clearFilters')}</Button>}
       </div>
 
@@ -104,10 +113,10 @@ export default function CourseCatalogue({ courses, user }) {
           {started.length > 0 && (
             <section aria-labelledby="catalogue-started">
               <h3 id="catalogue-started" className="catalogue-band">{t('courses.inProgress')}</h3>
-              <div className="course-grid">{started.map((c) => <CourseCard key={c.slug} course={c} />)}</div>
+              <div className="course-grid">{started.map(card)}</div>
             </section>
           )}
-          {rest.length > 0 && <div className="course-grid">{rest.map((c) => <CourseCard key={c.slug} course={c} />)}</div>}
+          {rest.length > 0 && <div className="course-grid">{rest.map(card)}</div>}
         </>
       )}
     </div>

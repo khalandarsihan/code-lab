@@ -1,0 +1,4751 @@
+{
+  "track": "AI Awareness",
+  "course": "ai-awareness",
+  "runtime": "activity",
+  "id": "aw-06-mini-challenges",
+  "title": "Mini-challenges",
+  "grade": 8,
+  "story": "Time to show what you know! Each challenge has marks: **Bronze** is a pass, then **Silver** and **Gold**, worth one, two and three stars. First a classifier with **three groups** (apple, banana and lime). Then trees with a limit. Teaching well means choosing **good examples** and **good questions**, not just more.",
+  "skills": [
+    "classification",
+    "decision trees",
+    "choosing good examples"
+  ],
+  "learning_objectives": [
+    "Teach a three-group classifier using few, well-chosen examples",
+    "Get the best accuracy from a limited number of examples",
+    "Build a tree within a depth limit",
+    "Build a small tree that still does well"
+  ],
+  "curriculum_tags": [
+    "Topics related to introductory ideas about machine learning in middle-school computing"
+  ],
+  "ar": {
+    "title": "تحدّيات صغيرة",
+    "story": "حان وقت إظهار ما تعرفه! لكل تحدٍّ علامات: **البرونزي** نجاح، ثم **الفضي** و**الذهبي**، وقيمتها نجمة ونجمتان وثلاث نجوم. أولاً مصنِّف بـ **ثلاث مجموعات** (تفاحة وموزة وليمونة). ثم أشجار ذات حدود. التعليم الجيد يعني اختيار **أمثلة جيدة** و**أسئلة جيدة**، وليس الأكثر فقط."
+  },
+  "tasks": [
+    {
+      "id": "three-groups",
+      "type": "ml_classify",
+      "instruction": "Teach the model **apples, bananas and limes**. Use as **few examples** as you can and still get most of the hidden fruit right.",
+      "hints": [
+        "Choose one typical example of each fruit first.",
+        "Check which fruit the model mixes up, then add an example of it."
+      ],
+      "spec": {
+        "prompt": "Three groups, few examples.",
+        "dataset": {
+          "id": "fruit-basket",
+          "title": "Fruit basket",
+          "features": [
+            {
+              "name": "length",
+              "kind": "numeric",
+              "label": "Length",
+              "min": 2,
+              "max": 24,
+              "unit": "cm",
+              "ar": {
+                "label": "الطول"
+              }
+            },
+            {
+              "name": "roundness",
+              "kind": "numeric",
+              "label": "Roundness",
+              "min": 0,
+              "max": 10,
+              "ar": {
+                "label": "الاستدارة"
+              }
+            },
+            {
+              "name": "redness",
+              "kind": "numeric",
+              "label": "Redness",
+              "min": 0,
+              "max": 10,
+              "ar": {
+                "label": "الاحمرار"
+              }
+            }
+          ],
+          "labels": [
+            {
+              "id": "apple",
+              "name": "Apple",
+              "ar": {
+                "name": "تفاحة"
+              }
+            },
+            {
+              "id": "banana",
+              "name": "Banana",
+              "ar": {
+                "name": "موزة"
+              }
+            },
+            {
+              "id": "lime",
+              "name": "Lime",
+              "ar": {
+                "name": "ليمونة"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "id": "p1",
+              "x": {
+                "length": 7.5,
+                "roundness": 8.3,
+                "redness": 6.4
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 1",
+                "ar": {
+                  "caption": "تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "t1",
+              "x": {
+                "length": 8.5,
+                "roundness": 9,
+                "redness": 7.6
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 1",
+                "ar": {
+                  "caption": "جديد: تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "h1",
+              "x": {
+                "length": 7.3,
+                "roundness": 7.8,
+                "redness": 4.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 1",
+                "ar": {
+                  "caption": "جديد: تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "p2",
+              "x": {
+                "length": 16.9,
+                "roundness": 4.3,
+                "redness": 2.8
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 1",
+                "ar": {
+                  "caption": "موزة 1"
+                }
+              }
+            },
+            {
+              "id": "t2",
+              "x": {
+                "length": 14,
+                "roundness": 3.9,
+                "redness": 1.9
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow banana 1",
+                "ar": {
+                  "caption": "جديد: موزة 1"
+                }
+              }
+            },
+            {
+              "id": "h2",
+              "x": {
+                "length": 14,
+                "roundness": 5.2,
+                "redness": 2.6
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow banana 1",
+                "ar": {
+                  "caption": "جديد: موزة 1"
+                }
+              }
+            },
+            {
+              "id": "p3",
+              "x": {
+                "length": 6.5,
+                "roundness": 8.7,
+                "redness": 4.4
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 1",
+                "ar": {
+                  "caption": "ليمونة 1"
+                }
+              }
+            },
+            {
+              "id": "t3",
+              "x": {
+                "length": 3.3,
+                "roundness": 8.7,
+                "redness": 5.9
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "New green lime 1",
+                "ar": {
+                  "caption": "جديد: ليمونة 1"
+                }
+              }
+            },
+            {
+              "id": "h3",
+              "x": {
+                "length": 4.9,
+                "roundness": 8.6,
+                "redness": 1.1
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "New green lime 1",
+                "ar": {
+                  "caption": "جديد: ليمونة 1"
+                }
+              }
+            },
+            {
+              "id": "p4",
+              "x": {
+                "length": 7.8,
+                "roundness": 5.8,
+                "redness": 3.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 2",
+                "ar": {
+                  "caption": "تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "t4",
+              "x": {
+                "length": 7.5,
+                "roundness": 9.5,
+                "redness": 1.7
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 2",
+                "ar": {
+                  "caption": "جديد: تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "h4",
+              "x": {
+                "length": 7.8,
+                "roundness": 7.5,
+                "redness": 5.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 2",
+                "ar": {
+                  "caption": "جديد: تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "p5",
+              "x": {
+                "length": 16.1,
+                "roundness": 3,
+                "redness": 1.7
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 2",
+                "ar": {
+                  "caption": "موزة 2"
+                }
+              }
+            },
+            {
+              "id": "t5",
+              "x": {
+                "length": 9.2,
+                "roundness": 2.5,
+                "redness": 0
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 2,
+                "caption": "New yellow banana 2",
+                "ar": {
+                  "caption": "جديد: موزة 2"
+                }
+              }
+            },
+            {
+              "id": "h5",
+              "x": {
+                "length": 12.8,
+                "roundness": 2.9,
+                "redness": 0.2
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow banana 2",
+                "ar": {
+                  "caption": "جديد: موزة 2"
+                }
+              }
+            },
+            {
+              "id": "p6",
+              "x": {
+                "length": 5.4,
+                "roundness": 9.8,
+                "redness": 3.9
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 2",
+                "ar": {
+                  "caption": "ليمونة 2"
+                }
+              }
+            },
+            {
+              "id": "t6",
+              "x": {
+                "length": 7.3,
+                "roundness": 8.4,
+                "redness": 3.9
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green lime 2",
+                "ar": {
+                  "caption": "جديد: ليمونة 2"
+                }
+              }
+            },
+            {
+              "id": "h6",
+              "x": {
+                "length": 6.9,
+                "roundness": 6.9,
+                "redness": 5.2
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green lime 2",
+                "ar": {
+                  "caption": "جديد: ليمونة 2"
+                }
+              }
+            },
+            {
+              "id": "p7",
+              "x": {
+                "length": 6.6,
+                "roundness": 8.7,
+                "redness": 7.8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 3",
+                "ar": {
+                  "caption": "تفاحة 3"
+                }
+              }
+            },
+            {
+              "id": "h7",
+              "x": {
+                "length": 7.8,
+                "roundness": 8.3,
+                "redness": 6.1
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 3",
+                "ar": {
+                  "caption": "جديد: تفاحة 3"
+                }
+              }
+            },
+            {
+              "id": "p8",
+              "x": {
+                "length": 17.3,
+                "roundness": 1.8,
+                "redness": 5.1
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 3",
+                "ar": {
+                  "caption": "موزة 3"
+                }
+              }
+            },
+            {
+              "id": "h8",
+              "x": {
+                "length": 18.1,
+                "roundness": 3.7,
+                "redness": 2.9
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "New yellow banana 3",
+                "ar": {
+                  "caption": "جديد: موزة 3"
+                }
+              }
+            },
+            {
+              "id": "p9",
+              "x": {
+                "length": 2.6,
+                "roundness": 10,
+                "redness": 3.5
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "Green lime 3",
+                "ar": {
+                  "caption": "ليمونة 3"
+                }
+              }
+            },
+            {
+              "id": "h9",
+              "x": {
+                "length": 6.8,
+                "roundness": 8.6,
+                "redness": 3.7
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green lime 3",
+                "ar": {
+                  "caption": "جديد: ليمونة 3"
+                }
+              }
+            },
+            {
+              "id": "p10",
+              "x": {
+                "length": 8.5,
+                "roundness": 8.2,
+                "redness": 4.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 4",
+                "ar": {
+                  "caption": "تفاحة 4"
+                }
+              }
+            },
+            {
+              "id": "h10",
+              "x": {
+                "length": 6.7,
+                "roundness": 7,
+                "redness": 6.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 4",
+                "ar": {
+                  "caption": "جديد: تفاحة 4"
+                }
+              }
+            },
+            {
+              "id": "p11",
+              "x": {
+                "length": 10.5,
+                "roundness": 3,
+                "redness": 1.6
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "Yellow banana 4",
+                "ar": {
+                  "caption": "موزة 4"
+                }
+              }
+            },
+            {
+              "id": "h11",
+              "x": {
+                "length": 14.4,
+                "roundness": 5.7,
+                "redness": 0.3
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow banana 4",
+                "ar": {
+                  "caption": "جديد: موزة 4"
+                }
+              }
+            },
+            {
+              "id": "p12",
+              "x": {
+                "length": 6.1,
+                "roundness": 6.8,
+                "redness": 2.4
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 4",
+                "ar": {
+                  "caption": "ليمونة 4"
+                }
+              }
+            },
+            {
+              "id": "h12",
+              "x": {
+                "length": 4.4,
+                "roundness": 8.7,
+                "redness": 2.5
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "New green lime 4",
+                "ar": {
+                  "caption": "جديد: ليمونة 4"
+                }
+              }
+            },
+            {
+              "id": "p13",
+              "x": {
+                "length": 6.9,
+                "roundness": 7.9,
+                "redness": 4
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 5",
+                "ar": {
+                  "caption": "تفاحة 5"
+                }
+              }
+            },
+            {
+              "id": "h13",
+              "x": {
+                "length": 8,
+                "roundness": 7.7,
+                "redness": 5.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 5",
+                "ar": {
+                  "caption": "جديد: تفاحة 5"
+                }
+              }
+            },
+            {
+              "id": "p14",
+              "x": {
+                "length": 17,
+                "roundness": 2.8,
+                "redness": 0.8
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 5",
+                "ar": {
+                  "caption": "موزة 5"
+                }
+              }
+            },
+            {
+              "id": "h14",
+              "x": {
+                "length": 13.8,
+                "roundness": 6.1,
+                "redness": 2.5
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow banana 5",
+                "ar": {
+                  "caption": "جديد: موزة 5"
+                }
+              }
+            },
+            {
+              "id": "p15",
+              "x": {
+                "length": 5.5,
+                "roundness": 8.6,
+                "redness": 3.3
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 5",
+                "ar": {
+                  "caption": "ليمونة 5"
+                }
+              }
+            },
+            {
+              "id": "h15",
+              "x": {
+                "length": 5,
+                "roundness": 10,
+                "redness": 3.9
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "New green lime 5",
+                "ar": {
+                  "caption": "جديد: ليمونة 5"
+                }
+              }
+            },
+            {
+              "id": "p16",
+              "x": {
+                "length": 6.2,
+                "roundness": 8,
+                "redness": 8.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 6",
+                "ar": {
+                  "caption": "تفاحة 6"
+                }
+              }
+            },
+            {
+              "id": "h16",
+              "x": {
+                "length": 8.7,
+                "roundness": 10,
+                "redness": 7.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 6",
+                "ar": {
+                  "caption": "جديد: تفاحة 6"
+                }
+              }
+            },
+            {
+              "id": "p17",
+              "x": {
+                "length": 14.6,
+                "roundness": 4.8,
+                "redness": 2.9
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "Yellow banana 6",
+                "ar": {
+                  "caption": "موزة 6"
+                }
+              }
+            },
+            {
+              "id": "h17",
+              "x": {
+                "length": 19,
+                "roundness": 5.9,
+                "redness": 2.4
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "New yellow banana 6",
+                "ar": {
+                  "caption": "جديد: موزة 6"
+                }
+              }
+            },
+            {
+              "id": "p18",
+              "x": {
+                "length": 6.6,
+                "roundness": 10,
+                "redness": 1.2
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 6",
+                "ar": {
+                  "caption": "ليمونة 6"
+                }
+              }
+            },
+            {
+              "id": "h18",
+              "x": {
+                "length": 6.3,
+                "roundness": 7.9,
+                "redness": 2.8
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green lime 6",
+                "ar": {
+                  "caption": "جديد: ليمونة 6"
+                }
+              }
+            },
+            {
+              "id": "p19",
+              "x": {
+                "length": 6.5,
+                "roundness": 8.8,
+                "redness": 6.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 7",
+                "ar": {
+                  "caption": "تفاحة 7"
+                }
+              }
+            },
+            {
+              "id": "h19",
+              "x": {
+                "length": 4.9,
+                "roundness": 9.6,
+                "redness": 4.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 1,
+                "caption": "New green apple 7",
+                "ar": {
+                  "caption": "جديد: تفاحة 7"
+                }
+              }
+            },
+            {
+              "id": "p20",
+              "x": {
+                "length": 16.4,
+                "roundness": 5.6,
+                "redness": 3.5
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 7",
+                "ar": {
+                  "caption": "موزة 7"
+                }
+              }
+            },
+            {
+              "id": "h20",
+              "x": {
+                "length": 13.4,
+                "roundness": 2.9,
+                "redness": 3.1
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow banana 7",
+                "ar": {
+                  "caption": "جديد: موزة 7"
+                }
+              }
+            },
+            {
+              "id": "p21",
+              "x": {
+                "length": 4.9,
+                "roundness": 10,
+                "redness": 4.7
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "Green lime 7",
+                "ar": {
+                  "caption": "ليمونة 7"
+                }
+              }
+            },
+            {
+              "id": "h21",
+              "x": {
+                "length": 6.2,
+                "roundness": 6.2,
+                "redness": 0
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green lime 7",
+                "ar": {
+                  "caption": "جديد: ليمونة 7"
+                }
+              }
+            },
+            {
+              "id": "p22",
+              "x": {
+                "length": 9.7,
+                "roundness": 7.6,
+                "redness": 7.1
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 8",
+                "ar": {
+                  "caption": "تفاحة 8"
+                }
+              }
+            },
+            {
+              "id": "h22",
+              "x": {
+                "length": 9.2,
+                "roundness": 8.5,
+                "redness": 6.8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 8",
+                "ar": {
+                  "caption": "جديد: تفاحة 8"
+                }
+              }
+            },
+            {
+              "id": "p23",
+              "x": {
+                "length": 16.8,
+                "roundness": 4.2,
+                "redness": 3
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 8",
+                "ar": {
+                  "caption": "موزة 8"
+                }
+              }
+            },
+            {
+              "id": "h23",
+              "x": {
+                "length": 13.7,
+                "roundness": 6.1,
+                "redness": 4.7
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow banana 8",
+                "ar": {
+                  "caption": "جديد: موزة 8"
+                }
+              }
+            },
+            {
+              "id": "p24",
+              "x": {
+                "length": 5,
+                "roundness": 8.1,
+                "redness": 2.6
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "Green lime 8",
+                "ar": {
+                  "caption": "ليمونة 8"
+                }
+              }
+            },
+            {
+              "id": "h24",
+              "x": {
+                "length": 6.9,
+                "roundness": 9.6,
+                "redness": 4.1
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green lime 8",
+                "ar": {
+                  "caption": "جديد: ليمونة 8"
+                }
+              }
+            },
+            {
+              "id": "p25",
+              "x": {
+                "length": 8.8,
+                "roundness": 7.4,
+                "redness": 8.4
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 9",
+                "ar": {
+                  "caption": "تفاحة 9"
+                }
+              }
+            },
+            {
+              "id": "p26",
+              "x": {
+                "length": 15.2,
+                "roundness": 0.9,
+                "redness": 4.1
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 9",
+                "ar": {
+                  "caption": "موزة 9"
+                }
+              }
+            },
+            {
+              "id": "p27",
+              "x": {
+                "length": 6.7,
+                "roundness": 8.7,
+                "redness": 2.5
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 9",
+                "ar": {
+                  "caption": "ليمونة 9"
+                }
+              }
+            },
+            {
+              "id": "p28",
+              "x": {
+                "length": 7.9,
+                "roundness": 9.2,
+                "redness": 6.3
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 10",
+                "ar": {
+                  "caption": "تفاحة 10"
+                }
+              }
+            },
+            {
+              "id": "p29",
+              "x": {
+                "length": 20.5,
+                "roundness": 2.7,
+                "redness": 3.1
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 5,
+                "caption": "Yellow banana 10",
+                "ar": {
+                  "caption": "موزة 10"
+                }
+              }
+            },
+            {
+              "id": "p30",
+              "x": {
+                "length": 6.3,
+                "roundness": 8.3,
+                "redness": 1.2
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 10",
+                "ar": {
+                  "caption": "ليمونة 10"
+                }
+              }
+            }
+          ],
+          "splits": {
+            "train": [
+              "p1",
+              "p2",
+              "p3",
+              "p4",
+              "p5",
+              "p6",
+              "p7",
+              "p8",
+              "p9",
+              "p10",
+              "p11",
+              "p12",
+              "p13",
+              "p14",
+              "p15",
+              "p16",
+              "p17",
+              "p18",
+              "p19",
+              "p20",
+              "p21",
+              "p22",
+              "p23",
+              "p24",
+              "p25",
+              "p26",
+              "p27",
+              "p28",
+              "p29",
+              "p30"
+            ],
+            "test": [
+              "t1",
+              "t2",
+              "t3",
+              "t4",
+              "t5",
+              "t6"
+            ],
+            "hidden_test": [
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5",
+              "h6",
+              "h7",
+              "h8",
+              "h9",
+              "h10",
+              "h11",
+              "h12",
+              "h13",
+              "h14",
+              "h15",
+              "h16",
+              "h17",
+              "h18",
+              "h19",
+              "h20",
+              "h21",
+              "h22",
+              "h23",
+              "h24"
+            ]
+          }
+        },
+        "model": {
+          "k": 3,
+          "distance": "euclidean",
+          "scale": "minmax"
+        },
+        "plot": [
+          "length",
+          "redness"
+        ],
+        "goals": {
+          "minAccuracy": 0.7,
+          "minPerClass": 1
+        },
+        "challenge": {
+          "metric": "examples",
+          "better": "lower",
+          "tiers": {
+            "bronze": 9,
+            "silver": 6,
+            "gold": 3
+          }
+        }
+      },
+      "solution": {
+        "taught": {
+          "p1": "apple",
+          "p2": "banana",
+          "p24": "lime"
+        }
+      },
+      "ar": {
+        "instruction": "علّم النموذج **التفاح والموز والليمون**. استخدم أقل عدد من **الأمثلة** ومع ذلك أصب في معظم الفاكهة المخفية.",
+        "hints": [
+          "اختر مثالاً نموذجياً واحداً لكل فاكهة أولاً.",
+          "انظر أي فاكهتين يخلط بينهما النموذج ثم أضف مثالاً منها."
+        ]
+      }
+    },
+    {
+      "id": "best-accuracy",
+      "type": "ml_classify",
+      "instruction": "Now you may use up to **9 examples**. Make the model as **accurate** as you can on the hidden fruit.",
+      "hints": [
+        "Spread your examples: some short, some long, some red, some not.",
+        "Odd examples can confuse the model."
+      ],
+      "spec": {
+        "prompt": "At most 9 examples.",
+        "dataset": {
+          "id": "fruit-basket",
+          "title": "Fruit basket",
+          "features": [
+            {
+              "name": "length",
+              "kind": "numeric",
+              "label": "Length",
+              "min": 2,
+              "max": 24,
+              "unit": "cm",
+              "ar": {
+                "label": "الطول"
+              }
+            },
+            {
+              "name": "roundness",
+              "kind": "numeric",
+              "label": "Roundness",
+              "min": 0,
+              "max": 10,
+              "ar": {
+                "label": "الاستدارة"
+              }
+            },
+            {
+              "name": "redness",
+              "kind": "numeric",
+              "label": "Redness",
+              "min": 0,
+              "max": 10,
+              "ar": {
+                "label": "الاحمرار"
+              }
+            }
+          ],
+          "labels": [
+            {
+              "id": "apple",
+              "name": "Apple",
+              "ar": {
+                "name": "تفاحة"
+              }
+            },
+            {
+              "id": "banana",
+              "name": "Banana",
+              "ar": {
+                "name": "موزة"
+              }
+            },
+            {
+              "id": "lime",
+              "name": "Lime",
+              "ar": {
+                "name": "ليمونة"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "id": "p1",
+              "x": {
+                "length": 7.5,
+                "roundness": 8.3,
+                "redness": 6.4
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 1",
+                "ar": {
+                  "caption": "تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "t1",
+              "x": {
+                "length": 8.5,
+                "roundness": 9,
+                "redness": 7.6
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 1",
+                "ar": {
+                  "caption": "جديد: تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "h1",
+              "x": {
+                "length": 7.3,
+                "roundness": 7.8,
+                "redness": 4.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 1",
+                "ar": {
+                  "caption": "جديد: تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "p2",
+              "x": {
+                "length": 16.9,
+                "roundness": 4.3,
+                "redness": 2.8
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 1",
+                "ar": {
+                  "caption": "موزة 1"
+                }
+              }
+            },
+            {
+              "id": "t2",
+              "x": {
+                "length": 14,
+                "roundness": 3.9,
+                "redness": 1.9
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow banana 1",
+                "ar": {
+                  "caption": "جديد: موزة 1"
+                }
+              }
+            },
+            {
+              "id": "h2",
+              "x": {
+                "length": 14,
+                "roundness": 5.2,
+                "redness": 2.6
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow banana 1",
+                "ar": {
+                  "caption": "جديد: موزة 1"
+                }
+              }
+            },
+            {
+              "id": "p3",
+              "x": {
+                "length": 6.5,
+                "roundness": 8.7,
+                "redness": 4.4
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 1",
+                "ar": {
+                  "caption": "ليمونة 1"
+                }
+              }
+            },
+            {
+              "id": "t3",
+              "x": {
+                "length": 3.3,
+                "roundness": 8.7,
+                "redness": 5.9
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "New green lime 1",
+                "ar": {
+                  "caption": "جديد: ليمونة 1"
+                }
+              }
+            },
+            {
+              "id": "h3",
+              "x": {
+                "length": 4.9,
+                "roundness": 8.6,
+                "redness": 1.1
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "New green lime 1",
+                "ar": {
+                  "caption": "جديد: ليمونة 1"
+                }
+              }
+            },
+            {
+              "id": "p4",
+              "x": {
+                "length": 7.8,
+                "roundness": 5.8,
+                "redness": 3.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 2",
+                "ar": {
+                  "caption": "تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "t4",
+              "x": {
+                "length": 7.5,
+                "roundness": 9.5,
+                "redness": 1.7
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 2",
+                "ar": {
+                  "caption": "جديد: تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "h4",
+              "x": {
+                "length": 7.8,
+                "roundness": 7.5,
+                "redness": 5.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 2",
+                "ar": {
+                  "caption": "جديد: تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "p5",
+              "x": {
+                "length": 16.1,
+                "roundness": 3,
+                "redness": 1.7
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 2",
+                "ar": {
+                  "caption": "موزة 2"
+                }
+              }
+            },
+            {
+              "id": "t5",
+              "x": {
+                "length": 9.2,
+                "roundness": 2.5,
+                "redness": 0
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 2,
+                "caption": "New yellow banana 2",
+                "ar": {
+                  "caption": "جديد: موزة 2"
+                }
+              }
+            },
+            {
+              "id": "h5",
+              "x": {
+                "length": 12.8,
+                "roundness": 2.9,
+                "redness": 0.2
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow banana 2",
+                "ar": {
+                  "caption": "جديد: موزة 2"
+                }
+              }
+            },
+            {
+              "id": "p6",
+              "x": {
+                "length": 5.4,
+                "roundness": 9.8,
+                "redness": 3.9
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 2",
+                "ar": {
+                  "caption": "ليمونة 2"
+                }
+              }
+            },
+            {
+              "id": "t6",
+              "x": {
+                "length": 7.3,
+                "roundness": 8.4,
+                "redness": 3.9
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green lime 2",
+                "ar": {
+                  "caption": "جديد: ليمونة 2"
+                }
+              }
+            },
+            {
+              "id": "h6",
+              "x": {
+                "length": 6.9,
+                "roundness": 6.9,
+                "redness": 5.2
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green lime 2",
+                "ar": {
+                  "caption": "جديد: ليمونة 2"
+                }
+              }
+            },
+            {
+              "id": "p7",
+              "x": {
+                "length": 6.6,
+                "roundness": 8.7,
+                "redness": 7.8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 3",
+                "ar": {
+                  "caption": "تفاحة 3"
+                }
+              }
+            },
+            {
+              "id": "h7",
+              "x": {
+                "length": 7.8,
+                "roundness": 8.3,
+                "redness": 6.1
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 3",
+                "ar": {
+                  "caption": "جديد: تفاحة 3"
+                }
+              }
+            },
+            {
+              "id": "p8",
+              "x": {
+                "length": 17.3,
+                "roundness": 1.8,
+                "redness": 5.1
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 3",
+                "ar": {
+                  "caption": "موزة 3"
+                }
+              }
+            },
+            {
+              "id": "h8",
+              "x": {
+                "length": 18.1,
+                "roundness": 3.7,
+                "redness": 2.9
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "New yellow banana 3",
+                "ar": {
+                  "caption": "جديد: موزة 3"
+                }
+              }
+            },
+            {
+              "id": "p9",
+              "x": {
+                "length": 2.6,
+                "roundness": 10,
+                "redness": 3.5
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "Green lime 3",
+                "ar": {
+                  "caption": "ليمونة 3"
+                }
+              }
+            },
+            {
+              "id": "h9",
+              "x": {
+                "length": 6.8,
+                "roundness": 8.6,
+                "redness": 3.7
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green lime 3",
+                "ar": {
+                  "caption": "جديد: ليمونة 3"
+                }
+              }
+            },
+            {
+              "id": "p10",
+              "x": {
+                "length": 8.5,
+                "roundness": 8.2,
+                "redness": 4.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 4",
+                "ar": {
+                  "caption": "تفاحة 4"
+                }
+              }
+            },
+            {
+              "id": "h10",
+              "x": {
+                "length": 6.7,
+                "roundness": 7,
+                "redness": 6.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 4",
+                "ar": {
+                  "caption": "جديد: تفاحة 4"
+                }
+              }
+            },
+            {
+              "id": "p11",
+              "x": {
+                "length": 10.5,
+                "roundness": 3,
+                "redness": 1.6
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "Yellow banana 4",
+                "ar": {
+                  "caption": "موزة 4"
+                }
+              }
+            },
+            {
+              "id": "h11",
+              "x": {
+                "length": 14.4,
+                "roundness": 5.7,
+                "redness": 0.3
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow banana 4",
+                "ar": {
+                  "caption": "جديد: موزة 4"
+                }
+              }
+            },
+            {
+              "id": "p12",
+              "x": {
+                "length": 6.1,
+                "roundness": 6.8,
+                "redness": 2.4
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 4",
+                "ar": {
+                  "caption": "ليمونة 4"
+                }
+              }
+            },
+            {
+              "id": "h12",
+              "x": {
+                "length": 4.4,
+                "roundness": 8.7,
+                "redness": 2.5
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "New green lime 4",
+                "ar": {
+                  "caption": "جديد: ليمونة 4"
+                }
+              }
+            },
+            {
+              "id": "p13",
+              "x": {
+                "length": 6.9,
+                "roundness": 7.9,
+                "redness": 4
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 5",
+                "ar": {
+                  "caption": "تفاحة 5"
+                }
+              }
+            },
+            {
+              "id": "h13",
+              "x": {
+                "length": 8,
+                "roundness": 7.7,
+                "redness": 5.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 5",
+                "ar": {
+                  "caption": "جديد: تفاحة 5"
+                }
+              }
+            },
+            {
+              "id": "p14",
+              "x": {
+                "length": 17,
+                "roundness": 2.8,
+                "redness": 0.8
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 5",
+                "ar": {
+                  "caption": "موزة 5"
+                }
+              }
+            },
+            {
+              "id": "h14",
+              "x": {
+                "length": 13.8,
+                "roundness": 6.1,
+                "redness": 2.5
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow banana 5",
+                "ar": {
+                  "caption": "جديد: موزة 5"
+                }
+              }
+            },
+            {
+              "id": "p15",
+              "x": {
+                "length": 5.5,
+                "roundness": 8.6,
+                "redness": 3.3
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 5",
+                "ar": {
+                  "caption": "ليمونة 5"
+                }
+              }
+            },
+            {
+              "id": "h15",
+              "x": {
+                "length": 5,
+                "roundness": 10,
+                "redness": 3.9
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "New green lime 5",
+                "ar": {
+                  "caption": "جديد: ليمونة 5"
+                }
+              }
+            },
+            {
+              "id": "p16",
+              "x": {
+                "length": 6.2,
+                "roundness": 8,
+                "redness": 8.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 6",
+                "ar": {
+                  "caption": "تفاحة 6"
+                }
+              }
+            },
+            {
+              "id": "h16",
+              "x": {
+                "length": 8.7,
+                "roundness": 10,
+                "redness": 7.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 6",
+                "ar": {
+                  "caption": "جديد: تفاحة 6"
+                }
+              }
+            },
+            {
+              "id": "p17",
+              "x": {
+                "length": 14.6,
+                "roundness": 4.8,
+                "redness": 2.9
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "Yellow banana 6",
+                "ar": {
+                  "caption": "موزة 6"
+                }
+              }
+            },
+            {
+              "id": "h17",
+              "x": {
+                "length": 19,
+                "roundness": 5.9,
+                "redness": 2.4
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "New yellow banana 6",
+                "ar": {
+                  "caption": "جديد: موزة 6"
+                }
+              }
+            },
+            {
+              "id": "p18",
+              "x": {
+                "length": 6.6,
+                "roundness": 10,
+                "redness": 1.2
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 6",
+                "ar": {
+                  "caption": "ليمونة 6"
+                }
+              }
+            },
+            {
+              "id": "h18",
+              "x": {
+                "length": 6.3,
+                "roundness": 7.9,
+                "redness": 2.8
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green lime 6",
+                "ar": {
+                  "caption": "جديد: ليمونة 6"
+                }
+              }
+            },
+            {
+              "id": "p19",
+              "x": {
+                "length": 6.5,
+                "roundness": 8.8,
+                "redness": 6.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 7",
+                "ar": {
+                  "caption": "تفاحة 7"
+                }
+              }
+            },
+            {
+              "id": "h19",
+              "x": {
+                "length": 4.9,
+                "roundness": 9.6,
+                "redness": 4.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 1,
+                "caption": "New green apple 7",
+                "ar": {
+                  "caption": "جديد: تفاحة 7"
+                }
+              }
+            },
+            {
+              "id": "p20",
+              "x": {
+                "length": 16.4,
+                "roundness": 5.6,
+                "redness": 3.5
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 7",
+                "ar": {
+                  "caption": "موزة 7"
+                }
+              }
+            },
+            {
+              "id": "h20",
+              "x": {
+                "length": 13.4,
+                "roundness": 2.9,
+                "redness": 3.1
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow banana 7",
+                "ar": {
+                  "caption": "جديد: موزة 7"
+                }
+              }
+            },
+            {
+              "id": "p21",
+              "x": {
+                "length": 4.9,
+                "roundness": 10,
+                "redness": 4.7
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "Green lime 7",
+                "ar": {
+                  "caption": "ليمونة 7"
+                }
+              }
+            },
+            {
+              "id": "h21",
+              "x": {
+                "length": 6.2,
+                "roundness": 6.2,
+                "redness": 0
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green lime 7",
+                "ar": {
+                  "caption": "جديد: ليمونة 7"
+                }
+              }
+            },
+            {
+              "id": "p22",
+              "x": {
+                "length": 9.7,
+                "roundness": 7.6,
+                "redness": 7.1
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 8",
+                "ar": {
+                  "caption": "تفاحة 8"
+                }
+              }
+            },
+            {
+              "id": "h22",
+              "x": {
+                "length": 9.2,
+                "roundness": 8.5,
+                "redness": 6.8
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 8",
+                "ar": {
+                  "caption": "جديد: تفاحة 8"
+                }
+              }
+            },
+            {
+              "id": "p23",
+              "x": {
+                "length": 16.8,
+                "roundness": 4.2,
+                "redness": 3
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 8",
+                "ar": {
+                  "caption": "موزة 8"
+                }
+              }
+            },
+            {
+              "id": "h23",
+              "x": {
+                "length": 13.7,
+                "roundness": 6.1,
+                "redness": 4.7
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow banana 8",
+                "ar": {
+                  "caption": "جديد: موزة 8"
+                }
+              }
+            },
+            {
+              "id": "p24",
+              "x": {
+                "length": 5,
+                "roundness": 8.1,
+                "redness": 2.6
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "Green lime 8",
+                "ar": {
+                  "caption": "ليمونة 8"
+                }
+              }
+            },
+            {
+              "id": "h24",
+              "x": {
+                "length": 6.9,
+                "roundness": 9.6,
+                "redness": 4.1
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green lime 8",
+                "ar": {
+                  "caption": "جديد: ليمونة 8"
+                }
+              }
+            },
+            {
+              "id": "p25",
+              "x": {
+                "length": 8.8,
+                "roundness": 7.4,
+                "redness": 8.4
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 9",
+                "ar": {
+                  "caption": "تفاحة 9"
+                }
+              }
+            },
+            {
+              "id": "p26",
+              "x": {
+                "length": 15.2,
+                "roundness": 0.9,
+                "redness": 4.1
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 9",
+                "ar": {
+                  "caption": "موزة 9"
+                }
+              }
+            },
+            {
+              "id": "p27",
+              "x": {
+                "length": 6.7,
+                "roundness": 8.7,
+                "redness": 2.5
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 9",
+                "ar": {
+                  "caption": "ليمونة 9"
+                }
+              }
+            },
+            {
+              "id": "p28",
+              "x": {
+                "length": 7.9,
+                "roundness": 9.2,
+                "redness": 6.3
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 10",
+                "ar": {
+                  "caption": "تفاحة 10"
+                }
+              }
+            },
+            {
+              "id": "p29",
+              "x": {
+                "length": 20.5,
+                "roundness": 2.7,
+                "redness": 3.1
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 5,
+                "caption": "Yellow banana 10",
+                "ar": {
+                  "caption": "موزة 10"
+                }
+              }
+            },
+            {
+              "id": "p30",
+              "x": {
+                "length": 6.3,
+                "roundness": 8.3,
+                "redness": 1.2
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 10",
+                "ar": {
+                  "caption": "ليمونة 10"
+                }
+              }
+            }
+          ],
+          "splits": {
+            "train": [
+              "p1",
+              "p2",
+              "p3",
+              "p4",
+              "p5",
+              "p6",
+              "p7",
+              "p8",
+              "p9",
+              "p10",
+              "p11",
+              "p12",
+              "p13",
+              "p14",
+              "p15",
+              "p16",
+              "p17",
+              "p18",
+              "p19",
+              "p20",
+              "p21",
+              "p22",
+              "p23",
+              "p24",
+              "p25",
+              "p26",
+              "p27",
+              "p28",
+              "p29",
+              "p30"
+            ],
+            "test": [
+              "t1",
+              "t2",
+              "t3",
+              "t4",
+              "t5",
+              "t6"
+            ],
+            "hidden_test": [
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5",
+              "h6",
+              "h7",
+              "h8",
+              "h9",
+              "h10",
+              "h11",
+              "h12",
+              "h13",
+              "h14",
+              "h15",
+              "h16",
+              "h17",
+              "h18",
+              "h19",
+              "h20",
+              "h21",
+              "h22",
+              "h23",
+              "h24"
+            ]
+          }
+        },
+        "model": {
+          "k": 3,
+          "distance": "euclidean",
+          "scale": "minmax"
+        },
+        "plot": [
+          "length",
+          "redness"
+        ],
+        "goals": {
+          "maxExamples": 9,
+          "minPerClass": 1
+        },
+        "challenge": {
+          "metric": "accuracy",
+          "better": "higher",
+          "tiers": {
+            "bronze": 75,
+            "silver": 83,
+            "gold": 90
+          }
+        }
+      },
+      "solution": {
+        "taught": {
+          "p1": "apple",
+          "p2": "banana",
+          "p24": "lime",
+          "p8": "banana",
+          "p26": "banana",
+          "p29": "banana",
+          "p5": "banana",
+          "p11": "banana",
+          "p14": "banana"
+        }
+      },
+      "ar": {
+        "instruction": "الآن يمكنك استخدام حتى **9 أمثلة**. اجعل النموذج **دقيقاً** قدر الإمكان مع الفاكهة المخفية.",
+        "hints": [
+          "وزّع أمثلتك: بعضها قصير وبعضها طويل وبعضها أحمر وبعضها لا.",
+          "الأمثلة الغريبة قد تُربك النموذج."
+        ]
+      }
+    },
+    {
+      "id": "tree-depth-two",
+      "type": "ml_tree",
+      "instruction": "Build a tree for the three fruits with **at most 2 questions in a row**. Choose the two best questions!",
+      "hints": [
+        "Which fact separates the long banana from the others?",
+        "Then which fact separates the apple from the lime?"
+      ],
+      "spec": {
+        "prompt": "Two questions in a row, at most.",
+        "dataset": {
+          "id": "fruit-tree",
+          "title": "Fruit for a tree",
+          "features": [
+            {
+              "name": "length",
+              "kind": "numeric",
+              "label": "Length",
+              "min": 2,
+              "max": 24,
+              "unit": "cm",
+              "ar": {
+                "label": "الطول"
+              }
+            },
+            {
+              "name": "roundness",
+              "kind": "numeric",
+              "label": "Roundness",
+              "min": 0,
+              "max": 10,
+              "ar": {
+                "label": "الاستدارة"
+              }
+            },
+            {
+              "name": "redness",
+              "kind": "numeric",
+              "label": "Redness",
+              "min": 0,
+              "max": 10,
+              "ar": {
+                "label": "الاحمرار"
+              }
+            }
+          ],
+          "labels": [
+            {
+              "id": "apple",
+              "name": "Apple",
+              "ar": {
+                "name": "تفاحة"
+              }
+            },
+            {
+              "id": "banana",
+              "name": "Banana",
+              "ar": {
+                "name": "موزة"
+              }
+            },
+            {
+              "id": "lime",
+              "name": "Lime",
+              "ar": {
+                "name": "ليمونة"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "id": "p1",
+              "x": {
+                "length": 8,
+                "roundness": 8.1,
+                "redness": 5.6
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 1",
+                "ar": {
+                  "caption": "تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "h1",
+              "x": {
+                "length": 9.3,
+                "roundness": 9.1,
+                "redness": 7.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 1",
+                "ar": {
+                  "caption": "جديد: تفاحة 1"
+                }
+              }
+            },
+            {
+              "id": "p2",
+              "x": {
+                "length": 18.8,
+                "roundness": 2.6,
+                "redness": 0
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 1",
+                "ar": {
+                  "caption": "موزة 1"
+                }
+              }
+            },
+            {
+              "id": "h2",
+              "x": {
+                "length": 17.6,
+                "roundness": 0.4,
+                "redness": 0.6
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "New yellow banana 1",
+                "ar": {
+                  "caption": "جديد: موزة 1"
+                }
+              }
+            },
+            {
+              "id": "p3",
+              "x": {
+                "length": 4.9,
+                "roundness": 9.3,
+                "redness": 3.1
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "Green lime 1",
+                "ar": {
+                  "caption": "ليمونة 1"
+                }
+              }
+            },
+            {
+              "id": "h3",
+              "x": {
+                "length": 5.3,
+                "roundness": 8.6,
+                "redness": 1.6
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "New green lime 1",
+                "ar": {
+                  "caption": "جديد: ليمونة 1"
+                }
+              }
+            },
+            {
+              "id": "p4",
+              "x": {
+                "length": 7.6,
+                "roundness": 7.8,
+                "redness": 4.9
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 2",
+                "ar": {
+                  "caption": "تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "h4",
+              "x": {
+                "length": 7.4,
+                "roundness": 7.8,
+                "redness": 6.6
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 2",
+                "ar": {
+                  "caption": "جديد: تفاحة 2"
+                }
+              }
+            },
+            {
+              "id": "p5",
+              "x": {
+                "length": 18.8,
+                "roundness": 3.6,
+                "redness": 3.1
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 2",
+                "ar": {
+                  "caption": "موزة 2"
+                }
+              }
+            },
+            {
+              "id": "h5",
+              "x": {
+                "length": 18.8,
+                "roundness": 3.6,
+                "redness": 1.3
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "New yellow banana 2",
+                "ar": {
+                  "caption": "جديد: موزة 2"
+                }
+              }
+            },
+            {
+              "id": "p6",
+              "x": {
+                "length": 4,
+                "roundness": 8.9,
+                "redness": 3.3
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "Green lime 2",
+                "ar": {
+                  "caption": "ليمونة 2"
+                }
+              }
+            },
+            {
+              "id": "h6",
+              "x": {
+                "length": 4.8,
+                "roundness": 8.6,
+                "redness": 4.8
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "New green lime 2",
+                "ar": {
+                  "caption": "جديد: ليمونة 2"
+                }
+              }
+            },
+            {
+              "id": "p7",
+              "x": {
+                "length": 10.3,
+                "roundness": 8.6,
+                "redness": 8.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 3,
+                "caption": "Red apple 3",
+                "ar": {
+                  "caption": "تفاحة 3"
+                }
+              }
+            },
+            {
+              "id": "h7",
+              "x": {
+                "length": 8.3,
+                "roundness": 8.4,
+                "redness": 5.5
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 3",
+                "ar": {
+                  "caption": "جديد: تفاحة 3"
+                }
+              }
+            },
+            {
+              "id": "p8",
+              "x": {
+                "length": 16.9,
+                "roundness": 1.3,
+                "redness": 3.3
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 3",
+                "ar": {
+                  "caption": "موزة 3"
+                }
+              }
+            },
+            {
+              "id": "h8",
+              "x": {
+                "length": 12.5,
+                "roundness": 2.9,
+                "redness": 3.5
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "New yellow banana 3",
+                "ar": {
+                  "caption": "جديد: موزة 3"
+                }
+              }
+            },
+            {
+              "id": "p9",
+              "x": {
+                "length": 5.8,
+                "roundness": 7.8,
+                "redness": 2.7
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 3",
+                "ar": {
+                  "caption": "ليمونة 3"
+                }
+              }
+            },
+            {
+              "id": "h9",
+              "x": {
+                "length": 5.5,
+                "roundness": 8.7,
+                "redness": 0.7
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green lime 3",
+                "ar": {
+                  "caption": "جديد: ليمونة 3"
+                }
+              }
+            },
+            {
+              "id": "p10",
+              "x": {
+                "length": 9.7,
+                "roundness": 9.8,
+                "redness": 6.6
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 4",
+                "ar": {
+                  "caption": "تفاحة 4"
+                }
+              }
+            },
+            {
+              "id": "h10",
+              "x": {
+                "length": 7.2,
+                "roundness": 8.7,
+                "redness": 8.6
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 4",
+                "ar": {
+                  "caption": "جديد: تفاحة 4"
+                }
+              }
+            },
+            {
+              "id": "p11",
+              "x": {
+                "length": 15.1,
+                "roundness": 5.3,
+                "redness": 1.1
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 4",
+                "ar": {
+                  "caption": "موزة 4"
+                }
+              }
+            },
+            {
+              "id": "h11",
+              "x": {
+                "length": 19.7,
+                "roundness": 2.3,
+                "redness": 2.1
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 5,
+                "caption": "New yellow banana 4",
+                "ar": {
+                  "caption": "جديد: موزة 4"
+                }
+              }
+            },
+            {
+              "id": "p12",
+              "x": {
+                "length": 5.5,
+                "roundness": 9.2,
+                "redness": 4.4
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 4",
+                "ar": {
+                  "caption": "ليمونة 4"
+                }
+              }
+            },
+            {
+              "id": "h12",
+              "x": {
+                "length": 6.3,
+                "roundness": 8.6,
+                "redness": 2.9
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green lime 4",
+                "ar": {
+                  "caption": "جديد: ليمونة 4"
+                }
+              }
+            },
+            {
+              "id": "p13",
+              "x": {
+                "length": 6.6,
+                "roundness": 6.8,
+                "redness": 6.1
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 5",
+                "ar": {
+                  "caption": "تفاحة 5"
+                }
+              }
+            },
+            {
+              "id": "h13",
+              "x": {
+                "length": 8.3,
+                "roundness": 9.1,
+                "redness": 6.7
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 5",
+                "ar": {
+                  "caption": "جديد: تفاحة 5"
+                }
+              }
+            },
+            {
+              "id": "p14",
+              "x": {
+                "length": 21.2,
+                "roundness": 3.4,
+                "redness": 0
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 5,
+                "caption": "Yellow banana 5",
+                "ar": {
+                  "caption": "موزة 5"
+                }
+              }
+            },
+            {
+              "id": "h14",
+              "x": {
+                "length": 15.4,
+                "roundness": 4.1,
+                "redness": 1.3
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "New yellow banana 5",
+                "ar": {
+                  "caption": "جديد: موزة 5"
+                }
+              }
+            },
+            {
+              "id": "p15",
+              "x": {
+                "length": 5,
+                "roundness": 7.6,
+                "redness": 2.6
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "Green lime 5",
+                "ar": {
+                  "caption": "ليمونة 5"
+                }
+              }
+            },
+            {
+              "id": "h15",
+              "x": {
+                "length": 6.7,
+                "roundness": 9,
+                "redness": 1
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green lime 5",
+                "ar": {
+                  "caption": "جديد: ليمونة 5"
+                }
+              }
+            },
+            {
+              "id": "p16",
+              "x": {
+                "length": 6.9,
+                "roundness": 8.5,
+                "redness": 9.2
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 6",
+                "ar": {
+                  "caption": "تفاحة 6"
+                }
+              }
+            },
+            {
+              "id": "h16",
+              "x": {
+                "length": 5.9,
+                "roundness": 10,
+                "redness": 7.7
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 6",
+                "ar": {
+                  "caption": "جديد: تفاحة 6"
+                }
+              }
+            },
+            {
+              "id": "p17",
+              "x": {
+                "length": 14.6,
+                "roundness": 5.8,
+                "redness": 2.3
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "Yellow banana 6",
+                "ar": {
+                  "caption": "موزة 6"
+                }
+              }
+            },
+            {
+              "id": "h17",
+              "x": {
+                "length": 17.7,
+                "roundness": 3.6,
+                "redness": 2.6
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "New yellow banana 6",
+                "ar": {
+                  "caption": "جديد: موزة 6"
+                }
+              }
+            },
+            {
+              "id": "p18",
+              "x": {
+                "length": 5.3,
+                "roundness": 10,
+                "redness": 3.9
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "Green lime 6",
+                "ar": {
+                  "caption": "ليمونة 6"
+                }
+              }
+            },
+            {
+              "id": "h18",
+              "x": {
+                "length": 5.2,
+                "roundness": 9.8,
+                "redness": 2.4
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "New green lime 6",
+                "ar": {
+                  "caption": "جديد: ليمونة 6"
+                }
+              }
+            },
+            {
+              "id": "p19",
+              "x": {
+                "length": 6.4,
+                "roundness": 7.3,
+                "redness": 8.7
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 7",
+                "ar": {
+                  "caption": "تفاحة 7"
+                }
+              }
+            },
+            {
+              "id": "h19",
+              "x": {
+                "length": 9.6,
+                "roundness": 7.2,
+                "redness": 5.6
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "New green apple 7",
+                "ar": {
+                  "caption": "جديد: تفاحة 7"
+                }
+              }
+            },
+            {
+              "id": "p20",
+              "x": {
+                "length": 18.5,
+                "roundness": 1,
+                "redness": 2.5
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 7",
+                "ar": {
+                  "caption": "موزة 7"
+                }
+              }
+            },
+            {
+              "id": "h20",
+              "x": {
+                "length": 17,
+                "roundness": 1.2,
+                "redness": 4.2
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "New yellow banana 7",
+                "ar": {
+                  "caption": "جديد: موزة 7"
+                }
+              }
+            },
+            {
+              "id": "p21",
+              "x": {
+                "length": 4.2,
+                "roundness": 8.4,
+                "redness": 1.3
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "Green lime 7",
+                "ar": {
+                  "caption": "ليمونة 7"
+                }
+              }
+            },
+            {
+              "id": "h21",
+              "x": {
+                "length": 4.7,
+                "roundness": 9.2,
+                "redness": 3.5
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "New green lime 7",
+                "ar": {
+                  "caption": "جديد: ليمونة 7"
+                }
+              }
+            },
+            {
+              "id": "p22",
+              "x": {
+                "length": 8.4,
+                "roundness": 7.9,
+                "redness": 6.1
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green apple 8",
+                "ar": {
+                  "caption": "تفاحة 8"
+                }
+              }
+            },
+            {
+              "id": "h22",
+              "x": {
+                "length": 8.6,
+                "roundness": 7.8,
+                "redness": 5.1
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "New red apple 8",
+                "ar": {
+                  "caption": "جديد: تفاحة 8"
+                }
+              }
+            },
+            {
+              "id": "p23",
+              "x": {
+                "length": 12.2,
+                "roundness": 2,
+                "redness": 2.2
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "Yellow banana 8",
+                "ar": {
+                  "caption": "موزة 8"
+                }
+              }
+            },
+            {
+              "id": "h23",
+              "x": {
+                "length": 18.2,
+                "roundness": 4.3,
+                "redness": 3.4
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "New yellow banana 8",
+                "ar": {
+                  "caption": "جديد: موزة 8"
+                }
+              }
+            },
+            {
+              "id": "p24",
+              "x": {
+                "length": 6,
+                "roundness": 9,
+                "redness": 3.9
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 8",
+                "ar": {
+                  "caption": "ليمونة 8"
+                }
+              }
+            },
+            {
+              "id": "h24",
+              "x": {
+                "length": 5.2,
+                "roundness": 9.1,
+                "redness": 0.6
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "New green lime 8",
+                "ar": {
+                  "caption": "جديد: ليمونة 8"
+                }
+              }
+            },
+            {
+              "id": "p25",
+              "x": {
+                "length": 7.8,
+                "roundness": 9.9,
+                "redness": 9.1
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "red",
+                "size": 2,
+                "caption": "Red apple 9",
+                "ar": {
+                  "caption": "تفاحة 9"
+                }
+              }
+            },
+            {
+              "id": "p26",
+              "x": {
+                "length": 14.7,
+                "roundness": 2.6,
+                "redness": 1.7
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 3,
+                "caption": "Yellow banana 9",
+                "ar": {
+                  "caption": "موزة 9"
+                }
+              }
+            },
+            {
+              "id": "p27",
+              "x": {
+                "length": 5.2,
+                "roundness": 10,
+                "redness": 0.3
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 1,
+                "caption": "Green lime 9",
+                "ar": {
+                  "caption": "ليمونة 9"
+                }
+              }
+            },
+            {
+              "id": "p28",
+              "x": {
+                "length": 10.3,
+                "roundness": 9.8,
+                "redness": 6.6
+              },
+              "y": "apple",
+              "show": {
+                "shape": "apple",
+                "colour": "green",
+                "size": 3,
+                "caption": "Green apple 10",
+                "ar": {
+                  "caption": "تفاحة 10"
+                }
+              }
+            },
+            {
+              "id": "p29",
+              "x": {
+                "length": 16.9,
+                "roundness": 1.7,
+                "redness": 0
+              },
+              "y": "banana",
+              "show": {
+                "shape": "banana",
+                "colour": "yellow",
+                "size": 4,
+                "caption": "Yellow banana 10",
+                "ar": {
+                  "caption": "موزة 10"
+                }
+              }
+            },
+            {
+              "id": "p30",
+              "x": {
+                "length": 6.8,
+                "roundness": 9.8,
+                "redness": 0
+              },
+              "y": "lime",
+              "show": {
+                "shape": "lemon",
+                "colour": "green",
+                "size": 2,
+                "caption": "Green lime 10",
+                "ar": {
+                  "caption": "ليمونة 10"
+                }
+              }
+            }
+          ],
+          "splits": {
+            "train": [
+              "p1",
+              "p2",
+              "p3",
+              "p4",
+              "p5",
+              "p6",
+              "p7",
+              "p8",
+              "p9",
+              "p10",
+              "p11",
+              "p12",
+              "p13",
+              "p14",
+              "p15",
+              "p16",
+              "p17",
+              "p18",
+              "p19",
+              "p20",
+              "p21",
+              "p22",
+              "p23",
+              "p24",
+              "p25",
+              "p26",
+              "p27",
+              "p28",
+              "p29",
+              "p30"
+            ],
+            "hidden_test": [
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5",
+              "h6",
+              "h7",
+              "h8",
+              "h9",
+              "h10",
+              "h11",
+              "h12",
+              "h13",
+              "h14",
+              "h15",
+              "h16",
+              "h17",
+              "h18",
+              "h19",
+              "h20",
+              "h21",
+              "h22",
+              "h23",
+              "h24"
+            ]
+          }
+        },
+        "goals": {
+          "minAccuracy": 0.7,
+          "maxDepth": 2
+        },
+        "challenge": {
+          "metric": "accuracy",
+          "better": "higher",
+          "tiers": {
+            "bronze": 80,
+            "silver": 90,
+            "gold": 95
+          }
+        }
+      },
+      "solution": {
+        "tree": {
+          "feature": "length",
+          "op": "<=",
+          "threshold": 11.25,
+          "yes": {
+            "feature": "redness",
+            "op": "<=",
+            "threshold": 4.65,
+            "yes": {
+              "label": "lime"
+            },
+            "no": {
+              "label": "apple"
+            }
+          },
+          "no": {
+            "label": "banana"
+          }
+        }
+      },
+      "ar": {
+        "instruction": "ابنِ شجرة للفواكه الثلاث بـ **سؤالين متتاليين على الأكثر**. اختر أفضل سؤالين!",
+        "hints": [
+          "أي معلومة تفصل الموزة الطويلة عن الباقي؟",
+          "ثم أي معلومة تفصل التفاحة عن الليمونة؟"
+        ]
+      }
+    },
+    {
+      "id": "smallest-tree",
+      "type": "ml_tree",
+      "instruction": "Back to cricket days. Build a tree that gets **at least 9 days in 10 right** using as **few boxes** as you can. A small tree is easier to read.",
+      "hints": [
+        "Each question adds two boxes. Count them!",
+        "Only ask about the facts that really matter."
+      ],
+      "spec": {
+        "prompt": "Few boxes, still accurate.",
+        "dataset": {
+          "id": "break-cricket",
+          "title": "Break-time cricket",
+          "features": [
+            {
+              "name": "wind",
+              "kind": "numeric",
+              "label": "Wind",
+              "unit": "km/h",
+              "min": 0,
+              "max": 30,
+              "ar": {
+                "label": "الرياح"
+              }
+            },
+            {
+              "name": "rain",
+              "kind": "categorical",
+              "label": "Rain",
+              "values": [
+                "dry",
+                "rain"
+              ],
+              "ar": {
+                "label": "المطر"
+              }
+            },
+            {
+              "name": "pitch",
+              "kind": "categorical",
+              "label": "Pitch",
+              "values": [
+                "dry",
+                "wet"
+              ],
+              "ar": {
+                "label": "أرض الملعب"
+              }
+            },
+            {
+              "name": "temperature",
+              "kind": "numeric",
+              "label": "Temperature",
+              "unit": "°C",
+              "min": 10,
+              "max": 40,
+              "ar": {
+                "label": "الحرارة"
+              }
+            }
+          ],
+          "labels": [
+            {
+              "id": "play",
+              "name": "Play",
+              "ar": {
+                "name": "نلعب"
+              }
+            },
+            {
+              "id": "stay",
+              "name": "Stay inside",
+              "ar": {
+                "name": "نبقى في الداخل"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "id": "d1",
+              "x": {
+                "wind": 2,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 27
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 1",
+                "ar": {
+                  "caption": "يوم 1"
+                }
+              }
+            },
+            {
+              "id": "d2",
+              "x": {
+                "wind": 3,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 28
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 2",
+                "ar": {
+                  "caption": "يوم 2"
+                }
+              }
+            },
+            {
+              "id": "d3",
+              "x": {
+                "wind": 23,
+                "rain": "rain",
+                "pitch": "dry",
+                "temperature": 36
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 3",
+                "ar": {
+                  "caption": "يوم 3"
+                }
+              }
+            },
+            {
+              "id": "d4",
+              "x": {
+                "wind": 5,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 19
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 4",
+                "ar": {
+                  "caption": "يوم 4"
+                }
+              }
+            },
+            {
+              "id": "d5",
+              "x": {
+                "wind": 24,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 35
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 5",
+                "ar": {
+                  "caption": "يوم 5"
+                }
+              }
+            },
+            {
+              "id": "d6",
+              "x": {
+                "wind": 2,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 30
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 6",
+                "ar": {
+                  "caption": "يوم 6"
+                }
+              }
+            },
+            {
+              "id": "d7",
+              "x": {
+                "wind": 14,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 21
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 7",
+                "ar": {
+                  "caption": "يوم 7"
+                }
+              }
+            },
+            {
+              "id": "d8",
+              "x": {
+                "wind": 2,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 32
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 8",
+                "ar": {
+                  "caption": "يوم 8"
+                }
+              }
+            },
+            {
+              "id": "d9",
+              "x": {
+                "wind": 5,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 16
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 9",
+                "ar": {
+                  "caption": "يوم 9"
+                }
+              }
+            },
+            {
+              "id": "d10",
+              "x": {
+                "wind": 21,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 29
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 10",
+                "ar": {
+                  "caption": "يوم 10"
+                }
+              }
+            },
+            {
+              "id": "d11",
+              "x": {
+                "wind": 2,
+                "rain": "dry",
+                "pitch": "wet",
+                "temperature": 33
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 11",
+                "ar": {
+                  "caption": "يوم 11"
+                }
+              }
+            },
+            {
+              "id": "d12",
+              "x": {
+                "wind": 20,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 27
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 12",
+                "ar": {
+                  "caption": "يوم 12"
+                }
+              }
+            },
+            {
+              "id": "d13",
+              "x": {
+                "wind": 23,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 17
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 13",
+                "ar": {
+                  "caption": "يوم 13"
+                }
+              }
+            },
+            {
+              "id": "d14",
+              "x": {
+                "wind": 13,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 33
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 14",
+                "ar": {
+                  "caption": "يوم 14"
+                }
+              }
+            },
+            {
+              "id": "d15",
+              "x": {
+                "wind": 10,
+                "rain": "dry",
+                "pitch": "wet",
+                "temperature": 34
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 15",
+                "ar": {
+                  "caption": "يوم 15"
+                }
+              }
+            },
+            {
+              "id": "d16",
+              "x": {
+                "wind": 4,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 35
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 16",
+                "ar": {
+                  "caption": "يوم 16"
+                }
+              }
+            },
+            {
+              "id": "d17",
+              "x": {
+                "wind": 11,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 30
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 17",
+                "ar": {
+                  "caption": "يوم 17"
+                }
+              }
+            },
+            {
+              "id": "d18",
+              "x": {
+                "wind": 19,
+                "rain": "rain",
+                "pitch": "wet",
+                "temperature": 21
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 18",
+                "ar": {
+                  "caption": "يوم 18"
+                }
+              }
+            },
+            {
+              "id": "d19",
+              "x": {
+                "wind": 9,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 28
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 19",
+                "ar": {
+                  "caption": "يوم 19"
+                }
+              }
+            },
+            {
+              "id": "d20",
+              "x": {
+                "wind": 21,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 24
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 20",
+                "ar": {
+                  "caption": "يوم 20"
+                }
+              }
+            },
+            {
+              "id": "d21",
+              "x": {
+                "wind": 25,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 30
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 21",
+                "ar": {
+                  "caption": "يوم 21"
+                }
+              }
+            },
+            {
+              "id": "d22",
+              "x": {
+                "wind": 26,
+                "rain": "rain",
+                "pitch": "wet",
+                "temperature": 26
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 22",
+                "ar": {
+                  "caption": "يوم 22"
+                }
+              }
+            },
+            {
+              "id": "d23",
+              "x": {
+                "wind": 1,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 35
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 23",
+                "ar": {
+                  "caption": "يوم 23"
+                }
+              }
+            },
+            {
+              "id": "d24",
+              "x": {
+                "wind": 1,
+                "rain": "dry",
+                "pitch": "wet",
+                "temperature": 19
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 24",
+                "ar": {
+                  "caption": "يوم 24"
+                }
+              }
+            },
+            {
+              "id": "d25",
+              "x": {
+                "wind": 1,
+                "rain": "rain",
+                "pitch": "wet",
+                "temperature": 36
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 25",
+                "ar": {
+                  "caption": "يوم 25"
+                }
+              }
+            },
+            {
+              "id": "d26",
+              "x": {
+                "wind": 12,
+                "rain": "rain",
+                "pitch": "wet",
+                "temperature": 20
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 26",
+                "ar": {
+                  "caption": "يوم 26"
+                }
+              }
+            },
+            {
+              "id": "d27",
+              "x": {
+                "wind": 2,
+                "rain": "rain",
+                "pitch": "wet",
+                "temperature": 28
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 27",
+                "ar": {
+                  "caption": "يوم 27"
+                }
+              }
+            },
+            {
+              "id": "d28",
+              "x": {
+                "wind": 18,
+                "rain": "rain",
+                "pitch": "dry",
+                "temperature": 26
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 28",
+                "ar": {
+                  "caption": "يوم 28"
+                }
+              }
+            },
+            {
+              "id": "d29",
+              "x": {
+                "wind": 13,
+                "rain": "rain",
+                "pitch": "dry",
+                "temperature": 20
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 29",
+                "ar": {
+                  "caption": "يوم 29"
+                }
+              }
+            },
+            {
+              "id": "d30",
+              "x": {
+                "wind": 7,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 27
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 30",
+                "ar": {
+                  "caption": "يوم 30"
+                }
+              }
+            },
+            {
+              "id": "d31",
+              "x": {
+                "wind": 1,
+                "rain": "dry",
+                "pitch": "wet",
+                "temperature": 37
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 31",
+                "ar": {
+                  "caption": "يوم 31"
+                }
+              }
+            },
+            {
+              "id": "d32",
+              "x": {
+                "wind": 3,
+                "rain": "dry",
+                "pitch": "wet",
+                "temperature": 28
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 32",
+                "ar": {
+                  "caption": "يوم 32"
+                }
+              }
+            },
+            {
+              "id": "d33",
+              "x": {
+                "wind": 24,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 16
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 33",
+                "ar": {
+                  "caption": "يوم 33"
+                }
+              }
+            },
+            {
+              "id": "d34",
+              "x": {
+                "wind": 6,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 25
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 34",
+                "ar": {
+                  "caption": "يوم 34"
+                }
+              }
+            },
+            {
+              "id": "d35",
+              "x": {
+                "wind": 15,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 37
+              },
+              "y": "play",
+              "show": {
+                "caption": "Day 35",
+                "ar": {
+                  "caption": "يوم 35"
+                }
+              }
+            },
+            {
+              "id": "d36",
+              "x": {
+                "wind": 2,
+                "rain": "rain",
+                "pitch": "wet",
+                "temperature": 36
+              },
+              "y": "stay",
+              "show": {
+                "caption": "Day 36",
+                "ar": {
+                  "caption": "يوم 36"
+                }
+              }
+            },
+            {
+              "id": "h1",
+              "x": {
+                "wind": 7,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 18
+              },
+              "y": "play",
+              "show": {
+                "caption": "New day 1",
+                "ar": {
+                  "caption": "يوم جديد 1"
+                }
+              }
+            },
+            {
+              "id": "h2",
+              "x": {
+                "wind": 26,
+                "rain": "dry",
+                "pitch": "wet",
+                "temperature": 36
+              },
+              "y": "stay",
+              "show": {
+                "caption": "New day 2",
+                "ar": {
+                  "caption": "يوم جديد 2"
+                }
+              }
+            },
+            {
+              "id": "h3",
+              "x": {
+                "wind": 3,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 36
+              },
+              "y": "play",
+              "show": {
+                "caption": "New day 3",
+                "ar": {
+                  "caption": "يوم جديد 3"
+                }
+              }
+            },
+            {
+              "id": "h4",
+              "x": {
+                "wind": 5,
+                "rain": "dry",
+                "pitch": "wet",
+                "temperature": 27
+              },
+              "y": "stay",
+              "show": {
+                "caption": "New day 4",
+                "ar": {
+                  "caption": "يوم جديد 4"
+                }
+              }
+            },
+            {
+              "id": "h5",
+              "x": {
+                "wind": 19,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 27
+              },
+              "y": "play",
+              "show": {
+                "caption": "New day 5",
+                "ar": {
+                  "caption": "يوم جديد 5"
+                }
+              }
+            },
+            {
+              "id": "h6",
+              "x": {
+                "wind": 19,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 17
+              },
+              "y": "play",
+              "show": {
+                "caption": "New day 6",
+                "ar": {
+                  "caption": "يوم جديد 6"
+                }
+              }
+            },
+            {
+              "id": "h7",
+              "x": {
+                "wind": 30,
+                "rain": "dry",
+                "pitch": "wet",
+                "temperature": 33
+              },
+              "y": "stay",
+              "show": {
+                "caption": "New day 7",
+                "ar": {
+                  "caption": "يوم جديد 7"
+                }
+              }
+            },
+            {
+              "id": "h8",
+              "x": {
+                "wind": 14,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 26
+              },
+              "y": "play",
+              "show": {
+                "caption": "New day 8",
+                "ar": {
+                  "caption": "يوم جديد 8"
+                }
+              }
+            },
+            {
+              "id": "h9",
+              "x": {
+                "wind": 8,
+                "rain": "dry",
+                "pitch": "wet",
+                "temperature": 17
+              },
+              "y": "stay",
+              "show": {
+                "caption": "New day 9",
+                "ar": {
+                  "caption": "يوم جديد 9"
+                }
+              }
+            },
+            {
+              "id": "h10",
+              "x": {
+                "wind": 19,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 33
+              },
+              "y": "play",
+              "show": {
+                "caption": "New day 10",
+                "ar": {
+                  "caption": "يوم جديد 10"
+                }
+              }
+            },
+            {
+              "id": "h11",
+              "x": {
+                "wind": 25,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 16
+              },
+              "y": "stay",
+              "show": {
+                "caption": "New day 11",
+                "ar": {
+                  "caption": "يوم جديد 11"
+                }
+              }
+            },
+            {
+              "id": "h12",
+              "x": {
+                "wind": 9,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 33
+              },
+              "y": "play",
+              "show": {
+                "caption": "New day 12",
+                "ar": {
+                  "caption": "يوم جديد 12"
+                }
+              }
+            },
+            {
+              "id": "h13",
+              "x": {
+                "wind": 23,
+                "rain": "dry",
+                "pitch": "wet",
+                "temperature": 35
+              },
+              "y": "stay",
+              "show": {
+                "caption": "New day 13",
+                "ar": {
+                  "caption": "يوم جديد 13"
+                }
+              }
+            },
+            {
+              "id": "h14",
+              "x": {
+                "wind": 8,
+                "rain": "dry",
+                "pitch": "wet",
+                "temperature": 18
+              },
+              "y": "stay",
+              "show": {
+                "caption": "New day 14",
+                "ar": {
+                  "caption": "يوم جديد 14"
+                }
+              }
+            },
+            {
+              "id": "h15",
+              "x": {
+                "wind": 9,
+                "rain": "dry",
+                "pitch": "dry",
+                "temperature": 35
+              },
+              "y": "play",
+              "show": {
+                "caption": "New day 15",
+                "ar": {
+                  "caption": "يوم جديد 15"
+                }
+              }
+            },
+            {
+              "id": "h16",
+              "x": {
+                "wind": 17,
+                "rain": "rain",
+                "pitch": "dry",
+                "temperature": 34
+              },
+              "y": "stay",
+              "show": {
+                "caption": "New day 16",
+                "ar": {
+                  "caption": "يوم جديد 16"
+                }
+              }
+            }
+          ],
+          "splits": {
+            "train": [
+              "d1",
+              "d2",
+              "d3",
+              "d4",
+              "d5",
+              "d6",
+              "d7",
+              "d8",
+              "d9",
+              "d10",
+              "d11",
+              "d12",
+              "d13",
+              "d14",
+              "d15",
+              "d16",
+              "d17",
+              "d18",
+              "d19",
+              "d20",
+              "d21",
+              "d22",
+              "d23",
+              "d24",
+              "d25",
+              "d26",
+              "d27",
+              "d28",
+              "d29",
+              "d30",
+              "d31",
+              "d32",
+              "d33",
+              "d34",
+              "d35",
+              "d36"
+            ],
+            "hidden_test": [
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5",
+              "h6",
+              "h7",
+              "h8",
+              "h9",
+              "h10",
+              "h11",
+              "h12",
+              "h13",
+              "h14",
+              "h15",
+              "h16"
+            ]
+          }
+        },
+        "goals": {
+          "minAccuracy": 0.9,
+          "maxDepth": 4
+        },
+        "challenge": {
+          "metric": "nodes",
+          "better": "lower",
+          "tiers": {
+            "bronze": 11,
+            "silver": 9,
+            "gold": 7
+          }
+        }
+      },
+      "solution": {
+        "tree": {
+          "feature": "pitch",
+          "category": "dry",
+          "yes": {
+            "feature": "wind",
+            "op": "<=",
+            "threshold": 20.5,
+            "yes": {
+              "feature": "rain",
+              "category": "dry",
+              "yes": {
+                "label": "play"
+              },
+              "no": {
+                "label": "stay"
+              }
+            },
+            "no": {
+              "label": "stay"
+            }
+          },
+          "no": {
+            "label": "stay"
+          }
+        }
+      },
+      "ar": {
+        "instruction": "نعود إلى أيام الكريكت. ابنِ شجرة تصيب في **9 أيام من كل 10 على الأقل** بأقل عدد من **المربعات**. الشجرة الصغيرة أسهل قراءة.",
+        "hints": [
+          "كل سؤال يضيف مربعين. عدّها!",
+          "اسأل فقط عن المعلومات المهمة فعلاً."
+        ]
+      }
+    },
+    {
+      "id": "what-did-you-learn",
+      "type": "mcq",
+      "instruction": "One last question about teaching a model.",
+      "hints": [
+        "Think about the challenges you just did.",
+        "Did the most examples always win?"
+      ],
+      "spec": {
+        "question": "What helps a model most?",
+        "options": [
+          "A good mix of typical examples, and good questions or features",
+          "Only the strangest examples",
+          "The same example again and again",
+          "Never testing it"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A model does best with a good mix of typical examples and with questions that really separate the groups. Testing on new examples tells you the truth about how well it works."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "سؤال أخير عن تعليم النموذج.",
+        "hints": [
+          "فكّر في التحدّيات التي أنجزتها للتو.",
+          "هل فازت الأمثلة الأكثر دائماً؟"
+        ]
+      }
+    }
+  ]
+}

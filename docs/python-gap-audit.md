@@ -65,6 +65,6 @@ Anything outside the standard library (no `pip`, no network, no `numpy`), thread
 ## Limits of the in-browser Python
 
 * Code runs in Pyodide in a Web Worker. A program that runs too long is stopped by the worker timeout.
-* `open()` works on an in-memory file system. Each run (and each test run) now starts in an empty working folder, so a program must create a file before it reads it. Files do not survive between runs.
+* `open()` works on an in-memory file system. Each run (and each test run) starts in a new, empty working folder that is removed afterwards, so a program must create a file before it reads it and files do not survive between runs.
 * `input()` reads lines from the "Program input" box.
 * The wall clock and the network are never used by lessons: dates are built from fixed values and `random` is always seeded.

@@ -3,6 +3,7 @@
 // arithmetic as the server (src/courses/courseProgress.js mirrors codelab/stats.py).
 import courseDefs from '../../../../codelab/data/courses.json'
 import { buildHome, countsFromLocal, courseTotals, lessonRows, nextLessonId, summarizeCourses } from '../../courses/courseProgress.js'
+import { levelsOf } from '../../courses/paths.js'
 import { readAll } from '../draftStore.js'
 import { lessonMeta } from './lessons.js'
 import { localizedCourse } from '../localizeContent.js'
@@ -13,6 +14,7 @@ const courseList = () =>
     slug: c.slug, title: c.title, description: c.description, gradeBand: c.grade_band, category: c.category,
     icon: c.icon, accentColor: c.accent_color, estimatedHours: c.estimated_hours, sequence: c.sequence, ar: c.ar,
     curriculumTags: c.curriculum_tags ?? [], learningObjectives: c.learning_objectives ?? [],
+    path: c.path ?? null, level: c.level ?? null, recommendedPrerequisite: c.recommended_prerequisite ?? null,
   }))
 
 const iso = (d) => (d ? d.toISOString() : null)
@@ -36,8 +38,11 @@ export async function getCourse(slug) {
   const { lessons, counts } = snapshot()
   const rows = lessonRows(lessons.filter((l) => l.course === slug), counts)
   const totals = courseTotals(rows)
+  // The levels of this course's learning path that have lessons (only this, so a path is a few names, not every course's progress).
+  const pathLevels = levelsOf(summarizeCourses(courseList(), lessons, counts).map((c) => c.course), course.path)
+    .map((c) => ({ slug: c.slug, title: c.title, gradeBand: c.gradeBand, level: c.level }))
   return {
-    ...course, ...totals, nextLessonId: nextLessonId(rows), started: totals.status !== 'not_started',
+    ...course, ...totals, pathLevels, nextLessonId: nextLessonId(rows), started: totals.status !== 'not_started',
     lessons: rows.map((r) => ({ ...r, lastAttemptOn: iso(r.lastAttemptOn), teacherReviewRecommended: lessons.find((l) => l.id === r.id)?.teacherReviewRecommended === true, learningObjectives: lessons.find((l) => l.id === r.id)?.learningObjectives ?? [], curriculumTags: lessons.find((l) => l.id === r.id)?.curriculumTags ?? [] })),
   }
 }

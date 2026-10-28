@@ -81,4 +81,26 @@ def import_students_command(
 		click.echo("  password-reset emails sent")
 
 
-commands = [import_lessons_command, import_students_command]
+@click.command("codelab-create-final-tests")
+@click.option("--teacher", required=True, help="Email of the teacher (or administrator) who will own the draft tests.")
+@click.option("--class", "classes", multiple=True, help="A class (ID) to attach; repeat for several. Optional: a teacher can choose later.")
+@click.option("--link-course", is_flag=True, help="Also set each course's Final Test to the draft. Certificates still need switching on for the course.")
+@pass_context
+def create_final_tests_command(context, teacher, classes, link_course):
+	"""Create the Draft final tests of the Python Intermediate and Advanced courses (safe to repeat; nothing is published)."""
+	from codelab.final_tests import create_final_test, read_specs
+
+	site = get_site(context)
+	frappe.init(site=site)
+	frappe.connect()
+	try:
+		frappe.set_user("Administrator")
+		for spec in read_specs():
+			name = create_final_test(spec, teacher, list(classes), link_course)
+			click.echo(f"{spec['course']}: {name}")
+		frappe.db.commit()
+	finally:
+		frappe.destroy()
+
+
+commands = [import_lessons_command, import_students_command, create_final_tests_command]

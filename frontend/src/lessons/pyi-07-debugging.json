@@ -1,0 +1,158 @@
+{
+  "id": "pyi-debugging",
+  "track": "Python",
+  "course": "python-intermediate",
+  "runtime": "python",
+  "title": "Debugging: find and fix the bug",
+  "ar": {
+    "title": "تصحيح الأخطاء: ابحث عن الخطأ وأصلحه"
+  },
+  "grade": 10,
+  "story": "Every programmer writes bugs. Good programmers find them quickly. The trick is to read the error message: it names the kind of error and the line number.\n\nThe program in the editor has five bugs of different kinds. Work through them one task at a time: run, read the message, fix one bug, run again.\n\nWorked example: `SyntaxError` means Python cannot understand the line (often a missing colon or bracket). `NameError` means a name is spelled differently from where it was made. `IndexError` means a list position that does not exist. A wrong answer with no error message is a **logic** bug.",
+  "learning_objectives": [
+    "Read an error message and name the kind of error",
+    "Fix a SyntaxError, a NameError and an IndexError",
+    "Find a logic bug by comparing the output with what is expected",
+    "Tell print from return when a function gives the wrong result"
+  ],
+  "starter": "# This program has bugs. Fix them one at a time, running after each fix.\ndef average(marks)\n    total = 0\n    for mark in marks:\n        total = total + mark\n    return total / len(marks)\n\ndef passed(marks, pass_mark):\n    count = 0\n    for mark in marks:\n        if mark > pass_mark:\n            count = count + 1\n    return count\n\ndef top_mark(marks):\n    best = marks[0]\n    for i in range(1, len(marks) + 1):\n        if marks[i] > best:\n            best = marks[i]\n    print(best)\n\nscores = [72, 85, 90, 64, 50]\nprint(averge(scores))\nprint(passed(scores, 50))\nprint(top_mark(scores))\n",
+  "tasks": [
+    {
+      "id": "read-error",
+      "type": "mcq",
+      "instruction": "Read this error the way a programmer does.",
+      "hints": [
+        "The message names the word Python does not know.",
+        "Compare it with the function you defined."
+      ],
+      "spec": {
+        "question": "Python shows: `NameError: name 'averge' is not defined`. What is the most likely cause?",
+        "options": [
+          "A missing colon after def",
+          "A spelling mistake: the function is called `average`",
+          "The list is too short",
+          "The function returned the wrong number"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "NameError means Python met a name it does not know. A typo is the usual reason. A missing colon would be a SyntaxError and a short list would be an IndexError."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "syntax",
+      "instruction": "Bug 1: press Run. Python refuses to start (a `SyntaxError`). Find the line and fix it. The `def` line needs something at the end.",
+      "hints": [
+        "Look at the first function, `average`.",
+        "Every `def` line ends with `:`.",
+        "Change the line to `def average(marks):`."
+      ],
+      "solution": "# This program has bugs. Fix them one at a time, running after each fix.\ndef average(marks):\n    total = 0\n    for mark in marks:\n        total = total + mark\n    return total / len(marks)\n\ndef passed(marks, pass_mark):\n    count = 0\n    for mark in marks:\n        if mark > pass_mark:\n            count = count + 1\n    return count\n\ndef top_mark(marks):\n    best = marks[0]\n    for i in range(1, len(marks) + 1):\n        if marks[i] > best:\n            best = marks[i]\n    print(best)\n\nscores = [72, 85, 90, 64, 50]\nprint(averge(scores))\nprint(passed(scores, 50))\nprint(top_mark(scores))\n",
+      "tests": [
+        {
+          "label": "average() works now",
+          "assert": "average([2, 4]) == 3",
+          "hint": "The def line must end with a colon: def average(marks):"
+        },
+        {
+          "label": "The def line has a colon",
+          "sourceIncludes": "def average(marks):",
+          "hint": "Add a colon at the end of def average(marks)"
+        }
+      ]
+    },
+    {
+      "id": "typo",
+      "instruction": "Bug 2: the program now stops with a `NameError`. Fix the spelling so it prints the average of the scores (72.2).",
+      "hints": [
+        "Read the line number in the error message.",
+        "The function you defined is called `average`.",
+        "Change `averge(scores)` to `average(scores)`."
+      ],
+      "solution": "# This program has bugs. Fix them one at a time, running after each fix.\ndef average(marks):\n    total = 0\n    for mark in marks:\n        total = total + mark\n    return total / len(marks)\n\ndef passed(marks, pass_mark):\n    count = 0\n    for mark in marks:\n        if mark > pass_mark:\n            count = count + 1\n    return count\n\ndef top_mark(marks):\n    best = marks[0]\n    for i in range(1, len(marks) + 1):\n        if marks[i] > best:\n            best = marks[i]\n    print(best)\n\nscores = [72, 85, 90, 64, 50]\nprint(average(scores))\nprint(passed(scores, 50))\nprint(top_mark(scores))\n",
+      "tests": [
+        {
+          "label": "It prints the average 72.2",
+          "stdoutMatches": "^72\\.2$",
+          "hint": "The function is average, not averge."
+        },
+        {
+          "label": "The typo is gone",
+          "sourceIncludes": "print(average(scores))",
+          "hint": "Search your code for averge and fix it."
+        }
+      ]
+    },
+    {
+      "id": "logic",
+      "instruction": "Bug 3: no error message, but the answer is wrong! Everyone with **at least** 50 passed, so five students passed. The program says 4. Find the comparison that is wrong and fix it.",
+      "hints": [
+        "A mark of exactly 50 is being missed.",
+        "Look at the comparison in `passed`: `>` and `>=` are different.",
+        "Change `mark > pass_mark` to `mark >= pass_mark`."
+      ],
+      "solution": "# This program has bugs. Fix them one at a time, running after each fix.\ndef average(marks):\n    total = 0\n    for mark in marks:\n        total = total + mark\n    return total / len(marks)\n\ndef passed(marks, pass_mark):\n    count = 0\n    for mark in marks:\n        if mark >= pass_mark:\n            count = count + 1\n    return count\n\ndef top_mark(marks):\n    best = marks[0]\n    for i in range(1, len(marks) + 1):\n        if marks[i] > best:\n            best = marks[i]\n    print(best)\n\nscores = [72, 85, 90, 64, 50]\nprint(average(scores))\nprint(passed(scores, 50))\nprint(top_mark(scores))\n",
+      "tests": [
+        {
+          "label": "passed counts a mark equal to the pass mark",
+          "assert": "passed([50, 60], 50) == 2",
+          "hint": "Use >= so a mark of exactly 50 counts."
+        },
+        {
+          "label": "It prints 5",
+          "stdoutMatches": "^72\\.2\\n5$",
+          "hint": "With the fix, all five scores count."
+        }
+      ]
+    },
+    {
+      "id": "index",
+      "instruction": "Bug 4: the program now crashes with an `IndexError` inside `top_mark`. The loop goes one position too far. Fix the end of the `range`.",
+      "hints": [
+        "A list of 5 items has positions 0 to 4.",
+        "`range(1, len(marks) + 1)` goes up to position 5, which does not exist.",
+        "Use `range(1, len(marks))`."
+      ],
+      "solution": "# This program has bugs. Fix them one at a time, running after each fix.\ndef average(marks):\n    total = 0\n    for mark in marks:\n        total = total + mark\n    return total / len(marks)\n\ndef passed(marks, pass_mark):\n    count = 0\n    for mark in marks:\n        if mark >= pass_mark:\n            count = count + 1\n    return count\n\ndef top_mark(marks):\n    best = marks[0]\n    for i in range(1, len(marks)):\n        if marks[i] > best:\n            best = marks[i]\n    print(best)\n\nscores = [72, 85, 90, 64, 50]\nprint(average(scores))\nprint(passed(scores, 50))\nprint(top_mark(scores))\n",
+      "tests": [
+        {
+          "label": "top_mark no longer crashes",
+          "assert": "top_mark([3, 9, 4]) != 12345",
+          "hint": "range(1, len(marks)) stops at the last valid position."
+        },
+        {
+          "label": "It prints 90",
+          "stdoutMatches": "^90$",
+          "hint": "After the fix, top_mark prints the highest score, 90."
+        }
+      ]
+    },
+    {
+      "id": "return",
+      "instruction": "Bug 5: `print(top_mark(scores))` shows `None` after 90, because `top_mark` prints its answer instead of **returning** it. Change `print(best)` inside the function to `return best`.",
+      "hints": [
+        "Compare with `average`, which uses `return`.",
+        "Inside `top_mark`, the last line should hand the answer back.",
+        "Replace `print(best)` with `return best`."
+      ],
+      "solution": "# This program has bugs. Fix them one at a time, running after each fix.\ndef average(marks):\n    total = 0\n    for mark in marks:\n        total = total + mark\n    return total / len(marks)\n\ndef passed(marks, pass_mark):\n    count = 0\n    for mark in marks:\n        if mark >= pass_mark:\n            count = count + 1\n    return count\n\ndef top_mark(marks):\n    best = marks[0]\n    for i in range(1, len(marks)):\n        if marks[i] > best:\n            best = marks[i]\n    return best\n\nscores = [72, 85, 90, 64, 50]\nprint(average(scores))\nprint(passed(scores, 50))\nprint(top_mark(scores))\n",
+      "tests": [
+        {
+          "label": "top_mark returns the highest mark",
+          "assert": "top_mark([3, 9, 4]) == 9",
+          "hint": "Use return best, not print(best)."
+        },
+        {
+          "label": "The program prints 72.2, 5 and 90",
+          "stdoutMatches": "^72\\.2\\n5\\n90$",
+          "hint": "Now print(top_mark(scores)) shows 90."
+        }
+      ]
+    }
+  ]
+}

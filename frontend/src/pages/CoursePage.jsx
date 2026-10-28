@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { getCourse } from '../adapters/courseAdapter.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { formatHours } from '../courses/format.js'
+import PathNav from '../courses/PathNav.jsx'
 import { formatNumber } from '../i18n/format.js'
 import { errorText, useAsync } from '../hooks/useAsync.js'
 import { usePageTitle } from '../hooks/usePageTitle.js'
@@ -73,6 +74,8 @@ export default function CoursePage() {
           <p>{t('courses.page.tasksDone', { done: formatNumber(course.completedTasks), total: formatNumber(course.taskCount) })}</p>
         </div>
       </header>
+
+      <PathNav course={course} />
 
       {course.learningObjectives?.length > 0 && (
         <section aria-labelledby="learn" className="course-learn">

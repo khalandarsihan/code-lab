@@ -2,6 +2,8 @@ import { ArrowDown, ArrowUp, ChevronDown, Eye, Plus, Save, Send, Trash2 } from '
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { levelRank } from '../courses/paths.js'
+import { pathTitle } from '../courses/pathText.js'
 import { listClasses } from '../adapters/courseAdapter.js'
 import { browseCourseTasks, createTest, getTest, publishTest, updateTest } from '../adapters/teacherTestAdapter.js'
 import Markup from '../components/Markup.jsx'
@@ -322,6 +324,23 @@ function McqEditor({ item, n, errors, locked, onChange }) {
   )
 }
 
+/** The course picker's options: courses on a learning path are grouped under the path's name (Python: Beginner, Intermediate, Advanced); the rest stay in a plain list. */
+function courseOptions(courses, t) {
+  const option = (c) => <option key={c.slug} value={c.slug}>{c.title}</option>
+  const sizes = new Map()
+  for (const c of courses) if (c.path) sizes.set(c.path, (sizes.get(c.path) ?? 0) + 1)
+  const groups = []
+  const done = new Set()
+  for (const c of courses) {
+    if (!c.path || sizes.get(c.path) < 2) { groups.push(option(c)); continue }
+    if (done.has(c.path)) continue
+    done.add(c.path)
+    const levels = courses.filter((o) => o.path === c.path).sort((a, b) => levelRank(a.level) - levelRank(b.level))
+    groups.push(<optgroup key={`path-${c.path}`} label={t('paths.pathGroup', { path: pathTitle(c.path, t) })}>{levels.map(option)}</optgroup>)
+  }
+  return groups
+}
+
 /** Courses -> lessons -> tasks, each with its instruction and (for the teacher) its solution. */
 function CourseBrowser({ added, onAdd, disabled }) {
   const { t } = useTranslation()
@@ -339,7 +358,7 @@ function CourseBrowser({ added, onAdd, disabled }) {
       <div className="field">
         <label htmlFor="browse-course">{t('teacherTests.builder.course')}</label>
         <select id="browse-course" value={current.slug} onChange={(e) => setCourse(e.target.value)}>
-          {data.map((c) => <option key={c.slug} value={c.slug}>{c.title}</option>)}
+          {courseOptions(data, t)}
         </select>
       </div>
       <div style={{ marginBlockStart: 'var(--ds-space-3)' }}>

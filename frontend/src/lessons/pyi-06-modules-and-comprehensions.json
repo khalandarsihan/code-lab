@@ -1,0 +1,212 @@
+{
+  "id": "pyi-modules-comprehensions",
+  "track": "Python",
+  "course": "python-intermediate",
+  "runtime": "python",
+  "title": "The standard library and comprehensions",
+  "ar": {
+    "title": "المكتبة القياسية والتجميعات"
+  },
+  "grade": 9,
+  "story": "Python comes with ready-made toolboxes called modules. `import math` gives you square roots, `import random` gives you dice, and `from datetime import date` gives you calendar dates. Nothing needs installing.\n\nRandom numbers would make a program change every time, so we always call `random.seed(some number)` first: the same seed gives the same \"random\" numbers, which makes programs testable.\n\nA **comprehension** builds a list in one line: `[n * n for n in range(1, 6)]`. Add `if` to keep only some items.",
+  "learning_objectives": [
+    "Import and use math, random (with a seed) and datetime",
+    "Explain why a seed makes random programs repeatable",
+    "Write list and dictionary comprehensions",
+    "Add a condition to a comprehension"
+  ],
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "math",
+      "instruction": "Import the `math` module. Put the square root of 144 in `root` (`math.sqrt`) and 7.2 rounded **up** in `up` (`math.ceil`). Print both, `root` first.",
+      "example": "import math\nprint(math.floor(3.9))   # 3",
+      "hints": [
+        "`import math` goes at the top.",
+        "Use the module name and a dot: `math.sqrt(144)`.",
+        "`up = math.ceil(7.2)`"
+      ],
+      "solution": "import math\n\nroot = math.sqrt(144)\nup = math.ceil(7.2)\nprint(root)\nprint(up)\n",
+      "tests": [
+        {
+          "label": "root is 12",
+          "assert": "root == 12",
+          "hint": "math.sqrt(144) is 12.0."
+        },
+        {
+          "label": "up is 8",
+          "assert": "up == 8",
+          "hint": "math.ceil rounds up to the next whole number."
+        },
+        {
+          "label": "You imported math",
+          "sourceIncludes": "import math",
+          "hint": "Start with: import math"
+        },
+        {
+          "label": "It prints 12.0 and 8",
+          "stdoutMatches": "^12\\.0\\n8$",
+          "hint": "Print root, then up."
+        }
+      ]
+    },
+    {
+      "id": "dice",
+      "instruction": "Write `roll_dice(seed, count)` that calls `random.seed(seed)` and returns a list of `count` dice rolls, each `random.randint(1, 6)`. The same seed must always give the same rolls.",
+      "example": "import random\nrandom.seed(1)\nprint(random.randint(1, 6))",
+      "hints": [
+        "Start with `import random` and `def roll_dice(seed, count):`.",
+        "First line of the function: `random.seed(seed)`. Then an empty list and a loop of `count` trips.",
+        "In the loop: `rolls.append(random.randint(1, 6))`. Finally `return rolls`."
+      ],
+      "solution": "import math\n\nroot = math.sqrt(144)\nup = math.ceil(7.2)\nprint(root)\nprint(up)\n\nimport random\n\ndef roll_dice(seed, count):\n    random.seed(seed)\n    rolls = []\n    for _ in range(count):\n        rolls.append(random.randint(1, 6))\n    return rolls\n",
+      "tests": [
+        {
+          "label": "It returns the right number of rolls",
+          "assert": "len(roll_dice(1, 5)) == 5",
+          "hint": "Loop `count` times and append a roll each time."
+        },
+        {
+          "label": "Every roll is from 1 to 6",
+          "assert": "all(1 <= r <= 6 for r in roll_dice(3, 20))",
+          "hint": "random.randint(1, 6) includes both ends."
+        },
+        {
+          "label": "The same seed gives the same rolls",
+          "assert": "roll_dice(5, 8) == roll_dice(5, 8)",
+          "hint": "Call random.seed(seed) inside the function, before rolling."
+        },
+        {
+          "label": "You set a seed",
+          "sourceIncludes": "random.seed(",
+          "hint": "Use random.seed(seed)."
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "instruction": "Import `date` from `datetime`. Make `d` the date 14 March 2025 with `date(2025, 3, 14)`. Print it as day/month/year with `d.strftime(\"%d/%m/%Y\")`. Then put in `days_left` the number of days from `d` to 25 December 2025 (subtract two dates and use `.days`). Never use today's date: it changes every day!",
+      "example": "from datetime import date\nprint(date(2025, 1, 1).year)   # 2025",
+      "hints": [
+        "`from datetime import date` gives you the `date` class.",
+        "`date(2025, 12, 25) - d` is a time gap; its `.days` is the number of days.",
+        "`print(d.strftime(\"%d/%m/%Y\"))`"
+      ],
+      "solution": "import math\n\nroot = math.sqrt(144)\nup = math.ceil(7.2)\nprint(root)\nprint(up)\n\nimport random\n\ndef roll_dice(seed, count):\n    random.seed(seed)\n    rolls = []\n    for _ in range(count):\n        rolls.append(random.randint(1, 6))\n    return rolls\n\nfrom datetime import date\n\nd = date(2025, 3, 14)\nprint(d.strftime(\"%d/%m/%Y\"))\ndays_left = (date(2025, 12, 25) - d).days\nprint(days_left)\n",
+      "tests": [
+        {
+          "label": "d is 14 March 2025",
+          "assert": "d == date(2025, 3, 14)",
+          "hint": "date(year, month, day)"
+        },
+        {
+          "label": "days_left is 286",
+          "assert": "days_left == 286",
+          "hint": "Subtract the two dates and take .days."
+        },
+        {
+          "label": "It prints 14/03/2025",
+          "stdoutMatches": "^14/03/2025$",
+          "hint": "d.strftime(\"%d/%m/%Y\")"
+        }
+      ]
+    },
+    {
+      "id": "list-comp",
+      "instruction": "Use list comprehensions. `squares` holds the squares of 1 to 5. `evens` holds the even numbers from 1 to 10 (use `if n % 2 == 0`).",
+      "example": "doubled = [x * 2 for x in [1, 2, 3]]   # [2, 4, 6]",
+      "hints": [
+        "The shape is `[what to keep for item in something]`.",
+        "`n % 2 == 0` is true for even numbers.",
+        "`evens = [n for n in range(1, 11) if n % 2 == 0]`"
+      ],
+      "solution": "import math\n\nroot = math.sqrt(144)\nup = math.ceil(7.2)\nprint(root)\nprint(up)\n\nimport random\n\ndef roll_dice(seed, count):\n    random.seed(seed)\n    rolls = []\n    for _ in range(count):\n        rolls.append(random.randint(1, 6))\n    return rolls\n\nfrom datetime import date\n\nd = date(2025, 3, 14)\nprint(d.strftime(\"%d/%m/%Y\"))\ndays_left = (date(2025, 12, 25) - d).days\nprint(days_left)\n\nsquares = [n * n for n in range(1, 6)]\nevens = [n for n in range(1, 11) if n % 2 == 0]\nprint(squares)\nprint(evens)\n",
+      "tests": [
+        {
+          "label": "squares is [1, 4, 9, 16, 25]",
+          "assert": "squares == [1, 4, 9, 16, 25]",
+          "hint": "[n * n for n in range(1, 6)]"
+        },
+        {
+          "label": "evens is [2, 4, 6, 8, 10]",
+          "assert": "evens == [2, 4, 6, 8, 10]",
+          "hint": "Add an if at the end: if n % 2 == 0"
+        },
+        {
+          "label": "You used a comprehension",
+          "sourceIncludes": "for n in range",
+          "hint": "A comprehension has \"for n in\" inside square brackets."
+        }
+      ]
+    },
+    {
+      "id": "dict-comp",
+      "instruction": "A dictionary comprehension builds a dictionary in one line. For `names = [\"Asha\", \"Ravi\", \"Meena\"]` make `lengths` where each name is a key and its number of letters is the value.",
+      "example": "{n: n * n for n in range(3)}   # {0: 0, 1: 1, 2: 4}",
+      "hints": [
+        "Dictionary comprehensions use curly brackets and `key: value`.",
+        "The key is `name` and the value is `len(name)`.",
+        "`{name: len(name) for name in names}`"
+      ],
+      "solution": "import math\n\nroot = math.sqrt(144)\nup = math.ceil(7.2)\nprint(root)\nprint(up)\n\nimport random\n\ndef roll_dice(seed, count):\n    random.seed(seed)\n    rolls = []\n    for _ in range(count):\n        rolls.append(random.randint(1, 6))\n    return rolls\n\nfrom datetime import date\n\nd = date(2025, 3, 14)\nprint(d.strftime(\"%d/%m/%Y\"))\ndays_left = (date(2025, 12, 25) - d).days\nprint(days_left)\n\nsquares = [n * n for n in range(1, 6)]\nevens = [n for n in range(1, 11) if n % 2 == 0]\nprint(squares)\nprint(evens)\n\nnames = [\"Asha\", \"Ravi\", \"Meena\"]\nlengths = {name: len(name) for name in names}\nprint(lengths)\n",
+      "tests": [
+        {
+          "label": "lengths is right",
+          "assert": "lengths == {\"Asha\": 4, \"Ravi\": 4, \"Meena\": 5}",
+          "hint": "{name: len(name) for name in names}"
+        },
+        {
+          "label": "You used curly brackets and for",
+          "sourceIncludes": "for name in names",
+          "hint": "A dict comprehension uses { key: value for ... }."
+        }
+      ]
+    },
+    {
+      "id": "comp-blanks",
+      "type": "fillblanks",
+      "instruction": "Complete these comprehensions.",
+      "hints": [
+        "Keeping only some items needs a condition word.",
+        "Doubling means multiplying by 2."
+      ],
+      "spec": {
+        "prompt": "Complete the code.",
+        "code": true,
+        "text": "marks = [72, 45, 90, 38]\npassed = [m for m in marks {blank:kw} m >= 50]     # [72, 90]\ndoubled = [m {blank:op} 2 for m in marks]   # [144, 90, 180, 76]",
+        "blanks": {
+          "kw": {
+            "answers": [
+              "if"
+            ],
+            "options": [
+              "if",
+              "while",
+              "in",
+              "and"
+            ],
+            "caseSensitive": true
+          },
+          "op": {
+            "answers": [
+              "*"
+            ],
+            "options": [
+              "*",
+              "+",
+              "/",
+              "%"
+            ],
+            "caseSensitive": true
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "kw": "if",
+          "op": "*"
+        }
+      }
+    }
+  ]
+}

@@ -33,6 +33,8 @@
     "screenshots:robotics": "node scripts/screenshots-robotics.mjs",
     "screenshots:automation": "node scripts/screenshots-automation.mjs",
     "screenshots:polish": "node scripts/screenshots-polish.mjs",
+    "build-ai-lessons": "node scripts/build-ai-lessons.mjs",
+    "screenshots:ai": "node scripts/screenshots-ai.mjs",
     "screenshots:sql": "node scripts/screenshots-sql.mjs"
   },
   "dependencies": {

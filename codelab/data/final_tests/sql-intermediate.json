@@ -1,0 +1,97 @@
+{
+  "course": "sql-intermediate",
+  "title": "SQL Intermediate: final test",
+  "duration_minutes": 45,
+  "pass_percentage": 50,
+  "instructions": "Answer every question. The code questions run your SQL against the lesson's database and check the result. You can use Check as often as you like. This course uses SQLite.",
+  "items": [
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "A LEFT JOIN from pupils to forms is run. A pupil has no form. What does that pupil's row show in the form columns?",
+      "options": [
+        "The pupil is left out",
+        "NULL",
+        "0",
+        "An error"
+      ],
+      "correct_option": 1,
+      "explanation": "A LEFT JOIN keeps every row of the left table and fills the right table's columns with NULL when nothing matches."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "You want only the forms that have 10 or more pupils, after GROUP BY. Which clause holds the condition COUNT(*) >= 10?",
+      "options": [
+        "WHERE",
+        "HAVING",
+        "ORDER BY",
+        "LIMIT"
+      ],
+      "correct_option": 1,
+      "explanation": "WHERE filters rows before they are grouped, so it cannot use COUNT. HAVING filters the groups."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Which test finds pupils whose email is missing?",
+      "options": [
+        "email = NULL",
+        "email = ''",
+        "email IS NULL",
+        "email == 0"
+      ],
+      "correct_option": 2,
+      "explanation": "Nothing is equal to NULL, not even NULL, so you must write IS NULL."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Two SELECTs each give 5 rows, and 2 of the rows are the same in both. How many rows does UNION ALL give?",
+      "options": [
+        "3",
+        "8",
+        "10",
+        "5"
+      ],
+      "correct_option": 2,
+      "explanation": "UNION ALL keeps every row from both. UNION would remove the repeats and give 8."
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "sqli-joins",
+      "task_id": "left"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "sqli-group-aggregates",
+      "task_id": "avgmark"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "sqli-subqueries",
+      "task_id": "in"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "sqli-null-case",
+      "task_id": "case"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 3,
+      "lesson": "sqli-set-operations",
+      "task_id": "intersect"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 2,
+      "lesson": "sqli-joins",
+      "task_id": "predict-inner"
+    }
+  ]
+}

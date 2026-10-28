@@ -211,7 +211,9 @@ test.describe('student journey', () => {
     await expect(browse.getByRole('region', { name: 'Grades 6-8' })).toHaveCount(0)
 
     // open the course
-    await browse.getByRole('link', { name: /^Python Basics/ }).click()
+    await browse.getByRole('link', { name: /^Python/ }).click() // the Python learning path: one card, then its levels
+    await expect(page).toHaveURL(/#\/path\/python$/)
+    await page.getByRole('article').filter({ hasText: 'Python Basics' }).getByRole('link').first().click()
     await expect(page).toHaveURL(/#\/course\/python-basics$/)
     await expect(page.getByRole('heading', { name: 'Python Basics', level: 1 })).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Courses')
@@ -271,9 +273,9 @@ test.describe('student journey', () => {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Courses' }).click()
     await expect(page).toHaveURL(/#\/courses$/)
     const cards = page.getByRole('article')
-    await expect(cards).toHaveCount(13)
+    await expect(cards).toHaveCount(12)
     await expect(page.getByLabel('Grade')).toBeVisible()
-    await expect(page.getByRole('status').filter({ hasText: 'courses' })).toHaveText('13 courses')
+    await expect(page.getByRole('status').filter({ hasText: 'courses' })).toHaveText('12 courses')
     await page.getByRole('button', { name: /^Computer Basics/ }).click()
     await expect(cards).toHaveCount(1)
     await expect(cards.first()).toContainText('Computer Basics and Digital Literacy')
@@ -284,7 +286,7 @@ test.describe('student journey', () => {
     for (const title of ['Circuits and Electronics Basics', 'Robot Navigation: Sensors and Control', 'Robot Challenges', 'Robotics and Society', 'Smart Systems and Automation']) await expect(cards.filter({ hasText: title })).toHaveCount(1)
     await page.getByRole('button', { name: 'All', exact: true }).click()
     await page.getByRole('button', { name: /^Databases/ }).click()
-    await expect(cards).toHaveCount(3) // SQL Fundamentals, Intermediate and Advanced
+    await expect(cards).toHaveCount(1)
     await expect(cards.first()).toContainText('SQL Fundamentals')
     await page.getByRole('button', { name: 'All', exact: true }).click()
     await page.getByRole('searchbox', { name: 'Search courses' }).fill('page')
@@ -293,7 +295,7 @@ test.describe('student journey', () => {
     await page.getByRole('searchbox', { name: 'Search courses' }).fill('zzzz')
     await expect(page.getByRole('heading', { name: 'No courses match' })).toBeVisible()
     await page.getByRole('button', { name: 'Clear filters' }).click()
-    await expect(cards).toHaveCount(13)
+    await expect(cards).toHaveCount(12)
   })
 
   test('an unknown course shows a friendly page, and a failed load can be retried', async ({ page }) => {

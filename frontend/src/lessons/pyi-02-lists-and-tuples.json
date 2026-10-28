@@ -1,0 +1,192 @@
+{
+  "id": "pyi-lists-tuples",
+  "track": "Python",
+  "course": "python-intermediate",
+  "runtime": "python",
+  "title": "Lists and tuples",
+  "ar": {
+    "title": "القوائم والصفوف"
+  },
+  "grade": 8,
+  "story": "A class has many marks, not just one. A list keeps them together in order, so one variable can hold them all and a loop can visit each one.\n\nWorked example: `marks = [72, 85, 90]` makes a list. `marks[0]` is the first item (counting starts at 0), `marks[-1]` is the last, `marks.append(60)` adds one at the end and `len(marks)` counts them.\n\nA tuple like `(3, 4)` is a list that can never change. You will also meet the `while` loop, which repeats for as long as something is true.",
+  "learning_objectives": [
+    "Make a list, read items by position and add with append",
+    "Use len, sum, min, max and slices",
+    "Loop over a list and count with a condition",
+    "Explain how a tuple differs from a list",
+    "Follow a while loop in a trace table"
+  ],
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "make-list",
+      "instruction": "Make a list called `marks` holding 72, 85, 90, 64 (in that order). Print the first mark and then the last mark, one on each line.",
+      "example": "names = [\"Asha\", \"Ravi\", \"Meena\"]\nprint(names[1])   # Ravi",
+      "hints": [
+        "A list is written in square brackets with commas between items.",
+        "`marks[0]` is the first item. Negative numbers count from the end: `marks[-1]`.",
+        "Two print lines: `print(marks[0])` and `print(marks[-1])`."
+      ],
+      "solution": "marks = [72, 85, 90, 64]\nprint(marks[0])\nprint(marks[-1])\n",
+      "tests": [
+        {
+          "label": "marks starts as 72, 85, 90, 64",
+          "assert": "marks[:4] == [72, 85, 90, 64]",
+          "hint": "Write marks = [72, 85, 90, 64]"
+        },
+        {
+          "label": "It prints 72 then 64",
+          "stdoutMatches": "^72\\n64$",
+          "hint": "The first item is marks[0] and the last is marks[-1]."
+        }
+      ]
+    },
+    {
+      "id": "append",
+      "instruction": "A new mark came in: 58. Add it to the end of `marks` with `append`. Then print how many marks there are, and their total (use `len` and `sum`).",
+      "example": "scores = [3, 5]\nscores.append(9)\nprint(len(scores))   # 3",
+      "hints": [
+        "`marks.append(58)` adds one item at the end.",
+        "`len(marks)` is how many items; `sum(marks)` adds them all.",
+        "Print the count first, then the total, each with its own print."
+      ],
+      "solution": "marks = [72, 85, 90, 64]\nprint(marks[0])\nprint(marks[-1])\n\nmarks.append(58)\nprint(len(marks))\nprint(sum(marks))\n",
+      "tests": [
+        {
+          "label": "marks now ends with 58",
+          "assert": "marks == [72, 85, 90, 64, 58]",
+          "hint": "Use marks.append(58)"
+        },
+        {
+          "label": "It prints 5 and then 369",
+          "stdoutMatches": "^5\\n369$",
+          "hint": "print(len(marks)) then print(sum(marks))."
+        },
+        {
+          "label": "You used append",
+          "sourceIncludes": ".append(",
+          "hint": "Use the append method on the list."
+        }
+      ]
+    },
+    {
+      "id": "trace-while",
+      "type": "trace_table",
+      "instruction": "A `while` loop repeats while its condition is true. Follow this one: fill in the table.",
+      "hints": [
+        "Start with total 0 and count 0. The condition total < 10 is checked before each trip.",
+        "total goes 3, 6, 9, 12. After 12 the condition is false, so the loop stops."
+      ],
+      "spec": {
+        "prompt": "Fill in the table: what does each variable hold after each step?",
+        "program": "total = 0\ncount = 0\nwhile total < 10:\n    total = total + 3\n    count = count + 1"
+      },
+      "solution": {
+        "cells": {
+          "0.total": "0",
+          "1.total": "0",
+          "1.count": "0",
+          "2.total": "3",
+          "2.count": "0",
+          "3.total": "3",
+          "3.count": "1",
+          "4.total": "6",
+          "4.count": "1",
+          "5.total": "6",
+          "5.count": "2",
+          "6.total": "9",
+          "6.count": "2",
+          "7.total": "9",
+          "7.count": "3",
+          "8.total": "12",
+          "8.count": "3",
+          "9.total": "12",
+          "9.count": "4"
+        }
+      }
+    },
+    {
+      "id": "high",
+      "instruction": "Use a `for` loop to count the marks that are 70 or more. Keep the count in a variable called `high` (start it at 0) and print it.",
+      "example": "count = 0\nfor n in [4, 9, 12]:\n    if n > 5:\n        count = count + 1",
+      "hints": [
+        "Start with `high = 0` before the loop.",
+        "Inside `for mark in marks:` add an `if mark >= 70:` and add 1 to `high`.",
+        "After the loop, `print(high)`."
+      ],
+      "solution": "marks = [72, 85, 90, 64]\nprint(marks[0])\nprint(marks[-1])\n\nmarks.append(58)\nprint(len(marks))\nprint(sum(marks))\n\nhigh = 0\nfor mark in marks:\n    if mark >= 70:\n        high = high + 1\nprint(high)\n",
+      "tests": [
+        {
+          "label": "high is 3",
+          "assert": "high == 3",
+          "hint": "Three marks are 70 or more: 72, 85 and 90."
+        },
+        {
+          "label": "It uses a for loop over marks",
+          "sourceIncludes": "for mark in marks",
+          "hint": "Write: for mark in marks:"
+        },
+        {
+          "label": "It prints 3",
+          "stdoutMatches": "^3$",
+          "hint": "Finish with print(high)."
+        }
+      ]
+    },
+    {
+      "id": "tuple-error",
+      "type": "mcq",
+      "instruction": "A tuple cannot be changed after it is made. Which line makes Python complain?",
+      "hints": [
+        "One of these tries to change a tuple.",
+        "Square brackets with a number on the left of `=` means changing that item."
+      ],
+      "spec": {
+        "question": "After `point = (3, 4)` and `marks = [3, 4]`, which line causes an error?",
+        "options": [
+          "marks[0] = 9",
+          "point[0] = 9",
+          "print(point[0])",
+          "x, y = point"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "Items of a tuple cannot be reassigned, so `point[0] = 9` raises a TypeError. A list can be changed, and reading or unpacking a tuple is fine."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "slice-tuple",
+      "instruction": "Use a slice to get the middle three marks of `marks` (positions 1 to 3) into `middle`, and make a tuple `low_high` holding the lowest and highest mark. Print `middle`, then `low_high`.",
+      "example": "letters = [\"a\", \"b\", \"c\", \"d\"]\nprint(letters[1:3])   # ['b', 'c']",
+      "hints": [
+        "A slice `marks[a:b]` includes position a and stops before b.",
+        "`min(marks)` and `max(marks)` find the lowest and highest.",
+        "`low_high = (min(marks), max(marks))` makes a tuple."
+      ],
+      "solution": "marks = [72, 85, 90, 64]\nprint(marks[0])\nprint(marks[-1])\n\nmarks.append(58)\nprint(len(marks))\nprint(sum(marks))\n\nhigh = 0\nfor mark in marks:\n    if mark >= 70:\n        high = high + 1\nprint(high)\n\nmiddle = marks[1:4]\nlow_high = (min(marks), max(marks))\nprint(middle)\nprint(low_high)\n",
+      "tests": [
+        {
+          "label": "middle is [85, 90, 64]",
+          "assert": "middle == [85, 90, 64]",
+          "hint": "marks[1:4] starts at position 1 and stops before position 4."
+        },
+        {
+          "label": "low_high is the tuple (58, 90)",
+          "assert": "low_high == (58, 90)",
+          "hint": "Use round brackets: (min(marks), max(marks))."
+        },
+        {
+          "label": "It prints the list and the tuple",
+          "stdoutMatches": "^\\[85, 90, 64\\]\\n\\(58, 90\\)$",
+          "hint": "Print middle, then low_high."
+        }
+      ]
+    }
+  ]
+}

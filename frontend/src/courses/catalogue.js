@@ -2,7 +2,7 @@
 
 export const GRADES = [4, 5, 6, 7, 8, 9, 10, 11, 12]
 // The order the categories are taught in; a category not listed goes last.
-export const CATEGORY_ORDER = ['Computer Basics', 'Cyber Safety', 'Python', 'Web', 'Databases', 'Robotics']
+export const CATEGORY_ORDER = ['Computer Basics', 'Cyber Safety', 'Python', 'Web', 'Databases', 'Robotics', 'AI & Data']
 
 /** "Grades 6-8" -> { min: 6, max: 8 }; "Grade 5" -> { min: 5, max: 5 }; numeric minGrade / maxGrade win; no number -> null. */
 export function gradeRange(course) {

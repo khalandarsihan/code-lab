@@ -1,0 +1,221 @@
+{
+  "id": "pyi-gradebook-2",
+  "track": "Python",
+  "course": "python-intermediate",
+  "runtime": "python",
+  "title": "Mini-project: grade book, part 2 (add, rank and report)",
+  "ar": {
+    "title": "مشروع صغير: دفتر الدرجات، الجزء 2 (الإضافة والترتيب والتقرير)"
+  },
+  "grade": 10,
+  "story": "Part 2 grows the grade book: add a new student, find the best one, rank everybody and print a tidy table. The editor starts with the program you finished in part 1.\n\nWorked example of ranking: put each student as a pair `(average, name)` in a list. Python sorts pairs by their first item, so `ranking.sort(reverse=True)` puts the highest average first.\n\nFor alignment, an f-string can pad text: `{name:<8}` pads on the right to 8 characters and `{avg:>6.1f}` right-aligns a number in 6 spaces with one decimal.",
+  "learning_objectives": [
+    "Add records with a function and find the best record",
+    "Sort pairs to rank students",
+    "Align a table with f-string padding",
+    "Filter with a list comprehension"
+  ],
+  "starter": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n\ndef letter(avg):\n    if avg >= 80:\n        return \"A\"\n    elif avg >= 65:\n        return \"B\"\n    elif avg >= 50:\n        return \"C\"\n    else:\n        return \"D\"\n\nprint(letter(average(gradebook[\"Asha\"])))\n\nfor name in gradebook:\n    avg = average(gradebook[name])\n    print(f\"{name}: {avg} ({letter(avg)})\")\n",
+  "tasks": [
+    {
+      "id": "add",
+      "instruction": "Step 5: write `add_student(name, marks)` that adds a student to `gradebook`. Then add Kabir with `[50, 60, 70]`.",
+      "example": "gradebook[\"Zoya\"] = [80, 90, 85]",
+      "hints": [
+        "The function body is one line that sets a key in the dictionary.",
+        "`gradebook[name] = marks`",
+        "Call it after the definition: `add_student(\"Kabir\", [50, 60, 70])`."
+      ],
+      "solution": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n\ndef letter(avg):\n    if avg >= 80:\n        return \"A\"\n    elif avg >= 65:\n        return \"B\"\n    elif avg >= 50:\n        return \"C\"\n    else:\n        return \"D\"\n\nprint(letter(average(gradebook[\"Asha\"])))\n\nfor name in gradebook:\n    avg = average(gradebook[name])\n    print(f\"{name}: {avg} ({letter(avg)})\")\n\ndef add_student(name, marks):\n    gradebook[name] = marks\n\nadd_student(\"Kabir\", [50, 60, 70])\n",
+      "tests": [
+        {
+          "label": "Kabir is in the grade book",
+          "assert": "\"Kabir\" in gradebook",
+          "hint": "gradebook[name] = marks"
+        },
+        {
+          "label": "Kabir's marks are 50, 60, 70",
+          "assert": "gradebook[\"Kabir\"] == [50, 60, 70]",
+          "hint": "Call add_student(\"Kabir\", [50, 60, 70])"
+        },
+        {
+          "label": "There are four students",
+          "assert": "len(gradebook) == 4",
+          "hint": "Add Kabir once."
+        },
+        {
+          "label": "add_student takes a name and marks",
+          "sourceIncludes": "def add_student(name, marks)",
+          "hint": "def add_student(name, marks):"
+        }
+      ]
+    },
+    {
+      "id": "best",
+      "instruction": "Step 6: write `best_student()` that returns the name of the student with the highest average. Print it.",
+      "example": "best = 0\nfor n in [3, 9, 4]:\n    if n > best:\n        best = n",
+      "hints": [
+        "Start with `best_avg = -1` so any average beats it.",
+        "In the loop, if this student's average is higher, remember both the average and the name.",
+        "Return the name after the loop."
+      ],
+      "solution": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n\ndef letter(avg):\n    if avg >= 80:\n        return \"A\"\n    elif avg >= 65:\n        return \"B\"\n    elif avg >= 50:\n        return \"C\"\n    else:\n        return \"D\"\n\nprint(letter(average(gradebook[\"Asha\"])))\n\nfor name in gradebook:\n    avg = average(gradebook[name])\n    print(f\"{name}: {avg} ({letter(avg)})\")\n\ndef add_student(name, marks):\n    gradebook[name] = marks\n\nadd_student(\"Kabir\", [50, 60, 70])\n\ndef best_student():\n    best_name = None\n    best_avg = -1\n    for name in gradebook:\n        avg = average(gradebook[name])\n        if avg > best_avg:\n            best_avg = avg\n            best_name = name\n    return best_name\n\nprint(best_student())\n",
+      "tests": [
+        {
+          "label": "best_student() is Meena",
+          "assert": "best_student() == \"Meena\"",
+          "hint": "Keep the highest average seen so far, and its name."
+        },
+        {
+          "label": "It prints Meena",
+          "stdoutMatches": "^Meena$",
+          "hint": "print(best_student())"
+        }
+      ]
+    },
+    {
+      "id": "rank",
+      "instruction": "Step 7: build `ranking`, a list of `(average, name)` pairs for every student, and sort it highest first with `sort(reverse=True)`.",
+      "example": "pairs = [(3, \"c\"), (9, \"a\")]\npairs.sort(reverse=True)",
+      "hints": [
+        "Make an empty list, then loop over `gradebook`.",
+        "Each item is a pair: `(average(gradebook[name]), name)`.",
+        "Finish with `ranking.sort(reverse=True)`."
+      ],
+      "solution": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n\ndef letter(avg):\n    if avg >= 80:\n        return \"A\"\n    elif avg >= 65:\n        return \"B\"\n    elif avg >= 50:\n        return \"C\"\n    else:\n        return \"D\"\n\nprint(letter(average(gradebook[\"Asha\"])))\n\nfor name in gradebook:\n    avg = average(gradebook[name])\n    print(f\"{name}: {avg} ({letter(avg)})\")\n\ndef add_student(name, marks):\n    gradebook[name] = marks\n\nadd_student(\"Kabir\", [50, 60, 70])\n\ndef best_student():\n    best_name = None\n    best_avg = -1\n    for name in gradebook:\n        avg = average(gradebook[name])\n        if avg > best_avg:\n            best_avg = avg\n            best_name = name\n    return best_name\n\nprint(best_student())\n\nranking = []\nfor name in gradebook:\n    ranking.append((average(gradebook[name]), name))\nranking.sort(reverse=True)\n",
+      "tests": [
+        {
+          "label": "Meena is first and Kabir last",
+          "assert": "ranking[0] == (91.3, \"Meena\") and ranking[-1] == (60.0, \"Kabir\")",
+          "hint": "Sorting pairs sorts by the average first."
+        },
+        {
+          "label": "The order is Meena, Asha, Ravi, Kabir",
+          "assert": "[n for a, n in ranking] == [\"Meena\", \"Asha\", \"Ravi\", \"Kabir\"]",
+          "hint": "reverse=True puts the highest first."
+        },
+        {
+          "label": "It uses sort",
+          "sourceIncludes": ".sort(",
+          "hint": "Call ranking.sort(reverse=True)"
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "instruction": "Step 8: print the ranking as a table, one line per student: place, name padded to 8 characters, and the average right-aligned with one decimal. Use `enumerate(ranking, start=1)` for the place. The first line is `1. Meena     91.3`.",
+      "example": "for i, x in enumerate([\"a\", \"b\"], start=1):\n    print(i, x)",
+      "hints": [
+        "`enumerate(list, start=1)` gives a place number and the item together.",
+        "Unpack the pair in the loop header: `for place, (avg, name) in ...`.",
+        "`print(f\"{place}. {name:<8}{avg:>6.1f}\")`"
+      ],
+      "solution": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n\ndef letter(avg):\n    if avg >= 80:\n        return \"A\"\n    elif avg >= 65:\n        return \"B\"\n    elif avg >= 50:\n        return \"C\"\n    else:\n        return \"D\"\n\nprint(letter(average(gradebook[\"Asha\"])))\n\nfor name in gradebook:\n    avg = average(gradebook[name])\n    print(f\"{name}: {avg} ({letter(avg)})\")\n\ndef add_student(name, marks):\n    gradebook[name] = marks\n\nadd_student(\"Kabir\", [50, 60, 70])\n\ndef best_student():\n    best_name = None\n    best_avg = -1\n    for name in gradebook:\n        avg = average(gradebook[name])\n        if avg > best_avg:\n            best_avg = avg\n            best_name = name\n    return best_name\n\nprint(best_student())\n\nranking = []\nfor name in gradebook:\n    ranking.append((average(gradebook[name]), name))\nranking.sort(reverse=True)\n\nfor place, (avg, name) in enumerate(ranking, start=1):\n    print(f\"{place}. {name:<8}{avg:>6.1f}\")\n",
+      "tests": [
+        {
+          "label": "Line 1 is Meena",
+          "stdoutMatches": "^1\\. Meena {5}91\\.3$",
+          "hint": "f\"{place}. {name:<8}{avg:>6.1f}\""
+        },
+        {
+          "label": "Line 2 is Asha",
+          "stdoutMatches": "^2\\. Asha {6}82\\.3$",
+          "hint": "Names are padded to 8 characters."
+        },
+        {
+          "label": "Line 4 is Kabir",
+          "stdoutMatches": "^4\\. Kabir {5}60\\.0$",
+          "hint": "The average is right-aligned in 6 characters."
+        }
+      ]
+    },
+    {
+      "id": "sort-blanks",
+      "type": "fillblanks",
+      "instruction": "Check your understanding of sorting.",
+      "hints": [
+        "The list method that sorts a list in place is also the name of the action.",
+        "Biggest first means reversed order.",
+        "The first item is at position 0."
+      ],
+      "spec": {
+        "prompt": "Complete the code.",
+        "code": true,
+        "text": "ranking.{blank:a}(reverse={blank:b})   # sorts the list itself, biggest first\ntop = ranking[{blank:c}]                  # the first item",
+        "blanks": {
+          "a": {
+            "answers": [
+              "sort"
+            ],
+            "options": [
+              "sort",
+              "sorted",
+              "reverse",
+              "order"
+            ],
+            "caseSensitive": true
+          },
+          "b": {
+            "answers": [
+              "True"
+            ],
+            "options": [
+              "True",
+              "False",
+              "1",
+              "None"
+            ],
+            "caseSensitive": true
+          },
+          "c": {
+            "answers": [
+              "0"
+            ],
+            "options": [
+              "0",
+              "1",
+              "-1",
+              "first"
+            ],
+            "caseSensitive": true
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "a": "sort",
+          "b": "True",
+          "c": "0"
+        }
+      }
+    },
+    {
+      "id": "at-least",
+      "instruction": "Step 9: write `students_at_least(limit)` that returns a list of the names whose average is at least `limit`, using a list comprehension. Print the names for 80.",
+      "example": "[n for n in [1, 5, 9] if n > 4]   # [5, 9]",
+      "hints": [
+        "The shape is `[name for name in gradebook if condition]`.",
+        "The condition is `average(gradebook[name]) >= limit`.",
+        "Return the whole comprehension."
+      ],
+      "solution": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n\ndef letter(avg):\n    if avg >= 80:\n        return \"A\"\n    elif avg >= 65:\n        return \"B\"\n    elif avg >= 50:\n        return \"C\"\n    else:\n        return \"D\"\n\nprint(letter(average(gradebook[\"Asha\"])))\n\nfor name in gradebook:\n    avg = average(gradebook[name])\n    print(f\"{name}: {avg} ({letter(avg)})\")\n\ndef add_student(name, marks):\n    gradebook[name] = marks\n\nadd_student(\"Kabir\", [50, 60, 70])\n\ndef best_student():\n    best_name = None\n    best_avg = -1\n    for name in gradebook:\n        avg = average(gradebook[name])\n        if avg > best_avg:\n            best_avg = avg\n            best_name = name\n    return best_name\n\nprint(best_student())\n\nranking = []\nfor name in gradebook:\n    ranking.append((average(gradebook[name]), name))\nranking.sort(reverse=True)\n\nfor place, (avg, name) in enumerate(ranking, start=1):\n    print(f\"{place}. {name:<8}{avg:>6.1f}\")\n\ndef students_at_least(limit):\n    return [name for name in gradebook if average(gradebook[name]) >= limit]\n\nprint(students_at_least(80))\n",
+      "tests": [
+        {
+          "label": "students_at_least(80) is Asha and Meena",
+          "assert": "students_at_least(80) == [\"Asha\", \"Meena\"]",
+          "hint": "Keep a name when its average is >= limit."
+        },
+        {
+          "label": "students_at_least(95) is empty",
+          "assert": "students_at_least(95) == []",
+          "hint": "Nobody averages 95."
+        },
+        {
+          "label": "It is a comprehension",
+          "sourceIncludes": "for name in gradebook if",
+          "hint": "Write [name for name in gradebook if ...]"
+        }
+      ]
+    }
+  ]
+}

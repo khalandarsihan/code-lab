@@ -1,0 +1,193 @@
+{
+  "id": "pya-generators",
+  "track": "Python",
+  "course": "python-advanced",
+  "runtime": "python",
+  "title": "Iterators and generators",
+  "ar": {
+    "title": "المكرّرات والمولّدات"
+  },
+  "grade": 10,
+  "story": "A `for` loop works on anything iterable. Behind the scenes Python asks for an iterator and calls `next` again and again until it says it is finished.\n\nA **generator** is a function that uses `yield` instead of `return`. It pauses after each `yield` and carries on from there next time, so it can produce a very long (even endless) series without keeping it all in memory.\n\nWorked example: `def count_up(n):` with `for i in range(n): yield i` makes a generator. `list(count_up(3))` is `[0, 1, 2]`.",
+  "learning_objectives": [
+    "Use iter and next by hand",
+    "Write generators with yield, including an endless one",
+    "Use a generator expression and say why it saves memory",
+    "Write a class-based iterator"
+  ],
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "next",
+      "instruction": "Make an iterator from the list `[10, 20, 30]` with `iter(...)` and call it `it`. Use `next(it)` to get the first item into `first` and the second into `second`.",
+      "example": "it = iter(\"ab\")\nprint(next(it))   # a",
+      "hints": [
+        "`iter(list)` gives an iterator.",
+        "Each `next(it)` hands over the next item and moves on.",
+        "Two calls: one for `first`, one for `second`."
+      ],
+      "solution": "it = iter([10, 20, 30])\nfirst = next(it)\nsecond = next(it)\n",
+      "tests": [
+        {
+          "label": "first is 10",
+          "assert": "first == 10",
+          "hint": "next(it) gives the next item."
+        },
+        {
+          "label": "second is 20",
+          "assert": "second == 20",
+          "hint": "Call next(it) again."
+        },
+        {
+          "label": "One item is left",
+          "assert": "list(it) == [30]",
+          "hint": "it has not been used up yet."
+        }
+      ]
+    },
+    {
+      "id": "countdown",
+      "instruction": "Write a generator function `countdown(n)` that yields `n`, then `n - 1`, down to 1. Use a `while` loop. `list(countdown(3))` should be `[3, 2, 1]`.",
+      "example": "def count_up(n):\n    for i in range(n):\n        yield i",
+      "hints": [
+        "`yield n` hands out a value and pauses the function.",
+        "A `while n > 0:` loop with `n = n - 1` counts down.",
+        "Do not use `return` to give the numbers back."
+      ],
+      "solution": "it = iter([10, 20, 30])\nfirst = next(it)\nsecond = next(it)\n\ndef countdown(n):\n    while n > 0:\n        yield n\n        n = n - 1\n",
+      "tests": [
+        {
+          "label": "countdown(3) gives 3, 2, 1",
+          "assert": "list(countdown(3)) == [3, 2, 1]",
+          "hint": "yield n, then reduce n."
+        },
+        {
+          "label": "countdown(0) gives nothing",
+          "assert": "list(countdown(0)) == []",
+          "hint": "The loop does not run when n is 0."
+        },
+        {
+          "label": "It uses yield",
+          "sourceIncludes": "yield",
+          "hint": "Use yield instead of return."
+        }
+      ]
+    },
+    {
+      "id": "fib",
+      "instruction": "Write an endless generator `fibonacci()` that yields 0, 1, 1, 2, 3, 5, ... (each number is the sum of the two before). Then use a `for` loop with `break` to collect the first 8 numbers in a list `first_eight`.",
+      "example": "def forever():\n    n = 0\n    while True:\n        yield n\n        n += 1",
+      "hints": [
+        "`a, b = 0, 1` starts the pair. Inside `while True:` yield `a`, then move on: `a, b = b, a + b`.",
+        "The generator never ends, so the loop that uses it must stop itself.",
+        "Check `len(first_eight) == 8` and `break`, else `append`."
+      ],
+      "solution": "it = iter([10, 20, 30])\nfirst = next(it)\nsecond = next(it)\n\ndef countdown(n):\n    while n > 0:\n        yield n\n        n = n - 1\n\ndef fibonacci():\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b\n\nfirst_eight = []\nfor number in fibonacci():\n    if len(first_eight) == 8:\n        break\n    first_eight.append(number)\n",
+      "tests": [
+        {
+          "label": "first_eight is 0, 1, 1, 2, 3, 5, 8, 13",
+          "assert": "first_eight == [0, 1, 1, 2, 3, 5, 8, 13]",
+          "hint": "Each new number is the sum of the previous two."
+        },
+        {
+          "label": "fibonacci() is a generator",
+          "assert": "next(fibonacci()) == 0",
+          "hint": "It uses yield inside while True."
+        },
+        {
+          "label": "It stops with break",
+          "sourceIncludes": "break",
+          "hint": "An endless generator needs a break in the loop that uses it."
+        }
+      ]
+    },
+    {
+      "id": "lazy",
+      "type": "mcq",
+      "instruction": "Think about memory.",
+      "hints": [
+        "Which of the two keeps a million numbers in memory?",
+        "Round brackets make a generator expression."
+      ],
+      "spec": {
+        "question": "`numbers = [n * n for n in range(1000000)]` and `squares = (n * n for n in range(1000000))`. What is the main difference?",
+        "options": [
+          "The list is created slowly and the generator quickly, but both hold a million numbers",
+          "The list holds all million numbers at once; the generator makes one at a time when asked",
+          "The generator can be used only once and the list cannot be used at all",
+          "There is no difference"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "A generator expression is lazy: it produces each value only when asked, so it needs almost no memory. (It can only be looped over once.)"
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "gen-expr",
+      "instruction": "A generator expression looks like a list comprehension in round brackets. Put the sum of the squares of 1 to 100 in `total` using `sum(n * n for n in range(1, 101))`, and print it.",
+      "example": "sum(n for n in range(5))   # 10",
+      "hints": [
+        "`range(1, 101)` gives 1 to 100.",
+        "No square brackets are needed inside `sum(...)`.",
+        "`total = sum(n * n for n in range(1, 101))`"
+      ],
+      "solution": "it = iter([10, 20, 30])\nfirst = next(it)\nsecond = next(it)\n\ndef countdown(n):\n    while n > 0:\n        yield n\n        n = n - 1\n\ndef fibonacci():\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b\n\nfirst_eight = []\nfor number in fibonacci():\n    if len(first_eight) == 8:\n        break\n    first_eight.append(number)\n\ntotal = sum(n * n for n in range(1, 101))\nprint(total)\n",
+      "tests": [
+        {
+          "label": "total is 338350",
+          "assert": "total == 338350",
+          "hint": "sum of n * n for n from 1 to 100."
+        },
+        {
+          "label": "It uses a generator expression",
+          "sourceIncludes": "sum(n * n for n in",
+          "hint": "Write: sum(n * n for n in ...) without square brackets."
+        },
+        {
+          "label": "It prints 338350",
+          "stdoutMatches": "^338350$",
+          "hint": "print(total)"
+        }
+      ]
+    },
+    {
+      "id": "iterator-class",
+      "instruction": "Make a class `Countdown` that is its own iterator. `__init__(self, start)` stores the number. `__iter__` returns `self`. `__next__` returns the number and counts down, and raises `StopIteration` when it reaches 0. `list(Countdown(3))` should be `[3, 2, 1]`.",
+      "example": "def __iter__(self):\n    return self",
+      "hints": [
+        "An iterator class needs two methods: `__iter__` and `__next__`.",
+        "`__iter__` simply returns `self`.",
+        "In `__next__`: if finished, `raise StopIteration`; otherwise remember the value, count down, and return the value."
+      ],
+      "solution": "it = iter([10, 20, 30])\nfirst = next(it)\nsecond = next(it)\n\ndef countdown(n):\n    while n > 0:\n        yield n\n        n = n - 1\n\ndef fibonacci():\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b\n\nfirst_eight = []\nfor number in fibonacci():\n    if len(first_eight) == 8:\n        break\n    first_eight.append(number)\n\ntotal = sum(n * n for n in range(1, 101))\nprint(total)\n\nclass Countdown:\n    def __init__(self, start):\n        self.n = start\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.n <= 0:\n            raise StopIteration\n        value = self.n\n        self.n = self.n - 1\n        return value\n",
+      "tests": [
+        {
+          "label": "list(Countdown(3)) is [3, 2, 1]",
+          "assert": "list(Countdown(3)) == [3, 2, 1]",
+          "hint": "__next__ returns the current number then reduces it."
+        },
+        {
+          "label": "Countdown(0) is empty",
+          "assert": "list(Countdown(0)) == []",
+          "hint": "Raise StopIteration straight away."
+        },
+        {
+          "label": "It works in a for loop",
+          "assert": "[x for x in Countdown(2)] == [2, 1]",
+          "hint": "__iter__ returns self."
+        },
+        {
+          "label": "It raises StopIteration",
+          "sourceIncludes": "raise StopIteration",
+          "hint": "raise StopIteration says the series is finished."
+        }
+      ]
+    }
+  ]
+}

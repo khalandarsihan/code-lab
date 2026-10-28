@@ -1,0 +1,227 @@
+{
+  "id": "pyi-strings",
+  "track": "Python",
+  "course": "python-intermediate",
+  "runtime": "python",
+  "title": "String methods and formatting",
+  "ar": {
+    "title": "دوال النصوص والتنسيق"
+  },
+  "grade": 9,
+  "story": "Names typed by people arrive messy: extra spaces, odd capital letters. String methods tidy text, and f-strings put values into a sentence neatly.\n\nWorked example: `\"  asha  \".strip()` removes the spaces, `.title()` makes `Asha`, `.split()` cuts text into a list of words, and `f\"{name} scored {marks}\"` builds a sentence. Strings have positions like lists: `name[0]` is the first letter.",
+  "learning_objectives": [
+    "Clean text with strip, title, upper, lower, replace and split",
+    "Join pieces of text and build sentences with f-strings",
+    "Format numbers to a set number of decimals",
+    "Index and slice strings"
+  ],
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "tidy",
+      "instruction": "A form gave us the name `\"  asha verma  \"`. Store it in `name`. Make `clean` from it by removing the outside spaces with `strip()` and capitalising each word with `title()`. Print `clean`.",
+      "example": "word = \"  hello \"\nprint(word.strip().upper())   # HELLO",
+      "hints": [
+        "Methods are written after a dot: `name.strip()`.",
+        "You can chain methods: `name.strip().title()`.",
+        "`clean = name.strip().title()` then `print(clean)`."
+      ],
+      "solution": "name = \"  asha verma  \"\nclean = name.strip().title()\nprint(clean)\n",
+      "tests": [
+        {
+          "label": "clean is Asha Verma",
+          "assert": "clean == \"Asha Verma\"",
+          "hint": "name.strip().title() removes the spaces then capitalises each word."
+        },
+        {
+          "label": "It uses strip and title",
+          "sourceIncludes": [
+            ".strip()",
+            ".title()"
+          ],
+          "hint": "Use both methods: .strip() and .title()."
+        },
+        {
+          "label": "It prints Asha Verma",
+          "stdoutMatches": "^Asha Verma$",
+          "hint": "Finish with print(clean)."
+        }
+      ]
+    },
+    {
+      "id": "initials",
+      "instruction": "Cut `clean` into words with `split()` and build `initials` from the first letter of each word. For Asha Verma it should be `AV`. Print it.",
+      "example": "parts = \"Ravi Kumar\".split()\nprint(parts[1])   # Kumar",
+      "hints": [
+        "`clean.split()` makes the list `[\"Asha\", \"Verma\"]`.",
+        "`parts[0]` is \"Asha\" and `parts[0][0]` is its first letter, \"A\".",
+        "`initials = parts[0][0] + parts[1][0]`"
+      ],
+      "solution": "name = \"  asha verma  \"\nclean = name.strip().title()\nprint(clean)\n\nparts = clean.split()\ninitials = parts[0][0] + parts[1][0]\nprint(initials)\n",
+      "tests": [
+        {
+          "label": "initials is AV",
+          "assert": "initials == \"AV\"",
+          "hint": "parts[0][0] is the first letter of the first word."
+        },
+        {
+          "label": "It uses split",
+          "sourceIncludes": ".split()",
+          "hint": "clean.split() gives a list of the words."
+        },
+        {
+          "label": "It prints AV",
+          "stdoutMatches": "^AV$",
+          "hint": "Finish with print(initials)."
+        }
+      ]
+    },
+    {
+      "id": "fstring",
+      "instruction": "Use an f-string to build `message` that says `Asha Verma scored 72 out of 100`. Use the variables `clean` and `marks` (set `marks = 72`). Then print the average of three marks, 245 divided by 3, to **one decimal place** with `:.1f` inside the braces.",
+      "example": "price = 3.14159\nprint(f\"Pi is about {price:.2f}\")   # Pi is about 3.14",
+      "hints": [
+        "An f-string starts with f before the quote, and puts variables in { }.",
+        "`message = f\"{clean} scored {marks} out of 100\"`",
+        "`:.1f` after a number inside the braces rounds to one decimal place."
+      ],
+      "solution": "name = \"  asha verma  \"\nclean = name.strip().title()\nprint(clean)\n\nparts = clean.split()\ninitials = parts[0][0] + parts[1][0]\nprint(initials)\n\nmarks = 72\nmessage = f\"{clean} scored {marks} out of 100\"\nprint(message)\n\naverage = 245 / 3\nprint(f\"Average: {average:.1f}\")\n",
+      "tests": [
+        {
+          "label": "message is right",
+          "assert": "message == \"Asha Verma scored 72 out of 100\"",
+          "hint": "f\"{clean} scored {marks} out of 100\""
+        },
+        {
+          "label": "It uses an f-string",
+          "sourceIncludes": "f\"",
+          "hint": "Put the letter f before the opening quote."
+        },
+        {
+          "label": "It prints Average: 81.7",
+          "stdoutMatches": "^Average: 81\\.7$",
+          "hint": "Use {average:.1f} inside an f-string."
+        }
+      ]
+    },
+    {
+      "id": "methods",
+      "type": "fillblanks",
+      "instruction": "Fill in the blanks. Each line shows what it prints.",
+      "hints": [
+        "The first line shows capital letters.",
+        "True means the word begins with those letters.",
+        "A negative position counts from the end."
+      ],
+      "spec": {
+        "prompt": "Complete the code.",
+        "code": true,
+        "text": "word = \"cricket\"\nprint(word.{blank:m1}())            # CRICKET\nprint(word.replace(\"c\", \"k\"))     # kricket\nprint(word.{blank:m3}(\"cr\"))      # True\nprint(word[{blank:last}])           # t",
+        "blanks": {
+          "m1": {
+            "answers": [
+              "upper"
+            ],
+            "options": [
+              "upper",
+              "lower",
+              "title"
+            ],
+            "caseSensitive": true
+          },
+          "m3": {
+            "answers": [
+              "startswith"
+            ],
+            "options": [
+              "startswith",
+              "endswith",
+              "find"
+            ],
+            "caseSensitive": true
+          },
+          "last": {
+            "answers": [
+              "-1"
+            ],
+            "options": [
+              "0",
+              "-1",
+              "7",
+              "1"
+            ],
+            "caseSensitive": true
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "m1": "upper",
+          "m3": "startswith",
+          "last": "-1"
+        }
+      }
+    },
+    {
+      "id": "title-line",
+      "instruction": "`sentence` is `\"the quick brown fox\"`. Build `title_line`: split it into words, capitalise each word with `capitalize()` (put them in a new list with `append`), then join with `\" \".join(...)`. It should be `The Quick Brown Fox`.",
+      "example": "words = [\"a\", \"b\"]\nprint(\"-\".join(words))   # a-b",
+      "hints": [
+        "Start with `result = []` and loop over `sentence.split()`.",
+        "Inside the loop: `result.append(word.capitalize())`.",
+        "After the loop: `title_line = \" \".join(result)`."
+      ],
+      "solution": "name = \"  asha verma  \"\nclean = name.strip().title()\nprint(clean)\n\nparts = clean.split()\ninitials = parts[0][0] + parts[1][0]\nprint(initials)\n\nmarks = 72\nmessage = f\"{clean} scored {marks} out of 100\"\nprint(message)\n\naverage = 245 / 3\nprint(f\"Average: {average:.1f}\")\n\nsentence = \"the quick brown fox\"\nresult = []\nfor word in sentence.split():\n    result.append(word.capitalize())\ntitle_line = \" \".join(result)\nprint(title_line)\n",
+      "tests": [
+        {
+          "label": "title_line is The Quick Brown Fox",
+          "assert": "title_line == \"The Quick Brown Fox\"",
+          "hint": "Capitalise each word and join with a space."
+        },
+        {
+          "label": "It uses join",
+          "sourceIncludes": ".join(",
+          "hint": "Use \" \".join(result) to glue the words back together."
+        },
+        {
+          "label": "It prints the title",
+          "stdoutMatches": "^The Quick Brown Fox$",
+          "hint": "Finish with print(title_line)."
+        }
+      ]
+    },
+    {
+      "id": "palindrome",
+      "instruction": "A palindrome reads the same forwards and backwards. Write `is_palindrome(text)` that returns True or False, ignoring capital letters and spaces. Hint: `text[::-1]` is the text reversed.",
+      "example": "print(\"abc\"[::-1])   # cba",
+      "hints": [
+        "First make a cleaned copy: lower case, then replace spaces with nothing.",
+        "`cleaned[::-1]` is the reversed text.",
+        "`return cleaned == cleaned[::-1]` gives True or False."
+      ],
+      "solution": "name = \"  asha verma  \"\nclean = name.strip().title()\nprint(clean)\n\nparts = clean.split()\ninitials = parts[0][0] + parts[1][0]\nprint(initials)\n\nmarks = 72\nmessage = f\"{clean} scored {marks} out of 100\"\nprint(message)\n\naverage = 245 / 3\nprint(f\"Average: {average:.1f}\")\n\nsentence = \"the quick brown fox\"\nresult = []\nfor word in sentence.split():\n    result.append(word.capitalize())\ntitle_line = \" \".join(result)\nprint(title_line)\n\ndef is_palindrome(text):\n    cleaned = text.lower().replace(\" \", \"\")\n    return cleaned == cleaned[::-1]\n",
+      "tests": [
+        {
+          "label": "\"Race car\" is a palindrome",
+          "assert": "is_palindrome(\"Race car\") == True",
+          "hint": "Make it lower case and remove spaces first."
+        },
+        {
+          "label": "\"level\" is a palindrome",
+          "assert": "is_palindrome(\"level\") == True",
+          "hint": "Compare the cleaned text with its reverse."
+        },
+        {
+          "label": "\"Python\" is not",
+          "assert": "is_palindrome(\"Python\") == False",
+          "hint": "Return False when the text and its reverse differ."
+        },
+        {
+          "label": "It returns a value",
+          "sourceIncludes": "return",
+          "hint": "Use return, not print."
+        }
+      ]
+    }
+  ]
+}
