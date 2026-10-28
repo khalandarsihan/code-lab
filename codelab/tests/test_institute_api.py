@@ -6,7 +6,14 @@ from frappe.tests.utils import FrappeTestCase
 from codelab import api
 from codelab import institutes as inst
 from codelab.accounts import must_change_password
-from codelab.tests.utils import as_user, make_class, make_institute, make_member, make_person, make_student, prepare
+from codelab.tests.utils import (
+	as_user,
+	make_class,
+	make_institute,
+	make_person,
+	make_student,
+	prepare,
+)
 
 
 def call(user, fn, *args, **kwargs):
