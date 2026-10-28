@@ -13,6 +13,7 @@ from frappe.utils import now_datetime
 from codelab import api
 from codelab.assess import service
 from codelab.exceptions import InvalidAttempt
+from codelab.institutes import handle_for
 from codelab.tests.utils import (
 	as_user,
 	item_names,
@@ -265,7 +266,7 @@ class TestPermissions(TeacherCase):
 		attempt = self.take(self.s1)
 		with as_user("Administrator"):
 			self.assertEqual(api.get_test(self.test.name)["id"], self.test.name)
-			self.assertEqual(api.get_attempt_detail(attempt)["student"], self.s1)
+			self.assertEqual(api.get_attempt_detail(attempt)["student"], handle_for(self.s1))
 			self.assertIn(self.test.name, [t["id"] for t in api.list_tests()])
 
 	def test_doctype_layer_hides_tests_and_attempts_from_students_and_other_teachers(self):
@@ -290,11 +291,11 @@ class TestResultsAndMarking(TeacherCase):
 		with as_user(self.t1):
 			results = api.get_test_results(self.test.name)
 		rows = {r["student"]: r for r in results["students"]}
-		self.assertEqual(set(rows), {self.s1, self.s2})
-		self.assertEqual(rows[self.s1]["attempt"], a1)
-		self.assertEqual(rows[self.s1]["total_score"], 2)
-		self.assertEqual(rows[self.s1]["status"], "Marked")
-		self.assertEqual(rows[self.s2]["status"], "Not started")
+		self.assertEqual(set(rows), {handle_for(self.s1), handle_for(self.s2)})  # a teacher sees usernames, not emails
+		self.assertEqual(rows[handle_for(self.s1)]["attempt"], a1)
+		self.assertEqual(rows[handle_for(self.s1)]["total_score"], 2)
+		self.assertEqual(rows[handle_for(self.s1)]["status"], "Marked")
+		self.assertEqual(rows[handle_for(self.s2)]["status"], "Not started")
 		self.assertEqual(results["summary"]["assigned"], 2)
 		self.assertEqual(results["summary"]["started"], 1)
 		self.assertEqual(results["summary"]["marked"], 1)
@@ -304,7 +305,7 @@ class TestResultsAndMarking(TeacherCase):
 		with as_user(self.t1):
 			api.close_test(self.test.name)
 			rows = {r["student"]: r for r in api.get_test_results(self.test.name)["students"]}
-		self.assertEqual(rows[self.s2]["status"], "Missed")
+		self.assertEqual(rows[handle_for(self.s2)]["status"], "Missed")
 
 	def test_attempt_detail_has_answers_marking_details_and_solutions_for_the_teacher(self):
 		attempt = self.take(self.s1, mcq="0")
@@ -405,10 +406,10 @@ class TestReleaseAndExport(TeacherCase):
 			exported = api.export_results_csv(self.test.name)
 		self.assertTrue(exported["filename"].endswith(".csv"))
 		rows = list(csv.reader(io.StringIO(exported["content"])))
-		self.assertEqual(rows[0][:6], ["Student", "Email", "Status", "Score", "Out of", "Percentage"])
+		self.assertEqual(rows[0][:6], ["Student", "Username", "Status", "Score", "Out of", "Percentage"])
 		by_email = {r[1]: r for r in rows[1:]}
-		self.assertEqual(by_email[self.s1][2:6], ["Marked", "2.0", "5.0", "40.0"])
-		self.assertEqual(by_email[self.s2][2], "Not started")
+		self.assertEqual(by_email[handle_for(self.s1)][2:6], ["Marked", "2.0", "5.0", "40.0"])
+		self.assertEqual(by_email[handle_for(self.s2)][2], "Not started")
 		for row in rows[1:]:
 			self.assertFalse(row[0].startswith("="))
 

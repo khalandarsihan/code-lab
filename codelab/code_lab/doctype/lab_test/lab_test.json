@@ -6,6 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "title",
+  "institute",
   "teacher",
   "course",
   "status",
@@ -165,6 +166,16 @@
    "fieldtype": "Table",
    "label": "Items",
    "options": "Lab Test Item"
+  },
+  {
+   "fieldname": "institute",
+   "fieldtype": "Link",
+   "label": "Institute",
+   "options": "Lab Institute",
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "read_only": 1,
+   "description": "Set automatically from the class or the student's membership; never typed in."
   }
  ],
  "index_web_pages_for_search": 0,
@@ -210,6 +221,18 @@
    "read": 1,
    "report": 0,
    "role": "Code Lab Teacher",
+   "share": 0,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 1,
+   "role": "Code Lab Institute Admin",
    "share": 0,
    "write": 0
   }

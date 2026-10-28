@@ -11,6 +11,7 @@ import Avatar from '../ui/Avatar.jsx'
 import Badge from '../ui/Badge.jsx'
 import Button from '../ui/Button.jsx'
 import Modal from '../ui/Modal.jsx'
+import InstituteSwitcher from './InstituteSwitcher.jsx'
 
 /** The person's name with a small menu: profile and sign out (and the Frappe desk for admins). */
 export default function UserMenu({ compact = false }) {
@@ -63,6 +64,7 @@ export default function UserMenu({ compact = false }) {
       </button>
       {open && (
         <div className="user-menu-list" role="menu" aria-label={t('userMenu.account')}>
+          <InstituteSwitcher variant="menu" />
           <button type="button" role="menuitem" onClick={() => (setOpen(false), setProfile(true))}><User size={18} aria-hidden="true" /> {t('userMenu.profile')}</button>
           {desk && <a role="menuitem" href={desk}><ExternalLink size={18} aria-hidden="true" /> {t('userMenu.desk')}</a>}
           <LanguageSwitcher variant="menu" />

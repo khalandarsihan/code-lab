@@ -11,6 +11,7 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_to_date, now_datetime
 
 from codelab import api
+from codelab.institutes import handle_for
 from codelab.tests.utils import (
 	as_user,
 	make_class,
@@ -120,7 +121,7 @@ class TestGetSession(CoursesTestCase):
 		for user, role, roles in cases:
 			with as_user(user):
 				info = api.get_session()
-			self.assertEqual(set(info), {"user", "full_name", "roles", "role", "image", "language"})
+			self.assertEqual(set(info), {"user", "full_name", "roles", "role", "image", "language", "platform_admin", "institute", "institutes", "must_change_password"})
 			self.assertEqual((info["user"], info["role"], info["roles"]), (user, role, roles))
 			self.assertTrue(info["full_name"])
 
@@ -487,8 +488,8 @@ class TestGetClassOverview(TeacherCase):
 		data = self.overview(self.t1)
 		self.assertEqual(data["class"]["name"], self.class1)
 		self.assertEqual(data["class"]["student_count"], 2)
-		self.assertEqual(sorted(s["user"] for s in data["students"]), sorted([self.s1, self.s2]))
-		first = next(s for s in data["students"] if s["user"] == self.s1)
+		self.assertEqual(sorted(s["user"] for s in data["students"]), sorted([handle_for(self.s1), handle_for(self.s2)]))
+		first = next(s for s in data["students"] if s["user"] == handle_for(self.s1))
 		self.assertEqual(
 			set(first),
 			{"user", "full_name", "image", "completed_tasks", "task_count", "completion_percent", "courses", "last_active"},
@@ -496,7 +497,7 @@ class TestGetClassOverview(TeacherCase):
 		self.assertEqual(first["courses"]["cx-main"], {"completed_tasks": 2, "percent": 50})
 		self.assertEqual(first["courses"]["cx-other"], {"completed_tasks": 0, "percent": 0})
 		self.assertTrue(first["last_active"])
-		quiet = next(s for s in data["students"] if s["user"] == self.s2)
+		quiet = next(s for s in data["students"] if s["user"] == handle_for(self.s2))
 		self.assertIsNone(quiet["last_active"])
 		self.assertEqual(quiet["completion_percent"], 0)
 		self.assertIn("cx-main", [c["slug"] for c in data["courses"]])
@@ -584,7 +585,7 @@ class TestAttemptCode(TeacherCase):
 			set(data),
 			{"attempt", "student", "lesson_id", "lesson_title", "task_id", "runtime", "code", "passed", "attempted_on"},
 		)
-		self.assertEqual((data["code"], data["student"], data["runtime"], data["passed"]), ("print('hello')", self.s1, "python", True))
+		self.assertEqual((data["code"], data["student"], data["runtime"], data["passed"]), ("print('hello')", handle_for(self.s1), "python", True))
 
 	def test_other_teachers_and_students_cannot(self):
 		name = attempt(self.s1, "cx-l1", "task1")["attempt"]

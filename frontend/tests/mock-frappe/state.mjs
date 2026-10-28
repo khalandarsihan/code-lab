@@ -56,10 +56,29 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
     make('admin@codelab.test', 'Demo Admin', 'admin'),
     make('norole@codelab.test', 'No Role', null),
   ]
+  // Institutes. The everyday users belong to the default institute only. "Dana Dual" is a teacher at School A and a student at School B:
+  // her role, classes and tests follow the institute she has open, and switching is checked here the way the server checks it.
+  const INSTITUTES = { DEFAULT: 'Default Institute', 'SCHOOL-A': 'School A', 'SCHOOL-B': 'School B' }
+  const dual = { email: 'dual@codelab.test', fullName: 'Dana Dual', roles: [], activeInstitute: 'SCHOOL-A', memberships: [{ institute: 'SCHOOL-A', role: 'Teacher' }, { institute: 'SCHOOL-B', role: 'Student' }] }
+  Object.defineProperty(dual, 'role', { get: () => (dual.memberships.find((m) => m.institute === dual.activeInstitute).role === 'Teacher' ? 'teacher' : 'student') })
+  Object.defineProperty(dual, 'roles', { get: () => [dual.role === 'teacher' ? 'Code Lab Teacher' : 'Code Lab Student'] })
+  people.push(dual)
+  const instituteOf = (u) => (u.memberships ? u.activeInstitute : 'DEFAULT')
+  const institutesFor = (u) => {
+    if (!u.memberships) return [{ institute: 'DEFAULT', title: INSTITUTES.DEFAULT, roles: [{ student: 'Student', teacher: 'Teacher', admin: 'Institute Admin' }[u.role]], active: true }]
+    const rows = new Map()
+    for (const m of u.memberships) {
+      const row = rows.get(m.institute) ?? { institute: m.institute, title: INSTITUTES[m.institute], roles: [], active: m.institute === u.activeInstitute }
+      row.roles.push(m.role)
+      rows.set(m.institute, row)
+    }
+    return [...rows.values()]
+  }
   const disabled = new Set(['disabled@codelab.test'])
   const classes = [
     { name: 'CLASS-00001', rewards_enabled: true, sound_allowed: true, title: 'Demo Class 7A', grade: 7, academic_year: '2026-27', teacher: 'teacher@codelab.test', students: people.filter((p) => p.role === 'student').map((p) => p.email) },
     { name: 'CLASS-00002', rewards_enabled: true, sound_allowed: true, title: 'Other Teacher Class', grade: 8, academic_year: '2026-27', teacher: 'someone.else@codelab.test', students: [] },
+    { name: 'CLASS-00003', institute: 'SCHOOL-A', rewards_enabled: true, sound_allowed: true, title: 'School A Class 6', grade: 6, academic_year: '2026-27', teacher: 'dual@codelab.test', students: ['student1@codelab.test'] },
   ]
   const userByEmail = new Map(people.map((p) => [p.email, p]))
 
@@ -184,14 +203,24 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
   }
   const ownClass = (u, name) => {
     const cls = classes.find((c) => c.name === name)
-    if (!cls || (u.role !== 'admin' && cls.teacher !== u.email)) throw notFound(`Class ${name} was not found.`)
+    if (!cls || (cls.institute ?? 'DEFAULT') !== instituteOf(u) || (u.role !== 'admin' && cls.teacher !== u.email)) throw notFound(`Class ${name} was not found.`)
     return cls
   }
   const teaching = () => courseRows('nobody').filter((c) => c.totals.task_count > 0)
   const completedFor = (student, courseSlug) => courseRows(student).find((c) => c.course.slug === courseSlug).totals.completed_tasks
 
   const api = {
-    get_session: (u) => ({ user: u.email, full_name: u.fullName, roles: u.roles, role: u.role, image: null }),
+    get_session: (u) => {
+      const here = instituteOf(u)
+      return { user: u.email, full_name: u.fullName, roles: u.roles, role: u.role, image: null, platform_admin: u.role === 'admin', institute: { name: here, title: INSTITUTES[here] }, institutes: institutesFor(u) }
+    },
+    // The server checks the membership: an institute the person is not in is a 404, exactly like one that does not exist.
+    switch_institute: (u, a) => {
+      const allowed = (u.memberships ?? [{ institute: 'DEFAULT' }]).some((m) => m.institute === a.institute)
+      if (!allowed) throw notFound('That institute was not found.')
+      if (u.memberships) u.activeInstitute = a.institute
+      return api.get_session(u)
+    },
 
     // Certificates are covered by the component tests and the real-site browser test; here nobody has one yet (the home card shows its empty state).
     get_my_certificates: () => [],
@@ -365,7 +394,7 @@ export function createState({ password, seed = process.env.MOCK_SEED !== '0' }) 
     get_my_classes: (u) => {
       requireTeacher(u)
       const t = teaching()
-      return classes.filter((c) => u.role === 'admin' || c.teacher === u.email).map((c) => {
+      return classes.filter((c) => (c.institute ?? 'DEFAULT') === instituteOf(u) && (u.role === 'admin' || c.teacher === u.email)).map((c) => {
         const courses = t.map(({ course, totals }) => {
           const done = c.students.reduce((n, s) => n + completedFor(s, course.slug), 0)
           return { slug: course.slug, title: course.title, icon: course.icon, accent_color: course.accent_color, task_count: totals.task_count, completed_tasks: done, completion_percent: percent(done, c.students.length * totals.task_count) }

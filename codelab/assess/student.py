@@ -16,6 +16,7 @@ from codelab.assess import clock, rules, service
 from codelab.constants import CLOSED_TEST_VISIBLE_DAYS
 from codelab.exceptions import ResultNotReleased
 from codelab.guards import require_user, text_arg
+from codelab.institutes import active_institute
 from codelab.lessons import decode_code, loads, split_skills, sql_replay, task_view_fields
 from codelab.taskspec import is_activity, public_spec
 from codelab.translations_util import has_translation, pick, request_language
@@ -82,7 +83,7 @@ def student_tests(user: str, include_old: bool = False) -> list[dict]:
 		a.test: a
 		for a in frappe.get_all(
 			"Lab Test Attempt",
-			filters={"student": user},
+			filters={"student": user, "institute": active_institute(user)},
 			fields=["name", "test", "status", "deadline", "released", "percentage"],
 		)
 	}

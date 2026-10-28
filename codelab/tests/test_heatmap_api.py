@@ -5,6 +5,7 @@ from frappe.tests.utils import FrappeTestCase
 
 from codelab import api
 from codelab.exceptions import InvalidAttempt
+from codelab.institutes import handle_for
 from codelab.tests.utils import (
 	as_user,
 	make_class,
@@ -68,20 +69,20 @@ class TestHeatmap(FrappeTestCase):
 		out = self.heatmap()
 		self.assertEqual([t["task_id"] for t in out["tasks"]], ["task1", "task2"])
 		by = {s["user"]: [c[0] for c in s["cells"]] for s in out["students"]}
-		self.assertEqual(by[self.s1], ["passed_first", "stuck"])
-		self.assertEqual(by[self.s2], ["passed_later", "not_started"])
-		self.assertEqual(by[self.s3], ["not_started", "not_started"])
-		self.assertNotIn(self.s4, by)
-		s1 = next(s for s in out["students"] if s["user"] == self.s1)
+		self.assertEqual(by[handle_for(self.s1)], ["passed_first", "stuck"])
+		self.assertEqual(by[handle_for(self.s2)], ["passed_later", "not_started"])
+		self.assertEqual(by[handle_for(self.s3)], ["not_started", "not_started"])
+		self.assertNotIn(handle_for(self.s4), by)
+		s1 = next(s for s in out["students"] if s["user"] == handle_for(self.s1))
 		self.assertEqual(s1["cells"][1][1:], [6, 300, 2])
 		self.assertEqual(out["summary"]["most_missed_task"]["task_id"], "task2")
-		self.assertEqual([x["user"] for x in out["summary"]["students_needing_help"]], [self.s1])
+		self.assertEqual([x["user"] for x in out["summary"]["students_needing_help"]], [handle_for(self.s1)])
 		self.assertEqual(out["summary"]["class_completion_percent"], round(100 * 2 / 6))
 		self.assertEqual(out["thresholds"], {"stuck_attempts": 5, "stuck_time_multiple": 3.0})
 
 	def test_thresholds_change_the_states(self):
 		out = self.heatmap(stuck_attempts=7)
-		self.assertEqual(next(s for s in out["students"] if s["user"] == self.s1)["cells"][1][0], "attempted")
+		self.assertEqual(next(s for s in out["students"] if s["user"] == handle_for(self.s1))["cells"][1][0], "attempted")
 		with self.assertRaises(InvalidAttempt):
 			self.heatmap(stuck_attempts=1)
 

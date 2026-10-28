@@ -17,6 +17,7 @@ from frappe.utils import get_datetime, now_datetime
 
 from codelab.assess import clock
 from codelab.exceptions import CheckerUnavailable, InvalidAttempt
+from codelab.institutes import handles_for
 from codelab.leaderboard import challenge_stat
 
 CHALLENGE_TYPES = ("robot_grid", "robot_nav", "robot_sumo", "ml_classify", "ml_tree")
@@ -110,18 +111,15 @@ def counted_bests(lesson_id: str, task_id: str, students: list[str], setting, lo
 
 
 def _student_classes(user: str) -> list[str]:
-	return sorted(
-		row[0]
-		for row in frappe.db.sql(
-			"select distinct parent from `tabLab Class Student` where parenttype = 'Lab Class' and student = %s", (user,)
-		)
-	)
+	from codelab.institutes import student_class_names
+
+	return sorted(student_class_names(user))
 
 
 def _members(class_name: str) -> list[str]:
-	return [row[0] for row in frappe.db.sql(
-		"select distinct student from `tabLab Class Student` where parenttype = 'Lab Class' and parent = %s", (class_name,)
-	)]
+	from codelab.institutes import class_roster
+
+	return class_roster([class_name])[class_name]
 
 
 # ---------------------------------------------------------------------------
@@ -174,12 +172,13 @@ def teacher_board(class_name: str, lesson_id: str, task_id: str, spec: dict) -> 
 		for u in frappe.get_all("User", filters={"name": ["in", members or [""]]}, fields=["name", "full_name"])
 	}
 	ranked = sorted(bests.items(), key=lambda kv: (kv[1]["score"] if lower else -kv[1]["score"], people.get(kv[0], kv[0])))
+	handles = handles_for(bests)
 	rows = []
 	last, rank = None, 0
 	for i, (student, v) in enumerate(ranked, start=1):
 		if v["score"] != last:
 			rank, last = i, v["score"]
-		rows.append({"student": student, "full_name": people.get(student, student), "score": v["score"], "stars": v["stars"], "rank": rank})
+		rows.append({"student": handles[student], "full_name": people.get(student, student), "score": v["score"], "stars": v["stars"], "rank": rank})
 	return {
 		"metric": ch["metric"],
 		"better": "lower" if lower else "higher",

@@ -26,6 +26,9 @@ ORGANISATIONS = (
 		"accent_secondary": "#EAB12B",
 	},
 )
+# The certificate provider: whoever runs Code Lab signs every certificate, whichever school issues it. A school's own signatory
+# (its principal, say) is added by the platform administrator per institute and printed beside this one.
+PROVIDER_NAME = "Hira Computing Systems"
 SIGNATORY = {
 	"signatory_name": "Khalandar Sihan",
 	"signatory_title": "Lead Instructor & Program Coordinator",

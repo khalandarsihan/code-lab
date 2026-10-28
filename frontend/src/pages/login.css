@@ -41,3 +41,5 @@
 .login-demo pre { direction: ltr; text-align: start; }
 .login-lang { display: flex; justify-content: flex-end; align-items: center; gap: var(--ds-space-2); margin-block-end: var(--ds-space-3); }
 .english-only { margin: var(--ds-space-2) 0 0; }
+
+.change-password-actions { display: flex; gap: var(--ds-space-3); flex-wrap: wrap; margin-block-start: var(--ds-space-4); }

@@ -6,6 +6,7 @@ from frappe.tests.utils import FrappeTestCase
 from codelab import api
 from codelab.certificates import ids, service
 from codelab.certificates.seed import ensure_organisations
+from codelab.institutes import default_institute
 from codelab.tests.utils import (
 	TEST_SIGNING_KEY,
 	as_user,
@@ -14,6 +15,7 @@ from codelab.tests.utils import (
 	make_class,
 	make_course,
 	make_lesson,
+	make_member,
 	make_organisation,
 	make_student,
 	make_teacher,
@@ -327,7 +329,7 @@ class TestPermissionsOnTheDocType(CertificateCase):
 		super().setUp()
 		self.finish(self.students[0])
 		self.name = self.certificate(self.students[0]).name
-		frappe.get_doc({"doctype": "Has Role", "parent": self.manager, "parenttype": "User", "parentfield": "roles", "role": "Code Lab Certificate Manager"}).insert(ignore_permissions=True)
+		make_member(self.manager, default_institute(), "Certificate Manager")  # the role follows from the membership
 		frappe.clear_cache(user=self.manager)
 
 	def test_a_teacher_reads_certificates_of_their_own_classes_including_drafts(self):
@@ -405,10 +407,11 @@ class TestSettingsAndOrganisations(CertificateCase):
 		self.assertFalse(afwan.tagline_line_1)
 		self.assertEqual(afwan.tagline_line_2, "A unit of Mahad Al-Ithqaan Educational Trust")
 		for org in (tech, afwan):
-			self.assertEqual((org.signatory_name, org.signatory_title), ("Khalandar Sihan", "Lead Instructor & Program Coordinator"))
+			# the provider signs every certificate (Lab Certificate Settings); a school's own signatory (principal) is uploaded later
+			self.assertFalse(org.signatory_name)
+			self.assertFalse(org.signature_image)
 			self.assertEqual(org.footer_text, "Learning platform by Hira Computing Systems")
 			self.assertTrue(frappe.db.exists("File", {"file_url": org.logo, "attached_to_name": org.name}))
-			self.assertTrue(frappe.db.exists("File", {"file_url": org.signature_image, "attached_to_name": org.name}))
 		self.assertTrue(tech.logo.endswith("techethica-logo.png"))
 		self.assertTrue(afwan.logo.endswith("afwan-logo.png"))
 

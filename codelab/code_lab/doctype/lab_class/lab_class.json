@@ -6,6 +6,9 @@
  "engine": "InnoDB",
  "field_order": [
   "title",
+  "institute",
+  "status",
+  "is_practice",
   "grade",
   "academic_year",
   "teacher",
@@ -13,6 +16,8 @@
   "section_options",
   "rewards_enabled",
   "sound_allowed",
+  "section_teachers",
+  "teachers",
   "section_students",
   "students"
  ],
@@ -85,6 +90,45 @@
    "fieldtype": "Table",
    "label": "Students",
    "options": "Lab Class Student"
+  },
+  {
+   "fieldname": "institute",
+   "fieldtype": "Link",
+   "label": "Institute",
+   "options": "Lab Institute",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "set_only_once": 1,
+   "description": "The institute this class belongs to. Cannot change once saved."
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nArchived",
+   "default": "Active",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "An archived class keeps its history but is hidden from teachers' daily views."
+  },
+  {
+   "fieldname": "is_practice",
+   "fieldtype": "Check",
+   "label": "Practice class",
+   "description": "Practice (for example intern) classes are left out of real statistics and reports."
+  },
+  {
+   "fieldname": "section_teachers",
+   "fieldtype": "Section Break",
+   "label": "Teachers"
+  },
+  {
+   "fieldname": "teachers",
+   "fieldtype": "Table",
+   "label": "Teachers",
+   "options": "Lab Class Teacher",
+   "description": "Co-teachers. The teacher above (the lead teacher) always counts, listed or not."
   }
  ],
  "index_web_pages_for_search": 0,
@@ -119,10 +163,23 @@
    "role": "Code Lab Teacher",
    "share": 0,
    "write": 0
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 0,
+   "export": 1,
+   "print": 0,
+   "read": 1,
+   "report": 1,
+   "role": "Code Lab Institute Admin",
+   "share": 0,
+   "write": 1
   }
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "title"
+ "title_field": "title",
+ "track_changes": 1
 }

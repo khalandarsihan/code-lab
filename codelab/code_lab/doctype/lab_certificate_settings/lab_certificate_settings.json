@@ -11,7 +11,12 @@
   "merit_percentage",
   "section_email",
   "email_subject",
-  "email_body"
+  "email_body",
+  "section_provider",
+  "provider_name",
+  "provider_signatory_name",
+  "provider_signatory_title",
+  "provider_signature_image"
  ],
  "fields": [
   {
@@ -61,6 +66,34 @@
    "fieldtype": "Text",
    "label": "Email Body",
    "default": "Dear {{ full_name }},\n\nCongratulations on completing {{ course }} with a result of {{ band }}. Your certificate is attached.\n\nAnyone can check it at {{ verify_url }}\n\n{{ organisation }}"
+  },
+  {
+   "fieldname": "section_provider",
+   "fieldtype": "Section Break",
+   "label": "Certificate provider (signs every certificate)"
+  },
+  {
+   "fieldname": "provider_name",
+   "fieldtype": "Data",
+   "label": "Provider Name",
+   "default": "Hira Computing Systems",
+   "description": "Printed under the provider's signature on every certificate, whichever institute issues it."
+  },
+  {
+   "fieldname": "provider_signatory_name",
+   "fieldtype": "Data",
+   "label": "Provider Signatory Name"
+  },
+  {
+   "fieldname": "provider_signatory_title",
+   "fieldtype": "Data",
+   "label": "Provider Signatory Title"
+  },
+  {
+   "fieldname": "provider_signature_image",
+   "fieldtype": "Attach Image",
+   "label": "Provider Signature",
+   "description": "A PNG with a transparent background."
   }
  ],
  "index_web_pages_for_search": 0,

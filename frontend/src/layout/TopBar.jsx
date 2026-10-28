@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { Award, BookOpen, ClipboardList, GraduationCap, Home } from 'lucide-react'
+import { Award, BookOpen, Building2, ClipboardList, GraduationCap, Home, Settings2 } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
-import { canManageCertificates, isTeacherRole, roleHome } from '../auth/routing.js'
+import { canAdministerInstitute, canManageCertificates, canManageInstitutes, isTeacherRole, roleHome } from '../auth/routing.js'
 import RewardsChip from '../rewards/RewardsChip.jsx'
 import Logo from '../ui/Logo.jsx'
+import InstituteSwitcher from './InstituteSwitcher.jsx'
 import UserMenu from './UserMenu.jsx'
 
 /** Logo and app name, Home, Courses (and Teacher for teachers), and the user menu. */
@@ -23,9 +24,12 @@ export default function TopBar() {
           <NavLink to="/courses"><BookOpen size={18} aria-hidden="true" /><span>{t('nav.courses')}</span></NavLink>
           {teacher && <NavLink to="/teacher" end><GraduationCap size={18} aria-hidden="true" /><span>{t('nav.teacher')}</span></NavLink>}
           {teacher && <NavLink to="/teacher/tests"><ClipboardList size={18} aria-hidden="true" /><span>{t('nav.tests')}</span></NavLink>}
+          {canManageInstitutes(session) && <NavLink to="/admin/institutes"><Building2 size={18} aria-hidden="true" /><span>{t('nav.institutes')}</span></NavLink>}
+          {canAdministerInstitute(session) && <NavLink to="/admin/institute"><Settings2 size={18} aria-hidden="true" /><span>{t('nav.institute')}</span></NavLink>}
           {canManageCertificates(session) && <NavLink to="/admin/certificates"><Award size={18} aria-hidden="true" /><span>{t('nav.certificates')}</span></NavLink>}
         </nav>
         <div className="app-topbar-end">
+          <InstituteSwitcher />
           <RewardsChip />
           <UserMenu />
         </div>

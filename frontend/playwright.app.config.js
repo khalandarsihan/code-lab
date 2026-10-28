@@ -10,7 +10,7 @@ const executablePath = process.env.PW_CHROMIUM_PATH || undefined
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: ['**/app-e2e.spec.js', '**/a11y.spec.js', '**/catalogue-layout.spec.js', '**/new-courses-e2e.spec.js', '**/a11y-job6.spec.js', '**/python-path.spec.js'],
+  testMatch: ['**/app-e2e.spec.js', '**/a11y.spec.js', '**/catalogue-layout.spec.js', '**/new-courses-e2e.spec.js', '**/a11y-job6.spec.js', '**/python-path.spec.js', '**/institutes.spec.js'],
   timeout: 120_000,
   workers: 1,
   retries: process.env.CI ? 1 : 0,

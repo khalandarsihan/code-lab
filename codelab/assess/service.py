@@ -14,6 +14,7 @@ from frappe.utils import get_datetime
 from codelab.assess import clock, rules
 from codelab.constants import DEFAULT_ANSWER_SAVE_LIMIT, MAX_ACTIVITY_ANSWER_CHARS, MAX_CODE_CHARS
 from codelab.exceptions import AlreadyAttempted, DeadlinePassed, InvalidAttempt, TestClosed, TestNotOpen
+from codelab.institutes import active_institute
 from codelab.lessons import loads
 from codelab.taskspec import is_activity
 
@@ -26,9 +27,10 @@ def not_found(what: str, name: str):
 
 
 def student_class_names(student: str) -> list[str]:
-	return frappe.db.sql_list(
-		"select distinct parent from `tabLab Class Student` where parenttype = 'Lab Class' and student = %s", (student,)
-	)
+	"""The classes the student is in, in the institute they are working in (a student of two institutes sees one at a time)."""
+	from codelab.institutes import student_class_names as in_active_institute
+
+	return in_active_institute(student)
 
 
 def test_classes(test: str) -> list[str]:
@@ -66,7 +68,8 @@ def status_of(test_row, now=None) -> str:
 def student_test(student: str, test: str) -> frappe._dict:
 	"""A published test this student is in a class for. Anything else is a 404 (nothing about drafts leaks)."""
 	row = test_row(test) if isinstance(test, str) and test else None
-	attempt = frappe.db.exists("Lab Test Attempt", {"student": student, "test": test}) if row else None
+	here = active_institute(student)
+	attempt = frappe.db.exists("Lab Test Attempt", {"student": student, "test": test, "institute": here}) if row else None
 	if not row or not (attempt or (row.is_published and is_assigned(student, test))):
 		not_found(_("Test"), str(test))
 	return row
@@ -97,14 +100,14 @@ def own_attempt(student: str, attempt, for_update: bool = False) -> frappe._dict
 	"""The attempt, if it is this student's. Someone else's attempt looks like a missing one."""
 	if not isinstance(attempt, str) or not attempt:
 		not_found(_("Attempt"), str(attempt))
-	owner = frappe.db.get_value("Lab Test Attempt", attempt, "student", for_update=for_update)
-	if owner != student:
+	owner, institute = frappe.db.get_value("Lab Test Attempt", attempt, ["student", "institute"], for_update=for_update) or (None, None)
+	if owner != student or institute != active_institute(student):
 		not_found(_("Attempt"), attempt)
 	return attempt_row(attempt)
 
 
 def attempt_for(student: str, test: str):
-	return frappe.db.get_value("Lab Test Attempt", {"student": student, "test": test}, "name")
+	return frappe.db.get_value("Lab Test Attempt", {"student": student, "test": test, "institute": active_institute(student)}, "name")
 
 
 # ---------------------------------------------------------------------------

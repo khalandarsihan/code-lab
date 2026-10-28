@@ -6,21 +6,28 @@ import frappe
 from frappe import _
 
 from codelab.exceptions import InvalidAttempt
-from codelab.permissions import has_codelab_access, is_admin, is_teacher
+from codelab.permissions import has_codelab_access, in_staff_view
 
 
-def require_user() -> str:
+def require_user(allow_pending_password_change: bool = False) -> str:
+	"""The signed-in user, who must have Code Lab access. A user whose password is still the temporary one may do nothing but read
+	their session and change the password (`allow_pending_password_change`)."""
 	user = frappe.session.user
 	if user == "Guest":
 		frappe.throw(_("Please log in to use Code Lab."), frappe.AuthenticationError)
 	if not has_codelab_access(user):
 		frappe.throw(_("You do not have access to Code Lab."), frappe.PermissionError)
+	if not allow_pending_password_change:
+		from codelab.accounts import must_change_password
+
+		if must_change_password(user):
+			frappe.throw(_("Please choose a new password before you continue."), frappe.PermissionError)
 	return user
 
 
 def require_teacher() -> str:
 	user = require_user()
-	if not (is_teacher(user) or is_admin(user)):
+	if not in_staff_view(user):
 		frappe.throw(_("Only teachers can do this."), frappe.PermissionError)
 	return user
 

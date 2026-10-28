@@ -103,4 +103,33 @@ def create_final_tests_command(context, teacher, classes, link_course):
 		frappe.destroy()
 
 
-commands = [import_lessons_command, import_students_command, create_final_tests_command]
+@click.command("codelab-move-class")
+@click.argument("class_name")
+@click.option("--to", "to_institute", required=True, help="The code of the institute the class moves to (for example AFWAN).")
+@click.option("--apply", "apply_", is_flag=True, help="Do it. Without this only the plan is shown and nothing is written.")
+@click.option("--end-old-memberships", is_flag=True, help="End the old membership of people who are on no other class of the old institute.")
+@pass_context
+def move_class_command(context, class_name, to_institute, apply_, end_old_memberships):
+	"""Move a class, its people and what belongs to it to another institute (dry run unless --apply)."""
+	from codelab.institute_move import move_class
+
+	site = get_site(context)
+	frappe.init(site=site)
+	frappe.connect()
+	try:
+		frappe.set_user("Administrator")
+		plan = move_class(class_name, to_institute, dry_run=not apply_, end_old_memberships=end_old_memberships)
+		if apply_ and plan["done"]:
+			frappe.db.commit()
+	finally:
+		frappe.destroy()
+	click.echo(f"class: {plan['class']} ({plan['title']})   from {plan['from']} to {plan['to']}")
+	if plan["already_there"]:
+		return click.echo("Already in that institute: nothing to do.")
+	for problem in plan["problems"]:
+		click.echo(f"PROBLEM: {problem}")
+	click.echo(f"students: {len(plan['students'])}, teachers: {len(plan['teachers'])}, tests: {len(plan.get('tests', []))}, test attempts: {plan.get('test_attempts', 0)}, certificates: {plan.get('certificates', 0)}, practice attempts: {plan.get('practice_attempts', 0)}")
+	click.echo("Done." if plan["done"] else ("Nothing was changed because of the problems above." if plan["problems"] else "Dry run: nothing was changed. Add --apply to do it."))
+
+
+commands = [import_lessons_command, import_students_command, create_final_tests_command, move_class_command]

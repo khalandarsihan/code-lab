@@ -33,6 +33,7 @@ export default function ClassSection({ cls, query, sort, onOpenStudent }) {
           </p>
         </div>
         <div className="class-completion">
+          <Link className="ds-btn ds-btn-secondary ds-btn-sm" to={`/teacher/class/${encodeURIComponent(cls.name)}`}><Users size={16} aria-hidden="true" /> {t('classPage.open')}</Link>
           <Link className="ds-btn ds-btn-secondary ds-btn-sm" to={`/teacher/class/${encodeURIComponent(cls.name)}/heatmap`}><Grid3x3 size={16} aria-hidden="true" /> {t('teacherHome.heatmap')}</Link>
           <Link className="ds-btn ds-btn-secondary ds-btn-sm" to={`/teacher/class/${encodeURIComponent(cls.name)}/challenges`}><Trophy size={16} aria-hidden="true" /> {t('teacherHome.challenges')}</Link>
           <Link className="ds-btn ds-btn-secondary ds-btn-sm" to={`/teacher/class/${encodeURIComponent(cls.name)}/certificates`}><Award size={16} aria-hidden="true" /> {t('certificates.class.tab')}</Link>

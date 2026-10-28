@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { clearSession, getSession, login as doLogin, logout as doLogout, mode, onSessionLost, saveLanguage } from '../adapters/sessionAdapter.js'
+import { clearSession, getSession, login as doLogin, logout as doLogout, mode, onSessionLost, saveLanguage, switchInstitute as doSwitch } from '../adapters/sessionAdapter.js'
 import i18n, { isSupported, setLanguage } from '../i18n/index.js'
 
 const AuthContext = createContext(null)
@@ -72,7 +72,16 @@ export function AuthProvider({ children }) {
     setState({ status: 'guest', session: null, error: null })
   }, [])
 
-  const value = useMemo(() => ({ ...state, mode, login, logout, refresh }), [state, login, logout, refresh])
+  // The server changes the institute and returns the new session. Everything on screen was loaded for the old institute, so the app
+  // starts again from the new session's home page instead of trying to patch what is already shown.
+  const switchInstitute = useCallback(async (institute, to = '/') => {
+    const session = await doSwitch(institute)
+    window.location.hash = `#${to}`
+    window.location.reload()
+    return session
+  }, [])
+
+  const value = useMemo(() => ({ ...state, mode, login, logout, refresh, switchInstitute }), [state, login, logout, refresh, switchInstitute])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

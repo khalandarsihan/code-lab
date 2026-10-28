@@ -20,10 +20,11 @@ import frappe
 from frappe import _
 from frappe.utils import cint
 
+from codelab import institutes
 from codelab.certificates import ids, rules, service
 from codelab.exceptions import InvalidAttempt
 from codelab.guards import require_user, text_arg
-from codelab.permissions import is_certificate_manager, is_teacher
+from codelab.permissions import is_admin, is_certificate_manager, is_teacher
 
 MAX_APPROVE_BATCH = 100
 MAX_PAGE_SIZE = 200
@@ -31,7 +32,7 @@ DEFAULT_PAGE_SIZE = 50
 LIST_FIELDS = [
 	"name", "certificate_id", "student", "full_name", "course", "lab_class", "organisation", "grade_label", "completion_date",
 	"marks_obtained", "marks_total", "percentage", "band", "status", "revision", "approved_on", "revoked_reason", "revoked_on",
-	"pdf_file", "png_file", "emailed_on", "modified",
+	"pdf_file", "png_file", "emailed_on", "modified", "institute",
 ]  # fmt: skip
 
 GENERIC_NOT_FOUND = "We could not find a certificate with that ID."
@@ -58,7 +59,13 @@ def _require_reader() -> str:
 
 
 def _own_class_names(user: str) -> list[str]:
-	return frappe.get_all("Lab Class", filters={"teacher": user}, pluck="name")
+	"""The classes of the active institute this user may reach (a teacher's own, an institute admin's all)."""
+	return institutes.class_names(user, certificates=True)
+
+
+def _in_my_institute(user: str, institute) -> bool:
+	"""A manager reaches the certificates of the institute they work in; the platform admin reaches all."""
+	return is_admin(user) or (bool(institute) and institute == institutes.active_institute(user))
 
 
 def _not_found():
@@ -71,13 +78,13 @@ def _certificate_for(user: str, name, *, files: bool):
 	doc = frappe.db.get_value("Lab Certificate", name, LIST_FIELDS, as_dict=True)
 	if not doc:
 		_not_found()
-	if is_certificate_manager(user):
+	if is_certificate_manager(user) and _in_my_institute(user, doc.institute):
 		return doc
-	if is_teacher(user) and doc.lab_class and frappe.db.get_value("Lab Class", doc.lab_class, "teacher") == user:
+	if is_teacher(user) and doc.lab_class and _in_my_institute(user, doc.institute) and institutes.can_access_class(user, doc.lab_class):
 		if files and doc.status != rules.APPROVED:
 			_not_found()
 		return doc
-	if doc.student == user and doc.status == rules.APPROVED:
+	if doc.student == user and doc.status == rules.APPROVED and doc.institute == institutes.active_institute(user):
 		return doc
 	_not_found()
 
@@ -143,6 +150,14 @@ def _row(row, course_titles, org_titles, class_titles) -> dict:
 	}
 
 
+def _scrub(user: str, rows: list[dict]) -> list[dict]:
+	"""A teacher sees a student's display name and username, never the email. Managers and institute admins see the account."""
+	if not is_certificate_manager(user):
+		for row in rows:
+			row["student"] = institutes.handle_for(row["student"])
+	return rows
+
+
 def _rows(rows) -> list[dict]:
 	course_titles = _titles("Lab Course", {r.course for r in rows})
 	org_titles = _titles("Lab Organisation", {r.organisation for r in rows})
@@ -159,7 +174,7 @@ def get_my_certificates():
 	user = require_user()
 	rows = frappe.get_all(
 		"Lab Certificate",
-		filters={"student": user, "status": rules.APPROVED},
+		filters={"student": user, "status": rules.APPROVED, "institute": institutes.active_institute(user)},
 		fields=LIST_FIELDS,
 		order_by="approved_on desc, creation desc",
 		limit_page_length=0,
@@ -184,10 +199,8 @@ def download_certificate(name, format="pdf", inline=0):
 @frappe.whitelist(allow_guest=True)
 def preview_certificate(name):
 	"""Managers: a Draft drawn on the spot as a PDF, marked "Draft preview", never stored and never a valid certificate."""
-	_require_manager()
-	name = text_arg(name, "name", 140)
-	if not frappe.db.exists("Lab Certificate", name):
-		_not_found()
+	user = _require_manager()
+	name = _certificate_for(user, name, files=False).name
 	doc = frappe.get_doc("Lab Certificate", name)
 	if doc.status != rules.DRAFT:
 		return download_certificate(name, "pdf", 1)
@@ -236,6 +249,8 @@ def list_certificates(filters=None, limit=DEFAULT_PAGE_SIZE, offset=0):
 			raise InvalidAttempt(_("The filters are not valid."))
 		conditions["status"] = status
 	class_name = _text_filter(filters, "class_name")
+	if not is_admin(user):
+		conditions["institute"] = institutes.active_institute(user) or ""
 	scope = None if is_certificate_manager(user) else _own_class_names(user)
 	if class_name:
 		if scope is not None and class_name not in scope:
@@ -262,7 +277,7 @@ def list_certificates(filters=None, limit=DEFAULT_PAGE_SIZE, offset=0):
 	count_filters = {k: v for k, v in conditions.items() if k != "status"}
 	for row in frappe.get_all("Lab Certificate", filters=count_filters, or_filters=or_filters, fields=["status", "count(name) as n"], group_by="status"):
 		counts[row.status] = int(row.n)
-	return {"rows": _rows(rows), "total": int(total), "counts": counts}
+	return {"rows": _scrub(user, _rows(rows)), "total": int(total), "counts": counts}
 
 
 # ---------------------------------------------------------------------------
@@ -283,7 +298,10 @@ def _names(names) -> list[str]:
 def approve_certificates(names, email=0):
 	"""Approve Draft certificates in bulk: they are drawn (PDF and PNG) and become visible to the students. Optionally emails them."""
 	user = _require_manager()
-	return service.approve(_names(names), user, email=bool(cint(email)))
+	names = _names(names)
+	for name in names:
+		_certificate_for(user, name, files=False)  # a certificate of another institute answers 404 for the whole batch
+	return service.approve(names, user, email=bool(cint(email)))
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -313,11 +331,11 @@ def send_certificate_email(name):
 @frappe.whitelist(allow_guest=True)
 def download_class_zip(class_name, course=None, status=rules.APPROVED):
 	"""A ZIP of the PDFs of a class's certificates, each named "<Student name> - <Course>.pdf". Only Approved ones have files."""
-	_require_manager()
+	user = _require_manager()
 	class_name = text_arg(class_name, "class_name", 140)
 	if status != rules.APPROVED:
 		raise InvalidAttempt(_("Only approved certificates can be downloaded."))
-	if not frappe.db.exists("Lab Class", class_name):
+	if not institutes.can_access_class(user, class_name, certificates=True):
 		_not_found()
 	conditions = {"lab_class": class_name, "status": rules.APPROVED}
 	if course:
@@ -371,7 +389,8 @@ def _course_rows(course=None):
 
 
 def _class_students(class_name: str) -> list[str]:
-	return frappe.db.sql_list("select student from `tabLab Class Student` where parent = %s and parenttype = 'Lab Class' order by idx", class_name)
+	practice = frappe.db.get_value("Lab Class", class_name, "is_practice")
+	return institutes.class_roster([class_name], real_only=not practice)[class_name]
 
 
 def _student_course_status(ev, certificate) -> str:
@@ -381,7 +400,8 @@ def _student_course_status(ev, certificate) -> str:
 
 
 def _class_report(class_name: str, courses: list) -> list[dict]:
-	cls = frappe.db.get_value("Lab Class", class_name, ["name", "title", "issuing_organisation"], as_dict=True)
+	cls = frappe.db.get_value("Lab Class", class_name, ["name", "title", "issuing_organisation", "institute"], as_dict=True)
+	cls.issuing_organisation = cls.issuing_organisation or frappe.db.get_value("Lab Institute", cls.institute, "certificate_organisation")
 	students = _class_students(class_name)
 	names = _titles("User", set(students), "full_name")
 	rows = []
@@ -424,7 +444,19 @@ def _class_report(class_name: str, courses: list) -> list[dict]:
 	return rows
 
 
-def _overview(courses: list, class_rows: list) -> dict:
+def _organisation_filters(user: str, class_rows: list) -> dict:
+	"""The organisations a manager may pick: all for the platform admin, else the institute's own and those of its classes."""
+	if is_admin(user):
+		return {}
+	names = {c.issuing_organisation for c in class_rows if c.issuing_organisation}
+	institute = institutes.active_institute(user)
+	own = institute and frappe.db.get_value("Lab Institute", institute, "certificate_organisation")
+	if own:
+		names.add(own)
+	return {"name": ["in", sorted(names) or [""]]}
+
+
+def _overview(courses: list, class_rows: list, user: str) -> dict:
 	"""What the admin page needs before it lists anything: the warnings and the choices for its filters."""
 	not_issuing = []
 	for c in courses:
@@ -442,21 +474,32 @@ def _overview(courses: list, class_rows: list) -> dict:
 		"courses": [{"name": c.name, "title": c.title, "issues": bool(c.certificate_enabled and c.final_test)} for c in courses],
 		"organisations": [
 			{"name": name, "title": title}
-			for name, title in frappe.get_all("Lab Organisation", fields=["name", "title"], order_by="title asc", as_list=True)
+			for name, title in frappe.get_all("Lab Organisation", filters=_organisation_filters(user, class_rows), fields=["name", "title"], order_by="title asc", as_list=True)
 		],
 	}
 
 
-def _all_classes(class_name=None) -> list:
-	return frappe.get_all("Lab Class", filters={"name": class_name} if class_name else {}, fields=["name", "title", "issuing_organisation"], order_by="title asc")
+def _all_classes(user, class_name=None) -> list:
+	"""The classes of the active institute (all of them for the platform admin), or just one of them."""
+	names = institutes.class_names(user, certificates=True)
+	if class_name:
+		names = [n for n in names if n == class_name]
+	filters = {"name": ["in", names or [""]]}
+	if not class_name:
+		filters["is_practice"] = 0  # the eligibility report for the whole institute leaves practice classes out; one class can still be asked for
+	rows = frappe.get_all("Lab Class", filters=filters, fields=["name", "title", "issuing_organisation", "institute"], order_by="title asc")
+	branding = {n: o for n, o in frappe.get_all("Lab Institute", fields=["name", "certificate_organisation"], as_list=True)}
+	for row in rows:
+		row.issuing_organisation = row.issuing_organisation or branding.get(row.institute)
+	return rows
 
 
 @frappe.whitelist(allow_guest=True)
 def get_certificate_overview():
 	"""Managers: the warnings (signing key missing, courses that will never issue a certificate, classes with no issuing organisation)
 	and the lists the admin page's filters offer. Light: no student is looked at."""
-	_require_manager()
-	return _overview(_course_rows(), _all_classes())
+	user = _require_manager()
+	return _overview(_course_rows(), _all_classes(user), user)
 
 
 @frappe.whitelist(allow_guest=True)
@@ -464,18 +507,18 @@ def get_eligibility_report(course=None, class_name=None):
 	"""Managers: for every course that issues certificates and every class: who is eligible, who is missing which condition.
 
 	Also what get_certificate_overview says. Nothing in it is sent by the browser except the two optional filters."""
-	_require_manager()
+	user = _require_manager()
 	course = text_arg(course, "course", 140) if course else None
 	class_name = text_arg(class_name, "class_name", 140) if class_name else None
 	courses = _course_rows(course)
-	class_rows = _all_classes(class_name)
+	class_rows = _all_classes(user, class_name)
 	rows = []
 	for cls in class_rows:
 		rows.extend(_class_report(cls.name, courses))
 	counts = {}
 	for r in rows:
 		counts[r["status"]] = counts.get(r["status"], 0) + 1
-	return {**_overview(courses, class_rows), "rows": rows, "counts": counts}
+	return {**_overview(courses, class_rows, user), "rows": rows, "counts": counts}
 
 
 @frappe.whitelist(allow_guest=True)
@@ -484,11 +527,10 @@ def get_class_certificates(class_name):
 	A teacher reaches their own classes only; a manager any class. Read only."""
 	user = _require_reader()
 	class_name = text_arg(class_name, "class_name", 140)
-	teacher = frappe.db.get_value("Lab Class", class_name, "teacher") if frappe.db.exists("Lab Class", class_name) else None
-	if not teacher or (not is_certificate_manager(user) and teacher != user):
+	if not institutes.can_access_class(user, class_name, certificates=True):
 		_not_found()
 	courses = _course_rows()
-	rows = _class_report(class_name, courses)
+	rows = _scrub(user, _class_report(class_name, courses))
 	return {
 		"class_name": class_name,
 		"rows": rows,
