@@ -33,7 +33,7 @@ jobs:
         run: npm run trace-solutions -- --check
       - name: Unit tests (SQL checks, attempt queue, route guard, login errors, course progress, design-token contrast in both themes, rewards rules, preferences and sound, lesson index)
         run: npm run test:unit
-      - name: Component tests (every task workspace: keyboard use, announcements, nothing remote, nothing secret)
+      - name: "Component tests (every task workspace: keyboard use, announcements, nothing remote, nothing secret)"
         run: npm run test:components
       - name: English and Arabic strings match (and docs/translation-review.md is current)
         run: npm run check-translations
