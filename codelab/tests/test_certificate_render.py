@@ -8,7 +8,7 @@ import re
 import unittest
 
 from codelab.certificates import render
-from codelab.certificates.specimen import sample_data
+from codelab.certificates.specimen import sample_data, with_school_signatory
 
 
 class TestPage(unittest.TestCase):
@@ -23,6 +23,22 @@ class TestPage(unittest.TestCase):
 		self.assertIn("&lt;img src=x onerror=alert(1)&gt;&quot;&amp;", page)
 		self.assertIn("&lt;script&gt;alert(2)&lt;/script&gt;", page)
 		self.assertEqual(page.count("<script"), 0)  # the page itself carries no script
+
+	def test_signatures_the_provider_alone_both_and_never_the_same_person_twice(self):
+		data = sample_data(0)
+		data.organisation.signatory_name = ""
+		alone = render.build_html(data)
+		self.assertEqual(alone.count('class="sign'), 2)  # the provider's block and the school's blank one
+		self.assertIn("Khalandar Sihan", alone)
+		self.assertNotIn("signs two", alone)
+		both = render.build_html(sample_data(0, provider=data.provider, organisation=with_school_signatory(sample_data(0).organisation)))
+		self.assertIn("signs two", both)
+		self.assertIn("Khalandar Sihan", both)
+		self.assertIn("A. Principal", both)
+		same = sample_data(0)
+		same.organisation.signatory_name = "khalandar sihan"
+		self.assertEqual(render.build_html(same).count("Khalandar Sihan"), 1)
+		self.assertNotIn("signs two", render.build_html(same))
 
 	def test_organisation_text_is_escaped_too(self):
 		data = sample_data(0)

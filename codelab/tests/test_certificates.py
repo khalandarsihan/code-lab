@@ -407,10 +407,11 @@ class TestSettingsAndOrganisations(CertificateCase):
 		self.assertFalse(afwan.tagline_line_1)
 		self.assertEqual(afwan.tagline_line_2, "A unit of Mahad Al-Ithqaan Educational Trust")
 		for org in (tech, afwan):
-			self.assertEqual((org.signatory_name, org.signatory_title), ("Khalandar Sihan", "Lead Instructor & Program Coordinator"))
+			# the provider signs every certificate (Lab Certificate Settings); a school's own signatory (principal) is uploaded later
+			self.assertFalse(org.signatory_name)
+			self.assertFalse(org.signature_image)
 			self.assertEqual(org.footer_text, "Learning platform by Hira Computing Systems")
 			self.assertTrue(frappe.db.exists("File", {"file_url": org.logo, "attached_to_name": org.name}))
-			self.assertTrue(frappe.db.exists("File", {"file_url": org.signature_image, "attached_to_name": org.name}))
 		self.assertTrue(tech.logo.endswith("techethica-logo.png"))
 		self.assertTrue(afwan.logo.endswith("afwan-logo.png"))
 

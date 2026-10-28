@@ -52,6 +52,7 @@ class TestProviderSettings(ProviderCase):
 		self.assertEqual(doc.provider_signatory_title, "Lead Instructor & Program Coordinator")
 		self.assertTrue(file_url_exists(doc.provider_signature_image))
 		self.assertEqual(frappe.db.get_value("File", {"file_url": doc.provider_signature_image}, "is_private"), 1)  # a signature is private
+		self.addCleanup(frappe.db.set_single_value, "Lab Certificate Settings", "provider_signatory_name", "Khalandar Sihan")
 		frappe.db.set_single_value("Lab Certificate Settings", "provider_signatory_name", "Someone Chosen")
 		frappe.clear_cache(doctype="Lab Certificate Settings")
 		self.assertFalse(seed.ensure_provider())
@@ -62,6 +63,8 @@ class TestProviderSettings(ProviderCase):
 
 	def test_the_renderer_gets_the_provider_and_the_schools_signatory_apart(self):
 		seed.ensure_provider()
+		frappe.db.set_single_value("Lab Certificate Settings", "provider_signatory_name", "Khalandar Sihan")
+		frappe.clear_cache(doctype="Lab Certificate Settings")
 		org = make_organisation("Signing Academy", signatory_name="Dr. Principal", signatory_title="Principal")
 		provider = service.provider_for_render()
 		school = service.organisation_for_render(org)
