@@ -10,7 +10,7 @@ const lessons = readdirSync(dir).sort().map((f) => JSON.parse(readFileSync(join(
 const activityLessons = lessons.filter((l) => l.tasks.some((t) => t.type && t.type !== 'code') && l.runtime === 'activity') // code lessons with quiz tasks mixed in: tests/sql-courses.spec.js
 
 for (const lesson of activityLessons) {
-  test(`activities: "${lesson.title}" - every task passes with its solution`, async ({ page }) => {
+  test(`activities: ${lesson.track}: "${lesson.title}" - every task passes with its solution`, async ({ page }) => {
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     await page.goto(`/#/lesson/${lesson.id}`)

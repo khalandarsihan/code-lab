@@ -33,7 +33,7 @@ jobs:
         run: npm run trace-solutions -- --check
       - name: Unit tests (SQL checks, attempt queue, route guard, login errors, course progress, design-token contrast in both themes, rewards rules, preferences and sound, lesson index)
         run: npm run test:unit
-      - name: Component tests (every task workspace: keyboard use, announcements, nothing remote, nothing secret)
+      - name: "Component tests (every task workspace: keyboard use, announcements, nothing remote, nothing secret)"
         run: npm run test:components
       - name: English and Arabic strings match (and docs/translation-review.md is current)
         run: npm run check-translations
@@ -142,14 +142,17 @@ jobs:
           ruff check codelab-src/codelab
 
       - name: Install the MariaDB client
-        run: sudo apt-get update && sudo apt-get install -y mariadb-client
+        # The newer client demands TLS and the CI database container has none; bench's own client calls need this too.
+        run: |
+          sudo apt-get update && sudo apt-get install -y mariadb-client
+          printf '[client]\nskip-ssl\n' | sudo tee /etc/mysql/conf.d/ci-skip-ssl.cnf
 
       - name: Install bench and Frappe v15
         run: |
           pip install frappe-bench
           bench init --skip-redis-config-generation --skip-assets --python "$(which python)" --frappe-branch version-15 ~/frappe-bench
-          mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
-          mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
+          mariadb --skip-ssl --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
+          mariadb --skip-ssl --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
 
       - name: Install the app and create a site
         working-directory: /home/runner/frappe-bench
