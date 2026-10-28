@@ -389,7 +389,8 @@ def _course_rows(course=None):
 
 
 def _class_students(class_name: str) -> list[str]:
-	return institutes.class_roster([class_name])[class_name]
+	practice = frappe.db.get_value("Lab Class", class_name, "is_practice")
+	return institutes.class_roster([class_name], real_only=not practice)[class_name]
 
 
 def _student_course_status(ev, certificate) -> str:
@@ -483,7 +484,10 @@ def _all_classes(user, class_name=None) -> list:
 	names = institutes.class_names(user)
 	if class_name:
 		names = [n for n in names if n == class_name]
-	rows = frappe.get_all("Lab Class", filters={"name": ["in", names or [""]]}, fields=["name", "title", "issuing_organisation", "institute"], order_by="title asc")
+	filters = {"name": ["in", names or [""]]}
+	if not class_name:
+		filters["is_practice"] = 0  # the eligibility report for the whole institute leaves practice classes out; one class can still be asked for
+	rows = frappe.get_all("Lab Class", filters=filters, fields=["name", "title", "issuing_organisation", "institute"], order_by="title asc")
 	branding = {n: o for n, o in frappe.get_all("Lab Institute", fields=["name", "certificate_organisation"], as_list=True)}
 	for row in rows:
 		row.issuing_organisation = row.issuing_organisation or branding.get(row.institute)

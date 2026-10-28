@@ -666,7 +666,7 @@ def get_task_stat(lesson_id, task_id):
 	classes = institutes.student_class_names(user)
 	if not classes:
 		return {"available": True, "in_class": False, "metric": "steps", "mine": mine or None, "shown": False}
-	peers = sorted({s for students in institutes.class_roster(classes).values() for s in students if s != user})
+	peers = sorted({s for students in institutes.class_roster(classes, real_only=True).values() for s in students if s != user})
 	others = (
 		frappe.get_all("Lab Task Progress", filters={**key, "student": ["in", peers]}, pluck="best_metric") if peers else []
 	)
@@ -1131,10 +1131,12 @@ def get_my_classes():
 	classes = frappe.get_all(
 		"Lab Class",
 		filters={"name": ["in", names or [""]]},
-		fields=["name", "title", "grade", "academic_year", "teacher", "rewards_enabled", "sound_allowed", "institute", "status"],
+		fields=["name", "title", "grade", "academic_year", "teacher", "rewards_enabled", "sound_allowed", "institute", "status", "is_practice"],
 		order_by="academic_year desc, grade asc, title asc",
 	)
 	members = _class_members([c.name for c in classes])
+	# the numbers that describe a class leave practice accounts (interns) out, unless the whole class is a practice class
+	real = institutes.class_roster([c.name for c in classes], real_only=True)
 	everyone = sorted({s for students in members.values() for s in students})
 	completed = _completed_by_student_course(everyone)
 	teaching = _teaching_courses()
@@ -1142,9 +1144,10 @@ def get_my_classes():
 	out = []
 	for c in classes:
 		students = members[c.name]
+		counted = students if c.is_practice else real[c.name]
 		courses = []
 		for course, tasks in teaching:
-			done = sum(completed.get((s, course.name), 0) for s in students)
+			done = sum(completed.get((s, course.name), 0) for s in counted)
 			courses.append(
 				{
 					"slug": course.name,
@@ -1153,11 +1156,11 @@ def get_my_classes():
 					"accent_color": course.accent_color,
 					"task_count": tasks,
 					"completed_tasks": done,
-					"completion_percent": stats.percent(done, len(students) * tasks),
+					"completion_percent": stats.percent(done, len(counted) * tasks),
 				}
 			)
 		done_all = sum(x["completed_tasks"] for x in courses)
-		total_all = len(students) * sum(x["task_count"] for x in courses)
+		total_all = len(counted) * sum(x["task_count"] for x in courses)
 		out.append(
 			{
 				"name": c.name,
@@ -1166,6 +1169,7 @@ def get_my_classes():
 				"academic_year": c.academic_year,
 				"teacher": c.teacher,
 				"student_count": len(students),
+				"is_practice": bool(c.is_practice),
 				"completion_percent": stats.percent(done_all, total_all),
 				"rewards_enabled": c.rewards_enabled is None or bool(c.rewards_enabled),
 				"sound_allowed": c.sound_allowed is None or bool(c.sound_allowed),
@@ -1415,3 +1419,4 @@ from codelab.institute_api import (  # noqa: E402,F401
 	save_membership,
 	set_institute_status,
 )
+from codelab.institute_export import export_institute_data  # noqa: E402,F401

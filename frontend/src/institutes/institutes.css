@@ -23,3 +23,4 @@
 .inst-counts li { display: flex; flex-direction: column; min-inline-size: 110px; padding: var(--ds-space-3) var(--ds-space-4); background: var(--ds-surface); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-md); }
 .inst-counts strong { font-size: var(--ds-text-xl, 1.5rem); font-variant-numeric: tabular-nums; }
 .inst-counts span { color: var(--ds-text-muted); font-size: var(--ds-text-sm); }
+.inst-export { margin-block-start: var(--ds-space-6); padding-block-start: var(--ds-space-4); border-block-start: 1px solid var(--ds-border); display: flex; flex-direction: column; gap: var(--ds-space-3); }

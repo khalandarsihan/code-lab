@@ -408,8 +408,8 @@ class TestReleaseAndExport(TeacherCase):
 		rows = list(csv.reader(io.StringIO(exported["content"])))
 		self.assertEqual(rows[0][:6], ["Student", "Username", "Status", "Score", "Out of", "Percentage"])
 		by_email = {r[1]: r for r in rows[1:]}
-		self.assertEqual(by_email[self.s1][2:6], ["Marked", "2.0", "5.0", "40.0"])
-		self.assertEqual(by_email[self.s2][2], "Not started")
+		self.assertEqual(by_email[handle_for(self.s1)][2:6], ["Marked", "2.0", "5.0", "40.0"])
+		self.assertEqual(by_email[handle_for(self.s2)][2], "Not started")
 		for row in rows[1:]:
 			self.assertFalse(row[0].startswith("="))
 

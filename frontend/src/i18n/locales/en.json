@@ -2803,6 +2803,12 @@
       "endConfirm": "End membership",
       "ended": "{{name}}'s membership has ended."
     },
+    "export": {
+      "title": "Export this institute's data",
+      "text": "Everything this institute holds: people, classes, tests, results, attempts, progress, certificates and the activity log. Never passwords. Every export is written to the activity log.",
+      "json": "Download as one JSON file",
+      "csv": "Download as CSV files (a ZIP)"
+    },
     "activity": {
       "none": "Nothing has been changed yet.",
       "when": "When",

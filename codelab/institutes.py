@@ -273,17 +273,19 @@ def can_access_class(user, class_name) -> bool:
 	return bool(frappe.db.sql(f"select 1 from `tabLab Class` c where c.name = %s and {class_scope_where(user, 'c')}", (class_name,)))
 
 
-def class_roster(names: list[str], active_only: bool = True) -> dict[str, list[str]]:
+def class_roster(names: list[str], active_only: bool = True, real_only: bool = False) -> dict[str, list[str]]:
 	"""{class: [student users]} in roster order, each once. With active_only (the default) a student whose Student membership in the
-	class's institute is not active any more is left out: their data stays, but nobody sees them in a live roster."""
+	class's institute is not active any more is left out: their data stays, but nobody sees them in a live roster.
+	With real_only, practice accounts (interns) are left out as well: the numbers that describe a class or an institute never count them."""
 	members: dict[str, list[str]] = {n: [] for n in names}
 	if not names:
 		return members
 	join = ""
-	if active_only:
+	if active_only or real_only:
 		join = (
 			"inner join `tabLab Institute Membership` m on m.user = cs.student and m.institute = c.institute "
-			f"and m.role_in_institute = 'Student' and {active_membership_sql('m')}"
+			f"and m.role_in_institute = 'Student' and {active_membership_sql('m') if active_only else '1=1'}"
+			f"{' and m.is_practice = 0' if real_only else ''}"
 		)
 	rows = frappe.db.sql(
 		f"""

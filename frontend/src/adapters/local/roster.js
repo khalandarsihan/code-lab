@@ -20,5 +20,6 @@ export const removeClassStudent = unavailable
 export const moveClassStudent = unavailable
 export const getRosterCandidates = unavailable
 export const getClassPage = unavailable
+export const exportUrl = () => ''
 export const previewRosterImport = unavailable
 export const runRosterImport = unavailable

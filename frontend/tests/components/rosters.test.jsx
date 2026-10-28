@@ -9,7 +9,7 @@ vi.mock('../../src/adapters/rosterAdapter.js', () => ({
   listInstitutes: vi.fn(), getInstitute: vi.fn(), saveInstitute: vi.fn(), setInstituteStatus: vi.fn(), addInstituteAdmin: vi.fn(),
   getInstituteAdminOverview: vi.fn(), listMemberships: vi.fn(), saveMembership: vi.fn(), endInstituteMembership: vi.fn(), saveClass: vi.fn(),
   archiveClass: vi.fn(), getAuditLog: vi.fn(), addClassStudents: vi.fn(), removeClassStudent: vi.fn(), moveClassStudent: vi.fn(),
-  getRosterCandidates: vi.fn(), getClassPage: vi.fn(),
+  getRosterCandidates: vi.fn(), getClassPage: vi.fn(), exportUrl: vi.fn((format) => `/api/method/codelab.api.export_institute_data?format=${format}`),
 }))
 vi.mock('../../src/adapters/courseAdapter.js', () => ({ listClasses: vi.fn() }))
 const auth = { session: { fullName: 'Hira', user: 'admin@x.test', role: 'admin', platformAdmin: true, institute: { name: 'A', title: 'School A' }, institutes: [], local: false }, switchInstitute: vi.fn() }
@@ -267,5 +267,17 @@ describe('the class page', () => {
     roster.getClassPage.mockResolvedValue(page())
     at()
     expect(await screen.findByText('القائمة')).toBeInTheDocument()
+  })
+})
+
+describe('the export links', () => {
+  it('settings offers the two downloads, as links the server checks', async () => {
+    auth.session = { ...auth.session, platformAdmin: false }
+    roster.getInstituteAdminOverview.mockResolvedValue({ institute: institute(), classes: [] })
+    roster.getInstitute.mockResolvedValue(detail({ canEditPlatformFields: false }))
+    inApp(<InstituteAdminPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: 'Settings' }))
+    expect(await screen.findByTestId('export-json')).toHaveAttribute('href', expect.stringContaining('format=json'))
+    expect(screen.getByTestId('export-csv')).toHaveAttribute('href', expect.stringContaining('format=csv'))
   })
 })

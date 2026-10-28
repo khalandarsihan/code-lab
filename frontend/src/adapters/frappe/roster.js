@@ -1,6 +1,6 @@
 // Institutes, memberships, classes and rosters (codelab/institute_api.py). Rows keep the server's field names, in camelCase.
 import { camelKeys } from '../camelKeys.js'
-import { get, post } from './api.js'
+import { get, post, sitePrefix } from './api.js'
 
 // Platform admin
 export const listInstitutes = async () => camelKeys(await get('list_institutes'))
@@ -29,6 +29,9 @@ export const getRosterCandidates = async (className, search) => camelKeys(await 
 export const previewRosterImport = async (csvText, { createClasses = false } = {}) => camelKeys(await post('preview_roster_import', { csv_text: csvText, create_classes: createClasses ? 1 : 0 }))
 export const runRosterImport = async (csvText, { createClasses = false, practice = false } = {}) =>
   camelKeys(await post('run_roster_import', { csv_text: csvText, create_classes: createClasses ? 1 : 0, practice: practice ? 1 : 0 }))
+
+/** A link, not a fetch: the browser downloads the file with the session cookie and the server checks who is asking. */
+export const exportUrl = (format) => `${sitePrefix}/api/method/codelab.api.export_institute_data?format=${encodeURIComponent(format)}`
 
 // Teachers
 export const getClassPage = async (className) => camelKeys(await get('get_class_page', { class_name: className }))
