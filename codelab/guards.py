@@ -6,7 +6,7 @@ import frappe
 from frappe import _
 
 from codelab.exceptions import InvalidAttempt
-from codelab.permissions import has_codelab_access, is_admin, is_teacher
+from codelab.permissions import has_codelab_access, in_staff_view
 
 
 def require_user() -> str:
@@ -20,7 +20,7 @@ def require_user() -> str:
 
 def require_teacher() -> str:
 	user = require_user()
-	if not (is_teacher(user) or is_admin(user)):
+	if not in_staff_view(user):
 		frappe.throw(_("Only teachers can do this."), frappe.PermissionError)
 	return user
 

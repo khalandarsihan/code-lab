@@ -252,6 +252,14 @@ def teaches_class(user: str, class_name: str) -> bool:
 	return row.teacher == user or bool(frappe.db.exists("Lab Class Teacher", {"parent": class_name, "parenttype": "Lab Class", "teacher": user}))
 
 
+def reaches_class(user: str, class_name: str) -> bool:
+	"""teaches_class, or Institute Admin of the class's institute. Independent of the active institute."""
+	if teaches_class(user, class_name):
+		return True
+	institute = institute_for_class(class_name)
+	return bool(institute) and has_membership_in(user, institute, INSTITUTE_ADMIN)
+
+
 def class_names(user=None, include_archived: bool = True) -> list[str]:
 	"""Names of the classes the user may reach (see class_scope_where)."""
 	extra = "" if include_archived else " and c.status = 'Active'"
@@ -292,6 +300,21 @@ def class_roster(names: list[str], active_only: bool = True) -> dict[str, list[s
 		if student not in members[parent]:
 			members[parent].append(student)
 	return members
+
+
+def student_class_names(student: str, institute: str | None = None) -> list[str]:
+	"""The classes (any status) the student is on the roster of, in one institute: the given one, else the student's active institute."""
+	institute = institute or active_institute(student)
+	if not institute:
+		return []
+	return frappe.db.sql_list(
+		"""
+		select distinct cs.parent from `tabLab Class Student` cs
+		inner join `tabLab Class` c on c.name = cs.parent
+		where cs.parenttype = 'Lab Class' and cs.student = %s and c.institute = %s
+		""",
+		(student, institute),
+	)
 
 
 def student_ids_in_scope(user=None) -> list[str]:
@@ -373,14 +396,18 @@ def sync_roles(user: str) -> None:
 
 
 def sync_legacy_user(doc, method=None) -> None:
-	"""User on_update hook: an account that holds a Code Lab role but has no membership record at all (made in the desk, by an old
-	import, by a script) gets the matching memberships in the default institute, so it keeps working. A user who has any membership
-	record, even an ended one, is never touched: ending a membership must stay ended."""
+	"""User on_update hook: a Code Lab role that the account holds but has never had a membership for (given in the desk, by an old import,
+	by a script) gets that membership in the default institute, so it keeps working. A role the user has any membership record for, even an
+	ended one, is never recreated: ending a membership must stay ended. The Institute Admin role is never given this way."""
 	if doc.flags.get("codelab_syncing") or doc.name in ("Administrator", "Guest"):
 		return
-	roles = {r.role for r in doc.roles}
-	wanted = [m for m, r in ROLE_FOR.items() if r in roles and m != INSTITUTE_ADMIN]
-	if not wanted or has_any_membership(doc.name):
+	held = {r.role for r in doc.roles}
+	wanted = [
+		m
+		for m, r in ROLE_FOR.items()
+		if r in held and m != INSTITUTE_ADMIN and not frappe.db.exists("Lab Institute Membership", {"user": doc.name, "role_in_institute": m})
+	]
+	if not wanted:
 		return
 	institute = default_institute() or ensure_default_institute()
 	for role in wanted:
@@ -465,10 +492,10 @@ def attach_existing_data() -> dict:
 	for row in role_rows:
 		by_user.setdefault(row.parent, set()).add(reverse[row.role])
 	for user, roles in by_user.items():
-		if user in ("Administrator", "Guest") or has_any_membership(user):
+		if user in ("Administrator", "Guest"):
 			continue
 		for role in sorted(roles):
-			if role == INSTITUTE_ADMIN:
+			if role == INSTITUTE_ADMIN or frappe.db.exists("Lab Institute Membership", {"user": user, "role_in_institute": role}):
 				continue
 			add_membership(user, institute, role, note=_("Created when institutes were introduced."))
 			created += 1

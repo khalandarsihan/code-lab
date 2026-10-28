@@ -7,7 +7,7 @@ from frappe.utils import get_datetime
 
 from codelab.assess import clock, rules
 from codelab.constants import MAX_MCQ_OPTIONS, MAX_TEST_ITEMS
-from codelab.institutes import teaches_class
+from codelab.institutes import reaches_class
 from codelab.permissions import is_admin
 
 
@@ -33,9 +33,9 @@ class LabTest(Document):
 	def set_teacher(self):
 		if not self.teacher:
 			self.teacher = frappe.session.user
-		from codelab.institutes import TEACHER, has_active_membership
+		from codelab.institutes import INSTITUTE_ADMIN, TEACHER, has_active_membership
 
-		if not has_active_membership(self.teacher, TEACHER) and not is_admin(self.teacher):
+		if not (has_active_membership(self.teacher, TEACHER) or has_active_membership(self.teacher, INSTITUTE_ADMIN)) and not is_admin(self.teacher):
 			frappe.throw(_("{0} is not a teacher.").format(self.teacher))
 
 	def validate_schedule(self):
@@ -57,7 +57,7 @@ class LabTest(Document):
 			if row.lab_class in seen:
 				frappe.throw(_("Row {0}: {1} is listed twice.").format(row.idx, row.lab_class))
 			seen.add(row.lab_class)
-			if not is_admin(self.teacher) and not teaches_class(self.teacher, row.lab_class):
+			if not is_admin(self.teacher) and not reaches_class(self.teacher, row.lab_class):
 				frappe.throw(_("Row {0}: {1} is not one of your classes.").format(row.idx, row.lab_class))
 			institutes_of_classes.add(frappe.db.get_value("Lab Class", row.lab_class, "institute"))
 		if len(institutes_of_classes) > 1:

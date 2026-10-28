@@ -110,18 +110,15 @@ def counted_bests(lesson_id: str, task_id: str, students: list[str], setting, lo
 
 
 def _student_classes(user: str) -> list[str]:
-	return sorted(
-		row[0]
-		for row in frappe.db.sql(
-			"select distinct parent from `tabLab Class Student` where parenttype = 'Lab Class' and student = %s", (user,)
-		)
-	)
+	from codelab.institutes import student_class_names
+
+	return sorted(student_class_names(user))
 
 
 def _members(class_name: str) -> list[str]:
-	return [row[0] for row in frappe.db.sql(
-		"select distinct student from `tabLab Class Student` where parenttype = 'Lab Class' and parent = %s", (class_name,)
-	)]
+	from codelab.institutes import class_roster
+
+	return class_roster([class_name])[class_name]
 
 
 # ---------------------------------------------------------------------------

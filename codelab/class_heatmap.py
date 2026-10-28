@@ -6,26 +6,21 @@ from frappe import _
 from codelab import heatmap
 from codelab.exceptions import InvalidAttempt
 from codelab.guards import require_teacher, text_arg
+from codelab.institutes import can_access_class, class_roster
 from codelab.lessons import task_view_fields
-from codelab.permissions import is_admin
 from codelab.translations_util import pick
 
 
 def _own_class(user: str, class_name) -> frappe._dict:
 	class_name = text_arg(class_name, "class_name", 140)
-	cls = frappe.db.get_value("Lab Class", class_name, ["name", "title", "grade", "teacher"], as_dict=True)
-	if not cls or not (is_admin(user) or cls.teacher == user):
+	cls = frappe.db.get_value("Lab Class", class_name, ["name", "title", "grade", "teacher", "institute"], as_dict=True)
+	if not cls or not can_access_class(user, class_name):
 		frappe.throw(_("Class {0} was not found.").format(class_name), frappe.DoesNotExistError)
 	return cls
 
 
 def _students(class_name: str) -> list[dict]:
-	users = []
-	for (student,) in frappe.db.sql(
-		"select student from `tabLab Class Student` where parenttype = 'Lab Class' and parent = %s order by idx", (class_name,)
-	):
-		if student not in users:
-			users.append(student)
+	users = class_roster([class_name])[class_name]
 	people = {u.name: u.full_name for u in frappe.get_all("User", filters={"name": ["in", users or [""]]}, fields=["name", "full_name"])}
 	students = [{"user": u, "full_name": people.get(u) or u} for u in users]
 	return sorted(students, key=lambda s: s["full_name"].lower())
@@ -139,7 +134,7 @@ def get_heatmap_cell(class_name, student, lesson, task_id):
 
 	attempts = frappe.get_all(
 		"Lab Task Attempt",
-		filters={"student": student, "lesson": lesson, "task_id": task_id},
+		filters={"student": student, "lesson": lesson, "task_id": task_id, "institute": cls.institute},
 		fields=["name", "attempted_on", "passed", "tests_passed", "tests_total", "time_spent_seconds", "hints_used"],
 		order_by="attempted_on asc, creation asc",
 	)

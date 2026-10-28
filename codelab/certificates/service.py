@@ -124,17 +124,20 @@ def final_attempts(test: str, students: list[str]) -> dict:
 
 
 def class_and_organisation(student: str, test: str | None) -> tuple[str | None, str | None]:
-	"""(class, organisation): a class of the student that was given the final test (lowest id), else any class of theirs."""
+	"""(class, organisation): a class of the student that was given the final test (lowest id), else any class of theirs. Classes of the
+	final test's institute come first (a course has one final test, shared by every institute); the organisation is the class's own, else the institute's certificate branding."""
+	test_institute = (test and frappe.db.get_value("Lab Test", test, "institute")) or ""
 	rows = frappe.db.sql(
 		"""
-		select c.name, c.issuing_organisation,
+		select c.name, coalesce(nullif(c.issuing_organisation, ''), i.certificate_organisation) as issuing_organisation,
 			exists(select 1 from `tabLab Test Class` tc where tc.parent = %s and tc.parenttype = 'Lab Test' and tc.lab_class = c.name) as has_test
 		from `tabLab Class` c
 		inner join `tabLab Class Student` cs on cs.parent = c.name and cs.parenttype = 'Lab Class'
+		inner join `tabLab Institute` i on i.name = c.institute
 		where cs.student = %s
-		order by has_test desc, c.name asc
+		order by (c.institute = %s) desc, has_test desc, c.name asc
 		""",
-		(test or "", student),
+		(test or "", student, test_institute),
 		as_dict=True,
 	)
 	if not rows:

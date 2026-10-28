@@ -16,8 +16,9 @@ from codelab.assess import clock, rules, service
 from codelab.constants import MAX_TEST_TITLE_CHARS
 from codelab.exceptions import InvalidAttempt
 from codelab.guards import require_teacher, text_arg
+from codelab.institutes import can_access_class
 from codelab.lessons import decode_solution, loads, task_view_fields
-from codelab.permissions import is_admin
+from codelab.permissions import can_access_test, is_admin, test_scope_where
 from codelab.translations_util import pick
 
 TEST_FIELDS = (
@@ -44,8 +45,7 @@ def _data(value) -> dict:
 def own_test(user: str, name):
 	"""The test document, if it is this teacher's (any test for an admin). Otherwise a 404."""
 	name = text_arg(name, "test", 140)
-	owner = frappe.db.get_value("Lab Test", name, "teacher")
-	if owner is None or not (is_admin(user) or owner == user):
+	if not can_access_test(user, name):
 		service.not_found(_("Test"), name)
 	return frappe.get_doc("Lab Test", name)
 
@@ -239,7 +239,7 @@ def duplicate_test(test):
 	for key in TEST_FIELDS:
 		copy.set(key, source.get(key))
 	copy.title = f"{source.title} (copy)"[:MAX_TEST_TITLE_CHARS]
-	allowed = [r.lab_class for r in source.classes if is_admin(user) or frappe.db.get_value("Lab Class", r.lab_class, "teacher") == user]
+	allowed = [r.lab_class for r in source.classes if is_admin(user) or can_access_class(user, r.lab_class)]
 	copy.set("classes", [{"lab_class": c} for c in allowed])
 	copy.set("items", [{k: i.get(k) for k in ITEM_FIELDS} for i in source.items])
 	copy.insert(ignore_permissions=True)
@@ -284,10 +284,10 @@ def get_test(test):
 def list_tests(class_name=None, status=None):
 	"""The teacher's tests (all tests for an admin) with counts. Filter by class and/or status."""
 	user = require_teacher()
-	filters = {} if is_admin(user) else {"teacher": user}
+	names_in_scope = frappe.db.sql_list(f"select t.name from `tabLab Test` t where {test_scope_where(user, 't')}")
 	rows = frappe.get_all(
 		"Lab Test",
-		filters=filters,
+		filters={"name": ["in", names_in_scope or [""]]},
 		fields=["name", "title", "teacher", "course", "is_published", "start_datetime", "end_datetime", "duration_minutes", "total_marks", "results_release", "pass_percentage"],
 		order_by="start_datetime desc",
 	)  # fmt: skip
@@ -347,15 +347,10 @@ def list_tests(class_name=None, status=None):
 # results
 # ---------------------------------------------------------------------------
 def assigned_students(test: str) -> list[str]:
-	return frappe.db.sql_list(
-		"""
-		select distinct cs.student
-		from `tabLab Class Student` cs
-		inner join `tabLab Test Class` tc on tc.lab_class = cs.parent and tc.parenttype = 'Lab Test' and cs.parenttype = 'Lab Class'
-		where tc.parent = %s
-		""",
-		(test,),
-	)
+	from codelab.institutes import class_roster
+
+	roster = class_roster(service.test_classes(test))
+	return sorted({s for students in roster.values() for s in students})
 
 
 @frappe.whitelist(allow_guest=True)

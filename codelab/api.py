@@ -11,7 +11,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_to_date, getdate, now_datetime, nowdate
 
-from codelab import rewards, stats
+from codelab import institutes, rewards, stats
 from codelab.assess.student import student_tests
 from codelab.constants import (
 	DEFAULT_ATTEMPT_RATE_LIMIT,
@@ -37,8 +37,8 @@ from codelab.lessons import (
 from codelab.paths import level_rank
 from codelab.permissions import (
 	ADMIN_ROLE,
+	in_staff_view,
 	is_admin,
-	is_teacher,
 	student_ids_taught_by,
 )
 from codelab.rewards_rules import task_stars
@@ -113,7 +113,7 @@ PROGRESS_FIELDS = [
 def get_session_info():
 	"""Who is logged in, and the CSRF token to send with POST requests."""
 	user = _require_user()
-	roles = set(frappe.get_roles(user))
+	roles = _context_roles(user)
 	return {
 		"user": user,
 		"full_name": frappe.db.get_value("User", user, "full_name") or user,
@@ -122,14 +122,27 @@ def get_session_info():
 	}
 
 
+def _context_roles(user: str) -> set[str]:
+	"""The Code Lab role names that apply to the user in the institute they are working in (plus System Manager for the platform admin)."""
+	roles = {institutes.ROLE_FOR[r] for r in institutes.active_roles(user)}
+	if is_admin(user):
+		roles.add(ADMIN_ROLE)
+	return roles
+
+
 def _role_of(user: str) -> str:
-	"""The one role the React app treats the user as: admin, else teacher, else student."""
+	"""The one role the React app treats the user as, in the active institute: admin (the platform admin or an Institute Admin),
+	else teacher, else student, else certificate manager."""
 	if is_admin(user):
 		return "admin"
-	if is_teacher(user):
+	here = institutes.active_roles(user)
+	if institutes.INSTITUTE_ADMIN in here:
+		return "admin"
+	if institutes.TEACHER in here:
 		return "teacher"
-	roles = frappe.get_roles(user)
-	if CERTIFICATE_MANAGER_ROLE in roles and STUDENT_ROLE not in roles:
+	if institutes.STUDENT in here:
+		return "student"
+	if institutes.CERTIFICATE_MANAGER in here:
 		return "manager"  # someone who only approves certificates: they land on the certificates page
 	return "student"
 
@@ -138,15 +151,28 @@ def _role_of(user: str) -> str:
 def get_session():
 	"""Who is logged in, for the React app. `role` decides where they land: student, teacher or admin."""
 	user = _require_user()
-	roles = set(frappe.get_roles(user))
+	roles = _context_roles(user)
+	current = institutes.active_institute(user)
 	return {
 		"user": user,
 		"full_name": frappe.db.get_value("User", user, "full_name") or user,
-		"roles": sorted(roles & {STUDENT_ROLE, TEACHER_ROLE, ADMIN_ROLE, CERTIFICATE_MANAGER_ROLE}),
+		"roles": sorted(roles & {STUDENT_ROLE, TEACHER_ROLE, ADMIN_ROLE, CERTIFICATE_MANAGER_ROLE, institutes.INSTITUTE_ADMIN_ROLE}),
 		"role": _role_of(user),
+		"platform_admin": is_admin(user),
+		"institute": {"name": current, "title": frappe.db.get_value("Lab Institute", current, "title")} if current else None,
+		"institutes": institutes.memberships_summary(user),
 		"image": frappe.db.get_value("User", user, "user_image") or None,
 		"language": frappe.db.get_value("User", user, "language") or None,
 	}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def switch_institute(institute):
+	"""Change the institute the user works in. Checked on the server against the user's active memberships (a platform admin may pick any);
+	the answer is the new session, so the app reloads everything from it."""
+	user = _require_user()
+	institutes.set_active_institute(_text(institute, "institute", 140), user)
+	return get_session()
 
 
 LANGUAGES = ("en", "ar")
@@ -621,21 +647,10 @@ def get_task_stat(lesson_id, task_id):
 		return {"available": False}
 	key = {"lesson": lesson_id, "task_id": task_id}
 	mine = frappe.db.get_value("Lab Task Progress", {**key, "student": user}, "best_metric")
-	classes = [
-		row[0]
-		for row in frappe.db.sql(
-			"select distinct parent from `tabLab Class Student` where parenttype = 'Lab Class' and student = %s", (user,)
-		)
-	]
+	classes = institutes.student_class_names(user)
 	if not classes:
 		return {"available": True, "in_class": False, "metric": "steps", "mine": mine or None, "shown": False}
-	peers = [
-		row[0]
-		for row in frappe.db.sql(
-			"select distinct student from `tabLab Class Student` where parenttype = 'Lab Class' and parent in %s and student != %s",
-			(classes, user),
-		)
-	]
+	peers = sorted({s for students in institutes.class_roster(classes).values() for s in students if s != user})
 	others = (
 		frappe.get_all("Lab Task Progress", filters={**key, "student": ["in", peers]}, pluck="best_metric") if peers else []
 	)
@@ -1034,23 +1049,14 @@ def _continue_learning(attempts, lesson_index, task_numbers):
 # ---------------------------------------------------------------------------
 def _require_teacher() -> str:
 	user = _require_user()
-	if not (is_teacher(user) or is_admin(user)):
+	if not in_staff_view(user):
 		frappe.throw(_("Only teachers can see classes."), frappe.PermissionError)
 	return user
 
 
 def _class_members(class_names: list[str]) -> dict:
 	"""{class: [student users]}, each student once."""
-	members = {name: [] for name in class_names}
-	if not class_names:
-		return members
-	for parent, student in frappe.db.sql(
-		"select parent, student from `tabLab Class Student` where parenttype = 'Lab Class' and parent in %s order by idx",
-		(list(class_names),),
-	):
-		if student not in members[parent]:
-			members[parent].append(student)
-	return members
+	return institutes.class_roster(class_names)  # active students only: an ended membership leaves the live roster
 
 
 def _teaching_courses():
@@ -1105,11 +1111,11 @@ def get_my_classes():
 	Read-only; no student is named here (see get_class_overview).
 	"""
 	user = _require_teacher()
-	filters = {} if is_admin(user) else {"teacher": user}
+	names = institutes.class_names(user, include_archived=False)
 	classes = frappe.get_all(
 		"Lab Class",
-		filters=filters,
-		fields=["name", "title", "grade", "academic_year", "teacher", "rewards_enabled", "sound_allowed"],
+		filters={"name": ["in", names or [""]]},
+		fields=["name", "title", "grade", "academic_year", "teacher", "rewards_enabled", "sound_allowed", "institute", "status"],
 		order_by="academic_year desc, grade asc, title asc",
 	)
 	members = _class_members([c.name for c in classes])
@@ -1173,9 +1179,9 @@ def _own_class(user: str, class_name: str) -> frappe._dict:
 	"""A class this teacher teaches (any class for an admin). Someone else's class looks like a missing one."""
 	class_name = _text(class_name, "class_name", 140)
 	cls = frappe.db.get_value(
-		"Lab Class", class_name, ["name", "title", "grade", "academic_year", "teacher"], as_dict=True
+		"Lab Class", class_name, ["name", "title", "grade", "academic_year", "teacher", "institute"], as_dict=True
 	)
-	if not cls or not (is_admin(user) or cls.teacher == user):
+	if not cls or not institutes.can_access_class(user, class_name):
 		frappe.throw(_("Class {0} was not found.").format(class_name), frappe.DoesNotExistError)
 	return cls
 
@@ -1250,7 +1256,7 @@ def get_student_attempts(class_name, student):
 		frappe.throw(_("{0} is not in this class.").format(student), frappe.DoesNotExistError)
 	attempts = frappe.get_all(
 		"Lab Task Attempt",
-		filters={"student": student},
+		filters={"student": student, "institute": cls.institute},
 		fields=["name", "lesson", "task_id", "passed", "tests_passed", "tests_total", "time_spent_seconds", "attempted_on"],
 		order_by="attempted_on desc, creation desc",
 		limit_page_length=20,
@@ -1288,9 +1294,9 @@ def get_attempt_code(attempt):
 	user = _require_teacher()
 	attempt = _text(attempt, "attempt", 140)
 	row = frappe.db.get_value(
-		"Lab Task Attempt", attempt, ["name", "student", "lesson", "task_id", "code", "passed", "attempted_on"], as_dict=True
+		"Lab Task Attempt", attempt, ["name", "student", "lesson", "task_id", "code", "passed", "attempted_on", "institute"], as_dict=True
 	)
-	allowed = row and (is_admin(user) or row.student in student_ids_taught_by(user))
+	allowed = row and (is_admin(user) or (row.institute == institutes.active_institute(user) and row.student in student_ids_taught_by(user)))
 	if not allowed:
 		frappe.throw(_("Attempt {0} was not found.").format(attempt), frappe.DoesNotExistError)
 	runtime, title = frappe.db.get_value("Lab Lesson", row.lesson, ["runtime", "title"]) or ("python", row.lesson)
