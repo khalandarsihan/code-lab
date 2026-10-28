@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "student",
+  "institute",
   "lesson",
   "task_id",
   "passed",
@@ -138,6 +139,16 @@
    "ignore_xss_filter": 1,
    "label": "Code",
    "read_only": 1
+  },
+  {
+   "fieldname": "institute",
+   "fieldtype": "Link",
+   "label": "Institute",
+   "options": "Lab Institute",
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "read_only": 1,
+   "description": "Set automatically from the class or the student's membership; never typed in."
   }
  ],
  "in_create": 1,

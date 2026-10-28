@@ -6,6 +6,7 @@ from frappe.model.document import Document
 from frappe.utils import get_datetime
 
 from codelab.assess import clock, rules
+from codelab.institutes import teaches_class
 from codelab.constants import MAX_MCQ_OPTIONS, MAX_TEST_ITEMS
 from codelab.permissions import is_admin
 
@@ -32,9 +33,9 @@ class LabTest(Document):
 	def set_teacher(self):
 		if not self.teacher:
 			self.teacher = frappe.session.user
-		from codelab.install import TEACHER_ROLE
+		from codelab.institutes import TEACHER, has_active_membership
 
-		if TEACHER_ROLE not in frappe.get_roles(self.teacher) and not is_admin(self.teacher):
+		if not has_active_membership(self.teacher, TEACHER) and not is_admin(self.teacher):
 			frappe.throw(_("{0} is not a teacher.").format(self.teacher))
 
 	def validate_schedule(self):
@@ -51,13 +52,18 @@ class LabTest(Document):
 
 	def validate_classes(self):
 		seen = set()
+		institutes_of_classes = set()
 		for row in self.classes:
 			if row.lab_class in seen:
 				frappe.throw(_("Row {0}: {1} is listed twice.").format(row.idx, row.lab_class))
 			seen.add(row.lab_class)
-			teacher = frappe.db.get_value("Lab Class", row.lab_class, "teacher")
-			if teacher != self.teacher and not is_admin(self.teacher):
+			if not is_admin(self.teacher) and not teaches_class(self.teacher, row.lab_class):
 				frappe.throw(_("Row {0}: {1} is not one of your classes.").format(row.idx, row.lab_class))
+			institutes_of_classes.add(frappe.db.get_value("Lab Class", row.lab_class, "institute"))
+		if len(institutes_of_classes) > 1:
+			frappe.throw(_("A test can only be given to classes of one institute."))
+		if self.institute and institutes_of_classes and self.institute not in institutes_of_classes:
+			frappe.throw(_("These classes belong to another institute than the test."))
 		if self.is_published and not self.classes:
 			frappe.throw(_("Choose at least one class before publishing."))
 

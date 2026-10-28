@@ -1,0 +1,183 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:code",
+ "creation": "2026-10-28 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "field_order": [
+  "title",
+  "code",
+  "status",
+  "is_default",
+  "column_break_a",
+  "logo",
+  "section_contact",
+  "address",
+  "column_break_b",
+  "contact_name",
+  "contact_email",
+  "contact_phone",
+  "section_certificates",
+  "certificate_organisation",
+  "section_plan",
+  "plan",
+  "column_break_c",
+  "max_students",
+  "max_teachers"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Short Code",
+   "reqd": 1,
+   "unique": 1,
+   "set_only_once": 1,
+   "description": "Capital letters, digits and dashes, 2 to 20 characters, for example DEFAULT or AFWAN. It identifies the institute for good, so it cannot change; the name can."
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nSuspended",
+   "default": "Active",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "A suspended institute's people cannot reach its data. Nothing is deleted."
+  },
+  {
+   "fieldname": "is_default",
+   "fieldtype": "Check",
+   "label": "Default institute",
+   "read_only": 1,
+   "description": "The institute that received the data that existed before institutes. Rename it freely."
+  },
+  {
+   "fieldname": "column_break_a",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo"
+  },
+  {
+   "fieldname": "section_contact",
+   "fieldtype": "Section Break",
+   "label": "Address and contact"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Address"
+  },
+  {
+   "fieldname": "column_break_b",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact_name",
+   "fieldtype": "Data",
+   "label": "Contact Name"
+  },
+  {
+   "fieldname": "contact_email",
+   "fieldtype": "Data",
+   "label": "Contact Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "contact_phone",
+   "fieldtype": "Data",
+   "label": "Contact Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "section_certificates",
+   "fieldtype": "Section Break",
+   "label": "Certificates"
+  },
+  {
+   "fieldname": "certificate_organisation",
+   "fieldtype": "Link",
+   "label": "Certificate Branding",
+   "options": "Lab Organisation",
+   "description": "The look of this institute's certificates: display name, logo, colours, signatory and signature live in this Lab Organisation. A class can still pick its own."
+  },
+  {
+   "fieldname": "section_plan",
+   "fieldtype": "Section Break",
+   "label": "Plan and limits (not enforced)"
+  },
+  {
+   "fieldname": "plan",
+   "fieldtype": "Data",
+   "label": "Plan"
+  },
+  {
+   "fieldname": "column_break_c",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "max_students",
+   "fieldtype": "Int",
+   "label": "Max Students",
+   "description": "0 = no limit. Only a warning is shown when it is passed."
+  },
+  {
+   "fieldname": "max_teachers",
+   "fieldtype": "Int",
+   "label": "Max Teachers",
+   "description": "0 = no limit. Only a warning is shown when it is passed."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-28 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Code Lab",
+ "name": "Lab Institute",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 0,
+   "export": 1,
+   "print": 0,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 1,
+   "share": 0,
+   "write": 1,
+   "role": "Code Lab Institute Admin"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title"
+}

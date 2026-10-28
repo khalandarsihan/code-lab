@@ -190,19 +190,43 @@ def make_activity_lesson(lesson_id="t-activity", published=1, track="python", co
 	return frappe.get_doc(values).insert(ignore_permissions=True).name
 
 
-def make_class(title, teacher, students=(), name_suffix=""):
-	doc = frappe.get_doc(
-		{
-			"doctype": "Lab Class",
-			"title": title,
-			"grade": 6,
-			"academic_year": "2026-27",
-			"teacher": teacher,
-			"students": [{"student": s} for s in students],
-		}
-	)
+def make_class(title, teacher, students=(), name_suffix="", institute=None, co_teachers=(), **extra):
+	values = {
+		"doctype": "Lab Class",
+		"title": title,
+		"grade": 6,
+		"academic_year": "2026-27",
+		"teacher": teacher,
+		"students": [{"student": s} for s in students],
+		"teachers": [{"teacher": t} for t in co_teachers],
+		**extra,
+	}
+	if institute:
+		values["institute"] = institute
+	doc = frappe.get_doc(values)
 	doc.insert(ignore_permissions=True)
 	return doc.name
+
+
+def make_institute(code, title=None, **extra):
+	"""An institute (or the existing one with this code). Rolled back with the test transaction."""
+	if frappe.db.exists("Lab Institute", code):
+		return code
+	return frappe.get_doc({"doctype": "Lab Institute", "code": code, "title": title or f"Institute {code}", **extra}).insert(ignore_permissions=True).name
+
+
+def make_member(user, institute, role, **extra):
+	"""A membership (reactivated if one exists). Returns the user, so calls can be nested."""
+	from codelab.institutes import add_membership
+
+	add_membership(user, institute, role, **extra)
+	return user
+
+
+def make_person(email, institute, role, **extra):
+	"""A user that has no legacy roles, only a membership in `institute` (the role follows from the membership)."""
+	make_user(email, [])
+	return make_member(email, institute, role, **extra)
 
 
 class as_user:

@@ -46,6 +46,18 @@ has_permission = {
 	"Lab Certificate": "codelab.permissions.has_certificate_permission",
 }
 
+# New rows get their institute from the class, the test or the student's membership (codelab/institutes.py).
+# A User with a Code Lab role and no membership gets default-institute memberships, so desk-made accounts keep working.
+doc_events = {
+	"Lab Test": {"before_insert": "codelab.institutes.stamp_institute"},
+	"Lab Test Attempt": {"before_insert": "codelab.institutes.stamp_institute"},
+	"Lab Task Attempt": {"before_insert": "codelab.institutes.stamp_institute"},
+	"Lab Task Progress": {"before_insert": "codelab.institutes.stamp_institute"},
+	"Lab Badge Award": {"before_insert": "codelab.institutes.stamp_institute"},
+	"Lab Certificate": {"before_insert": "codelab.institutes.stamp_institute"},
+	"User": {"on_update": "codelab.institutes.sync_legacy_user"},
+}
+
 # Once a minute: close attempts whose deadline passed, refresh test statuses, release due results,
 # and (with a marker configured) retry marking that did not finish. Needs `bench schedule` / the scheduler on.
 scheduler_events = {
@@ -54,5 +66,6 @@ scheduler_events = {
 	},
 	# Draft certificates for students who became eligible while no hook ran (a missing signing key, a task finished after
 	# the final test, a restore from backup). Never duplicates; never touches an Approved certificate.
-	"hourly": ["codelab.certificates.service.catch_up"],
+	# Memberships whose end date has passed are marked Ended (access was already gone).
+	"hourly": ["codelab.certificates.service.catch_up", "codelab.institutes.expire_memberships"],
 }

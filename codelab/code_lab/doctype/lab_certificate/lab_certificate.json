@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "certificate_id",
+  "institute",
   "status",
   "revision",
   "section_who",
@@ -239,6 +240,16 @@
    "fieldtype": "Datetime",
    "label": "Last Emailed On",
    "read_only": 1
+  },
+  {
+   "fieldname": "institute",
+   "fieldtype": "Link",
+   "label": "Institute",
+   "options": "Lab Institute",
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "read_only": 1,
+   "description": "Set automatically from the class or the student's membership; never typed in."
   }
  ],
  "index_web_pages_for_search": 0,
