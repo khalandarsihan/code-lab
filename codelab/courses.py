@@ -28,6 +28,14 @@ def default_course_for_track(track_slug: str) -> dict | None:
 	return None
 
 
+PATH_FIELDS = {"path": "learning_path", "level": "path_level", "recommended_prerequisite": "recommended_prerequisite"}
+
+
+def path_values(values: dict) -> dict:
+	"""The learning-path fields of a course spec, under the names of the Lab Course fields (only those that are set)."""
+	return {field: values[key] for key, field in PATH_FIELDS.items() if values.get(key)}
+
+
 def ensure_course(values: dict) -> str:
 	"""Create the course if it does not exist yet; an existing course is left exactly as it is."""
 	slug = values["slug"]
@@ -40,11 +48,29 @@ def ensure_course(values: dict) -> str:
 		for field, text in extras.items():
 			if not frappe.db.get_value("Lab Course", slug, field):
 				frappe.db.set_value("Lab Course", slug, field, text)
+		# Attaching an existing course to a path is metadata only: a path an admin already set is not changed.
+		if not frappe.db.get_value("Lab Course", slug, "learning_path"):
+			attach = path_values(values)
+			if attach.get("recommended_prerequisite"):
+				_ensure_prerequisite(attach["recommended_prerequisite"])
+			for field, value in attach.items():
+				frappe.db.set_value("Lab Course", slug, field, value)
 		return slug
-	fields = {k: v for k, v in values.items() if k not in ("tracks", "ar", "curriculum_tags", "learning_objectives", "teacher_review_recommended")}
+	skip = ("tracks", "ar", "curriculum_tags", "learning_objectives", "teacher_review_recommended", *PATH_FIELDS)
+	fields = {k: v for k, v in values.items() if k not in skip}
 	fields.update(extras)
+	fields.update(path_values(values))
+	if fields.get("recommended_prerequisite"):
+		_ensure_prerequisite(fields["recommended_prerequisite"])
 	frappe.get_doc({"doctype": "Lab Course", "is_published": 1, "translations": translations, **fields}).insert(ignore_permissions=True)
 	return slug
+
+
+def _ensure_prerequisite(slug: str) -> None:
+	"""The recommended prerequisite is a link, so it must exist first and sit on the same path (it is a built-in course; nothing that exists is changed)."""
+	built_in = next((c for c in default_courses() if c["slug"] == slug), None)
+	if built_in:
+		ensure_course(built_in)
 
 
 def course_for_track(track_slug: str, track_title: str | None = None, sequence: int = 0) -> str:

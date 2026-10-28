@@ -1,0 +1,257 @@
+{
+  "id": "pya-recursion",
+  "track": "Python",
+  "course": "python-advanced",
+  "runtime": "python",
+  "title": "Recursion",
+  "ar": {
+    "title": "التعاود (الاستدعاء الذاتي)"
+  },
+  "grade": 11,
+  "story": "A recursive function solves a problem by calling itself on a smaller version of the problem, until the problem is so small the answer is obvious. That obvious case is the **base case**; without it the function would call itself forever.\n\nWorked example, the call stack of `factorial(3)`:\n\n`factorial(3)` waits for `factorial(2)`, which waits for `factorial(1)`. `factorial(1)` is the base case: it returns 1. Then the answers come back up: `factorial(2)` returns 2 * 1 = 2, and `factorial(3)` returns 3 * 2 = 6.\n\nEach waiting call is one **frame** on the call stack. The newest call is on top and finishes first.",
+  "learning_objectives": [
+    "Write a recursive function with a base case",
+    "Describe the call stack of a recursive call",
+    "Compare a loop and recursion in a trace table",
+    "Count calls and speed up with a memo"
+  ],
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "factorial",
+      "instruction": "Write a recursive function `factorial(n)`. The base case: `factorial(0)` and `factorial(1)` are 1. Otherwise it is `n * factorial(n - 1)`. Print `factorial(5)`.",
+      "example": "def countdown(n):\n    if n == 0:\n        return\n    print(n)\n    countdown(n - 1)",
+      "hints": [
+        "First decide the base case: when is the answer obvious?",
+        "`if n <= 1: return 1`",
+        "Otherwise `return n * factorial(n - 1)`: the smaller problem is n - 1."
+      ],
+      "solution": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))\n",
+      "tests": [
+        {
+          "label": "factorial(5) is 120",
+          "assert": "factorial(5) == 120",
+          "hint": "n * factorial(n - 1) for bigger n."
+        },
+        {
+          "label": "factorial(0) is 1",
+          "assert": "factorial(0) == 1 and factorial(1) == 1",
+          "hint": "The base case returns 1 without calling again."
+        },
+        {
+          "label": "It calls itself",
+          "sourceIncludes": "* factorial(",
+          "hint": "The function body must call factorial(...)."
+        },
+        {
+          "label": "It prints 120",
+          "stdoutMatches": "^120$",
+          "hint": "print(factorial(5))"
+        }
+      ]
+    },
+    {
+      "id": "trace-factorial",
+      "type": "trace_table",
+      "instruction": "The same work done with a loop. Trace it to see the product build up, just as the returns build it up in the call stack.",
+      "hints": [
+        "`result` starts at 1 and `i` counts 0, 1, 2, 3.",
+        "Each trip multiplies by i + 1, so it multiplies by 1, 2, 3, 4: that is 4 factorial."
+      ],
+      "spec": {
+        "prompt": "Fill in the table: what does each variable hold after each step?",
+        "program": "result = 1\nfor i in range(4):\n    result = result * (i + 1)"
+      },
+      "solution": {
+        "cells": {
+          "0.result": "1",
+          "1.result": "1",
+          "1.i": "0",
+          "2.result": "1",
+          "2.i": "0",
+          "3.result": "1",
+          "3.i": "1",
+          "4.result": "2",
+          "4.i": "1",
+          "5.result": "2",
+          "5.i": "2",
+          "6.result": "6",
+          "6.i": "2",
+          "7.result": "6",
+          "7.i": "3",
+          "8.result": "24",
+          "8.i": "3"
+        }
+      }
+    },
+    {
+      "id": "call-stack",
+      "type": "fillblanks",
+      "instruction": "Follow the call stack of `factorial(3)` from the top and fill in each blank.",
+      "hints": [
+        "Each call asks for the number one smaller.",
+        "The base case returns 1 and the answers come back up the stack.",
+        "2 * 1 is 2, then 3 * 2 is 6."
+      ],
+      "spec": {
+        "prompt": "Complete the call stack.",
+        "code": true,
+        "text": "factorial(3)\n  calls factorial({blank:a})\n    calls factorial({blank:b})\n      base case: factorial(1) returns {blank:c}\n    factorial(2) returns 2 * 1 = {blank:d}\n  factorial(3) returns 3 * 2 = {blank:e}",
+        "blanks": {
+          "a": {
+            "answers": [
+              "2"
+            ],
+            "options": [
+              "1",
+              "2",
+              "3",
+              "6"
+            ],
+            "caseSensitive": true
+          },
+          "b": {
+            "answers": [
+              "1"
+            ],
+            "options": [
+              "1",
+              "2",
+              "3",
+              "6"
+            ],
+            "caseSensitive": true
+          },
+          "c": {
+            "answers": [
+              "1"
+            ],
+            "options": [
+              "1",
+              "2",
+              "3",
+              "6"
+            ],
+            "caseSensitive": true
+          },
+          "d": {
+            "answers": [
+              "2"
+            ],
+            "options": [
+              "1",
+              "2",
+              "3",
+              "6"
+            ],
+            "caseSensitive": true
+          },
+          "e": {
+            "answers": [
+              "6"
+            ],
+            "options": [
+              "1",
+              "2",
+              "3",
+              "6"
+            ],
+            "caseSensitive": true
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "a": "2",
+          "b": "1",
+          "c": "1",
+          "d": "2",
+          "e": "6"
+        }
+      }
+    },
+    {
+      "id": "fib",
+      "instruction": "The Fibonacci numbers: `fib(0)` is 0, `fib(1)` is 1 and every other one is `fib(n - 1) + fib(n - 2)`. Write `fib(n)` recursively. Keep a global counter `calls` of how many times `fib` runs (use `global calls`). Print `fib(10)` and then `calls`.",
+      "example": "calls = 0\n\ndef f():\n    global calls\n    calls = calls + 1",
+      "hints": [
+        "Count at the top of the function: `global calls`, then `calls = calls + 1`.",
+        "`if n < 2: return n` covers both base cases.",
+        "Otherwise `return fib(n - 1) + fib(n - 2)`. The counter shows how many calls this wasteful method needs."
+      ],
+      "solution": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))\n\ncalls = 0\n\ndef fib(n):\n    global calls\n    calls = calls + 1\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(10))\nprint(calls)\n",
+      "tests": [
+        {
+          "label": "fib(10) is 55",
+          "assert": "fib(10) == 55",
+          "hint": "Two base cases: fib(0) = 0 and fib(1) = 1."
+        },
+        {
+          "label": "fib(0) is 0 and fib(1) is 1",
+          "assert": "fib(0) == 0 and fib(1) == 1",
+          "hint": "Return n when n < 2."
+        },
+        {
+          "label": "It prints 55 and then 177 calls",
+          "stdoutMatches": "^55\\n177$",
+          "hint": "Add 1 to calls at the start of every call. 55 needed 177 calls."
+        }
+      ]
+    },
+    {
+      "id": "memo",
+      "instruction": "Make it fast with a **memo**: a dictionary that remembers answers already worked out. Write `fib_memo(n)` that first checks `if n in memo`, then works the answer out the same way, stores it in `memo[n]` and returns it. Count its calls in `memo_calls` and print `fib_memo(30)` and `memo_calls`.",
+      "example": "cache = {}\nif key in cache:\n    return cache[key]",
+      "hints": [
+        "The slow version repeats the same work. A dictionary can remember it.",
+        "At the top: `if n in memo: return memo[n]`.",
+        "After working out `result`, write `memo[n] = result` and return it."
+      ],
+      "solution": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))\n\ncalls = 0\n\ndef fib(n):\n    global calls\n    calls = calls + 1\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(10))\nprint(calls)\n\nmemo = {}\nmemo_calls = 0\n\ndef fib_memo(n):\n    global memo_calls\n    memo_calls = memo_calls + 1\n    if n in memo:\n        return memo[n]\n    if n < 2:\n        result = n\n    else:\n        result = fib_memo(n - 1) + fib_memo(n - 2)\n    memo[n] = result\n    return result\n\nprint(fib_memo(30))\nprint(memo_calls)\n",
+      "tests": [
+        {
+          "label": "fib_memo(30) is 832040",
+          "assert": "fib_memo(30) == 832040",
+          "hint": "The memo does not change the answers."
+        },
+        {
+          "label": "It needs far fewer calls",
+          "stdoutMatches": "^832040\\n59$",
+          "hint": "Check memo first and store each answer: 30 needs only 59 calls."
+        },
+        {
+          "label": "It uses a dictionary memo",
+          "sourceIncludes": "memo[n]",
+          "hint": "Store answers in memo[n]."
+        }
+      ]
+    },
+    {
+      "id": "base-case",
+      "type": "mcq",
+      "instruction": "Why does recursion need a base case?",
+      "hints": [
+        "What would make the calls stop?",
+        "The stack of waiting calls has a limit."
+      ],
+      "spec": {
+        "question": "A recursive function `def bad(n): return bad(n - 1)` has no base case. What happens when you call `bad(5)`?",
+        "options": [
+          "It returns 0",
+          "It keeps calling itself until Python stops it with a RecursionError",
+          "It returns None straight away",
+          "It counts down and then stops at 0"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "Without a base case nothing ever stops the calls, so the call stack grows until Python raises a RecursionError."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    }
+  ]
+}

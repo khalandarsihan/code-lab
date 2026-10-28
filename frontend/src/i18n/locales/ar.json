@@ -575,6 +575,43 @@
     "count_many": "{{count}} دورة",
     "count_other": "{{count}} دورة"
   },
+  "paths": {
+    "levelCount_zero": "لا مستويات",
+    "levelCount_one": "مستوى واحد",
+    "levelCount_two": "مستويان",
+    "levelCount_few": "{{count}} مستويات",
+    "levelCount_many": "{{count}} مستوى",
+    "levelCount_other": "{{count}} مستوى",
+    "chooseLevel": "اختر مستوى",
+    "continueLevel": "تابع المستوى {{level}}",
+    "notFoundTitle": "لا نجد مسار التعلّم هذا",
+    "pathBadge": "مسار تعلّم",
+    "levels": "المستويات",
+    "level": { "beginner": "مبتدئ", "intermediate": "متوسط", "advanced": "متقدّم" },
+    "openLevel": "{{action}}: المستوى {{level}}",
+    "percentDone": "أُنجز {{percent}}٪",
+    "courseCount_zero": "لا دورات",
+    "courseCount_one": "دورة واحدة",
+    "courseCount_two": "دورتان",
+    "courseCount_few": "{{count}} دورات",
+    "courseCount_many": "{{count}} دورة",
+    "courseCount_other": "{{count}} دورة",
+    "navLabel": "مسار تعلّم {{path}}",
+    "youAreHere": "أنت هنا",
+    "previousLevel": "المستوى السابق",
+    "nextLevel": "المستوى التالي",
+    "recommendedFirst": "يُنصح بالبدء بـ: {{course}}.",
+    "advice": "المستويات مجرّد اقتراح. يمكنك فتح أي مستوى.",
+    "pathGroup": "مسار {{path}}",
+    "python": {
+      "title": "بايثون",
+      "description": "من برنامجك الأول إلى الأصناف والمولّدات ومشروع نهائي. ثلاثة مستويات، كل منها دورة قائمة بذاتها."
+    },
+    "web": {
+      "title": "تصميم الويب",
+      "description": "من صفحتك الأولى إلى التخطيطات المتجاوبة والمكوّنات التي يمكن الوصول إليها ومشروع صفحة هبوط. ثلاثة مستويات، كل منها دورة قائمة بذاتها."
+    }
+  },
   "home": {
     "title": "الرئيسية",
     "welcome": "مرحباً بعودتك يا {{name}}!",

@@ -1,0 +1,321 @@
+{
+  "track": "AI Awareness",
+  "course": "ai-awareness",
+  "runtime": "activity",
+  "id": "aw-05-can-we-trust-ai-answers",
+  "title": "Can we trust AI answers?",
+  "grade": 7,
+  "story": "An AI helper can write an answer in a second. It sounds sure, but **it can be wrong**, or it can leave out where the facts came from. In this lesson you play **fact-checker** with answers that are **made up for this lesson**. They are not from a real AI helper, and nobody real said them. Your job: decide what is correct, what is wrong, and what you **cannot tell** without checking.",
+  "skills": [
+    "checking facts",
+    "sources",
+    "critical thinking"
+  ],
+  "learning_objectives": [
+    "Judge claims in an example AI answer as correct, incorrect or cannot tell",
+    "Spot claims that sound sure but give no source",
+    "Choose good ways to check a fact",
+    "Explain why an AI answer is a starting point, not the final word"
+  ],
+  "curriculum_tags": [
+    "Topics related to digital literacy and checking information online in middle-school computing"
+  ],
+  "ar": {
+    "title": "هل نثق بأجوبة الذكاء الاصطناعي؟",
+    "story": "يستطيع مساعد الذكاء الاصطناعي كتابة جواب في ثانية. يبدو واثقاً، لكن **قد يكون مخطئاً**، وقد لا يذكر من أين جاءت الحقائق. في هذا الدرس تلعب دور **مدقّق الحقائق** مع أجوبة **مُختلَقة لهذا الدرس**. ليست من مساعد ذكاء اصطناعي حقيقي ولم يقلها أحد حقيقي. مهمتك: قرّر ما هو صحيح وما هو خاطئ وما **لا تستطيع الحكم عليه** دون تحقق."
+  },
+  "tasks": [
+    {
+      "id": "easy-claims",
+      "type": "ai_check",
+      "instruction": "Read the example answer. Mark each claim: **correct**, **incorrect**, or **can’t tell**. Then choose how you would check.",
+      "hints": [
+        "Some claims are facts you can check in a science book.",
+        "A joke is not a fact."
+      ],
+      "spec": {
+        "prompt": "Mark each claim.",
+        "asked": "Tell me about the Moon.",
+        "claims": [
+          {
+            "id": "c1",
+            "text": "The Moon goes around the Earth.",
+            "verdict": "correct",
+            "reason": "The Moon travels around the Earth once about every month."
+          },
+          {
+            "id": "c2",
+            "text": "The Moon is made of green cheese.",
+            "verdict": "incorrect",
+            "reason": "The Moon is made of rock. Cheese is a joke, not a fact."
+          },
+          {
+            "id": "c3",
+            "text": "The Moon has no air that people could breathe.",
+            "verdict": "correct",
+            "reason": "The Moon has almost no air, so people need special suits there."
+          }
+        ],
+        "how": {
+          "question": "How could you check the claims about the Moon?",
+          "options": [
+            "Ask the same AI helper again and hope it changes its mind",
+            "Look in a school science book or ask a teacher",
+            "Believe it because it sounded sure"
+          ],
+          "correct": [
+            1
+          ],
+          "explanation": "A science book or a teacher is a separate source. Asking the same helper again is not a check, and sounding sure does not make an answer true."
+        }
+      },
+      "solution": {
+        "verdicts": {
+          "c1": "correct",
+          "c2": "incorrect",
+          "c3": "correct"
+        },
+        "how": {
+          "selected": [
+            1
+          ]
+        }
+      },
+      "ar": {
+        "instruction": "اقرأ مثال الجواب. حدّد حكم كل ادّعاء: **صحيح** أو **خاطئ** أو **لا أستطيع الحكم**. ثم اختر كيف ستتحقق.",
+        "hints": [
+          "بعض الادّعاءات حقائق يمكنك التحقق منها في كتاب علوم.",
+          "النكتة ليست حقيقة."
+        ]
+      }
+    },
+    {
+      "id": "no-source",
+      "type": "ai_check",
+      "instruction": "This answer sounds sure, but look carefully. Some claims have **no source**. Mark each claim, then choose how to check.",
+      "hints": [
+        "“Everyone knows” and “experts agree” are not sources.",
+        "If you cannot check it from the answer, you cannot tell."
+      ],
+      "spec": {
+        "prompt": "Mark each claim.",
+        "asked": "Why do we have seasons?",
+        "claims": [
+          {
+            "id": "c1",
+            "text": "Earth is tilted as it goes around the Sun.",
+            "verdict": "correct",
+            "reason": "The tilt of the Earth is the main reason for the seasons."
+          },
+          {
+            "id": "c2",
+            "text": "Summer happens because the Earth is closer to the Sun.",
+            "verdict": "incorrect",
+            "reason": "This is a common mistake. It is the tilt that matters, not the distance."
+          },
+          {
+            "id": "c3",
+            "text": "Every expert agrees, so you do not need to check anything.",
+            "verdict": "unknown",
+            "reason": "No expert or book is named, so you cannot tell from the answer. Never skip checking because someone says experts agree."
+          },
+          {
+            "id": "c4",
+            "text": "When it is summer in the north, it is winter in the south.",
+            "verdict": "correct",
+            "reason": "The two halves of the world are tilted towards the Sun at different times of the year."
+          }
+        ],
+        "how": {
+          "question": "The second claim sounds sure. What is the best way to check it?",
+          "options": [
+            "Check two different trusted sources, like a textbook and a teacher",
+            "Ask the helper “are you sure?”",
+            "Count how many times the helper repeats it"
+          ],
+          "correct": [
+            0
+          ],
+          "explanation": "Two separate trusted sources can show if a claim is true. The same helper repeating a claim is not a new source."
+        }
+      },
+      "solution": {
+        "verdicts": {
+          "c1": "correct",
+          "c2": "incorrect",
+          "c3": "unknown",
+          "c4": "correct"
+        },
+        "how": {
+          "selected": [
+            0
+          ]
+        }
+      },
+      "ar": {
+        "instruction": "هذا الجواب يبدو واثقاً، لكن انظر جيداً. بعض الادّعاءات **بلا مصدر**. حدّد حكم كل ادّعاء ثم اختر كيف تتحقق.",
+        "hints": [
+          "«الجميع يعرف» و«الخبراء متفقون» ليست مصادر.",
+          "إذا لم تستطع التحقق منه من الجواب نفسه فلا تستطيع الحكم."
+        ]
+      }
+    },
+    {
+      "id": "tricky-answer",
+      "type": "ai_check",
+      "instruction": "A harder one. The answer mixes **true facts**, a **mistake** and a claim about **something nobody can check**. Mark each claim carefully.",
+      "hints": [
+        "A claim with an invented name or number may be impossible to check.",
+        "A mistake can sit in the middle of true facts."
+      ],
+      "spec": {
+        "prompt": "Mark each claim.",
+        "asked": "Tell me about volcanoes.",
+        "claims": [
+          {
+            "id": "c1",
+            "text": "Lava is melted rock.",
+            "verdict": "correct",
+            "reason": "Lava is rock that is so hot it has melted."
+          },
+          {
+            "id": "c2",
+            "text": "Volcanoes only happen in hot countries.",
+            "verdict": "incorrect",
+            "reason": "Volcanoes can be in cold places too, and some are on the sea floor."
+          },
+          {
+            "id": "c3",
+            "text": "A scientist at the Island Volcano Centre said a big eruption will happen next week.",
+            "verdict": "unknown",
+            "reason": "The scientist and the centre are not named properly, so you cannot check this. Be careful with scary claims that have no real source."
+          },
+          {
+            "id": "c4",
+            "text": "Some volcanoes are under the sea.",
+            "verdict": "correct",
+            "reason": "Many volcanoes are on the sea floor."
+          },
+          {
+            "id": "c5",
+            "text": "You can always tell when a volcano is about to erupt.",
+            "verdict": "incorrect",
+            "reason": "Scientists can watch for warning signs, but they cannot always tell exactly when an eruption will happen."
+          }
+        ],
+        "how": {
+          "question": "How could you check the claim about an eruption next week?",
+          "options": [
+            "Look for a report from a trusted science or safety organisation",
+            "Share it with friends in case it is true",
+            "Trust it because it names a scientist"
+          ],
+          "correct": [
+            0
+          ],
+          "explanation": "A trusted organisation is a real source you can check. Sharing a scary claim before checking can spread a mistake, and a name alone does not make a claim true."
+        }
+      },
+      "solution": {
+        "verdicts": {
+          "c1": "correct",
+          "c2": "incorrect",
+          "c3": "unknown",
+          "c4": "correct",
+          "c5": "incorrect"
+        },
+        "how": {
+          "selected": [
+            0
+          ]
+        }
+      },
+      "ar": {
+        "instruction": "مثال أصعب. الجواب يخلط **حقائق صحيحة** و**خطأ** و**ادّعاءً لا يمكن لأحد التحقق منه**. حدّد حكم كل ادّعاء بعناية.",
+        "hints": [
+          "ادّعاء فيه اسم أو رقم مُختلَق قد يستحيل التحقق منه.",
+          "قد يختبئ الخطأ بين حقائق صحيحة."
+        ]
+      }
+    },
+    {
+      "id": "ways-to-check",
+      "type": "sort",
+      "instruction": "Which are **good ways to check** an AI answer? Sort each way into the right box.",
+      "hints": [
+        "A good check uses a source that is separate from the AI answer.",
+        "Sounding sure is not a check."
+      ],
+      "spec": {
+        "prompt": "Sort the ways to check.",
+        "buckets": {
+          "Good way to check": [
+            "Look in a school book or a trusted website",
+            "Ask a teacher, a librarian or an adult you trust",
+            "Find the same fact in two different places",
+            "Find out who wrote it and when"
+          ],
+          "Not a good way to check": [
+            "Ask the same AI helper again and trust it",
+            "Believe it because it sounds sure",
+            "Trust it because lots of people shared it",
+            "Choose the answer you like best"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "Look in a school book or a trusted website": "Good way to check",
+          "Ask a teacher, a librarian or an adult you trust": "Good way to check",
+          "Find the same fact in two different places": "Good way to check",
+          "Find out who wrote it and when": "Good way to check",
+          "Ask the same AI helper again and trust it": "Not a good way to check",
+          "Believe it because it sounds sure": "Not a good way to check",
+          "Trust it because lots of people shared it": "Not a good way to check",
+          "Choose the answer you like best": "Not a good way to check"
+        }
+      },
+      "ar": {
+        "instruction": "ما **الطرق الجيدة للتحقق** من جواب الذكاء الاصطناعي؟ ضع كل طريقة في الصندوق المناسب.",
+        "hints": [
+          "التحقق الجيد يستخدم مصدراً منفصلاً عن جواب الذكاء الاصطناعي.",
+          "الثقة في النبرة ليست تحققاً."
+        ]
+      }
+    },
+    {
+      "id": "starting-point",
+      "type": "mcq",
+      "instruction": "An AI helper gives you an answer for your project. What is the best way to use it?",
+      "hints": [
+        "Think about what you learned about sources.",
+        "Is the helper always right?"
+      ],
+      "spec": {
+        "question": "What is the best way to use an AI answer for a school project?",
+        "options": [
+          "Use it as a starting point and check the important facts",
+          "Copy it exactly because AI is never wrong",
+          "Never use AI for anything ever",
+          "Believe it if it is long"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "An AI answer can give you ideas and a quick start, but it can be wrong or leave out sources. Check the important facts yourself, and say when you used a helper."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "يعطيك مساعد ذكاء اصطناعي جواباً لمشروعك. ما أفضل طريقة لاستخدامه؟",
+        "hints": [
+          "فكّر فيما تعلّمته عن المصادر.",
+          "هل المساعد مصيب دائماً؟"
+        ]
+      }
+    }
+  ]
+}

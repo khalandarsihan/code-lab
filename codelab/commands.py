@@ -82,27 +82,25 @@ def import_students_command(
 
 
 @click.command("codelab-create-final-tests")
-@click.option("--teacher", required=True, help="Email of the teacher who will own the tests.")
-@click.option("--class", "classes", multiple=True, help="A class (ID) to give the test to. Repeat for more classes.")
-@click.option("--course", "courses", multiple=True, help="Only this course slug (repeat for more). Default: every course that ships a final test.")
-@click.option("--publish", is_flag=True, help="Publish the tests (needs at least one --class). Default: leave them as drafts for the teacher.")
-@click.option("--enable-certificates", is_flag=True, help="Also switch Issue Certificates on for these courses.")
+@click.option("--teacher", required=True, help="Email of the teacher (or administrator) who will own the draft tests.")
+@click.option("--class", "classes", multiple=True, help="A class (ID) to attach; repeat for several. Optional: a teacher can choose later.")
+@click.option("--link-course", is_flag=True, help="Also set each course's Final Test to the draft. Certificates still need switching on for the course.")
 @pass_context
-def create_final_tests_command(context, teacher, classes, courses, publish, enable_certificates):
-	"""Create the final tests that ship with the web courses (safe to run repeatedly) and link them to their courses."""
-	from codelab.final_tests import create_final_tests
+def create_final_tests_command(context, teacher, classes, link_course):
+	"""Create the Draft final tests of the Python Intermediate and Advanced courses (safe to repeat; nothing is published)."""
+	from codelab.final_tests import create_final_test, read_specs
 
 	site = get_site(context)
 	frappe.init(site=site)
 	frappe.connect()
 	try:
 		frappe.set_user("Administrator")
-		result = create_final_tests(teacher, classes, publish=publish, enable_certificates=enable_certificates, only=set(courses) or None)
+		for spec in read_specs():
+			name = create_final_test(spec, teacher, list(classes), link_course)
+			click.echo(f"{spec['course']}: {name}")
 		frappe.db.commit()
 	finally:
 		frappe.destroy()
-	for key in ("created", "existing", "linked", "skipped"):
-		click.echo(f"{key}: {len(result[key])}" + (f" ({', '.join(result[key])})" if result[key] else ""))
 
 
 commands = [import_lessons_command, import_students_command, create_final_tests_command]

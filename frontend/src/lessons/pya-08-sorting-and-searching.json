@@ -1,0 +1,217 @@
+{
+  "id": "pya-sorting-searching",
+  "track": "Python",
+  "course": "python-advanced",
+  "runtime": "python",
+  "title": "Sorting and searching: how much work?",
+  "ar": {
+    "title": "الترتيب والبحث: كم من العمل؟"
+  },
+  "grade": 11,
+  "story": "Two programs can give the same answer but do very different amounts of work. In this lesson you do not prove anything. You simply **count** the work: how many items a search looks at, and how many swaps a sort makes. A counter that you add to your code is an honest way to compare methods.\n\nWorked example: a linear search looks at items one by one. To find 23 in `[4, 8, 15, 16, 23, 42]` it looks at 5 items. A binary search on a sorted list looks at the middle, then the middle of the half that could hold the answer, and so on. It halves the list each time.",
+  "learning_objectives": [
+    "Count the work a search or a sort does",
+    "Write linear and binary search and compare their step counts",
+    "Write a bubble sort that counts swaps",
+    "Sort records with sorted and a key"
+  ],
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "linear",
+      "instruction": "Write `linear_search(items, target)` that looks at the items one by one and returns a pair `(index, steps)`: the position (or -1 if it is not there) and how many items it looked at.",
+      "example": "def count_items(items):\n    n = 0\n    for _ in items:\n        n = n + 1\n    return n",
+      "hints": [
+        "Start with `steps = 0` and add 1 each time you look at an item.",
+        "Loop over the positions with `range(len(items))`.",
+        "If `items[index] == target`, `return index, steps`. After the loop, `return -1, steps`."
+      ],
+      "solution": "def linear_search(items, target):\n    steps = 0\n    for index in range(len(items)):\n        steps = steps + 1\n        if items[index] == target:\n            return index, steps\n    return -1, steps\n",
+      "tests": [
+        {
+          "label": "23 is at position 4 after 5 steps",
+          "assert": "linear_search([4, 8, 15, 16, 23, 42], 23) == (4, 5)",
+          "hint": "Count every item you look at, including the one you find."
+        },
+        {
+          "label": "A missing item looks at all of them",
+          "assert": "linear_search([4, 8, 15, 16, 23, 42], 99) == (-1, 6)",
+          "hint": "Return -1 and the number of items in the list."
+        },
+        {
+          "label": "The first item takes 1 step",
+          "assert": "linear_search([7, 8], 7) == (0, 1)",
+          "hint": "steps counts items looked at."
+        }
+      ]
+    },
+    {
+      "id": "binary",
+      "instruction": "Write `binary_search(items, target)` for a **sorted** list. Keep `low` and `high`; look at `mid = (low + high) // 2`; if it is too small move `low` up, if too big move `high` down. Count each look in `steps`. Return `(index, steps)` (index -1 if missing). Then compare the work for 1 to 100 looking for 73: save the two step counts in `slow` and `fast`.",
+      "example": "items = [1, 3, 5, 7, 9]\nlow, high = 0, 4\nmid = (low + high) // 2   # 2",
+      "hints": [
+        "The loop runs while `low <= high`.",
+        "`mid = (low + high) // 2`; if `items[mid] == target` you are done; if it is smaller, `low = mid + 1`; otherwise `high = mid - 1`.",
+        "Add 1 to `steps` at the top of the loop."
+      ],
+      "solution": "def linear_search(items, target):\n    steps = 0\n    for index in range(len(items)):\n        steps = steps + 1\n        if items[index] == target:\n            return index, steps\n    return -1, steps\n\ndef binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    steps = 0\n    while low <= high:\n        steps = steps + 1\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid, steps\n        elif items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1, steps\n\nitems = list(range(1, 101))\nslow = linear_search(items, 73)[1]\nfast = binary_search(items, 73)[1]\nprint(slow, fast)\n",
+      "tests": [
+        {
+          "label": "It finds 73 at position 72",
+          "assert": "binary_search(list(range(1, 101)), 73)[0] == 72",
+          "hint": "Compare with the middle and discard half each time."
+        },
+        {
+          "label": "A missing item gives -1",
+          "assert": "binary_search([1, 3, 5, 7], 4)[0] == -1",
+          "hint": "Return -1 when low passes high."
+        },
+        {
+          "label": "Binary search looks at 7 items or fewer out of 100",
+          "assert": "fast <= 7",
+          "hint": "Halving 100 takes at most 7 looks."
+        },
+        {
+          "label": "Linear search needed 73 looks",
+          "assert": "slow == 73",
+          "hint": "slow is the steps from linear_search."
+        }
+      ]
+    },
+    {
+      "id": "trace-halving",
+      "type": "trace_table",
+      "instruction": "Why is binary search so quick? Each look halves the list. Trace halving 64 items down to 1 and count the looks.",
+      "hints": [
+        "`n` starts at 64 and halves each trip: 32, 16, 8, ...",
+        "`steps` goes up by one each trip, until n is 1."
+      ],
+      "spec": {
+        "prompt": "Fill in the table: what does each variable hold after each step?",
+        "program": "n = 64\nsteps = 0\nwhile n > 1:\n    n = n / 2\n    steps = steps + 1"
+      },
+      "solution": {
+        "cells": {
+          "0.n": "64",
+          "1.n": "64",
+          "1.steps": "0",
+          "2.n": "32",
+          "2.steps": "0",
+          "3.n": "32",
+          "3.steps": "1",
+          "4.n": "16",
+          "4.steps": "1",
+          "5.n": "16",
+          "5.steps": "2",
+          "6.n": "8",
+          "6.steps": "2",
+          "7.n": "8",
+          "7.steps": "3",
+          "8.n": "4",
+          "8.steps": "3",
+          "9.n": "4",
+          "9.steps": "4",
+          "10.n": "2",
+          "10.steps": "4",
+          "11.n": "2",
+          "11.steps": "5",
+          "12.n": "1",
+          "12.steps": "5",
+          "13.n": "1",
+          "13.steps": "6"
+        }
+      }
+    },
+    {
+      "id": "thousand",
+      "type": "mcq",
+      "instruction": "Use what you saw.",
+      "hints": [
+        "Count how many times you can halve 1,000.",
+        "Doubling the data adds only one more look."
+      ],
+      "spec": {
+        "question": "Binary search needs about 7 looks for 100 sorted items. About how many looks would 1,000 sorted items need?",
+        "options": [
+          "About 10",
+          "About 70",
+          "About 500",
+          "About 1,000"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Each look halves the list. 1,000 halves to 500, 250, 125, ... about 10 times to reach 1. Ten times the data adds only about three more looks."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "bubble",
+      "instruction": "Write `bubble_sort(items)` that returns a pair `(sorted_list, swaps)`. Work on a copy (`list(items)`). Repeatedly compare neighbours and swap them when they are in the wrong order, counting each swap.",
+      "example": "a, b = 1, 2\na, b = b, a   # swap",
+      "hints": [
+        "Make a copy so the caller's list stays the same.",
+        "Two loops: an outer loop of passes and an inner loop comparing `items[j]` with `items[j + 1]`.",
+        "To swap: `items[j], items[j + 1] = items[j + 1], items[j]`, then `swaps = swaps + 1`."
+      ],
+      "solution": "def linear_search(items, target):\n    steps = 0\n    for index in range(len(items)):\n        steps = steps + 1\n        if items[index] == target:\n            return index, steps\n    return -1, steps\n\ndef binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    steps = 0\n    while low <= high:\n        steps = steps + 1\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid, steps\n        elif items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1, steps\n\nitems = list(range(1, 101))\nslow = linear_search(items, 73)[1]\nfast = binary_search(items, 73)[1]\nprint(slow, fast)\n\ndef bubble_sort(items):\n    items = list(items)\n    swaps = 0\n    for i in range(len(items)):\n        for j in range(len(items) - 1 - i):\n            if items[j] > items[j + 1]:\n                items[j], items[j + 1] = items[j + 1], items[j]\n                swaps = swaps + 1\n    return items, swaps\n",
+      "tests": [
+        {
+          "label": "[3, 1, 2] needs 2 swaps",
+          "assert": "bubble_sort([3, 1, 2]) == ([1, 2, 3], 2)",
+          "hint": "Count a swap each time two neighbours change places."
+        },
+        {
+          "label": "A sorted list needs 0 swaps",
+          "assert": "bubble_sort([1, 2, 3]) == ([1, 2, 3], 0)",
+          "hint": "Nothing is out of order."
+        },
+        {
+          "label": "A reversed list of 5 needs 10 swaps",
+          "assert": "bubble_sort([5, 4, 3, 2, 1]) == ([1, 2, 3, 4, 5], 10)",
+          "hint": "The worst case does the most work."
+        },
+        {
+          "label": "The original list is not changed",
+          "assert": "(lambda a: [bubble_sort(a), a][1])([2, 1]) == [2, 1]",
+          "hint": "Sort a copy: items = list(items)."
+        }
+      ]
+    },
+    {
+      "id": "key",
+      "instruction": "Python has a fast built-in `sorted`. Use it with a `key` to rank `students` (pairs of name and mark) by mark, highest first, and by name if marks are equal: `sorted(students, key=lambda s: (-s[1], s[0]))`. Store the result in `ranked`.",
+      "example": "sorted([\"bb\", \"a\", \"ccc\"], key=len)   # [\"a\", \"bb\", \"ccc\"]",
+      "hints": [
+        "`sorted(list, key=function)` sorts by whatever the function returns.",
+        "A minus sign flips the order of a number: `-s[1]`.",
+        "A pair of values `(-s[1], s[0])` breaks ties by name."
+      ],
+      "solution": "def linear_search(items, target):\n    steps = 0\n    for index in range(len(items)):\n        steps = steps + 1\n        if items[index] == target:\n            return index, steps\n    return -1, steps\n\ndef binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    steps = 0\n    while low <= high:\n        steps = steps + 1\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid, steps\n        elif items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1, steps\n\nitems = list(range(1, 101))\nslow = linear_search(items, 73)[1]\nfast = binary_search(items, 73)[1]\nprint(slow, fast)\n\ndef bubble_sort(items):\n    items = list(items)\n    swaps = 0\n    for i in range(len(items)):\n        for j in range(len(items) - 1 - i):\n            if items[j] > items[j + 1]:\n                items[j], items[j + 1] = items[j + 1], items[j]\n                swaps = swaps + 1\n    return items, swaps\n\nstudents = [(\"Asha\", 72), (\"Ravi\", 85), (\"Meena\", 85), (\"Kabir\", 64)]\nranked = sorted(students, key=lambda s: (-s[1], s[0]))\nprint(ranked[0])\n",
+      "tests": [
+        {
+          "label": "ranked is Meena, Ravi, Asha, Kabir",
+          "assert": "ranked == [(\"Meena\", 85), (\"Ravi\", 85), (\"Asha\", 72), (\"Kabir\", 64)]",
+          "hint": "Higher marks first; equal marks in name order."
+        },
+        {
+          "label": "students is unchanged",
+          "assert": "students[0] == (\"Asha\", 72)",
+          "hint": "sorted returns a new list."
+        },
+        {
+          "label": "It uses sorted with a key",
+          "sourceIncludes": [
+            "sorted(",
+            "key="
+          ],
+          "hint": "sorted(students, key=...)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,640 @@
+{
+  "track": "AI Awareness",
+  "course": "ai-awareness",
+  "runtime": "activity",
+  "id": "aw-04-chatbots-rules-or-learning",
+  "title": "Chatbots: rules or learning?",
+  "grade": 6,
+  "story": "The school wants a **help chatbot** for questions about times, lunch, lost things and homework. There are two ways to build one. You can write **rules** (“if the question has the word *lunch*, talk about lunch”). Or you can show it **examples** and let it **learn** from them. Which is better? Try both! All the questions here are made up. Please do not type real names, addresses or phone numbers.",
+  "skills": [
+    "chatbots",
+    "rules",
+    "learning from examples"
+  ],
+  "learning_objectives": [
+    "Write keyword rules for a chatbot and see where they fail",
+    "Teach a chatbot with example questions",
+    "Compare rules with learning on questions nobody has seen",
+    "Explain why learning from examples can cope with new wording"
+  ],
+  "curriculum_tags": [
+    "Topics related to introductory ideas about machine learning in middle-school computing",
+    "Topics related to conditions and decisions in middle-school computing"
+  ],
+  "ar": {
+    "title": "روبوتات المحادثة: قواعد أم تعلّم؟",
+    "story": "تريد المدرسة **روبوت مساعدة** للأسئلة عن الأوقات والغداء والمفقودات والواجبات. هناك طريقتان لبنائه. يمكنك كتابة **قواعد** («إذا كان في السؤال كلمة *غداء* فتحدّث عن الغداء»). أو يمكنك أن تريه **أمثلة** وتتركه **يتعلّم** منها. أيهما أفضل؟ جرّب الاثنين! كل الأسئلة هنا مُختلَقة. من فضلك لا تكتب أسماء حقيقية أو عناوين أو أرقام هواتف."
+  },
+  "tasks": [
+    {
+      "id": "rules-only",
+      "type": "ml_intent",
+      "instruction": "**Part A: rules.** Write at least 3 keyword rules. Each rule says: if a question has this word, answer about this topic. Try your chatbot, then press **Check**.",
+      "hints": [
+        "Pick words that appear in many questions, like “lunch” or “homework”.",
+        "Use the “Try the chatbot” box to test your rules."
+      ],
+      "spec": {
+        "prompt": "Write keyword rules.",
+        "parts": [
+          "rules"
+        ],
+        "intents": [
+          {
+            "id": "times",
+            "name": "School times",
+            "reply": "School starts at 8:00 and finishes at 2:30.",
+            "ar": {
+              "name": "أوقات المدرسة"
+            }
+          },
+          {
+            "id": "lunch",
+            "name": "Lunch",
+            "reply": "Lunch is at 12:00 in the hall.",
+            "ar": {
+              "name": "الغداء"
+            }
+          },
+          {
+            "id": "lost",
+            "name": "Lost property",
+            "reply": "Lost things are kept in the office. Ask there.",
+            "ar": {
+              "name": "المفقودات"
+            }
+          },
+          {
+            "id": "homework",
+            "name": "Homework",
+            "reply": "Homework is on the board and in your planner.",
+            "ar": {
+              "name": "الواجبات"
+            }
+          }
+        ],
+        "fallback": "Sorry, I do not know that one. Please ask your teacher.",
+        "practice": [
+          {
+            "text": "What time does school start?",
+            "intent": "times"
+          },
+          {
+            "text": "Where do we eat lunch?",
+            "intent": "lunch"
+          },
+          {
+            "text": "I lost my pencil case",
+            "intent": "lost"
+          },
+          {
+            "text": "What is the homework for tomorrow?",
+            "intent": "homework"
+          },
+          {
+            "text": "When does the school day finish?",
+            "intent": "times"
+          },
+          {
+            "text": "What is for lunch today?",
+            "intent": "lunch"
+          },
+          {
+            "text": "Where is the lost property box?",
+            "intent": "lost"
+          },
+          {
+            "text": "Where do I find today’s homework?",
+            "intent": "homework"
+          }
+        ],
+        "hiddenPhrases": [
+          {
+            "text": "What time is the first lesson?",
+            "intent": "times"
+          },
+          {
+            "text": "Can I bring my own lunch?",
+            "intent": "lunch"
+          },
+          {
+            "text": "I cannot find my jumper",
+            "intent": "lost"
+          },
+          {
+            "text": "I forgot my homework book",
+            "intent": "homework"
+          },
+          {
+            "text": "When can I go home today?",
+            "intent": "times"
+          },
+          {
+            "text": "When is the lunch break?",
+            "intent": "lunch"
+          },
+          {
+            "text": "I left my bag on the bus",
+            "intent": "lost"
+          },
+          {
+            "text": "How long should homework take?",
+            "intent": "homework"
+          },
+          {
+            "text": "At what time do classes end?",
+            "intent": "times"
+          },
+          {
+            "text": "Where can I buy a snack at break?",
+            "intent": "lunch"
+          },
+          {
+            "text": "Has anyone handed in a blue scarf?",
+            "intent": "lost"
+          },
+          {
+            "text": "Can I hand in my homework late?",
+            "intent": "homework"
+          }
+        ],
+        "goals": {
+          "minRules": 3,
+          "rulesAccuracy": 0.4
+        }
+      },
+      "solution": {
+        "rules": [
+          {
+            "keyword": "lunch",
+            "intent": "lunch"
+          },
+          {
+            "keyword": "lost",
+            "intent": "lost"
+          },
+          {
+            "keyword": "homework",
+            "intent": "homework"
+          },
+          {
+            "keyword": "time",
+            "intent": "times"
+          },
+          {
+            "keyword": "missing",
+            "intent": "lost"
+          }
+        ],
+        "examples": {}
+      },
+      "ar": {
+        "instruction": "**الجزء أ: القواعد.** اكتب 3 قواعد على الأقل. كل قاعدة تقول: إذا كان في السؤال هذه الكلمة فأجب عن هذا الموضوع. جرّب الروبوت ثم اضغط **تحقق**.",
+        "hints": [
+          "اختر كلمات تتكرر في أسئلة كثيرة مثل «غداء» أو «واجب».",
+          "استخدم مربع «جرّب الروبوت» لاختبار قواعدك."
+        ]
+      }
+    },
+    {
+      "id": "rules-miss",
+      "type": "mcq",
+      "instruction": "Rules only look for the **exact words** you wrote. Think about your “lunch” rule.",
+      "hints": [
+        "Which message has the word “lunch” but is about something else?",
+        "A rule cannot tell what a message is really about."
+      ],
+      "spec": {
+        "question": "A child writes: “My lunch box is missing”. A rule for the word “lunch” answers about lunch. What goes wrong?",
+        "options": [
+          "The question is really about lost property, but the rule only sees the word “lunch”",
+          "Nothing: the rule is right",
+          "The chatbot is tired",
+          "The word “lunch” is not allowed"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A rule matches words, not meaning. “Lunch box” is a lost thing here, but the rule sees “lunch”. Rules also miss questions that use other words, such as “food break”."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "القواعد تبحث عن **الكلمات نفسها** التي كتبتها فقط. فكّر في قاعدة «غداء».",
+        "hints": [
+          "أي رسالة فيها كلمة «غداء» لكنها تخص شيئاً آخر؟",
+          "القاعدة لا تعرف عمّ تتحدث الرسالة فعلاً."
+        ]
+      }
+    },
+    {
+      "id": "learn-from-examples",
+      "type": "ml_intent",
+      "instruction": "**Part B: learning.** For each topic write at least **3 different example questions**. The chatbot learns from the words in your examples. Press **Check** to test it on questions it has never seen.",
+      "hints": [
+        "Use different words for the same thing: “finish”, “end”, “go home”.",
+        "Look at “because of the words” in the Try box to see what the chatbot noticed."
+      ],
+      "spec": {
+        "prompt": "Teach with examples.",
+        "parts": [
+          "learn"
+        ],
+        "intents": [
+          {
+            "id": "times",
+            "name": "School times",
+            "reply": "School starts at 8:00 and finishes at 2:30.",
+            "ar": {
+              "name": "أوقات المدرسة"
+            }
+          },
+          {
+            "id": "lunch",
+            "name": "Lunch",
+            "reply": "Lunch is at 12:00 in the hall.",
+            "ar": {
+              "name": "الغداء"
+            }
+          },
+          {
+            "id": "lost",
+            "name": "Lost property",
+            "reply": "Lost things are kept in the office. Ask there.",
+            "ar": {
+              "name": "المفقودات"
+            }
+          },
+          {
+            "id": "homework",
+            "name": "Homework",
+            "reply": "Homework is on the board and in your planner.",
+            "ar": {
+              "name": "الواجبات"
+            }
+          }
+        ],
+        "fallback": "Sorry, I do not know that one. Please ask your teacher.",
+        "practice": [
+          {
+            "text": "What time does school start?",
+            "intent": "times"
+          },
+          {
+            "text": "Where do we eat lunch?",
+            "intent": "lunch"
+          },
+          {
+            "text": "I lost my pencil case",
+            "intent": "lost"
+          },
+          {
+            "text": "What is the homework for tomorrow?",
+            "intent": "homework"
+          },
+          {
+            "text": "When does the school day finish?",
+            "intent": "times"
+          },
+          {
+            "text": "What is for lunch today?",
+            "intent": "lunch"
+          },
+          {
+            "text": "Where is the lost property box?",
+            "intent": "lost"
+          },
+          {
+            "text": "Where do I find today’s homework?",
+            "intent": "homework"
+          }
+        ],
+        "hiddenPhrases": [
+          {
+            "text": "How early should I arrive in the morning?",
+            "intent": "times"
+          },
+          {
+            "text": "Is there a canteen at school?",
+            "intent": "lunch"
+          },
+          {
+            "text": "My lunch box is missing",
+            "intent": "lost"
+          },
+          {
+            "text": "Who can help me with my maths homework?",
+            "intent": "homework"
+          },
+          {
+            "text": "When does the afternoon bell ring?",
+            "intent": "times"
+          },
+          {
+            "text": "How long is the food break?",
+            "intent": "lunch"
+          },
+          {
+            "text": "I think I dropped my ruler in the hall",
+            "intent": "lost"
+          },
+          {
+            "text": "Is there homework at the weekend?",
+            "intent": "homework"
+          },
+          {
+            "text": "Is school over by three?",
+            "intent": "times"
+          },
+          {
+            "text": "Can I have a hot meal at school?",
+            "intent": "lunch"
+          },
+          {
+            "text": "Where do I ask about a missing book?",
+            "intent": "lost"
+          },
+          {
+            "text": "I do not understand the task",
+            "intent": "homework"
+          }
+        ],
+        "goals": {
+          "minPhrasesPerIntent": 3,
+          "learnAccuracy": 0.7
+        }
+      },
+      "solution": {
+        "rules": [],
+        "examples": {
+          "times": [
+            "what time does school begin",
+            "when does school end",
+            "what time is the bell in the morning",
+            "when do classes finish"
+          ],
+          "lunch": [
+            "where do we have lunch",
+            "what food is there at school",
+            "when is the food break",
+            "can I buy a snack or a hot meal"
+          ],
+          "lost": [
+            "I lost my bag",
+            "I cannot find my coat",
+            "my pencil case is missing",
+            "where do I ask about lost things"
+          ],
+          "homework": [
+            "what is the homework",
+            "where do I find homework",
+            "can I hand in homework late",
+            "I need help with my task"
+          ]
+        }
+      },
+      "ar": {
+        "instruction": "**الجزء ب: التعلّم.** لكل موضوع اكتب **3 أسئلة مثالية مختلفة** على الأقل. يتعلّم الروبوت من الكلمات في أمثلتك. اضغط **تحقق** لاختباره على أسئلة لم يرها.",
+        "hints": [
+          "استخدم كلمات مختلفة للشيء نفسه: «ينتهي»، «يخلص»، «نذهب إلى البيت».",
+          "انظر إلى «بسبب الكلمات» في مربع التجربة لترى ما لاحظه الروبوت."
+        ]
+      }
+    },
+    {
+      "id": "side-by-side",
+      "type": "ml_intent",
+      "instruction": "**Rules against learning.** Use both parts. The learning chatbot should do **better than the rules** on questions it has not seen.",
+      "hints": [
+        "Rules are quick to write but miss new wording.",
+        "Add more varied examples to help the learner."
+      ],
+      "spec": {
+        "prompt": "Compare the two chatbots.",
+        "parts": [
+          "rules",
+          "learn"
+        ],
+        "intents": [
+          {
+            "id": "times",
+            "name": "School times",
+            "reply": "School starts at 8:00 and finishes at 2:30.",
+            "ar": {
+              "name": "أوقات المدرسة"
+            }
+          },
+          {
+            "id": "lunch",
+            "name": "Lunch",
+            "reply": "Lunch is at 12:00 in the hall.",
+            "ar": {
+              "name": "الغداء"
+            }
+          },
+          {
+            "id": "lost",
+            "name": "Lost property",
+            "reply": "Lost things are kept in the office. Ask there.",
+            "ar": {
+              "name": "المفقودات"
+            }
+          },
+          {
+            "id": "homework",
+            "name": "Homework",
+            "reply": "Homework is on the board and in your planner.",
+            "ar": {
+              "name": "الواجبات"
+            }
+          }
+        ],
+        "fallback": "Sorry, I do not know that one. Please ask your teacher.",
+        "practice": [
+          {
+            "text": "What time does school start?",
+            "intent": "times"
+          },
+          {
+            "text": "Where do we eat lunch?",
+            "intent": "lunch"
+          },
+          {
+            "text": "I lost my pencil case",
+            "intent": "lost"
+          },
+          {
+            "text": "What is the homework for tomorrow?",
+            "intent": "homework"
+          },
+          {
+            "text": "When does the school day finish?",
+            "intent": "times"
+          },
+          {
+            "text": "What is for lunch today?",
+            "intent": "lunch"
+          },
+          {
+            "text": "Where is the lost property box?",
+            "intent": "lost"
+          },
+          {
+            "text": "Where do I find today’s homework?",
+            "intent": "homework"
+          }
+        ],
+        "hiddenPhrases": [
+          {
+            "text": "What time do lessons begin on Monday?",
+            "intent": "times"
+          },
+          {
+            "text": "What food is sold in the hall?",
+            "intent": "lunch"
+          },
+          {
+            "text": "Someone found a water bottle, is it mine?",
+            "intent": "lost"
+          },
+          {
+            "text": "Where do I hand in my project?",
+            "intent": "homework"
+          },
+          {
+            "text": "When is the last lesson?",
+            "intent": "times"
+          },
+          {
+            "text": "Do I pay for lunch?",
+            "intent": "lunch"
+          },
+          {
+            "text": "I have lost my school tie",
+            "intent": "lost"
+          },
+          {
+            "text": "What should I do if I cannot finish the homework?",
+            "intent": "homework"
+          },
+          {
+            "text": "What time does the day end on Friday?",
+            "intent": "times"
+          },
+          {
+            "text": "Where do I sit to eat?",
+            "intent": "lunch"
+          },
+          {
+            "text": "My coat has gone missing",
+            "intent": "lost"
+          },
+          {
+            "text": "Can my parents check my homework?",
+            "intent": "homework"
+          }
+        ],
+        "goals": {
+          "minRules": 3,
+          "minPhrasesPerIntent": 3,
+          "learnAccuracy": 0.7,
+          "learnBeatsRules": true
+        }
+      },
+      "solution": {
+        "rules": [
+          {
+            "keyword": "lunch",
+            "intent": "lunch"
+          },
+          {
+            "keyword": "lost",
+            "intent": "lost"
+          },
+          {
+            "keyword": "homework",
+            "intent": "homework"
+          },
+          {
+            "keyword": "time",
+            "intent": "times"
+          },
+          {
+            "keyword": "missing",
+            "intent": "lost"
+          }
+        ],
+        "examples": {
+          "times": [
+            "what time does school begin",
+            "when does school end",
+            "what time is the bell in the morning",
+            "when do classes finish"
+          ],
+          "lunch": [
+            "where do we have lunch",
+            "what food is there at school",
+            "when is the food break",
+            "can I buy a snack or a hot meal"
+          ],
+          "lost": [
+            "I lost my bag",
+            "I cannot find my coat",
+            "my pencil case is missing",
+            "where do I ask about lost things"
+          ],
+          "homework": [
+            "what is the homework",
+            "where do I find homework",
+            "can I hand in homework late",
+            "I need help with my task"
+          ]
+        }
+      },
+      "ar": {
+        "instruction": "**القواعد مقابل التعلّم.** استخدم الجزأين. يجب أن يتفوّق الروبوت المتعلّم **على القواعد** في أسئلة لم يرها.",
+        "hints": [
+          "القواعد سريعة الكتابة لكنها تفوّت الصياغات الجديدة.",
+          "أضف أمثلة أكثر تنوّعاً لمساعدة المتعلّم."
+        ]
+      }
+    },
+    {
+      "id": "why-learning-generalises",
+      "type": "mcq",
+      "instruction": "Think about what you saw. Why can learning from examples **cope with new questions** better than rules?",
+      "hints": [
+        "A learner uses many words from many examples.",
+        "A rule uses only the one word you chose."
+      ],
+      "spec": {
+        "question": "Why did learning from examples do better on new questions?",
+        "options": [
+          "It uses all the words from many examples, so it can match questions worded in new ways",
+          "It reads the child’s mind",
+          "It was given the hidden questions in advance",
+          "Rules are never allowed to use words"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "The learner compares a new question with the words in all your examples, so it can still match when the wording changes. A rule only fires on the exact word you chose. Both can still be wrong, so we test them on new questions."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      },
+      "ar": {
+        "instruction": "فكّر فيما رأيت. لماذا يستطيع التعلّم من الأمثلة **التعامل مع الأسئلة الجديدة** أفضل من القواعد؟",
+        "hints": [
+          "المتعلّم يستخدم كلمات كثيرة من أمثلة كثيرة.",
+          "القاعدة تستخدم الكلمة الوحيدة التي اخترتها."
+        ]
+      }
+    }
+  ]
+}

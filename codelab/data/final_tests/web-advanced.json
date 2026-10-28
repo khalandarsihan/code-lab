@@ -1,0 +1,259 @@
+{
+  "course": "web-advanced",
+  "title": "HTML & CSS Advanced - final test",
+  "duration_minutes": 45,
+  "pass_percentage": 50,
+  "kinds": [
+    "mcq",
+    "code"
+  ],
+  "instructions": "Answer every question. For the building tasks, start from the starter code and meet the checks listed in the task. You can run your page as often as you like.",
+  "items": [
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What does grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) do?",
+      "options": [
+        "Makes as many columns as fit, each at least 160px wide, sharing the space",
+        "Makes exactly 160 columns",
+        "Makes one column 160px wide",
+        "Makes columns of fixed 160px"
+      ],
+      "correct_option": 0,
+      "explanation": "auto-fit with minmax is a layout that adapts without a media query."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Which declaration makes a grid item two columns wide?",
+      "options": [
+        "column-count: 2",
+        "grid-column: span 2",
+        "grid-gap: 2",
+        "flex: 2"
+      ],
+      "correct_option": 1,
+      "explanation": "span says how many tracks to take."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "In grid-template-areas: \"header header\" \"menu content\", what does \"header header\" mean?",
+      "options": [
+        "There are two headers",
+        "The header is repeated in the menu",
+        "The header area spans both columns",
+        "The header is hidden"
+      ],
+      "correct_option": 2,
+      "explanation": "A name repeated across a row spans those columns."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Why should the visual order of a layout match the order in the HTML?",
+      "options": [
+        "Browsers refuse to draw it otherwise",
+        "The page loads faster",
+        "Search engines punish colour",
+        "Keyboard and screen-reader users follow the HTML order"
+      ],
+      "correct_option": 3,
+      "explanation": "Reordering with CSS can make the reading order confusing."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What does a container query ask about?",
+      "options": [
+        "The size of the element the component is inside, not the window",
+        "The size of the window",
+        "The user's screen resolution",
+        "The page's total height"
+      ],
+      "correct_option": 0,
+      "explanation": "That makes one component work in many places."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What must you set on an element so that its children can query its width?",
+      "options": [
+        "display: container",
+        "container-type: inline-size",
+        "position: container",
+        "width: query"
+      ],
+      "correct_option": 1,
+      "explanation": "container-type (or the container shorthand) makes it a container."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "After writing @keyframes pulse { ... }, how do you use it?",
+      "options": [
+        "transition: pulse 2s;",
+        "keyframes: pulse;",
+        "animation: pulse 2s infinite;",
+        "transform: pulse(2s);"
+      ],
+      "correct_option": 2,
+      "explanation": "animation names the keyframes."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What does animation-fill-mode: both do?",
+      "options": [
+        "Plays the animation twice",
+        "Plays forwards then backwards",
+        "Applies it to the parent too",
+        "Applies the first keyframe before the animation starts and keeps the last one after it ends"
+      ],
+      "correct_option": 3,
+      "explanation": "It holds the start and end styles."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Which properties are cheapest for the browser to animate?",
+      "options": [
+        "transform and opacity",
+        "width and height",
+        "margin and padding",
+        "top and left"
+      ],
+      "correct_option": 0,
+      "explanation": "They avoid recalculating the layout."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What is the right response to prefers-reduced-motion: reduce?",
+      "options": [
+        "Make animations slower but keep them",
+        "Stop or greatly reduce non-essential animation",
+        "Show an alert",
+        "Switch to dark mode"
+      ],
+      "correct_option": 1,
+      "explanation": "Some people feel unwell from motion."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Why build an accordion from <details> and <summary> rather than <div>s?",
+      "options": [
+        "It needs less HTML",
+        "divs cannot be hidden",
+        "The browser gives keyboard use and screen-reader roles for free",
+        "summary is always bold"
+      ],
+      "correct_option": 2,
+      "explanation": "Native elements bring accessibility."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "In CSS-only tabs made of radio buttons, why not use display: none on the radios?",
+      "options": [
+        "The browser would delete them",
+        "The labels would stop working in every browser",
+        "It would make the tabs bigger",
+        "They would disappear from the keyboard order"
+      ],
+      "correct_option": 3,
+      "explanation": "Hide them visually (opacity) so they stay focusable."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What does popovertarget=\"info\" on a button do?",
+      "options": [
+        "It opens the element with id=\"info\" that has the popover attribute",
+        "It changes the button colour",
+        "It links to a page called info",
+        "It loads info from the server"
+      ],
+      "correct_option": 0,
+      "explanation": "The value is the popover element's id."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What is a skip link for?",
+      "options": [
+        "Skips an animation",
+        "Lets keyboard users jump past repeated navigation to the main content",
+        "Skips a form field",
+        "Links to the next page"
+      ],
+      "correct_option": 1,
+      "explanation": "It saves many Tab presses."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What does @media (prefers-color-scheme: dark) detect?",
+      "options": [
+        "The time of day",
+        "The brightness of the room",
+        "The light or dark setting chosen on the visitor's device",
+        "The size of the window"
+      ],
+      "correct_option": 2,
+      "explanation": "It follows the user's choice."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "What is the tidiest way to add a dark mode?",
+      "options": [
+        "Copy every rule and change its colours",
+        "Use filter: invert on the whole page",
+        "Write a second page",
+        "Keep colours in custom properties and redefine them in the dark media query"
+      ],
+      "correct_option": 3,
+      "explanation": "Change the variables once."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Why give <img> elements width and height attributes?",
+      "options": [
+        "The browser can reserve the space, so the page does not jump when the picture arrives",
+        "It makes the picture sharper",
+        "It is needed for alt text to work",
+        "It stops the picture being copied"
+      ],
+      "correct_option": 0,
+      "explanation": "This prevents layout shift."
+    },
+    {
+      "item_type": "Multiple choice",
+      "marks": 1,
+      "question": "Which image should NOT have loading=\"lazy\"?",
+      "options": [
+        "A picture far down the page",
+        "The big picture at the top that is seen first",
+        "A picture in a closed accordion",
+        "A picture in the footer"
+      ],
+      "correct_option": 1,
+      "explanation": "Lazy loading delays it, which is the opposite of what is wanted."
+    },
+    {
+      "item_type": "Code task",
+      "marks": 5,
+      "lesson": "wa-css-grid",
+      "task_id": "columns"
+    },
+    {
+      "item_type": "Code task",
+      "marks": 5,
+      "lesson": "wa-keyframes",
+      "task_id": "fade"
+    }
+  ]
+}

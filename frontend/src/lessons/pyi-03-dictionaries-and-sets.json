@@ -1,0 +1,173 @@
+{
+  "id": "pyi-dicts-sets",
+  "track": "Python",
+  "course": "python-intermediate",
+  "runtime": "python",
+  "title": "Dictionaries and sets",
+  "ar": {
+    "title": "القواميس والمجموعات"
+  },
+  "grade": 9,
+  "story": "A list finds things by position. A dictionary finds them by name: look up `\"Ravi\"` and get his mark straight away, like a phone book or a scoreboard.\n\nWorked example: `marks = {\"Asha\": 72}` makes a dictionary with one key (`\"Asha\"`) and its value (72). `marks[\"Asha\"]` reads it, `marks[\"Ravi\"] = 85` adds a new pair and `marks.get(\"Zoya\", 0)` reads safely with a default.\n\nA set keeps each value only once, which is perfect for questions like \"which names are in both clubs?\".",
+  "learning_objectives": [
+    "Make a dictionary, read, add and change pairs",
+    "Loop over keys and values with items()",
+    "Count things with get and a dictionary",
+    "Use a set to remove repeats and find common members"
+  ],
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "make-dict",
+      "instruction": "Make a dictionary called `marks` with these pairs: `\"Asha\"` is 72, `\"Ravi\"` is 85 and `\"Meena\"` is 90. Print Ravi's mark by looking it up.",
+      "example": "ages = {\"Kabir\": 13, \"Zoya\": 12}\nprint(ages[\"Zoya\"])   # 12",
+      "hints": [
+        "A dictionary uses curly brackets. Each pair is `key: value`.",
+        "`marks = {\"Asha\": 72, \"Ravi\": 85, \"Meena\": 90}`",
+        "Read a value with the key in square brackets: `print(marks[\"Ravi\"])`."
+      ],
+      "solution": "marks = {\"Asha\": 72, \"Ravi\": 85, \"Meena\": 90}\nprint(marks[\"Ravi\"])\n",
+      "tests": [
+        {
+          "label": "marks has Asha, Ravi and Meena with the right marks",
+          "assert": "marks[\"Asha\"] == 72 and marks[\"Ravi\"] == 85 and marks[\"Meena\"] == 90",
+          "hint": "Write pairs as \"Name\": number, separated by commas, inside { }."
+        },
+        {
+          "label": "It prints 85",
+          "stdoutMatches": "^85$",
+          "hint": "Look Ravi up with marks[\"Ravi\"] inside print()."
+        }
+      ]
+    },
+    {
+      "id": "change-dict",
+      "instruction": "Add a new pair, `\"Kabir\"` with 64. Change Asha's mark to 75. Then print how many pairs the dictionary has.",
+      "example": "ages[\"Zoya\"] = 13   # change an existing key\nages[\"Ira\"] = 11    # add a new one",
+      "hints": [
+        "The same square-bracket form both adds and changes: `marks[key] = value`.",
+        "Write one line for Kabir and one for Asha.",
+        "`len(marks)` counts the pairs."
+      ],
+      "solution": "marks = {\"Asha\": 72, \"Ravi\": 85, \"Meena\": 90}\nprint(marks[\"Ravi\"])\n\nmarks[\"Kabir\"] = 64\nmarks[\"Asha\"] = 75\nprint(len(marks))\n",
+      "tests": [
+        {
+          "label": "Kabir was added with 64",
+          "assert": "marks[\"Kabir\"] == 64",
+          "hint": "marks[\"Kabir\"] = 64 adds a new pair."
+        },
+        {
+          "label": "Asha's mark is now 75",
+          "assert": "marks[\"Asha\"] == 75",
+          "hint": "Assigning to an existing key replaces its value."
+        },
+        {
+          "label": "It prints 4",
+          "stdoutMatches": "^4$",
+          "hint": "Use print(len(marks))."
+        }
+      ]
+    },
+    {
+      "id": "loop-dict",
+      "instruction": "Loop over the dictionary with `.items()` and print each pair on its own line like `Asha: 75`.",
+      "example": "for key, value in ages.items():\n    print(key, value)",
+      "hints": [
+        "`.items()` gives you each key and value together.",
+        "`for name, mark in marks.items():` gives two loop variables.",
+        "`str(mark)` turns the number into text so `+` can join it: `print(name + \": \" + str(mark))`."
+      ],
+      "solution": "marks = {\"Asha\": 72, \"Ravi\": 85, \"Meena\": 90}\nprint(marks[\"Ravi\"])\n\nmarks[\"Kabir\"] = 64\nmarks[\"Asha\"] = 75\nprint(len(marks))\n\nfor name, mark in marks.items():\n    print(name + \": \" + str(mark))\n",
+      "tests": [
+        {
+          "label": "It uses .items()",
+          "sourceIncludes": ".items()",
+          "hint": "Write: for name, mark in marks.items():"
+        },
+        {
+          "label": "It prints the four pairs in order",
+          "stdoutMatches": "^Asha: 75\\nRavi: 85\\nMeena: 90\\nKabir: 64$",
+          "hint": "Print name + \": \" + str(mark). Dictionaries keep the order you added things in."
+        }
+      ]
+    },
+    {
+      "id": "missing-key",
+      "type": "mcq",
+      "instruction": "Asking for a key that is not there can crash your program unless you use `get`.",
+      "hints": [
+        "Think about which form lets you give a default.",
+        "A missing key with square brackets is an error."
+      ],
+      "spec": {
+        "question": "`marks` has no key `\"Zoya\"`. What happens with `marks[\"Zoya\"]` and with `marks.get(\"Zoya\", 0)`?",
+        "options": [
+          "Both give 0",
+          "The first crashes with a KeyError and the second gives 0",
+          "The first gives None and the second crashes",
+          "Both crash with a KeyError"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "Square brackets insist the key exists, so a missing key raises KeyError. `get` takes a default and returns it when the key is missing."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "count-words",
+      "instruction": "Count how often each word appears. `words` is given below; build a dictionary `counts` where each word is a key and its value is how many times it appears. Use `counts.get(word, 0) + 1`.",
+      "example": "words = [\"a\", \"b\", \"a\"]\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1",
+      "hints": [
+        "Start with an empty dictionary: `counts = {}`.",
+        "Loop over the words. For each one, the new count is the old count plus 1.",
+        "`counts[word] = counts.get(word, 0) + 1`"
+      ],
+      "solution": "marks = {\"Asha\": 72, \"Ravi\": 85, \"Meena\": 90}\nprint(marks[\"Ravi\"])\n\nmarks[\"Kabir\"] = 64\nmarks[\"Asha\"] = 75\nprint(len(marks))\n\nfor name, mark in marks.items():\n    print(name + \": \" + str(mark))\n\nwords = [\"cat\", \"dog\", \"cat\", \"bird\", \"dog\", \"cat\"]\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\nprint(counts)\n",
+      "tests": [
+        {
+          "label": "counts is cat 3, dog 2, bird 1",
+          "assert": "counts == {\"cat\": 3, \"dog\": 2, \"bird\": 1}",
+          "hint": "Start counts as {} and add 1 for each word with get(word, 0) + 1."
+        },
+        {
+          "label": "You used get",
+          "sourceIncludes": ".get(",
+          "hint": "counts.get(word, 0) returns 0 the first time a word appears."
+        }
+      ]
+    },
+    {
+      "id": "sets",
+      "instruction": "A set keeps each value once. Make `unique` a set of the `words` and print how many different words there are. Then make two clubs, `club_a = {\"Asha\", \"Ravi\"}` and `club_b = {\"Ravi\", \"Meena\"}`, and put the names in both clubs in `both` using `&`.",
+      "example": "a = {1, 2, 3}\nb = {2, 3, 4}\nprint(a & b)   # {2, 3}",
+      "hints": [
+        "`set(words)` turns a list into a set with no repeats.",
+        "`len(unique)` counts them.",
+        "`&` between two sets gives the members they share."
+      ],
+      "solution": "marks = {\"Asha\": 72, \"Ravi\": 85, \"Meena\": 90}\nprint(marks[\"Ravi\"])\n\nmarks[\"Kabir\"] = 64\nmarks[\"Asha\"] = 75\nprint(len(marks))\n\nfor name, mark in marks.items():\n    print(name + \": \" + str(mark))\n\nwords = [\"cat\", \"dog\", \"cat\", \"bird\", \"dog\", \"cat\"]\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\nprint(counts)\n\nunique = set(words)\nprint(len(unique))\n\nclub_a = {\"Asha\", \"Ravi\"}\nclub_b = {\"Ravi\", \"Meena\"}\nboth = club_a & club_b\n",
+      "tests": [
+        {
+          "label": "unique has 3 different words",
+          "assert": "unique == {\"cat\", \"dog\", \"bird\"}",
+          "hint": "set(words) removes repeats."
+        },
+        {
+          "label": "It printed 3",
+          "stdoutMatches": "^3$",
+          "hint": "print(len(unique))"
+        },
+        {
+          "label": "both is just Ravi",
+          "assert": "both == {\"Ravi\"}",
+          "hint": "club_a & club_b keeps names that are in both sets."
+        }
+      ]
+    }
+  ]
+}

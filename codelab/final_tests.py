@@ -1,135 +1,97 @@
-"""Final tests for the courses that ship one, as data (`data/final_tests.json`) plus a command that creates them.
+"""Final tests for the courses that ship with one: a mixed bank of multiple choice, code and trace-table questions.
 
-A *final test* is a normal timed `Lab Test` that a teacher owns and gives to classes; a course's certificate needs it
-(`Lab Course.final_test`). The questions cannot be created without a teacher and classes, so the repository ships the
-**questions** and `codelab-create-final-tests` makes the test for a named teacher. Everything that does not touch the database
-(`load`, `problems`) is plain Python so it is tested without a bench.
-
-Safe to run again: a test with the same title and teacher is never changed, and a course that already has a final test keeps it.
+`data/final_tests/<course>.json` describes a test. `spec_problems` checks it against the lesson files (plain Python, no site
+needed). `create_final_test` makes a **Draft** Lab Test for a teacher from it, so the teacher can open it in the test builder,
+choose classes and a schedule, and publish. Nothing is published or linked to a course unless `link_course` is asked for.
 """
 
 import json
+from datetime import timedelta
 from pathlib import Path
 
-from codelab.constants import MAX_MCQ_OPTIONS, MAX_TEST_ITEMS
-
-DATA_FILE = Path(__file__).parent / "data" / "final_tests.json"
-RELEASE = "Immediately after submit"
-
-
-def load() -> list[dict]:
-	return json.loads(DATA_FILE.read_text(encoding="utf-8"))["tests"]
+DATA_DIR = Path(__file__).parent / "data" / "final_tests"
+ITEM_CODE = "Code task"
+ITEM_MCQ = "Multiple choice"
 
 
-def problems(tests: list[dict], course_slugs: set[str], lesson_tasks: dict[str, set[str]]) -> list[str]:
-	"""What is wrong with the shipped tests. `lesson_tasks` maps a lesson id to its task ids. [] means all good."""
-	out = []
-	seen_courses = set()
-	for t in tests:
-		where = t.get("course", "?")
-		if t.get("course") not in course_slugs:
-			out.append(f"{where}: no such course")
-		if t.get("course") in seen_courses:
-			out.append(f"{where}: two final tests for one course")
-		seen_courses.add(t.get("course"))
-		if not (t.get("title") or "").strip():
-			out.append(f"{where}: no title")
-		if not 1 <= int(t.get("duration_minutes") or 0) <= 600:
-			out.append(f"{where}: duration must be 1 to 600 minutes")
-		if not 0 <= float(t.get("pass_percentage", -1)) <= 100:
-			out.append(f"{where}: pass_percentage must be 0 to 100")
-		items = t.get("items") or []
-		if not 1 <= len(items) <= MAX_TEST_ITEMS:
-			out.append(f"{where}: needs 1 to {MAX_TEST_ITEMS} items")
-		seen_tasks = set()
-		for n, item in enumerate(items, start=1):
-			at = f"{where} item {n}"
-			if not 0 < float(item.get("marks") or 0) <= 1000:
-				out.append(f"{at}: marks must be more than 0")
-			if item.get("type") == "mcq":
-				opts = item.get("options")
-				if not (isinstance(opts, list) and all(isinstance(o, str) and o.strip() for o in opts) and 2 <= len(opts) <= MAX_MCQ_OPTIONS):
-					out.append(f"{at}: options must be {2} to {MAX_MCQ_OPTIONS} non-empty texts")
-				elif len(set(opts)) != len(opts):
-					out.append(f"{at}: two options are the same")
-				elif not isinstance(item.get("correct_option"), int) or not 0 <= item["correct_option"] < len(opts):
-					out.append(f"{at}: correct_option is not one of the options")
-				if not (item.get("question") or "").strip():
-					out.append(f"{at}: no question")
-			elif item.get("type") == "code":
-				key = (item.get("lesson"), item.get("task"))
-				if item.get("lesson") not in lesson_tasks:
-					out.append(f"{at}: no lesson {item.get('lesson')}")
-				elif item.get("task") not in lesson_tasks[item["lesson"]]:
-					out.append(f"{at}: lesson {item['lesson']} has no task {item.get('task')}")
-				elif lesson_tasks[item["lesson"]] and key in seen_tasks:
-					out.append(f"{at}: task used twice")
-				seen_tasks.add(key)
-			else:
-				out.append(f"{at}: unknown type {item.get('type')!r}")
-	return out
+def read_specs(directory: Path | None = None) -> list[dict]:
+	return [json.loads(f.read_text(encoding="utf-8")) for f in sorted((directory or DATA_DIR).glob("*.json"))]
 
 
-def item_rows(test: dict) -> list[dict]:
-	"""The `Lab Test Item` rows for a shipped test."""
-	rows = []
-	for item in test["items"]:
-		if item["type"] == "mcq":
-			rows.append(
-				{
-					"item_type": "Multiple choice",
-					"marks": item["marks"],
-					"question": item["question"],
-					"options": json.dumps(item["options"], ensure_ascii=False),
-					"correct_option": item["correct_option"],
-					"explanation": item.get("explanation") or "",
-				}
-			)
+def spec_problems(spec: dict, lessons: list[dict]) -> list[str]:
+	"""What is wrong with one final-test spec, given the lesson files (as loaded dictionaries)."""
+	problems = []
+	course = spec.get("course")
+	by_id = {lesson["id"]: lesson for lesson in lessons}
+	course_lessons = {lesson["id"] for lesson in lessons if lesson.get("course") == course}
+	if not course_lessons:
+		problems.append(f"{course}: no lessons belong to this course")
+	for key in ("title", "duration_minutes", "pass_percentage", "items"):
+		if not spec.get(key):
+			problems.append(f"{course}: missing {key}")
+	kinds = set()
+	seen = set()
+	for number, item in enumerate(spec.get("items") or [], start=1):
+		where = f"{course} item {number}"
+		if not 0 < float(item.get("marks") or 0) <= 1000:
+			problems.append(f"{where}: marks must be more than 0")
+		if item.get("item_type") == ITEM_MCQ:
+			options = item.get("options") or []
+			if not item.get("question") or not 2 <= len(options) <= 8 or not isinstance(item.get("correct_option"), int) or not 0 <= item["correct_option"] < len(options):
+				problems.append(f"{where}: a multiple choice item needs a question, 2 to 8 options and a valid correct_option")
+			if not item.get("explanation"):
+				problems.append(f"{where}: add an explanation")
+			kinds.add("mcq")
+		elif item.get("item_type") == ITEM_CODE:
+			lesson, task_id = item.get("lesson"), item.get("task_id")
+			if lesson not in course_lessons:
+				problems.append(f"{where}: lesson {lesson} is not a lesson of {course}")
+				continue
+			task = next((t for t in by_id[lesson]["tasks"] if t["id"] == task_id), None)
+			if task is None:
+				problems.append(f"{where}: lesson {lesson} has no task {task_id}")
+				continue
+			if (lesson, task_id) in seen:
+				problems.append(f"{where}: {lesson}/{task_id} is used twice")
+			seen.add((lesson, task_id))
+			kinds.add(task.get("type") or "code")
 		else:
-			rows.append({"item_type": "Code task", "marks": item["marks"], "lesson": item["lesson"], "task_id": item["task"]})
-	return rows
+			problems.append(f"{where}: unknown item_type {item.get('item_type')}")
+	for needed in spec.get("kinds") or ("mcq", "code", "trace_table"):  # a course with no trace tables (the web courses) lists its own kinds
+		if needed not in kinds:
+			problems.append(f"{course}: the bank has no {needed} question (a final test mixes multiple choice, code and trace tables)")
+	return problems
 
 
-def create_final_tests(teacher: str, classes=(), start=None, end=None, publish=False, enable_certificates=False, only=None) -> dict:
-	"""Create the missing final tests for `teacher` and link them to their courses. Returns what was created, kept and linked."""
+def create_final_test(spec: dict, teacher: str, classes: list[str] | None = None, link_course: bool = False) -> str:
+	"""A Draft test for `teacher` from the spec (once per teacher and title). Returns its name."""
 	import frappe
 	from frappe.utils import add_to_date, now_datetime
 
-	result = {"created": [], "existing": [], "linked": [], "skipped": []}
-	now = now_datetime()
-	for spec in load():
-		if only and spec["course"] not in only:
-			continue
-		if not frappe.db.exists("Lab Course", spec["course"]):
-			result["skipped"].append(f"{spec['course']} (the course does not exist yet: import the lessons first)")
-			continue
-		name = frappe.db.get_value("Lab Test", {"title": spec["title"], "teacher": teacher})
-		if name:
-			result["existing"].append(name)
-		else:
-			doc = frappe.get_doc(
-				{
-					"doctype": "Lab Test",
-					"title": spec["title"],
-					"teacher": teacher,
-					"course": spec["course"],
-					"instructions": spec.get("instructions") or "",
-					"start_datetime": start or now,
-					"end_datetime": end or add_to_date(now, days=365),
-					"duration_minutes": spec["duration_minutes"],
-					"pass_percentage": spec["pass_percentage"],
-					"results_release": RELEASE,
-					"is_published": 1 if publish else 0,
-					"classes": [{"lab_class": c} for c in classes],
-					"items": item_rows(spec),
-				}
-			).insert(ignore_permissions=True)
-			name = doc.name
-			result["created"].append(name)
-		current = frappe.db.get_value("Lab Course", spec["course"], "final_test")
-		if not current:
-			frappe.db.set_value("Lab Course", spec["course"], "final_test", name)
-			result["linked"].append(spec["course"])
-		if enable_certificates and not frappe.db.get_value("Lab Course", spec["course"], "certificate_enabled"):
-			frappe.db.set_value("Lab Course", spec["course"], {"certificate_enabled": 1, "certificate_pass_percentage": spec["pass_percentage"]})
-	return result
+	existing = frappe.db.get_value("Lab Test", {"title": spec["title"], "teacher": teacher})
+	if existing:
+		name = existing
+	else:
+		now = now_datetime()
+		items = []
+		for item in spec["items"]:
+			row = {k: item.get(k) for k in ("item_type", "marks", "explanation")}
+			if item["item_type"] == ITEM_MCQ:
+				row.update(question=item["question"], options=json.dumps(item["options"]), correct_option=item["correct_option"])
+			else:
+				row.update(lesson=item["lesson"], task_id=item["task_id"])
+			items.append(row)
+		doc = frappe.get_doc(
+			{
+				"doctype": "Lab Test", "title": spec["title"], "teacher": teacher, "course": spec["course"], "is_published": 0,
+				"start_datetime": add_to_date(now, days=7), "end_datetime": add_to_date(now, days=7) + timedelta(days=30),
+				"duration_minutes": spec["duration_minutes"], "pass_percentage": spec["pass_percentage"],
+				"instructions": spec.get("instructions") or "", "results_release": "After test window closes",
+				"allow_hints": 0, "allow_check_during_test": 1,
+				"classes": [{"lab_class": c} for c in classes or []], "items": items,
+			}
+		).insert(ignore_permissions=True)
+		name = doc.name
+	if link_course:
+		frappe.db.set_value("Lab Course", spec["course"], "final_test", name)
+	return name

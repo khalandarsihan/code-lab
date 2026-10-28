@@ -1,0 +1,215 @@
+{
+  "id": "pyi-files-errors",
+  "track": "Python",
+  "course": "python-intermediate",
+  "runtime": "python",
+  "title": "Text files and errors",
+  "ar": {
+    "title": "الملفات النصية والأخطاء"
+  },
+  "grade": 9,
+  "story": "Programs forget everything when they stop, unless they save to a file. Here the files live in a small in-browser file system: each time you press Run, your program starts with an empty folder, so it must **write a file before it reads it**.\n\nReal files also go missing and real data is messy, so you will meet `try` and `except`: run risky code, and say what to do if it fails.\n\nWorked example: `with open(\"notes.txt\", \"w\") as f:` opens a file for writing and closes it for you; `f.write(\"hi\\n\")` writes a line. Use `\"r\"` to read, `\"a\"` to add to the end.",
+  "learning_objectives": [
+    "Write, read and append to text files",
+    "Read a file line by line and split each line into parts",
+    "Handle ValueError and FileNotFoundError with try and except",
+    "Explain why a program must write a file before it reads it here"
+  ],
+  "starter": "# Type your code below.\n# Each run starts with an empty folder, so write a file before you read it.\n",
+  "tasks": [
+    {
+      "id": "write-read",
+      "instruction": "Write three lines to a file called `scores.txt`: `Asha,72`, `Ravi,85` and `Meena,90` (each ending with `\\n`). Then open it again for reading and print everything in it with `read()`.",
+      "example": "with open(\"notes.txt\", \"w\") as f:\n    f.write(\"hello\\n\")",
+      "hints": [
+        "`with open(\"scores.txt\", \"w\") as f:` opens the file to write. Indent the `f.write(...)` lines under it.",
+        "Each line needs `\\n` at the end so the next one starts on a new line.",
+        "Then `with open(\"scores.txt\") as f:` and `print(f.read())`."
+      ],
+      "solution": "with open(\"scores.txt\", \"w\") as f:\n    f.write(\"Asha,72\\n\")\n    f.write(\"Ravi,85\\n\")\n    f.write(\"Meena,90\\n\")\n\nwith open(\"scores.txt\") as f:\n    print(f.read())\n",
+      "tests": [
+        {
+          "label": "You opened a file for writing",
+          "sourceIncludes": "open(\"scores.txt\", \"w\")",
+          "hint": "Use open(\"scores.txt\", \"w\")"
+        },
+        {
+          "label": "The file text is printed",
+          "stdoutMatches": "^Asha,72\\nRavi,85\\nMeena,90$",
+          "hint": "Reopen the file and print(f.read())."
+        }
+      ]
+    },
+    {
+      "id": "parse",
+      "instruction": "Read the file line by line. For each line, `strip()` it, `split(\",\")` it into a name and a mark, print `Asha scored 72` style lines, and add up the marks in `total` (use `int(mark)`). Print `total` at the end.",
+      "example": "for line in f:\n    parts = line.strip().split(\",\")",
+      "hints": [
+        "Looping over the open file gives one line at a time (with the `\\n` still on the end).",
+        "`line.strip().split(\",\")` gives `[\"Asha\", \"72\"]`; write `name, mark = ...` to unpack.",
+        "Marks are text until you use `int(mark)`."
+      ],
+      "solution": "with open(\"scores.txt\", \"w\") as f:\n    f.write(\"Asha,72\\n\")\n    f.write(\"Ravi,85\\n\")\n    f.write(\"Meena,90\\n\")\n\nwith open(\"scores.txt\") as f:\n    print(f.read())\n\ntotal = 0\nwith open(\"scores.txt\") as f:\n    for line in f:\n        name, mark = line.strip().split(\",\")\n        print(name + \" scored \" + mark)\n        total = total + int(mark)\nprint(total)\n",
+      "tests": [
+        {
+          "label": "total is 247",
+          "assert": "total == 247",
+          "hint": "Add int(mark) for every line: 72 + 85 + 90."
+        },
+        {
+          "label": "It prints a line for each student",
+          "stdoutMatches": "^Asha scored 72\\nRavi scored 85\\nMeena scored 90\\n247$",
+          "hint": "Print name + \" scored \" + mark inside the loop."
+        },
+        {
+          "label": "It loops over the file",
+          "sourceIncludes": "for line in",
+          "hint": "Use for line in f:"
+        }
+      ]
+    },
+    {
+      "id": "modes",
+      "type": "fillblanks",
+      "instruction": "A file can be opened in different modes. Pick the right mode for each job.",
+      "hints": [
+        "r stands for read, w for write, a for append.",
+        "Write starts again with an empty file, so old lines are lost."
+      ],
+      "spec": {
+        "prompt": "Complete the three lines.",
+        "code": true,
+        "text": "open(\"a.txt\", \"{blank:m1}\")    # read the file (the default)\nopen(\"a.txt\", \"{blank:m2}\")    # write: start with an empty file\nopen(\"a.txt\", \"{blank:m3}\")    # append: add to the end, keep what is there",
+        "blanks": {
+          "m1": {
+            "answers": [
+              "r"
+            ],
+            "options": [
+              "r",
+              "w",
+              "a"
+            ],
+            "caseSensitive": true
+          },
+          "m2": {
+            "answers": [
+              "w"
+            ],
+            "options": [
+              "r",
+              "w",
+              "a"
+            ],
+            "caseSensitive": true
+          },
+          "m3": {
+            "answers": [
+              "a"
+            ],
+            "options": [
+              "r",
+              "w",
+              "a"
+            ],
+            "caseSensitive": true
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "m1": "r",
+          "m2": "w",
+          "m3": "a"
+        }
+      }
+    },
+    {
+      "id": "append",
+      "instruction": "Add one more line, `Kabir,64`, to the **end** of the file without losing the others (append mode). Then read all the lines with `readlines()` into `lines` and print how many there are.",
+      "example": "lines = f.readlines()\nprint(lines[0])",
+      "hints": [
+        "Open with `\"a\"` so the old lines stay.",
+        "`f.readlines()` returns a list of lines.",
+        "`print(len(lines))` shows how many."
+      ],
+      "solution": "with open(\"scores.txt\", \"w\") as f:\n    f.write(\"Asha,72\\n\")\n    f.write(\"Ravi,85\\n\")\n    f.write(\"Meena,90\\n\")\n\nwith open(\"scores.txt\") as f:\n    print(f.read())\n\ntotal = 0\nwith open(\"scores.txt\") as f:\n    for line in f:\n        name, mark = line.strip().split(\",\")\n        print(name + \" scored \" + mark)\n        total = total + int(mark)\nprint(total)\n\nwith open(\"scores.txt\", \"a\") as f:\n    f.write(\"Kabir,64\\n\")\n\nwith open(\"scores.txt\") as f:\n    lines = f.readlines()\nprint(len(lines))\n",
+      "tests": [
+        {
+          "label": "lines has 4 items",
+          "assert": "len(lines) == 4",
+          "hint": "readlines() gives a list with one item per line."
+        },
+        {
+          "label": "The last line is Kabir,64",
+          "assert": "lines[-1].strip() == \"Kabir,64\"",
+          "hint": "Write \"Kabir,64\\n\" in append mode."
+        },
+        {
+          "label": "It prints 4",
+          "stdoutMatches": "^4$",
+          "hint": "Finish with print(len(lines))."
+        }
+      ]
+    },
+    {
+      "id": "to-int",
+      "instruction": "Marks typed by people are sometimes not numbers. Write `to_int(text)` that returns `int(text)`, but if that fails with a `ValueError`, returns `None` instead. Use `try` and `except ValueError`.",
+      "example": "try:\n    x = int(\"hello\")\nexcept ValueError:\n    x = 0",
+      "hints": [
+        "`try:` runs the risky line. If it fails, Python jumps to the matching `except`.",
+        "Name the error you expect: `except ValueError:`.",
+        "`try:` then `return int(text)`, then `except ValueError:` then `return None`."
+      ],
+      "solution": "with open(\"scores.txt\", \"w\") as f:\n    f.write(\"Asha,72\\n\")\n    f.write(\"Ravi,85\\n\")\n    f.write(\"Meena,90\\n\")\n\nwith open(\"scores.txt\") as f:\n    print(f.read())\n\ntotal = 0\nwith open(\"scores.txt\") as f:\n    for line in f:\n        name, mark = line.strip().split(\",\")\n        print(name + \" scored \" + mark)\n        total = total + int(mark)\nprint(total)\n\nwith open(\"scores.txt\", \"a\") as f:\n    f.write(\"Kabir,64\\n\")\n\nwith open(\"scores.txt\") as f:\n    lines = f.readlines()\nprint(len(lines))\n\ndef to_int(text):\n    try:\n        return int(text)\n    except ValueError:\n        return None\n",
+      "tests": [
+        {
+          "label": "to_int(\"72\") gives 72",
+          "assert": "to_int(\"72\") == 72",
+          "hint": "int(\"72\") works, so return it."
+        },
+        {
+          "label": "to_int(\"abc\") gives None",
+          "assert": "to_int(\"abc\") is None",
+          "hint": "Catch ValueError and return None."
+        },
+        {
+          "label": "to_int(\"\") gives None",
+          "assert": "to_int(\"\") is None",
+          "hint": "An empty text is also a ValueError for int()."
+        },
+        {
+          "label": "It uses try and except ValueError",
+          "sourceIncludes": [
+            "try:",
+            "except ValueError"
+          ],
+          "hint": "Write try: ... except ValueError: ..."
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "instruction": "Files can be missing. Try to open `\"missing.txt\"` for reading and read it. If it is not there, catch `FileNotFoundError` and print `File not found`.",
+      "example": "try:\n    risky()\nexcept ZeroDivisionError:\n    print(\"oops\")",
+      "hints": [
+        "Put the `open` inside `try:`.",
+        "`except FileNotFoundError:` catches that one problem only.",
+        "Under the except, indent `print(\"File not found\")`."
+      ],
+      "solution": "with open(\"scores.txt\", \"w\") as f:\n    f.write(\"Asha,72\\n\")\n    f.write(\"Ravi,85\\n\")\n    f.write(\"Meena,90\\n\")\n\nwith open(\"scores.txt\") as f:\n    print(f.read())\n\ntotal = 0\nwith open(\"scores.txt\") as f:\n    for line in f:\n        name, mark = line.strip().split(\",\")\n        print(name + \" scored \" + mark)\n        total = total + int(mark)\nprint(total)\n\nwith open(\"scores.txt\", \"a\") as f:\n    f.write(\"Kabir,64\\n\")\n\nwith open(\"scores.txt\") as f:\n    lines = f.readlines()\nprint(len(lines))\n\ndef to_int(text):\n    try:\n        return int(text)\n    except ValueError:\n        return None\n\ntry:\n    with open(\"missing.txt\") as f:\n        data = f.read()\nexcept FileNotFoundError:\n    print(\"File not found\")\n",
+      "tests": [
+        {
+          "label": "It catches FileNotFoundError",
+          "sourceIncludes": "except FileNotFoundError",
+          "hint": "Write: except FileNotFoundError:"
+        },
+        {
+          "label": "It prints File not found",
+          "stdoutMatches": "^File not found$",
+          "hint": "Print the message inside the except block."
+        }
+      ]
+    }
+  ]
+}

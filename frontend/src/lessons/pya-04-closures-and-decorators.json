@@ -1,0 +1,223 @@
+{
+  "id": "pya-decorators",
+  "track": "Python",
+  "course": "python-advanced",
+  "runtime": "python",
+  "title": "Closures and decorators",
+  "ar": {
+    "title": "الإغلاقات والمزخرفات"
+  },
+  "grade": 11,
+  "story": "A function can build and return another function. The inner function remembers the variables of the function that made it: that memory is called a **closure**.\n\nA **decorator** is a function that takes a function and returns an improved one. The line `@shout` above `def greet(...)` is shorthand for `greet = shout(greet)`.\n\nWorked example: `def make_adder(n):` returns an inner `add(x)` that returns `x + n`. `add5 = make_adder(5)` then `add5(2)` is 7, because `add5` still remembers `n`.",
+  "learning_objectives": [
+    "Return a function that remembers a variable (a closure)",
+    "Change an outer variable with nonlocal",
+    "Explain what the @ decorator syntax does",
+    "Write decorators that wrap any function"
+  ],
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "multiplier",
+      "instruction": "Write `make_multiplier(n)` that returns a function. The returned function takes `x` and returns `x * n`. Make `double = make_multiplier(2)` and `triple = make_multiplier(3)`.",
+      "example": "def make_adder(n):\n    def add(x):\n        return x + n\n    return add",
+      "hints": [
+        "Define `multiply(x)` inside `make_multiplier`.",
+        "The inner function can use `n` from the outer one.",
+        "End with `return multiply` (no brackets): you return the function itself."
+      ],
+      "solution": "def make_multiplier(n):\n    def multiply(x):\n        return x * n\n    return multiply\n\ndouble = make_multiplier(2)\ntriple = make_multiplier(3)\n",
+      "tests": [
+        {
+          "label": "double(5) is 10",
+          "assert": "double(5) == 10",
+          "hint": "The inner function remembers n = 2."
+        },
+        {
+          "label": "triple(5) is 15",
+          "assert": "triple(5) == 15",
+          "hint": "Each call of make_multiplier keeps its own n."
+        },
+        {
+          "label": "make_multiplier returns a function",
+          "assert": "callable(make_multiplier(4))",
+          "hint": "Return multiply, not multiply(...)."
+        }
+      ]
+    },
+    {
+      "id": "counter",
+      "instruction": "Write `make_counter()` that returns a function. Each time the returned function is called it returns the next number: 1, then 2, then 3. It needs a variable that lives in the outer function: use `nonlocal` to change it.",
+      "example": "def outer():\n    n = 0\n    def inner():\n        nonlocal n\n        n += 1\n        return n\n    return inner",
+      "hints": [
+        "Start with `count = 0` in the outer function.",
+        "To change an outer variable from the inner function, say `nonlocal count` first.",
+        "Inside: `count = count + 1` then `return count`."
+      ],
+      "solution": "def make_multiplier(n):\n    def multiply(x):\n        return x * n\n    return multiply\n\ndouble = make_multiplier(2)\ntriple = make_multiplier(3)\n\ndef make_counter():\n    count = 0\n    def counter():\n        nonlocal count\n        count = count + 1\n        return count\n    return counter\n",
+      "tests": [
+        {
+          "label": "A counter gives 1, 2, 3",
+          "assert": "(lambda c: [c(), c(), c()])(make_counter()) == [1, 2, 3]",
+          "hint": "Add 1 to count each call and return it."
+        },
+        {
+          "label": "Two counters are independent",
+          "assert": "(lambda a, b: [a(), a(), b()])(make_counter(), make_counter()) == [1, 2, 1]",
+          "hint": "Each make_counter() call has its own count."
+        },
+        {
+          "label": "It uses nonlocal",
+          "sourceIncludes": "nonlocal",
+          "hint": "Write: nonlocal count"
+        }
+      ]
+    },
+    {
+      "id": "decorator-syntax",
+      "type": "mcq",
+      "instruction": "Decorator syntax.",
+      "hints": [
+        "The @ line is shorthand for an assignment.",
+        "What gets assigned to the name greet?"
+      ],
+      "spec": {
+        "question": "What does putting `@shout` on the line above `def greet(name):` do?",
+        "options": [
+          "It calls greet once straight away",
+          "It is the same as writing greet = shout(greet) after the function",
+          "It makes greet private",
+          "It deletes greet"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "A decorator is just a function applied to the function below it. `@shout` replaces `greet` with whatever `shout(greet)` returns."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "shout",
+      "instruction": "Write a decorator `shout(func)` that returns a `wrapper(name)` function. The wrapper calls `func(name)` and returns the result in **upper case**. Decorate `greet(name)` (which returns `\"Hello, \" + name + \"!\"`) with it.",
+      "example": "def twice(func):\n    def wrapper(x):\n        return func(func(x))\n    return wrapper",
+      "hints": [
+        "A decorator takes a function and returns a function.",
+        "Inside `shout`, define `wrapper(name)` that returns `func(name).upper()`.",
+        "Finish `shout` with `return wrapper`, then add `@shout` above `greet`."
+      ],
+      "solution": "def make_multiplier(n):\n    def multiply(x):\n        return x * n\n    return multiply\n\ndouble = make_multiplier(2)\ntriple = make_multiplier(3)\n\ndef make_counter():\n    count = 0\n    def counter():\n        nonlocal count\n        count = count + 1\n        return count\n    return counter\n\ndef shout(func):\n    def wrapper(name):\n        return func(name).upper()\n    return wrapper\n\n@shout\ndef greet(name):\n    return \"Hello, \" + name + \"!\"\n",
+      "tests": [
+        {
+          "label": "greet(\"asha\") is HELLO, ASHA!",
+          "assert": "greet(\"asha\") == \"HELLO, ASHA!\"",
+          "hint": "The wrapper upper-cases what func returns."
+        },
+        {
+          "label": "shout works on another function",
+          "assert": "shout(lambda n: \"hi \" + n)(\"ravi\") == \"HI RAVI\"",
+          "hint": "shout should work for any one-argument function that returns text."
+        },
+        {
+          "label": "It uses @shout",
+          "sourceIncludes": "@shout",
+          "hint": "Put @shout above def greet."
+        }
+      ]
+    },
+    {
+      "id": "count-calls",
+      "instruction": "Write a decorator `count_calls(func)` whose wrapper accepts any arguments (`*args, **kwargs`), adds 1 to `wrapper.calls`, and returns `func(*args, **kwargs)`. Start `wrapper.calls = 0`. Decorate `add(a, b)` and call it twice.",
+      "example": "def log(func):\n    def wrapper(*args, **kwargs):\n        print(\"calling\", func.__name__)\n        return func(*args, **kwargs)\n    return wrapper",
+      "hints": [
+        "Functions can have attributes: `wrapper.calls = 0` after defining `wrapper`.",
+        "Inside the wrapper: `wrapper.calls = wrapper.calls + 1`.",
+        "`*args, **kwargs` collect any arguments so the wrapper fits any function."
+      ],
+      "solution": "def make_multiplier(n):\n    def multiply(x):\n        return x * n\n    return multiply\n\ndouble = make_multiplier(2)\ntriple = make_multiplier(3)\n\ndef make_counter():\n    count = 0\n    def counter():\n        nonlocal count\n        count = count + 1\n        return count\n    return counter\n\ndef shout(func):\n    def wrapper(name):\n        return func(name).upper()\n    return wrapper\n\n@shout\ndef greet(name):\n    return \"Hello, \" + name + \"!\"\n\ndef count_calls(func):\n    def wrapper(*args, **kwargs):\n        wrapper.calls = wrapper.calls + 1\n        return func(*args, **kwargs)\n    wrapper.calls = 0\n    return wrapper\n\n@count_calls\ndef add(a, b):\n    return a + b\n\nadd(1, 2)\nadd(3, 4)\n",
+      "tests": [
+        {
+          "label": "add still works",
+          "assert": "add(10, 5) == 15",
+          "hint": "Return func(*args, **kwargs)."
+        },
+        {
+          "label": "add.calls counts the calls",
+          "assert": "add.calls == 3",
+          "hint": "Add 1 to wrapper.calls on each call; add(10, 5) above is a third call."
+        },
+        {
+          "label": "It uses *args and **kwargs",
+          "sourceIncludes": [
+            "*args",
+            "**kwargs"
+          ],
+          "hint": "Accept any arguments with *args, **kwargs."
+        }
+      ]
+    },
+    {
+      "id": "decorator-blanks",
+      "type": "fillblanks",
+      "instruction": "Complete this decorator.",
+      "hints": [
+        "Twice means calling the function on its own result.",
+        "The decorator returns the wrapper function itself (no brackets).",
+        "add_one(add_one(5)) is 7."
+      ],
+      "spec": {
+        "prompt": "Complete the code.",
+        "code": true,
+        "text": "def twice(func):\n    def wrapper(x):\n        return func({blank:inner})\n    return {blank:ret}\n\n@twice\ndef add_one(n):\n    return n + 1\n\nprint(add_one(5))   # prints {blank:out}",
+        "blanks": {
+          "inner": {
+            "answers": [
+              "func(x)"
+            ],
+            "options": [
+              "func(x)",
+              "x",
+              "wrapper(x)",
+              "twice(x)"
+            ],
+            "caseSensitive": true
+          },
+          "ret": {
+            "answers": [
+              "wrapper"
+            ],
+            "options": [
+              "wrapper",
+              "func",
+              "wrapper(x)",
+              "x"
+            ],
+            "caseSensitive": true
+          },
+          "out": {
+            "answers": [
+              "7"
+            ],
+            "options": [
+              "5",
+              "6",
+              "7",
+              "8"
+            ],
+            "caseSensitive": true
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "inner": "func(x)",
+          "ret": "wrapper",
+          "out": "7"
+        }
+      }
+    }
+  ]
+}

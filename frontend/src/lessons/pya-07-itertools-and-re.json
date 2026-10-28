@@ -1,0 +1,232 @@
+{
+  "id": "pya-itertools-re",
+  "track": "Python",
+  "course": "python-advanced",
+  "runtime": "python",
+  "title": "itertools and regular expressions",
+  "ar": {
+    "title": "itertools والتعابير النمطية"
+  },
+  "grade": 11,
+  "story": "`itertools` is a toolbox for loops: it builds all combinations, chains lists and slices endless streams without writing the loops yourself. `re` finds patterns in text: all the numbers in a sentence, or the parts of a line like `Asha scored 72`.\n\nWorked example: `list(product(\"AB\", [1, 2]))` is every pairing: `[('A', 1), ('A', 2), ('B', 1), ('B', 2)]`. `re.findall(r\"\\d+\", \"a1b22\")` finds `['1', '22']`: `\\d` is a digit and `+` means one or more.",
+  "learning_objectives": [
+    "Build combinations with itertools",
+    "Slice an endless stream with islice",
+    "Find numbers and text parts with re",
+    "Read simple regular expression patterns"
+  ],
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "product",
+      "instruction": "A school shirt comes in sizes S, M, L and colours red, blue. Use `itertools.product` to list every pairing in `shirts`. There should be 6.",
+      "example": "from itertools import product\nlist(product(\"ab\", [1, 2]))",
+      "hints": [
+        "`from itertools import product`.",
+        "`product(a, b)` pairs every item of a with every item of b.",
+        "Wrap it in `list(...)` to see the pairs."
+      ],
+      "solution": "from itertools import product\n\nshirts = list(product([\"S\", \"M\", \"L\"], [\"red\", \"blue\"]))\nprint(len(shirts))\n",
+      "tests": [
+        {
+          "label": "There are 6 shirts",
+          "assert": "len(shirts) == 6",
+          "hint": "3 sizes times 2 colours."
+        },
+        {
+          "label": "M blue is one of them",
+          "assert": "(\"M\", \"blue\") in shirts",
+          "hint": "Each item is a (size, colour) pair."
+        },
+        {
+          "label": "It uses product",
+          "sourceIncludes": "product(",
+          "hint": "from itertools import product"
+        }
+      ]
+    },
+    {
+      "id": "combinations",
+      "instruction": "Four friends want to play doubles. Use `combinations(names, 2)` to list every possible pair in `pairs` (order does not matter, so Asha-Ravi and Ravi-Asha are the same pair).",
+      "example": "list(combinations([1, 2, 3], 2))   # [(1, 2), (1, 3), (2, 3)]",
+      "hints": [
+        "`from itertools import combinations`.",
+        "`combinations(names, 2)` takes the list and the size of each group.",
+        "Make it a list with `list(...)`."
+      ],
+      "solution": "from itertools import product\n\nshirts = list(product([\"S\", \"M\", \"L\"], [\"red\", \"blue\"]))\nprint(len(shirts))\n\nfrom itertools import combinations\n\nnames = [\"Asha\", \"Ravi\", \"Meena\", \"Kabir\"]\npairs = list(combinations(names, 2))\nprint(len(pairs))\n",
+      "tests": [
+        {
+          "label": "There are 6 pairs",
+          "assert": "len(pairs) == 6",
+          "hint": "4 friends make 6 different pairs."
+        },
+        {
+          "label": "Asha-Ravi is a pair but not Ravi-Asha",
+          "assert": "(\"Asha\", \"Ravi\") in pairs and (\"Ravi\", \"Asha\") not in pairs",
+          "hint": "combinations keeps the original order and never repeats."
+        },
+        {
+          "label": "It prints 6",
+          "stdoutMatches": "^6$",
+          "hint": "print(len(pairs))"
+        }
+      ]
+    },
+    {
+      "id": "islice",
+      "instruction": "`count(3, 3)` is an endless stream 3, 6, 9, 12, ... Take just the first five with `islice` into `multiples`.",
+      "example": "from itertools import islice\nlist(islice(\"abcdef\", 3))   # [\"a\", \"b\", \"c\"]",
+      "hints": [
+        "`count(start, step)` never ends, so never turn it into a list without islice!",
+        "`islice(count(3, 3), 5)`",
+        "Wrap in `list(...)`."
+      ],
+      "solution": "from itertools import product\n\nshirts = list(product([\"S\", \"M\", \"L\"], [\"red\", \"blue\"]))\nprint(len(shirts))\n\nfrom itertools import combinations\n\nnames = [\"Asha\", \"Ravi\", \"Meena\", \"Kabir\"]\npairs = list(combinations(names, 2))\nprint(len(pairs))\n\nfrom itertools import count, islice\n\nmultiples = list(islice(count(3, 3), 5))\nprint(multiples)\n",
+      "tests": [
+        {
+          "label": "multiples is 3, 6, 9, 12, 15",
+          "assert": "multiples == [3, 6, 9, 12, 15]",
+          "hint": "islice(stream, 5) takes the first five."
+        },
+        {
+          "label": "It uses islice and count",
+          "sourceIncludes": [
+            "islice(",
+            "count(3, 3)"
+          ],
+          "hint": "Combine islice(count(3, 3), 5)."
+        }
+      ]
+    },
+    {
+      "id": "findall",
+      "instruction": "Use `re.findall` with the pattern `r\"\\d+\"` to find all the numbers in `text` (as strings) into `numbers`. Then put their total, as whole numbers, in `total`.",
+      "example": "import re\nre.findall(r\"[aeiou]\", \"hello\")   # [\"e\", \"o\"]",
+      "hints": [
+        "`import re`.",
+        "`\\d` matches one digit and `+` means one or more of them.",
+        "`sum(int(n) for n in numbers)`"
+      ],
+      "solution": "from itertools import product\n\nshirts = list(product([\"S\", \"M\", \"L\"], [\"red\", \"blue\"]))\nprint(len(shirts))\n\nfrom itertools import combinations\n\nnames = [\"Asha\", \"Ravi\", \"Meena\", \"Kabir\"]\npairs = list(combinations(names, 2))\nprint(len(pairs))\n\nfrom itertools import count, islice\n\nmultiples = list(islice(count(3, 3), 5))\nprint(multiples)\n\nimport re\n\ntext = \"Rooms 12, 7 and 105 are free\"\nnumbers = re.findall(r\"\\d+\", text)\ntotal = sum(int(n) for n in numbers)\nprint(total)\n",
+      "tests": [
+        {
+          "label": "numbers is [\"12\", \"7\", \"105\"]",
+          "assert": "numbers == [\"12\", \"7\", \"105\"]",
+          "hint": "\\d+ means one or more digits."
+        },
+        {
+          "label": "total is 124",
+          "assert": "total == 124",
+          "hint": "Turn each number into an int and add."
+        },
+        {
+          "label": "It uses re",
+          "sourceIncludes": "re.findall(",
+          "hint": "import re"
+        }
+      ]
+    },
+    {
+      "id": "groups",
+      "instruction": "Write `parse_score(line)` that uses `re.match` with groups to read lines like `Asha scored 72`. It returns the pair `(\"Asha\", 72)`, or `None` if the line does not match the pattern.",
+      "example": "m = re.match(r\"(\\d+)-(\\d+)\", \"10-20\")\nprint(m.group(2))   # 20",
+      "hints": [
+        "The pattern `(\\w+) scored (\\d+)` has two groups in brackets.",
+        "`m = re.match(pattern, line)`; check `m is None` first.",
+        "`m.group(1)` is the name and `int(m.group(2))` is the mark."
+      ],
+      "solution": "from itertools import product\n\nshirts = list(product([\"S\", \"M\", \"L\"], [\"red\", \"blue\"]))\nprint(len(shirts))\n\nfrom itertools import combinations\n\nnames = [\"Asha\", \"Ravi\", \"Meena\", \"Kabir\"]\npairs = list(combinations(names, 2))\nprint(len(pairs))\n\nfrom itertools import count, islice\n\nmultiples = list(islice(count(3, 3), 5))\nprint(multiples)\n\nimport re\n\ntext = \"Rooms 12, 7 and 105 are free\"\nnumbers = re.findall(r\"\\d+\", text)\ntotal = sum(int(n) for n in numbers)\nprint(total)\n\ndef parse_score(line):\n    m = re.match(r\"(\\w+) scored (\\d+)\", line)\n    if m is None:\n        return None\n    return m.group(1), int(m.group(2))\n",
+      "tests": [
+        {
+          "label": "\"Asha scored 72\" gives (\"Asha\", 72)",
+          "assert": "parse_score(\"Asha scored 72\") == (\"Asha\", 72)",
+          "hint": "Groups are the bracketed parts: group(1) and group(2)."
+        },
+        {
+          "label": "\"Ravi scored 85\" works too",
+          "assert": "parse_score(\"Ravi scored 85\") == (\"Ravi\", 85)",
+          "hint": "The pattern should fit any name and number."
+        },
+        {
+          "label": "A line that does not fit gives None",
+          "assert": "parse_score(\"hello there\") is None",
+          "hint": "re.match gives None when there is no match."
+        }
+      ]
+    },
+    {
+      "id": "regex-blanks",
+      "type": "fillblanks",
+      "instruction": "Read the pattern pieces.",
+      "hints": [
+        "\\d stands for digit.",
+        "+ repeats what is before it.",
+        "^ is the start."
+      ],
+      "spec": {
+        "prompt": "Complete each description.",
+        "code": true,
+        "text": "\\d     matches one {blank:a}\n+      means {blank:b}\n^      matches the {blank:c} of the text\n\\w+    matches a {blank:d}",
+        "blanks": {
+          "a": {
+            "answers": [
+              "digit"
+            ],
+            "options": [
+              "digit",
+              "letter",
+              "space",
+              "symbol"
+            ],
+            "caseSensitive": true
+          },
+          "b": {
+            "answers": [
+              "one or more"
+            ],
+            "options": [
+              "one or more",
+              "exactly one",
+              "zero or one",
+              "anything"
+            ],
+            "caseSensitive": true
+          },
+          "c": {
+            "answers": [
+              "start"
+            ],
+            "options": [
+              "start",
+              "end",
+              "middle",
+              "length"
+            ],
+            "caseSensitive": true
+          },
+          "d": {
+            "answers": [
+              "word"
+            ],
+            "options": [
+              "word",
+              "digit",
+              "space",
+              "line"
+            ],
+            "caseSensitive": true
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "a": "digit",
+          "b": "one or more",
+          "c": "start",
+          "d": "word"
+        }
+      }
+    }
+  ]
+}

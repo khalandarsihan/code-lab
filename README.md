@@ -63,14 +63,16 @@ marker running: `node frontend/scripts/screenshots-tests.mjs` (the header of tha
 * [Permissions](#permissions)
 * [API reference](#api-reference)
 * [Importing lessons](#importing-lessons)
-* [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (sixteen task types, how they are checked, examples)
+* [Activities: tasks that are not code](#activities-tasks-that-are-not-code) (twenty task types, how they are checked, examples)
 * [Literacy courses: Computer Basics and Cyber Safety](#literacy-courses-computer-basics-and-cyber-safety) (outlines, teacher guidance, project ideas)
 * [Robotics: Robot Grid World and Circuits and Electronics Basics](#robotics-robot-grid-world-and-circuits-and-electronics-basics) (block coding, the robot program model, the circuit model and its limits, the two task types, how to author them, course outlines, a teacher guide for real kit, deploy steps, licences)
 * [Robot navigation: the continuous engine and the `robot_nav` task](#robot-navigation-the-continuous-engine-and-the-robot_nav-task) (units, sensors, the language, limits, rules, authoring)
 * [Robot challenges, sumo and leaderboards](#robot-challenges-sumo-and-leaderboards) (tiers and stars, the class leaderboard and its privacy, the sumo push rule, the course)
 * [Robotics and Society](#robotics-and-society-robotics-society-grades-6-12-theory) (five calm, balanced lessons for Grades 6-12, the justification task, a teacher discussion guide)
 * [The automation engine](#the-automation-engine-checkersauto) (environments, the tick, the program language, guarantees, goal rules), [the `automation` task type](#the-automation-task-type) and [`trace_table` and flowcharts](#the-trace_table-task-type-and-flowcharts)
+* [The machine-learning engine](#the-machine-learning-engine-checkersml), [the four AI task types](#the-four-ai-task-types) and [AI Awareness](#ai-awareness-ai-awareness-grades-5-8) (limits, specs, authoring a dataset, teacher guide)
 * [Smart Systems and Automation](#smart-systems-and-automation-smart-systems-grades-9-11) (the course outline, a teacher guide for real kit, deploy steps)
+* [Learning paths and the Python courses](#learning-paths-and-the-python-courses-job-9a) (the path fields, how to add a level, Python Intermediate and Advanced outlines, the final project rubric, final tests, deploy)
 * [Themes, motion, sound, Bit and rewards](#themes-motion-sound-bit-and-rewards) (dark mode, reduced motion, sound, stars / badges / levels, bundle sizes)
 * [Certificates of completion](#certificates-of-completion) (the model, eligibility, IDs and the signing key)
 * [Demo data](#demo-data)
@@ -3284,6 +3286,64 @@ These four tasks are built on the [machine-learning engine](#the-machine-learnin
 
 **Authoring.** `npm run verify-lessons` checks every spec with `validateTask`: the canonical solution must pass **with at least one whole item to spare** over each accuracy goal, an empty answer must fail, teaching everything as the first group (or one leaf with the most common label) must fail, hidden items must not overlap training or practice items, and a challenge's Gold must be reachable. Everything is deterministic, so a result is never flaky.
 
+## AI Awareness (`ai-awareness`, Grades 5-8)
+
+A short course in the new category **AI & Data**, built on the [machine-learning engine](#the-machine-learning-engine-checkersml) and the [four AI task types](#the-four-ai-task-types). Six lessons of 4 or 5 tasks (29 in all) with short sentences, examples from a student's world (fruit, break-time cricket, school questions) and **Bit**, the existing Code Lab mascot, as the friendly helper who talks in the workspaces. It appears in the grade dropdown for Grades 5, 6, 7 and 8, under the *AI & Data* chip, and in the test builder's course picker. Every lesson has an Arabic title and story, and Arabic task instructions and hints (all drafts for review, see [docs/translation-review.md](docs/translation-review.md)).
+
+| # | Lesson | Tasks |
+| --- | --- | --- |
+| 1 | What is AI? | sort everyday things into *uses AI* / *does not*, match AI tools to what they do, put "how an AI learns" in order, a quiz on what AI is not (it does not think like a person) |
+| 2 | Teach a classifier | **`ml_classify`**: tell circles from squares with 2 examples; apples and pears with at most 4 examples, then with at least 10 (see the accuracy change); find a **tricky example** the model gets wrong; a quiz on why |
+| 3 | Decision trees | follow a tree (a flowchart picture); **`ml_tree`**: a tree with one question, a quiz on which fact does not help, a tree of up to 3 questions (the computer's own tree is shown after the pass), a quiz on trees with too many questions |
+| 4 | Chatbots: rules or learning? | **`ml_intent`**: keyword rules (part A), a quiz on where rules fail, learning from examples (part B), both side by side on hidden questions, a quiz on why learning copes with new wording |
+| 5 | Can we trust AI answers? | **`ai_check`** three times, with more and more difficult made-up answers (a joke and facts; a common mistake and "experts agree"; a scary claim with no real source), a sort of good and bad ways to check, a quiz on using AI as a starting point |
+| 6 | Mini-challenges | three groups with **fewest examples**, **best accuracy** with at most 9 examples, a **tree of depth 2** and the **smallest tree**, each scored Bronze / Silver / Gold with the existing star system; a closing quiz |
+
+* **Made-up data, no live AI.** All datasets are generated from fixed seeds by `scripts/ai-awareness/datasets.mjs` (fruit centres and spreads, break-time cricket days labelled by a simple rule, invented school questions). They hold no photos, no real people and no personal data. Nothing in the course calls an AI service, a network, a camera or a microphone: the models are the small in-house ones of the engine and run in the page (and on the marker for tests).
+* **Authoring files.** The lesson JSON is written by `npm run build-ai-lessons` from `scripts/ai-awareness/` (CI runs it with `--check`, so a hand edit of a lesson file is noticed). The canonical solutions of the teaching tasks are found by a greedy search (`calibrate.mjs`); thresholds are set by hand and `npm run verify-lessons` proves each one leaves at least one whole item of room.
+* **Curriculum tags** are cautious ("Topics related to ..."), listed in [docs/curriculum-notes.md](docs/curriculum-notes.md). No official alignment is claimed.
+
+### How to author a dataset
+
+1. Write the features (numeric with a `min` and `max`, or categorical with `values`), the labels (`{ id, name }`, in the order that breaks ties) and the rows (`{ id, x, y, show? }`). The lessons build rows with `buildFruitLike` (a centre and a spread per class and feature, from a seed), but a hand-written dataset is just as good.
+2. Split the rows: `train` (what the student sees or teaches from), `test` (practice items shown live, with their labels) and `hidden_test` (kept on the server). A row may be in one split only.
+3. Make the practice set include the odd cases (a long apple, a round pear) that make good *tricky example* tasks.
+4. Pick the goal thresholds from simulated results (random teaching of the same size) so that typical teaching passes and lazy teaching does not; `verify-lessons` checks the margin.
+5. Run `npm run verify-lessons`.
+
+### How to add a model or a metric later
+
+A model is a module in `checkers/ml/` with a `fit...` and a `predict...` function that take plain data, check `LIMITS`, never use randomness without a seed, and break ties the same way every time; export it from `ml/index.js` and add tests in `tests/unit/mlEngine.test.mjs` (hand-calculated values, determinism, bounds). A metric is a function in `ml/metrics.js`. A new task type then needs the five usual pieces: a checker in `checkers/` (listed in `checkers/index.js`), a public spec in `codelab/taskspec.py` and in the checker, its name in `lab_task.json`, `marker/src/validate.mjs` and `TASK_TYPES`, a workspace in `tasks/workspaces/`, and strings under `tasks.type.*`.
+
+### Teacher guide (AI Awareness)
+
+* **What it is.** A first, hands-on look at how AI learns from examples, where it goes wrong, and how to check it. It takes about five hours in class. The labs use **made-up data and no live AI**: nothing a student types goes to an AI service, and the fruit, days and messages are invented. The chatbot lab asks students to type only made-up questions (it reminds them not to type real names, addresses or phone numbers); the typed phrases are saved with the answer and can be seen by the teacher.
+* **Talking points.** AI finds patterns in examples; it does not think or feel. A model is only as good as its examples (the page warns when a student has put an example in the wrong group). Always test on items the model has not seen. A confident answer is not a checked answer.
+* **Ideas.** Lesson 2: have pairs teach the model with different examples and compare accuracy. Lesson 3: act out the tree with students as "yes" and "no". Lesson 4: ask the class to write the trickiest question they can for the rule-based bot. Lesson 5: ask where else they would check a fact. Lesson 6: a class discussion of what made a Gold.
+* **Limits.** These are small teaching models on tiny datasets, not how real AI systems are built; real AI uses far more data, can be unfair when its examples are, and needs careful testing. The Arabic text, the tone for each age group and the curriculum tags are a developer's draft: **please review them before use**.
+
+### Screenshots (Job 8)
+
+Taken from the local demo build after the student has loaded the lesson's solution and pressed Check (`cd frontend && PW_CHROMIUM_PATH=… npm run screenshots:ai`; add screen names to take only those).
+
+| Screen | Light | Dark | Arabic (right to left) |
+| --- | --- | --- | --- |
+| AI Awareness, course page | ![AI Awareness, course page, light](docs/screenshots/job8-course-ai-awareness-light.png) | ![AI Awareness, course page, dark](docs/screenshots/job8-course-ai-awareness-dark.png) | ![AI Awareness, course page, Arabic](docs/screenshots/job8-course-ai-awareness-ar.png) |
+| Teach a classifier (`ml_classify`): groups, live predictions, hidden result | ![Teach a classifier (`ml_classify`): groups, live predictions, hidden result, light](docs/screenshots/job8-classify-light.png) | ![Teach a classifier (`ml_classify`): groups, live predictions, hidden result, dark](docs/screenshots/job8-classify-dark.png) | ![Teach a classifier (`ml_classify`): groups, live predictions, hidden result, Arabic](docs/screenshots/job8-classify-ar.png) |
+| Tricky example: find what the model gets wrong | ![Tricky example: find what the model gets wrong, light](docs/screenshots/job8-tricky-light.png) | ![Tricky example: find what the model gets wrong, dark](docs/screenshots/job8-tricky-dark.png) | ![Tricky example: find what the model gets wrong, Arabic](docs/screenshots/job8-tricky-ar.png) |
+| Decision tree builder (`ml_tree`) with the computer's tree | ![Decision tree builder (`ml_tree`) with the computer's tree, light](docs/screenshots/job8-tree-light.png) | ![Decision tree builder (`ml_tree`) with the computer's tree, dark](docs/screenshots/job8-tree-dark.png) | ![Decision tree builder (`ml_tree`) with the computer's tree, Arabic](docs/screenshots/job8-tree-ar.png) |
+| Chatbot: rules versus learning (`ml_intent`) | ![Chatbot: rules versus learning (`ml_intent`), light](docs/screenshots/job8-intent-light.png) | ![Chatbot: rules versus learning (`ml_intent`), dark](docs/screenshots/job8-intent-dark.png) | ![Chatbot: rules versus learning (`ml_intent`), Arabic](docs/screenshots/job8-intent-ar.png) |
+| Can we trust this AI answer? (`ai_check`) | ![Can we trust this AI answer? (`ai_check`), light](docs/screenshots/job8-aicheck-light.png) | ![Can we trust this AI answer? (`ai_check`), dark](docs/screenshots/job8-aicheck-dark.png) | ![Can we trust this AI answer? (`ai_check`), Arabic](docs/screenshots/job8-aicheck-ar.png) |
+| Mini-challenge with Bronze / Silver / Gold stars | ![Mini-challenge with Bronze / Silver / Gold stars, light](docs/screenshots/job8-challenge-light.png) | ![Mini-challenge with Bronze / Silver / Gold stars, dark](docs/screenshots/job8-challenge-dark.png) | ![Mini-challenge with Bronze / Silver / Gold stars, Arabic](docs/screenshots/job8-challenge-ar.png) |
+
+### Deploying AI Awareness
+
+1. Pull the code, then `bench --site <site> migrate` (the four task types and the *AI & Data* category are new choices on *Lab Task* and *Lab Course*).
+2. Build the front end: `cd frontend && npm ci && npm run build:frappe && npm run check-no-solutions`.
+3. Import the lessons: `bench --site <site> codelab-import-lessons` (idempotent: adds the course and its 6 lessons; student progress is left alone).
+4. Rebuild the marker image (`docker build -f marker/Dockerfile -t codelab-marker .` from the repository root) and restart it: the new tasks are marked there and need the new `ml/` checker folder. **The marker must be running for these tasks to be checked in Frappe mode.**
+5. `bench restart`.
+
 ## Smart Systems and Automation (`smart-systems`, Grades 9-11)
 
 A practical course in the category **Robotics** built on the [automation engine](#the-automation-engine-checkersauto): students read and complete flowcharts, trace programs, then write control programs for a lamp, a fan, a traffic junction, a greenhouse, a door, an alarm and an irrigation system, watching each run on a simulated machine with gauges and a graph. Six lessons of 5 to 6 tasks (32 in all) mix `automation` and `trace_table` with `mcq`, `match`, `sort` and `fillblanks`. Every environment is invented (a "Warm workshop", a "Smart greenhouse") and has English and Arabic names for its sensors and machines. The course appears in the grade dropdown for Grades 9, 10 and 11, under the *Robotics* chip, and in the test builder's course picker.
@@ -3343,11 +3403,92 @@ Taken from the local demo build after the student has loaded the lesson's soluti
 4. **Rebuild the marker image** (`docker build -f marker/Dockerfile -t codelab-marker .` from the repository root) and restart it: both new task types are marked there, and it needs the new `auto/` checker folder. `cd marker && npm run verify-lessons` shows all reference solutions pass through the sandbox.
 5. `bench restart`.
 
+## Learning paths and the Python courses (Job 9a)
+
+A **learning path** says that several courses are levels of one subject. It is three optional fields on a course, in `codelab/data/courses.json` (and on the *Lab Course* form, section *Learning Path*):
+
+| Field | Meaning |
+| --- | --- |
+| `path` | the path's slug, for example `python` |
+| `level` | `beginner`, `intermediate` or `advanced` (one course per level per path) |
+| `recommended_prerequisite` | optional: a lower-level course of the same path worth doing first |
+
+* **Levels are recommended, not locked.** Nothing is gated: every level link is always open, and the course page says "Levels are a suggestion".
+* **Everything else stays per course.** Progress, tests, the class heatmap and certificates are still keyed by course. A path is only a name that groups courses.
+* **Backward compatible.** A course without the fields behaves exactly as before. Python Basics was attached to the `python` path by metadata only: no lesson, test or progress row changed. `bench migrate` runs the patch `attach_courses_to_paths`, which fills the fields of an existing built-in course only if they are empty (a path an admin set is never changed).
+* **Where it shows.** The catalogue shows **one ordinary card per path** (when at least two of its courses exist): the path name, its grade range, how many levels, and overall progress. The card opens the **path page** (`#/path/python`), where each level is a normal course card under its level name (Beginner, Intermediate, Advanced); any can be opened. The **Grade** dropdown still filters: the card follows the levels whose band includes the grade (grade 9 shows Grades 8-10, one level) and disappears when none does; the result count is of the cards shown (a path counts once). Each course page has a strip with the levels, **Previous level** and **Next level** links and the recommended course. The test builder's course picker groups the levels under the path name. `get_courses` returns `path`, `level` and `recommended_prerequisite`; `get_course` also returns `path_levels` (slug, title, grade band and level of each level that has lessons).
+* **Words.** The path's title and description are app strings (`paths.<path>.title` and `.description` in `en.json` and `ar.json`; a path with no strings shows its slug).
+* The rules are in `codelab/paths.py` and `frontend/src/courses/paths.js` (the same ordering); `npm run verify-lessons` checks the fields of every course.
+
+### How to add a level (or a path)
+
+1. Add the course to `codelab/data/courses.json` with `path`, `level` and (optionally) `recommended_prerequisite`, plus an `ar` title and description.
+2. Add the lessons with `"course": "<slug>"` (see [How to add a lesson](#how-to-add-a-lesson)).
+3. For a new path, add `paths.<path>.title` and `.description` to both locale files.
+4. Run `npm run verify-lessons`, `npm run lesson-index`, `npm run translation-review`.
+5. Deploy: `bench migrate`, rebuild the front end, `bench --site <site> codelab-import-lessons`.
+
+### Python Intermediate (`python-intermediate`, Grades 8-10)
+
+Ten lessons of six tasks (60 tasks): code tasks with tests, plus trace tables, fill-in-the-blanks and multiple choice. Each lesson has learning objectives, a worked example (the story and each task's example), hints that get more specific, and tests whose hint says what to check.
+
+1. Functions: parameters, return values, scope (and `if` / `elif` / `else`, which Beginner does not teach)
+2. Lists and tuples (with `while`)
+3. Dictionaries and sets
+4. String methods and formatting
+5. Text files and errors (`open`, `try` / `except`)
+6. The standard library (`math`, seeded `random`, `datetime` with fixed dates) and comprehensions
+7. Debugging: find and fix the bug (five bugs of different kinds in one program)
+8. to 10. Mini-project, a **grade book** built in three parts (record and grade; add, rank and report; save, load and check). Each part starts from the finished program of the one before.
+
+### Python Advanced (`python-advanced`, Grades 10-12)
+
+Ten lessons of six tasks (60 tasks):
+
+1. Classes and objects. 2. Inheritance and dunder methods. 3. Iterators and generators. 4. Closures and decorators. 5. Recursion (a worked call stack in the story, a fill-in-the-blanks call stack, a trace table of the same work as a loop, and a call counter that shows why a memo helps). 6. `json` and `collections`. 7. `itertools` and `re`. 8. Sorting and searching with a **step counter** (linear and binary search, bubble sort swaps, `sorted` with a key; it counts work, it proves nothing). 9. Testing with `assert` (a test function that must accept the real code and reject broken versions) and type hints. 10. **Final project: a library system in six checkpoints.**
+
+**Final project rubric** (suggested; a teacher may change it): correctness 70 percent (checkpoints 1 to 5, marked by their tests), the student's own tests 15 percent (checkpoint 6, which the tests try on four deliberately broken libraries), code quality 15 percent (type hints, clear names, short methods; **not** marked by the computer).
+
+No call-stack *animation* was built: the stack is shown as text in the lesson and practised with a fill-in task, which is what was cheap to do well.
+
+### Authoring rules for Python lessons (checked by `npm run verify-lessons`)
+
+* Every canonical solution passes all its tests; the code the student starts each task with (the starter, or the previous solution) fails at least one test; a solution gives the same results on a second run.
+* No clock (`now`, `today`, `time`), no network or subprocess, nothing outside the standard library, and `random` only after `random.seed(...)`. Dates are built from fixed values.
+* Runaway loops stop with the worker timeout (the page) and the marker's limits (tests). There is no `pip` and nothing needs `eval` beyond Pyodide.
+* **Files.** `open()` works on Pyodide's in-memory file system. Each run, and each run of a task's tests, starts in a new empty working folder that is removed afterwards (`pythonEngine.js`), so a file never carries over. A program must write a file before it reads it, and an `assert` test cannot read a file (the folder is gone by then): tests check variables and printed output.
+* Solutions are cumulative, like the older lessons. Tests that look at output use line patterns (`stdoutMatches` with `^...$`) so earlier prints do not break a later task.
+
+### Final tests
+
+`codelab/data/final_tests/<course>.json` holds a **mixed bank** for each new course: 6 multiple choice questions, 6 or 7 self-contained code tasks and 2 or 3 trace tables (30 marks for Intermediate, 31 for Advanced). They are normal test items, so the test builder, marker, heatmap and certificate eligibility treat them like any other test. Create Draft tests for a teacher with:
+
+```bash
+bench --site <site> codelab-create-final-tests --teacher t@school.org [--class CLASS-00001] [--link-course]
+```
+
+It is safe to repeat (one draft per teacher and title). Nothing is published. `--link-course` also sets the course's *Final Test*; certificates still have to be switched on for the course by an administrator, and Python Basics has no final test yet. The teacher then opens the draft in the test builder, picks classes and a schedule, and publishes. `codelab/final_tests.py` checks a spec against the lesson files.
+
+### Deploying Job 9a
+
+```bash
+git pull                                  # in apps/codelab
+bench --site <site> migrate               # adds the Learning Path fields and attaches Python Basics to the path
+cd apps/codelab/frontend && npm ci && npm run build:frappe && cd ../../..
+bench build --app codelab
+bench --site <site> codelab-import-lessons
+bench --site <site> codelab-create-final-tests --teacher <email>    # optional
+# rebuild the marker image (the Python engine changed: each run now gets an empty working folder)
+docker build -f marker/Dockerfile -t codelab-marker . && docker restart <marker container>
+```
+
+Screenshots: `docs/screenshots/python-path-catalogue.png`, `python-path-course.png`, `pyi-functions-task1.png` and `pya-classes-task1.png` (written by `frontend/tests/python-path.spec.js`).
+
 ## HTML & CSS Intermediate and Advanced (`web-intermediate`, `web-advanced`)
 
 Two courses in the category **Web** that continue *HTML & CSS Basics*, built for the learning-path idea (Basics, Intermediate, Advanced). They use the ordinary web workspace (HTML, CSS and JS tabs with a live preview) and the page-level checks described under [Page-level checks](#page-level-checks-intermediate-and-advanced-web-courses); **no lesson uses JavaScript**, because the checker never runs a student's script (the "accessible components" lesson uses `details`, radio-button tabs and `popover` instead). A gap audit written before the work is in [docs/web-gap-audit.md](docs/web-gap-audit.md).
 
-**Path metadata.** Job 9a (Python Intermediate and Advanced) defines the learning-path structure and had not reached `main` when this was written, so the courses carry two optional keys in `codelab/data/courses.json`: `"path": "web"` and `"level": "intermediate" | "advanced"`. Nothing reads them yet (Frappe ignores unknown keys when it creates a course). If 9a adds fields with other names, rename these two keys in `courses.json` when merging; the existing `html-css-basics` entry was not edited.
+**Learning path.** Both courses are levels of the `web` path (see [Learning paths](#learning-paths-and-the-python-courses-job-9a)): `html-css-basics` is the Beginner level (its `path` and `level` fields were added by this job as metadata only; no lesson, test or progress row changed), `web-intermediate` recommends it, and `web-advanced` recommends `web-intermediate`. The catalogue shows one card for the path; `paths.web.title` and `.description` are in both locale files.
 
 ### HTML & CSS Intermediate (Grades 8-10): 10 lessons, 57 tasks
 
@@ -3385,23 +3526,22 @@ Two courses in the category **Web** that continue *HTML & CSS Basics*, built for
 
 ### Final tests (certificates)
 
-A certificate needs the course's final test (see [Certificates of completion](#certificates-of-completion)). A final test is a timed `Lab Test` owned by a teacher and given to classes, so the repository ships the **questions** (`codelab/data/final_tests.json`: 18 multiple-choice questions and 2 build tasks per course, 28 marks, 45 minutes, pass mark 50%) and a command that creates the test:
+A certificate needs the course's final test (see [Certificates of completion](#certificates-of-completion)). The web courses use the same mechanism as the Python courses (see [Final tests](#final-tests) under Job 9a): `codelab/data/final_tests/web-intermediate.json` and `web-advanced.json`, each with 18 multiple-choice questions and 2 build tasks (28 marks, 45 minutes, pass mark 50%), created as **Draft** tests by
 
 ```
-bench --site <site> codelab-create-final-tests --teacher teacher@school.example --class CLASS-00001 [--publish] [--enable-certificates]
+bench --site <site> codelab-create-final-tests --teacher teacher@school.example [--class CLASS-00001] [--link-course]
 ```
 
-* Safe to run again: a test with the same title and teacher is never changed, and a course that already has a final test keeps it. Without `--publish` the tests are drafts for the teacher to check and publish; `--enable-certificates` also switches *Issue Certificates* on for the two courses (pass mark 50). `--course web-advanced` limits it to one course.
-* The two build tasks of each test are the first tasks of two lessons (they start from the lesson's starter page). The later tasks build on earlier ones, so they are not used in a test.
-* `python -m unittest codelab.tests.test_final_tests` (no Frappe needed) checks that every question has a valid correct option and that every build task exists.
+* The web specs carry `"kinds": ["mcq", "code"]` because a web course has no trace tables; `spec_problems` (`codelab/final_tests.py`) otherwise asks for multiple choice, code and trace-table questions. That one line in the checker is this job's only change to Job 9a's code.
+* The two build tasks of each test are the first tasks of two lessons (they start from the lesson's starter page). Later tasks build on earlier ones, so they are not used in a test.
 
 ### Deploying the web courses
 
-1. **Pull the new code**, then `bench --site <site> migrate` (no new DocType fields; nothing to migrate for these courses).
+1. **Pull the new code**, then `bench --site <site> migrate` (no new fields from this job; 9a's path fields and patch are needed).
 2. **Build the front end:** `cd frontend && npm ci && npm run build:frappe`, then `npm run check-no-solutions`.
-3. **Import the lessons:** `bench --site <site> codelab-import-lessons` (adds the two courses and their 19 lessons; idempotent).
+3. **Import the lessons:** `bench --site <site> codelab-import-lessons` (adds the two courses and their 19 lessons; idempotent). `bench migrate` (step 1) also runs 9a's `attach_courses_to_paths` patch, which puts `html-css-basics` on the `web` path.
 4. **Rebuild the marker image** (`docker build -f marker/Dockerfile -t codelab-marker .` from the repository root) and restart it: `webChecksCore.js` gained the page-level checks and the marker needs the new copy. `cd marker && npm run verify-lessons` shows every reference solution passes through the sandbox.
-5. **Create the final tests** with the command above (as an administrator), then check them in the teacher's test builder.
+5. **Create the final tests** with the command above, then check them in the teacher's test builder.
 6. `bench restart`.
 
 ### How these courses were verified
@@ -3413,8 +3553,8 @@ bench --site <site> codelab-create-final-tests --teacher teacher@school.example 
 | The checker's computed values equal Chromium's own at 360, 700, 1000 and 1024 px; Chromium and jsdom agree on every solution of both courses; a real page of the stated width does not scroll sideways wherever a test says so; the page policy blocks remote images and fonts | `npm run test:web-checks` (`tests/web-checks-browser.spec.js`) | CI, frontend job, needs Chromium |
 | The marker marks every reference solution of every lesson in its sandbox, and a web job with the new keys | `cd marker && npm run verify-lessons`, `marker/test/service.test.mjs` | CI, marker job |
 | The first lesson of each course passes task by task in the real app | `tests/web-courses.spec.js` (`npm run test:smoke`) | CI |
-| The shipped final tests are well formed | `python -m unittest codelab.tests.test_final_tests` | CI |
-| Import twice changes nothing; the final tests are created once, linked and kept | `codelab/tests/test_web_courses.py` | **needs a bench: not run where it was written** |
+| The shipped final tests are well formed (both Python and web specs) | `python -m unittest codelab.tests.test_final_tests` | CI |
+| Import twice changes nothing; the final tests are created once | `codelab/tests/test_web_courses.py` | **needs a bench: not run where it was written** |
 
 ### Web courses: known limits
 

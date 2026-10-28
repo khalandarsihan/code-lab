@@ -656,7 +656,7 @@ def browse_course_tasks(course=None):
 	filters = {"is_published": 1}
 	if course:
 		filters["name"] = text_arg(course, "course", 140)
-	courses = frappe.get_all("Lab Course", filters=filters, fields=["name", "title", "icon", "accent_color", "translations"], order_by="sequence asc, title asc")
+	courses = frappe.get_all("Lab Course", filters=filters, fields=["name", "title", "icon", "accent_color", "translations", "learning_path", "path_level"], order_by="sequence asc, title asc")
 	out = []
 	for c in courses:
 		lessons = frappe.get_all(
@@ -693,5 +693,5 @@ def browse_course_tasks(course=None):
 					],
 				}
 			)
-		out.append({"slug": c.name, "title": pick(c.translations, "title", c.title), "icon": c.icon, "accent_color": c.accent_color, "lessons": entries})
+		out.append({"slug": c.name, "title": pick(c.translations, "title", c.title), "icon": c.icon, "accent_color": c.accent_color, "path": c.learning_path or None, "level": c.path_level or None, "lessons": entries})
 	return out

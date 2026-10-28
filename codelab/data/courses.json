@@ -5,6 +5,8 @@
     "description": "Print, variables, input and loops: write your first real programs and see them run straight away.",
     "grade_band": "Grades 6-8",
     "category": "Python",
+    "path": "python",
+    "level": "beginner",
     "icon": "code",
     "accent_color": "blue",
     "estimated_hours": 3,
@@ -33,7 +35,9 @@
     "ar": {
       "title": "أساسيات HTML وCSS",
       "description": "ابنِ صفحة ويب خاصة بك ونسّقها: عناوين وألوان وخطوط وصور وروابط وصناديق."
-    }
+    },
+    "path": "web",
+    "level": "beginner"
   },
   {
     "slug": "sql-fundamentals",
@@ -302,6 +306,97 @@
     ]
   },
   {
+    "slug": "python-intermediate",
+    "title": "Python Intermediate",
+    "description": "Functions, lists, dictionaries, strings, files and errors, the standard library, comprehensions and debugging, finished with a grade book you build in steps.",
+    "grade_band": "Grades 8-10",
+    "category": "Python",
+    "path": "python",
+    "level": "intermediate",
+    "recommended_prerequisite": "python-basics",
+    "icon": "terminal",
+    "accent_color": "indigo",
+    "estimated_hours": 8,
+    "sequence": 12,
+    "tracks": [],
+    "ar": {
+      "title": "بايثون المتوسط",
+      "description": "الدوال والقوائم والقواميس والنصوص والملفات والأخطاء والمكتبة القياسية والتجميعات وتصحيح الأخطاء، وتنتهي بدفتر درجات تبنيه خطوة بخطوة."
+    },
+    "learning_objectives": [
+      "Write functions with parameters and return values, and explain local variables",
+      "Store data in lists, tuples, dictionaries and sets and loop over them",
+      "Format and clean text with string methods and f-strings",
+      "Read and write text files and handle errors with try and except",
+      "Use math, random (with a seed) and datetime from the standard library",
+      "Write list and dictionary comprehensions",
+      "Find and fix bugs, then build a grade book program step by step"
+    ],
+    "curriculum_tags": [
+      "Topics related to secondary-school programming: subprograms, lists and dictionaries, text files and handling errors"
+    ]
+  },
+  {
+    "slug": "python-advanced",
+    "title": "Python Advanced",
+    "description": "Classes and inheritance, generators, decorators, recursion, json, collections, itertools and re, sorting and searching with a work counter, testing with assert and type hints, and a library project built in checkpoints.",
+    "grade_band": "Grades 10-12",
+    "category": "Python",
+    "path": "python",
+    "level": "advanced",
+    "recommended_prerequisite": "python-intermediate",
+    "icon": "braces",
+    "accent_color": "purple",
+    "estimated_hours": 10,
+    "sequence": 13,
+    "tracks": [],
+    "ar": {
+      "title": "بايثون المتقدم",
+      "description": "الأصناف والوراثة والمولّدات والمزخرفات والتعاود، ومكتبات json وcollections وitertools وre، والترتيب والبحث مع عدّاد للعمل، والاختبار بـ assert وتلميحات الأنواع، ومشروع مكتبة يُبنى على مراحل."
+    },
+    "learning_objectives": [
+      "Design classes with inheritance and dunder methods",
+      "Write iterators, generators, closures and decorators",
+      "Solve problems with recursion and explain the call stack",
+      "Use json, collections, itertools and re from the standard library",
+      "Compare searching and sorting methods by counting the work they do",
+      "Test your own code with assert and describe functions with type hints",
+      "Plan and finish a larger project in checkpoints"
+    ],
+    "curriculum_tags": [
+      "Topics related to upper-secondary programming: object-oriented design, recursion, searching and sorting, and testing"
+    ]
+  },
+  {
+    "slug": "ai-awareness",
+    "title": "AI Awareness",
+    "description": "What is AI, and what is it not? Teach a classifier with examples, build decision trees, compare a rule-based chatbot with one that learns, and practise checking AI answers. Everything uses made-up data inside your browser: no real AI helper, no photos, no personal data.",
+    "grade_band": "Grades 5-8",
+    "category": "AI & Data",
+    "icon": "braces",
+    "accent_color": "indigo",
+    "estimated_hours": 5,
+    "sequence": 12,
+    "tracks": [
+      "ai-awareness"
+    ],
+    "ar": {
+      "title": "الوعي بالذكاء الاصطناعي",
+      "description": "ما هو الذكاء الاصطناعي وما الذي ليس هو؟ علّم مصنِّفاً بالأمثلة، وابنِ أشجار قرار، وقارن روبوت محادثة قائماً على القواعد بآخر يتعلّم، وتمرّن على التحقق من أجوبة الذكاء الاصطناعي. كل شيء يستخدم بيانات مُختلَقة داخل صفحتك: لا مساعد ذكاء اصطناعي حقيقي ولا صور ولا بيانات شخصية."
+    },
+    "curriculum_tags": [
+      "Topics related to introductory ideas about artificial intelligence in middle-school computing",
+      "Topics related to data, patterns and decisions in middle-school computing"
+    ],
+    "learning_objectives": [
+      "Tell everyday things that use AI from things that do not, and say that AI finds patterns rather than thinking like a person",
+      "Teach a classifier with examples and see how the number and choice of examples change its accuracy",
+      "Build a decision tree and compare it with a tree made by a computer",
+      "Compare keyword rules with learning from examples in a chatbot",
+      "Check an AI answer: correct, incorrect or cannot tell, and choose good ways to check"
+    ]
+  },
+  {
     "slug": "web-intermediate",
     "title": "HTML & CSS Intermediate",
     "path": "web",
@@ -312,7 +407,7 @@
     "icon": "layout",
     "accent_color": "orange",
     "estimated_hours": 8,
-    "sequence": 12,
+    "sequence": 14,
     "ar": {
       "title": "HTML وCSS - المستوى المتوسط",
       "description": "ابنِ صفحة لمشروع صغير: بنية دلالية ونماذج تتحقق بنفسها وجداول وإمكانية الوصول وفلكس بوكس ومتغيرات CSS وتصميم متجاوب وانتقالات."
@@ -331,7 +426,8 @@
       "Reuse values with CSS variables",
       "Make a layout respond to screen width with media queries",
       "Add small, calm transitions and respect reduced-motion settings"
-    ]
+    ],
+    "recommended_prerequisite": "html-css-basics"
   },
   {
     "slug": "web-advanced",
@@ -344,7 +440,7 @@
     "icon": "palette",
     "accent_color": "pink",
     "estimated_hours": 9,
-    "sequence": 13,
+    "sequence": 15,
     "ar": {
       "title": "HTML وCSS - المستوى المتقدم",
       "description": "CSS الحديث للمشاريع الحقيقية: الشبكة واستعلامات الحاويات وحركات تحترم تقليل الحركة ومكوّنات يمكن الوصول إليها بلا سكربت ووضع داكن والأداء ومشروع صفحة هبوط."
@@ -361,6 +457,7 @@
       "Support dark mode with prefers-color-scheme and custom properties",
       "Avoid layout shift and oversized images",
       "Plan, build and review a landing page against a rubric"
-    ]
+    ],
+    "recommended_prerequisite": "web-intermediate"
   }
 ]

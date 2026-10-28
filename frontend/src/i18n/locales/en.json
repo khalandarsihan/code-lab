@@ -952,6 +952,35 @@
     "count_one": "{{count}} course",
     "count_other": "{{count}} courses"
   },
+  "paths": {
+    "levelCount_one": "{{count}} level",
+    "levelCount_other": "{{count}} levels",
+    "chooseLevel": "Choose a level",
+    "continueLevel": "Continue {{level}}",
+    "notFoundTitle": "We can't find that learning path",
+    "pathBadge": "Learning path",
+    "levels": "Levels",
+    "level": { "beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced" },
+    "openLevel": "{{action}}: {{level}} level",
+    "percentDone": "{{percent}}% done",
+    "courseCount_one": "{{count}} course",
+    "courseCount_other": "{{count}} courses",
+    "navLabel": "{{path}} learning path",
+    "youAreHere": "you are here",
+    "previousLevel": "Previous level",
+    "nextLevel": "Next level",
+    "recommendedFirst": "Recommended first: {{course}}.",
+    "advice": "Levels are a suggestion. You can open any level.",
+    "pathGroup": "{{path}} path",
+    "python": {
+      "title": "Python",
+      "description": "From your first program to classes, generators and a final project. Three levels, each a course of its own."
+    },
+    "web": {
+      "title": "Web design",
+      "description": "From your first page to responsive layouts, accessible components and a landing-page project. Three levels, each a course of its own."
+    }
+  },
   "home": {
     "title": "Home",
     "welcome": "Welcome back, {{name}}!",

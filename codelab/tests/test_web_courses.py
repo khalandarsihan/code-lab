@@ -34,19 +34,17 @@ class TestWebCourses(FrappeTestCase):
 		self.assertEqual(again["updated"], [])
 		self.assertEqual(again["removed"], [])
 
-	def test_final_tests_are_created_once_linked_and_kept(self):
+	def test_final_tests_are_created_once_and_linked_on_request(self):
 		import_lessons()
 		teacher = make_teacher("web.teacher@example.org")
-		cls = make_class("Web class", teacher.name if hasattr(teacher, "name") else teacher)
-		first = final_tests.create_final_tests(teacher.name if hasattr(teacher, "name") else teacher, [cls], enable_certificates=True)
-		self.assertEqual(len(first["created"]), 2)
-		self.assertEqual(sorted(first["linked"]), sorted(COURSES))
-		for slug in COURSES:
-			test = frappe.db.get_value("Lab Course", slug, "final_test")
-			self.assertTrue(test)
-			self.assertEqual(frappe.db.get_value("Lab Test", test, "total_marks"), 28)
-			self.assertEqual(frappe.db.get_value("Lab Course", slug, "certificate_enabled"), 1)
-		second = final_tests.create_final_tests(teacher.name if hasattr(teacher, "name") else teacher, [cls])
-		self.assertEqual(second["created"], [])
-		self.assertEqual(len(second["existing"]), 2)
-		self.assertEqual(second["linked"], [])
+		email = getattr(teacher, "name", teacher)
+		cls = make_class("Web class", email)
+		specs = [s for s in final_tests.read_specs() if s["course"] in COURSES]
+		self.assertEqual(len(specs), 2)
+		names = [final_tests.create_final_test(s, email, [cls], link_course=True) for s in specs]
+		for spec, name in zip(specs, names, strict=True):
+			self.assertEqual(frappe.db.get_value("Lab Test", name, "total_marks"), 28)
+			self.assertEqual(frappe.db.get_value("Lab Test", name, "is_published"), 0)
+			self.assertEqual(frappe.db.get_value("Lab Course", spec["course"], "final_test"), name)
+		again = [final_tests.create_final_test(s, email, [cls]) for s in specs]
+		self.assertEqual(again, names)

@@ -80,6 +80,28 @@ To change a tag: edit `curriculum_tags` in `codelab/data/courses.json` (courses)
 * **The simulated physics is not engineering.** Heating, cooling, evaporation, daylight and traffic are straight-line or half-sine toys with numbers chosen to make an idea visible. A teacher should decide whether a task matches a unit, and should treat the numbers in the lessons (28 degrees, 220 litres) as invented.
 * **The tags are kept short on purpose** (they are shown as badges). The caveats live here: every tag means "the content overlaps at an introductory level", never alignment, and no syllabus section numbers are given.
 
+## Added with AI Awareness (Grades 5-8)
+
+| Course | Tag | Why it is there | What is NOT claimed |
+| --- | --- | --- | --- |
+| AI Awareness | Topics related to introductory ideas about artificial intelligence in middle-school computing | Lessons 1, 2 and 6 meet what AI is, learning from examples, and testing a model on new examples at a very simple level | That it follows any board's, ministry's or publisher's AI syllabus, module or assessment. The author did not check any official AI curriculum |
+| AI Awareness | Topics related to data, patterns and decisions in middle-school computing | Sorting examples into groups, reading a table of rows, and following yes/no questions are common data and decision topics | That it covers statistics, data handling or any named unit |
+| AI Awareness (lesson 3) | Topics related to decisions, conditions and flowcharts in middle-school computing | A decision tree is a flowchart of yes/no questions; lesson 3 reads one as a flowchart | That it covers flowchart symbols or the programming topics of any syllabus |
+| AI Awareness (lesson 5) | Topics related to digital literacy and checking information online in middle-school computing | Checking a claim against a second source is a common digital-literacy topic | That it follows any media-literacy framework |
+
+No tag is given for CBSE, Kerala SCERT, Cambridge or the Omani and Saudi curricula: the author could not honestly justify a mapping for AI topics. The tags and the age band (Grades 5-8) are a developer's draft and **a teacher should review them**.
+
+## Added with Python Intermediate and Python Advanced (Job 9a)
+
+| Course | Tag | Why it is there | What is NOT claimed |
+| --- | --- | --- | --- |
+| Python Intermediate | Topics related to secondary-school programming: subprograms, lists and dictionaries, text files and handling errors | Lessons 1 to 7 use functions, lists, dictionaries, text files and `try` / `except`, which many school programming courses also teach | That it follows any board's, ministry's or publisher's syllabus, unit or assessment, or covers a named specification |
+| Python Advanced | Topics related to upper-secondary programming: object-oriented design, recursion, searching and sorting, and testing | Lessons 1, 2, 5, 8 and 9 use classes, inheritance, recursion, linear and binary search, a bubble sort and tests with `assert` | That it covers a syllabus section; the searching and sorting lesson counts steps and does not prove anything about big-O |
+
+* No exam board, ministry or curriculum is named, on purpose: the author did not check any syllabus. **A teacher should review these tags** before relying on them.
+* **Grade bands** (8-10 and 10-12) say how hard the tasks are, not where any board teaches the topics.
+* The learning path (Beginner, Intermediate, Advanced) is a recommendation about order, not a claim about any programme of study.
+
 ## Added with HTML & CSS Intermediate and Advanced (Job 9b)
 
 | Course | Tag | Why it is there | What is NOT claimed |

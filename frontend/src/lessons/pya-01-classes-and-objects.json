@@ -1,0 +1,220 @@
+{
+  "id": "pya-classes",
+  "track": "Python",
+  "course": "python-advanced",
+  "runtime": "python",
+  "title": "Classes and objects",
+  "ar": {
+    "title": "الأصناف والكائنات"
+  },
+  "grade": 10,
+  "story": "A class is a blueprint, and an object is one thing made from it. A cricket club has many players: each has a name and a number of runs, and each can do things like add runs. A `Player` class describes all of them once.\n\nWorked example: `class Dog:` starts the blueprint. `def __init__(self, name):` runs when you make a dog, and `self.name = name` stores the name inside that one dog. `d = Dog(\"Rex\")` makes an object, and `d.name` reads its attribute. `self` always means \"this object\".",
+  "learning_objectives": [
+    "Write a class with __init__ and methods",
+    "Make objects and use their attributes",
+    "Explain what self means",
+    "Keep objects in a list and search them"
+  ],
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "init",
+      "instruction": "Make a class `Player` whose `__init__(self, name, runs=0)` stores `self.name` and `self.runs`. Then make `p = Player(\"Asha\")`.",
+      "example": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\nd = Dog(\"Rex\")\nprint(d.name)   # Rex",
+      "hints": [
+        "A class is written `class Player:` and its methods are indented under it.",
+        "`__init__` always starts with `self`. After that come your own parameters.",
+        "`self.name = name` and `self.runs = runs`; then `p = Player(\"Asha\")`."
+      ],
+      "solution": "class Player:\n    def __init__(self, name, runs=0):\n        self.name = name\n        self.runs = runs\n\np = Player(\"Asha\")\n",
+      "tests": [
+        {
+          "label": "p is a Player called Asha with 0 runs",
+          "assert": "p.name == \"Asha\" and p.runs == 0",
+          "hint": "Store both values on self: self.name = name"
+        },
+        {
+          "label": "A starting score can be given",
+          "assert": "Player(\"Ravi\", 10).runs == 10",
+          "hint": "runs=0 is a default, so Player(\"Ravi\", 10) works too."
+        },
+        {
+          "label": "Two players are separate objects",
+          "assert": "Player(\"A\").name != Player(\"B\").name",
+          "hint": "Each object keeps its own values."
+        }
+      ]
+    },
+    {
+      "id": "method",
+      "instruction": "Add a method `add_runs(self, n)` to `Player` that adds `n` to `self.runs`. Call `p.add_runs(4)` and `p.add_runs(6)`.",
+      "example": "class Dog:\n    def __init__(self, name):\n        self.name = name\n        self.tricks = 0\n\n    def learn(self):\n        self.tricks = self.tricks + 1",
+      "hints": [
+        "Methods are `def` lines indented inside the class, and they start with `self`.",
+        "`self.runs = self.runs + n`",
+        "Call it on the object: `p.add_runs(4)`."
+      ],
+      "solution": "class Player:\n    def __init__(self, name, runs=0):\n        self.name = name\n        self.runs = runs\n\n    def add_runs(self, n):\n        self.runs = self.runs + n\n\np = Player(\"Asha\")\np.add_runs(4)\np.add_runs(6)\n",
+      "tests": [
+        {
+          "label": "p has 10 runs",
+          "assert": "p.runs == 10",
+          "hint": "Each call adds to self.runs."
+        },
+        {
+          "label": "A new player starts again at 0",
+          "assert": "Player(\"Z\").runs == 0",
+          "hint": "The runs belong to the object, not the class."
+        },
+        {
+          "label": "add_runs works on another player",
+          "assert": "[(q := Player(\"Q\")), q.add_runs(6), q.runs][-1] == 6",
+          "hint": "self is whichever object the method is called on."
+        }
+      ]
+    },
+    {
+      "id": "what-is-self",
+      "type": "mcq",
+      "instruction": "Read this carefully.",
+      "hints": [
+        "Which object does the dot belong to?",
+        "The first parameter always receives the object itself."
+      ],
+      "spec": {
+        "question": "In `p.add_runs(4)`, what does `self` refer to inside the `add_runs` method?",
+        "options": [
+          "The class Player itself",
+          "The number 4",
+          "The object p that the method was called on",
+          "A new empty object"
+        ],
+        "correct": [
+          2
+        ],
+        "explanation": "Python passes the object before the dot (p) as the first argument, `self`. The 4 arrives as `n`."
+      },
+      "solution": {
+        "selected": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "class-blanks",
+      "type": "fillblanks",
+      "instruction": "Complete the class.",
+      "hints": [
+        "Methods start with the object itself.",
+        "Attributes are stored on the object with a dot.",
+        "add should go up by one."
+      ],
+      "spec": {
+        "prompt": "Complete the code.",
+        "code": true,
+        "text": "class Counter:\n    def __init__({blank:a}):\n        {blank:b}.count = 0\n\n    def add(self):\n        self.count = self.count + {blank:c}",
+        "blanks": {
+          "a": {
+            "answers": [
+              "self"
+            ],
+            "options": [
+              "self",
+              "this",
+              "Counter",
+              "count"
+            ],
+            "caseSensitive": true
+          },
+          "b": {
+            "answers": [
+              "self"
+            ],
+            "options": [
+              "self",
+              "this",
+              "Counter",
+              "count"
+            ],
+            "caseSensitive": true
+          },
+          "c": {
+            "answers": [
+              "1"
+            ],
+            "options": [
+              "0",
+              "1",
+              "2",
+              "count"
+            ],
+            "caseSensitive": true
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "a": "self",
+          "b": "self",
+          "c": "1"
+        }
+      }
+    },
+    {
+      "id": "strike-rate",
+      "instruction": "Add a method `strike_rate(self, balls)` to `Player` that returns the runs per 100 balls, rounded to 1 decimal: `round(self.runs / balls * 100, 1)`. Then print `p.strike_rate(8)`.",
+      "example": "def double(self):\n    return self.count * 2",
+      "hints": [
+        "The method belongs to the class, so indent it with the other methods.",
+        "`self.runs / balls * 100`",
+        "`return round(..., 1)`"
+      ],
+      "solution": "class Player:\n    def __init__(self, name, runs=0):\n        self.name = name\n        self.runs = runs\n\n    def add_runs(self, n):\n        self.runs = self.runs + n\n\n    def strike_rate(self, balls):\n        return round(self.runs / balls * 100, 1)\n\np = Player(\"Asha\")\np.add_runs(4)\np.add_runs(6)\nprint(p.strike_rate(8))\n",
+      "tests": [
+        {
+          "label": "10 runs from 8 balls is 125.0",
+          "assert": "p.strike_rate(8) == 125.0",
+          "hint": "runs / balls * 100, rounded to 1 decimal."
+        },
+        {
+          "label": "It returns a number",
+          "assert": "Player(\"Q\", 30).strike_rate(20) == 150.0",
+          "hint": "Use return in the method."
+        },
+        {
+          "label": "It prints 125.0",
+          "stdoutMatches": "^125\\.0$",
+          "hint": "print(p.strike_rate(8))"
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "instruction": "Make a list `players` of three players: Asha with 10 runs, Ravi with 35 and Meena with 22. Use a loop to find the player with the most runs and store it in `top`. Print the top player's name.",
+      "example": "dogs = [Dog(\"Rex\"), Dog(\"Bo\")]\nprint(dogs[1].name)   # Bo",
+      "hints": [
+        "A list can hold objects just like numbers.",
+        "Start with `top = players[0]` and update it inside the loop.",
+        "`if player.runs > top.runs: top = player`"
+      ],
+      "solution": "class Player:\n    def __init__(self, name, runs=0):\n        self.name = name\n        self.runs = runs\n\n    def add_runs(self, n):\n        self.runs = self.runs + n\n\n    def strike_rate(self, balls):\n        return round(self.runs / balls * 100, 1)\n\np = Player(\"Asha\")\np.add_runs(4)\np.add_runs(6)\nprint(p.strike_rate(8))\n\nplayers = [Player(\"Asha\", 10), Player(\"Ravi\", 35), Player(\"Meena\", 22)]\ntop = players[0]\nfor player in players:\n    if player.runs > top.runs:\n        top = player\nprint(top.name)\n",
+      "tests": [
+        {
+          "label": "top is Ravi",
+          "assert": "top.name == \"Ravi\"",
+          "hint": "Compare player.runs with top.runs and keep the larger."
+        },
+        {
+          "label": "players holds three Player objects",
+          "assert": "len(players) == 3 and all(isinstance(x, Player) for x in players)",
+          "hint": "Make each with Player(name, runs)."
+        },
+        {
+          "label": "It prints Ravi",
+          "stdoutMatches": "^Ravi$",
+          "hint": "print(top.name)"
+        }
+      ]
+    }
+  ]
+}

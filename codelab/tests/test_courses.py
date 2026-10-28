@@ -202,3 +202,31 @@ class TestUserTypePatch(CourseTestCase):
 	def test_new_users_with_only_codelab_roles_are_website_users(self):
 		self.assertEqual(frappe.db.get_value("User", make_student("ut.s2@codelab.test"), "user_type"), "Website User")
 		self.assertEqual(frappe.db.get_value("User", make_teacher("ut.t2@codelab.test"), "user_type"), "Website User")
+
+
+class TestLearningPaths(CourseTestCase):
+	"""Needs a site (not run in the pure-Python step). The path rules themselves are tested in test_paths.py."""
+
+	def test_path_fields_are_stored_and_checked(self):
+		make_course("lp-beginner", learning_path="lp-demo", path_level="beginner")
+		make_course("lp-middle", learning_path="lp-demo", path_level="intermediate", recommended_prerequisite="lp-beginner")
+		self.assertEqual(frappe.db.get_value("Lab Course", "lp-middle", "recommended_prerequisite"), "lp-beginner")
+		with self.assertRaises(frappe.ValidationError):  # two beginner courses on one path
+			make_course("lp-twin", learning_path="lp-demo", path_level="beginner")
+		with self.assertRaises(frappe.ValidationError):  # a level without a path
+			make_course("lp-nopath", path_level="beginner")
+		with self.assertRaises(frappe.ValidationError):  # a prerequisite must be a lower level
+			make_course("lp-bad", learning_path="lp-demo", path_level="beginner", recommended_prerequisite="lp-middle")
+
+	def test_attaching_an_existing_built_in_course_is_metadata_only_and_keeps_an_admin_choice(self):
+		ensure_course(next(c for c in default_courses() if c["slug"] == "python-basics"))  # make sure it exists
+		frappe.db.set_value("Lab Course", "python-basics", {"learning_path": None, "path_level": None})
+		make_lesson("lp-keep-lesson")
+		before = frappe.db.get_value("Lab Lesson", "lp-keep-lesson", ["course", "sequence_in_course"])
+		built_in = next(c for c in default_courses() if c["slug"] == "python-basics")
+		ensure_course(built_in)
+		self.assertEqual(frappe.db.get_value("Lab Course", "python-basics", ["learning_path", "path_level"]), ("python", "beginner"))
+		self.assertEqual(frappe.db.get_value("Lab Lesson", "lp-keep-lesson", ["course", "sequence_in_course"]), before)
+		frappe.db.set_value("Lab Course", "python-basics", "path_level", "intermediate")
+		ensure_course(built_in)  # a path that is already set is left alone
+		self.assertEqual(frappe.db.get_value("Lab Course", "python-basics", "path_level"), "intermediate")

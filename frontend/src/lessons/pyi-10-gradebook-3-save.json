@@ -1,0 +1,186 @@
+{
+  "id": "pyi-gradebook-3",
+  "track": "Python",
+  "course": "python-intermediate",
+  "runtime": "python",
+  "title": "Mini-project: grade book, part 3 (save, load and check)",
+  "ar": {
+    "title": "مشروع صغير: دفتر الدرجات، الجزء 3 (الحفظ والتحميل والتحقق)"
+  },
+  "grade": 10,
+  "story": "Part 3 makes the grade book last: save it to a text file, load it back, and cope with a messy or missing file. The editor starts with the program from part 2.\n\nWorked example of the file format: one line per student, the name and then the marks, separated by commas: `Asha,72,85,90`. Saving joins the marks with `\",\".join(...)`; loading splits the line with `split(\",\")`.\n\nRemember: each run starts with an empty folder, so the program saves the file before it loads it.",
+  "learning_objectives": [
+    "Save a dictionary to a text file and load it back",
+    "Handle bad lines and a missing file with try and except",
+    "Finish a program by combining earlier parts",
+    "Choose useful tests for a program that reads files"
+  ],
+  "starter": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n\ndef letter(avg):\n    if avg >= 80:\n        return \"A\"\n    elif avg >= 65:\n        return \"B\"\n    elif avg >= 50:\n        return \"C\"\n    else:\n        return \"D\"\n\nprint(letter(average(gradebook[\"Asha\"])))\n\nfor name in gradebook:\n    avg = average(gradebook[name])\n    print(f\"{name}: {avg} ({letter(avg)})\")\n\ndef add_student(name, marks):\n    gradebook[name] = marks\n\nadd_student(\"Kabir\", [50, 60, 70])\n\ndef best_student():\n    best_name = None\n    best_avg = -1\n    for name in gradebook:\n        avg = average(gradebook[name])\n        if avg > best_avg:\n            best_avg = avg\n            best_name = name\n    return best_name\n\nprint(best_student())\n\nranking = []\nfor name in gradebook:\n    ranking.append((average(gradebook[name]), name))\nranking.sort(reverse=True)\n\nfor place, (avg, name) in enumerate(ranking, start=1):\n    print(f\"{place}. {name:<8}{avg:>6.1f}\")\n\ndef students_at_least(limit):\n    return [name for name in gradebook if average(gradebook[name]) >= limit]\n\nprint(students_at_least(80))\n",
+  "tasks": [
+    {
+      "id": "save",
+      "instruction": "Step 10: write `save_gradebook(filename)` that writes one line per student like `Asha,72,85,90`. Call it with `\"book.txt\"`, then read the file back and print it.",
+      "example": "\",\".join([\"72\", \"85\"])   # \"72,85\"",
+      "hints": [
+        "Open the file for writing and loop over the students.",
+        "A line is the name, a comma, the marks joined with commas, and a newline.",
+        "`\",\".join(str(m) for m in gradebook[name])` joins numbers: they must be turned into text first."
+      ],
+      "solution": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n\ndef letter(avg):\n    if avg >= 80:\n        return \"A\"\n    elif avg >= 65:\n        return \"B\"\n    elif avg >= 50:\n        return \"C\"\n    else:\n        return \"D\"\n\nprint(letter(average(gradebook[\"Asha\"])))\n\nfor name in gradebook:\n    avg = average(gradebook[name])\n    print(f\"{name}: {avg} ({letter(avg)})\")\n\ndef add_student(name, marks):\n    gradebook[name] = marks\n\nadd_student(\"Kabir\", [50, 60, 70])\n\ndef best_student():\n    best_name = None\n    best_avg = -1\n    for name in gradebook:\n        avg = average(gradebook[name])\n        if avg > best_avg:\n            best_avg = avg\n            best_name = name\n    return best_name\n\nprint(best_student())\n\nranking = []\nfor name in gradebook:\n    ranking.append((average(gradebook[name]), name))\nranking.sort(reverse=True)\n\nfor place, (avg, name) in enumerate(ranking, start=1):\n    print(f\"{place}. {name:<8}{avg:>6.1f}\")\n\ndef students_at_least(limit):\n    return [name for name in gradebook if average(gradebook[name]) >= limit]\n\nprint(students_at_least(80))\n\ndef save_gradebook(filename):\n    with open(filename, \"w\") as f:\n        for name in gradebook:\n            marks = \",\".join(str(m) for m in gradebook[name])\n            f.write(name + \",\" + marks + \"\\n\")\n\nsave_gradebook(\"book.txt\")\nwith open(\"book.txt\") as f:\n    print(f.read())\n",
+      "tests": [
+        {
+          "label": "The file has Asha,72,85,90",
+          "stdoutMatches": "^Asha,72,85,90$",
+          "hint": "Join the marks with commas: \",\".join(str(m) for m in marks)"
+        },
+        {
+          "label": "The file has Kabir,50,60,70",
+          "stdoutMatches": "^Kabir,50,60,70$",
+          "hint": "Write every student, including Kabir."
+        },
+        {
+          "label": "It writes a file",
+          "sourceIncludes": "\"w\"",
+          "hint": "Open the file with \"w\"."
+        }
+      ]
+    },
+    {
+      "id": "load",
+      "instruction": "Step 11: write `load_gradebook(filename)` that reads the file and returns a dictionary like `gradebook` (marks as numbers). Load `\"book.txt\"` into `loaded`. It should equal `gradebook`.",
+      "example": "parts = \"Asha,72,85\".split(\",\")   # [\"Asha\", \"72\", \"85\"]",
+      "hints": [
+        "Start with `book = {}` and return it at the end.",
+        "For each line: `parts = line.strip().split(\",\")`; `parts[0]` is the name.",
+        "`book[parts[0]] = [int(m) for m in parts[1:]]`"
+      ],
+      "solution": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n\ndef letter(avg):\n    if avg >= 80:\n        return \"A\"\n    elif avg >= 65:\n        return \"B\"\n    elif avg >= 50:\n        return \"C\"\n    else:\n        return \"D\"\n\nprint(letter(average(gradebook[\"Asha\"])))\n\nfor name in gradebook:\n    avg = average(gradebook[name])\n    print(f\"{name}: {avg} ({letter(avg)})\")\n\ndef add_student(name, marks):\n    gradebook[name] = marks\n\nadd_student(\"Kabir\", [50, 60, 70])\n\ndef best_student():\n    best_name = None\n    best_avg = -1\n    for name in gradebook:\n        avg = average(gradebook[name])\n        if avg > best_avg:\n            best_avg = avg\n            best_name = name\n    return best_name\n\nprint(best_student())\n\nranking = []\nfor name in gradebook:\n    ranking.append((average(gradebook[name]), name))\nranking.sort(reverse=True)\n\nfor place, (avg, name) in enumerate(ranking, start=1):\n    print(f\"{place}. {name:<8}{avg:>6.1f}\")\n\ndef students_at_least(limit):\n    return [name for name in gradebook if average(gradebook[name]) >= limit]\n\nprint(students_at_least(80))\n\ndef save_gradebook(filename):\n    with open(filename, \"w\") as f:\n        for name in gradebook:\n            marks = \",\".join(str(m) for m in gradebook[name])\n            f.write(name + \",\" + marks + \"\\n\")\n\nsave_gradebook(\"book.txt\")\nwith open(\"book.txt\") as f:\n    print(f.read())\n\n\ndef load_gradebook(filename):\n    book = {}\n    with open(filename) as f:\n        for line in f:\n            parts = line.strip().split(\",\")\n            book[parts[0]] = [int(m) for m in parts[1:]]\n    return book\n\nloaded = load_gradebook(\"book.txt\")\n",
+      "tests": [
+        {
+          "label": "loaded equals gradebook",
+          "assert": "loaded == gradebook",
+          "hint": "Split each line; the first part is the name, the rest are marks to turn into numbers."
+        },
+        {
+          "label": "load_gradebook returns a dictionary",
+          "assert": "isinstance(loaded, dict)",
+          "hint": "Make book = {} and return book at the end."
+        }
+      ]
+    },
+    {
+      "id": "messy",
+      "instruction": "Step 12: real files are messy. Another program wrote `messy.txt` (the code below it is in your program already): a good line, a broken line, a line with `x` instead of a mark, a blank line, a good line. Change `load_gradebook` so it **skips** bad lines (use `try` / `except ValueError`, and skip lines with fewer than two parts). Then `messy` should hold only Zoya and Omar.",
+      "example": "for line in lines:\n    try:\n        n = int(line)\n    except ValueError:\n        continue",
+      "hints": [
+        "Inside the loop, check `len(parts) < 2` and `continue` to skip a line.",
+        "Put the `int` conversion in `try:` and `continue` in `except ValueError:`.",
+        "`continue` jumps to the next line of the file."
+      ],
+      "solution": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n\ndef letter(avg):\n    if avg >= 80:\n        return \"A\"\n    elif avg >= 65:\n        return \"B\"\n    elif avg >= 50:\n        return \"C\"\n    else:\n        return \"D\"\n\nprint(letter(average(gradebook[\"Asha\"])))\n\nfor name in gradebook:\n    avg = average(gradebook[name])\n    print(f\"{name}: {avg} ({letter(avg)})\")\n\ndef add_student(name, marks):\n    gradebook[name] = marks\n\nadd_student(\"Kabir\", [50, 60, 70])\n\ndef best_student():\n    best_name = None\n    best_avg = -1\n    for name in gradebook:\n        avg = average(gradebook[name])\n        if avg > best_avg:\n            best_avg = avg\n            best_name = name\n    return best_name\n\nprint(best_student())\n\nranking = []\nfor name in gradebook:\n    ranking.append((average(gradebook[name]), name))\nranking.sort(reverse=True)\n\nfor place, (avg, name) in enumerate(ranking, start=1):\n    print(f\"{place}. {name:<8}{avg:>6.1f}\")\n\ndef students_at_least(limit):\n    return [name for name in gradebook if average(gradebook[name]) >= limit]\n\nprint(students_at_least(80))\n\ndef save_gradebook(filename):\n    with open(filename, \"w\") as f:\n        for name in gradebook:\n            marks = \",\".join(str(m) for m in gradebook[name])\n            f.write(name + \",\" + marks + \"\\n\")\n\nsave_gradebook(\"book.txt\")\nwith open(\"book.txt\") as f:\n    print(f.read())\n\ndef load_gradebook(filename):\n    book = {}\n    with open(filename) as f:\n        for line in f:\n            parts = line.strip().split(\",\")\n            if len(parts) < 2:\n                continue\n            try:\n                book[parts[0]] = [int(m) for m in parts[1:]]\n            except ValueError:\n                continue\n    return book\n\nloaded = load_gradebook(\"book.txt\")\n\nwith open(\"messy.txt\", \"w\") as f:\n    f.write(\"Zoya,70,80\\nbroken line\\nIra,x,90\\n\\nOmar,55,65\\n\")\nmessy = load_gradebook(\"messy.txt\")\n",
+      "tests": [
+        {
+          "label": "messy keeps only the good lines",
+          "assert": "messy == {\"Zoya\": [70, 80], \"Omar\": [55, 65]}",
+          "hint": "Skip a line when int() fails or it has no marks."
+        },
+        {
+          "label": "The good file still loads",
+          "assert": "loaded == gradebook",
+          "hint": "Your changes must not break loading book.txt."
+        },
+        {
+          "label": "It uses try and except",
+          "sourceIncludes": [
+            "try:",
+            "except ValueError"
+          ],
+          "hint": "Wrap the int() conversion in try / except ValueError."
+        }
+      ]
+    },
+    {
+      "id": "no-file",
+      "instruction": "Step 13: the file may not exist. Make `load_gradebook` return an empty dictionary `{}` when it raises `FileNotFoundError`. Then `load_gradebook(\"nothing.txt\")` should give `{}`.",
+      "example": "try:\n    open(\"x.txt\")\nexcept FileNotFoundError:\n    pass",
+      "hints": [
+        "Put the whole `with open(...)` block inside `try:`.",
+        "Add `except FileNotFoundError:` after it and return `{}`.",
+        "Keep the inner `try` for bad lines."
+      ],
+      "solution": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n\ndef letter(avg):\n    if avg >= 80:\n        return \"A\"\n    elif avg >= 65:\n        return \"B\"\n    elif avg >= 50:\n        return \"C\"\n    else:\n        return \"D\"\n\nprint(letter(average(gradebook[\"Asha\"])))\n\nfor name in gradebook:\n    avg = average(gradebook[name])\n    print(f\"{name}: {avg} ({letter(avg)})\")\n\ndef add_student(name, marks):\n    gradebook[name] = marks\n\nadd_student(\"Kabir\", [50, 60, 70])\n\ndef best_student():\n    best_name = None\n    best_avg = -1\n    for name in gradebook:\n        avg = average(gradebook[name])\n        if avg > best_avg:\n            best_avg = avg\n            best_name = name\n    return best_name\n\nprint(best_student())\n\nranking = []\nfor name in gradebook:\n    ranking.append((average(gradebook[name]), name))\nranking.sort(reverse=True)\n\nfor place, (avg, name) in enumerate(ranking, start=1):\n    print(f\"{place}. {name:<8}{avg:>6.1f}\")\n\ndef students_at_least(limit):\n    return [name for name in gradebook if average(gradebook[name]) >= limit]\n\nprint(students_at_least(80))\n\ndef save_gradebook(filename):\n    with open(filename, \"w\") as f:\n        for name in gradebook:\n            marks = \",\".join(str(m) for m in gradebook[name])\n            f.write(name + \",\" + marks + \"\\n\")\n\nsave_gradebook(\"book.txt\")\nwith open(\"book.txt\") as f:\n    print(f.read())\n\ndef load_gradebook(filename):\n    book = {}\n    try:\n        with open(filename) as f:\n            for line in f:\n                parts = line.strip().split(\",\")\n                if len(parts) < 2:\n                    continue\n                try:\n                    book[parts[0]] = [int(m) for m in parts[1:]]\n                except ValueError:\n                    continue\n    except FileNotFoundError:\n        return {}\n    return book\n\nloaded = load_gradebook(\"book.txt\")\n\nwith open(\"messy.txt\", \"w\") as f:\n    f.write(\"Zoya,70,80\\nbroken line\\nIra,x,90\\n\\nOmar,55,65\\n\")\nmessy = load_gradebook(\"messy.txt\")\n",
+      "tests": [
+        {
+          "label": "A missing file gives {}",
+          "assert": "load_gradebook(\"nothing.txt\") == {}",
+          "hint": "Wrap the open in try and catch FileNotFoundError."
+        },
+        {
+          "label": "It catches FileNotFoundError",
+          "sourceIncludes": "except FileNotFoundError",
+          "hint": "Write: except FileNotFoundError:"
+        },
+        {
+          "label": "Good files still load",
+          "assert": "loaded == gradebook and messy == {\"Zoya\": [70, 80], \"Omar\": [55, 65]}",
+          "hint": "Do not break the earlier steps."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "instruction": "Step 14: the last feature. Write `class_average(book)` that returns the average of **every** mark of every student in `book`, rounded to 1 decimal, and print `Class average: ` and the result.",
+      "example": "all_marks = []\nall_marks.extend([1, 2])\nall_marks.extend([3])   # [1, 2, 3]",
+      "hints": [
+        "Make an empty list and `extend` it with each student's marks.",
+        "`round(sum(all_marks) / len(all_marks), 1)`",
+        "`print(\"Class average:\", class_average(gradebook))`"
+      ],
+      "solution": "gradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n\ndef letter(avg):\n    if avg >= 80:\n        return \"A\"\n    elif avg >= 65:\n        return \"B\"\n    elif avg >= 50:\n        return \"C\"\n    else:\n        return \"D\"\n\nprint(letter(average(gradebook[\"Asha\"])))\n\nfor name in gradebook:\n    avg = average(gradebook[name])\n    print(f\"{name}: {avg} ({letter(avg)})\")\n\ndef add_student(name, marks):\n    gradebook[name] = marks\n\nadd_student(\"Kabir\", [50, 60, 70])\n\ndef best_student():\n    best_name = None\n    best_avg = -1\n    for name in gradebook:\n        avg = average(gradebook[name])\n        if avg > best_avg:\n            best_avg = avg\n            best_name = name\n    return best_name\n\nprint(best_student())\n\nranking = []\nfor name in gradebook:\n    ranking.append((average(gradebook[name]), name))\nranking.sort(reverse=True)\n\nfor place, (avg, name) in enumerate(ranking, start=1):\n    print(f\"{place}. {name:<8}{avg:>6.1f}\")\n\ndef students_at_least(limit):\n    return [name for name in gradebook if average(gradebook[name]) >= limit]\n\nprint(students_at_least(80))\n\ndef save_gradebook(filename):\n    with open(filename, \"w\") as f:\n        for name in gradebook:\n            marks = \",\".join(str(m) for m in gradebook[name])\n            f.write(name + \",\" + marks + \"\\n\")\n\nsave_gradebook(\"book.txt\")\nwith open(\"book.txt\") as f:\n    print(f.read())\n\ndef load_gradebook(filename):\n    book = {}\n    try:\n        with open(filename) as f:\n            for line in f:\n                parts = line.strip().split(\",\")\n                if len(parts) < 2:\n                    continue\n                try:\n                    book[parts[0]] = [int(m) for m in parts[1:]]\n                except ValueError:\n                    continue\n    except FileNotFoundError:\n        return {}\n    return book\n\nloaded = load_gradebook(\"book.txt\")\n\nwith open(\"messy.txt\", \"w\") as f:\n    f.write(\"Zoya,70,80\\nbroken line\\nIra,x,90\\n\\nOmar,55,65\\n\")\nmessy = load_gradebook(\"messy.txt\")\n\ngradebook = {\n    \"Asha\": [72, 85, 90],\n    \"Ravi\": [64, 70, 58],\n    \"Meena\": [91, 88, 95],\n}\nprint(\"Students:\", len(gradebook))\n\ndef average(marks):\n    return round(sum(marks) / len(marks), 1)\n\nprint(average(gradebook[\"Asha\"]))\n\ndef letter(avg):\n    if avg >= 80:\n        return \"A\"\n    elif avg >= 65:\n        return \"B\"\n    elif avg >= 50:\n        return \"C\"\n    else:\n        return \"D\"\n\nprint(letter(average(gradebook[\"Asha\"])))\n\nfor name in gradebook:\n    avg = average(gradebook[name])\n    print(f\"{name}: {avg} ({letter(avg)})\")\n\ndef add_student(name, marks):\n    gradebook[name] = marks\n\nadd_student(\"Kabir\", [50, 60, 70])\n\ndef best_student():\n    best_name = None\n    best_avg = -1\n    for name in gradebook:\n        avg = average(gradebook[name])\n        if avg > best_avg:\n            best_avg = avg\n            best_name = name\n    return best_name\n\nprint(best_student())\n\nranking = []\nfor name in gradebook:\n    ranking.append((average(gradebook[name]), name))\nranking.sort(reverse=True)\n\nfor place, (avg, name) in enumerate(ranking, start=1):\n    print(f\"{place}. {name:<8}{avg:>6.1f}\")\n\ndef students_at_least(limit):\n    return [name for name in gradebook if average(gradebook[name]) >= limit]\n\nprint(students_at_least(80))\n\ndef save_gradebook(filename):\n    with open(filename, \"w\") as f:\n        for name in gradebook:\n            marks = \",\".join(str(m) for m in gradebook[name])\n            f.write(name + \",\" + marks + \"\\n\")\n\nsave_gradebook(\"book.txt\")\nwith open(\"book.txt\") as f:\n    print(f.read())\n\ndef load_gradebook(filename):\n    book = {}\n    try:\n        with open(filename) as f:\n            for line in f:\n                parts = line.strip().split(\",\")\n                if len(parts) < 2:\n                    continue\n                try:\n                    book[parts[0]] = [int(m) for m in parts[1:]]\n                except ValueError:\n                    continue\n    except FileNotFoundError:\n        return {}\n    return book\n\nloaded = load_gradebook(\"book.txt\")\n\nwith open(\"messy.txt\", \"w\") as f:\n    f.write(\"Zoya,70,80\\nbroken line\\nIra,x,90\\n\\nOmar,55,65\\n\")\nmessy = load_gradebook(\"messy.txt\")\n\ndef class_average(book):\n    every_mark = []\n    for marks in book.values():\n        every_mark.extend(marks)\n    return round(sum(every_mark) / len(every_mark), 1)\n\nprint(\"Class average:\", class_average(gradebook))\n",
+      "tests": [
+        {
+          "label": "class_average(gradebook) is 74.4",
+          "assert": "class_average(gradebook) == 74.4",
+          "hint": "Collect all marks in one list, then sum and divide."
+        },
+        {
+          "label": "class_average works on any book",
+          "assert": "class_average({\"A\": [10, 20], \"B\": [30]}) == 20.0",
+          "hint": "Use the book you are given, not gradebook inside the function."
+        },
+        {
+          "label": "It prints the class average",
+          "stdoutMatches": "^Class average: 74\\.4$",
+          "hint": "print(\"Class average:\", class_average(gradebook))"
+        }
+      ]
+    },
+    {
+      "id": "test-idea",
+      "type": "mcq",
+      "instruction": "A good project has tests. Think about what could still go wrong.",
+      "hints": [
+        "Which one is a hard case?",
+        "People and other programs produce unusual text."
+      ],
+      "spec": {
+        "question": "Which input would be the best extra test of `load_gradebook`?",
+        "options": [
+          "A file with one student and one mark",
+          "A file with Windows line endings (extra \\r) or extra spaces around names",
+          "The same file loaded twice",
+          "A file called book.txt"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "Messy input like extra spaces or odd line endings is where loaders usually break. The other choices are fine, but they are the easy cases."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    }
+  ]
+}

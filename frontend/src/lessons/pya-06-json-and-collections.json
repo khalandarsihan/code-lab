@@ -1,0 +1,186 @@
+{
+  "id": "pya-json-collections",
+  "track": "Python",
+  "course": "python-advanced",
+  "runtime": "python",
+  "title": "json and collections",
+  "ar": {
+    "title": "json وcollections"
+  },
+  "grade": 11,
+  "story": "Two standard-library modules do a lot of everyday work. `json` turns Python data into text and back, which is how programs save data and talk to each other. `collections` gives you smarter containers for counting, grouping and queues.\n\nWorked example: `json.dumps({\"a\": 1})` makes the text `{\"a\": 1}` and `json.loads(text)` makes the dictionary again. `Counter(\"banana\")` counts letters.\n\nRemember that each run starts with an empty folder, so a program writes a file before it reads it.",
+  "learning_objectives": [
+    "Convert data to json text and back, and save it to a file",
+    "Count with Counter and group with defaultdict",
+    "Use a deque as a queue",
+    "Pick the right container for a job"
+  ],
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "round-trip",
+      "instruction": "Import `json`. Turn the dictionary `data` into text with `json.dumps` (call it `text`), turn the text back into `back` with `json.loads`, and print `text`.",
+      "example": "import json\nprint(json.dumps([1, 2]))   # [1, 2]",
+      "hints": [
+        "`import json` first. `json.dumps(x)` turns data into text.",
+        "`json.loads(text)` turns text back into data.",
+        "`text = json.dumps(data)` then `back = json.loads(text)`."
+      ],
+      "solution": "import json\n\ndata = {\"name\": \"Asha\", \"marks\": [72, 85, 90]}\ntext = json.dumps(data)\nback = json.loads(text)\nprint(text)\n",
+      "tests": [
+        {
+          "label": "text is a string",
+          "assert": "isinstance(text, str)",
+          "hint": "json.dumps returns text."
+        },
+        {
+          "label": "back equals data but is a new object",
+          "assert": "back == data and back is not data",
+          "hint": "json.loads builds the dictionary again from the text."
+        },
+        {
+          "label": "It prints the json text",
+          "stdoutMatches": "^\\{\"name\": \"Asha\", \"marks\": \\[72, 85, 90\\]\\}$",
+          "hint": "print(text)"
+        }
+      ]
+    },
+    {
+      "id": "json-file",
+      "instruction": "Save `data` to a file `data.json` with `json.dump(data, f)` and read it back with `json.load(f)` into `loaded`. The file must exist before you read it.",
+      "example": "with open(\"x.json\", \"w\") as f:\n    json.dump({\"a\": 1}, f)",
+      "hints": [
+        "`json.dump(data, f)` writes straight to an open file.",
+        "Open for writing first: `with open(\"data.json\", \"w\") as f:`.",
+        "Then `with open(\"data.json\") as f:` and `loaded = json.load(f)`."
+      ],
+      "solution": "import json\n\ndata = {\"name\": \"Asha\", \"marks\": [72, 85, 90]}\ntext = json.dumps(data)\nback = json.loads(text)\nprint(text)\n\nwith open(\"data.json\", \"w\") as f:\n    json.dump(data, f)\n\nwith open(\"data.json\") as f:\n    loaded = json.load(f)\n",
+      "tests": [
+        {
+          "label": "loaded equals data",
+          "assert": "loaded == data",
+          "hint": "Write with json.dump, read with json.load."
+        },
+        {
+          "label": "It uses json.dump and json.load",
+          "sourceIncludes": [
+            "json.dump(",
+            "json.load("
+          ],
+          "hint": "dump writes to a file, load reads from one."
+        },
+        {
+          "label": "It uses with open",
+          "sourceIncludes": "with open(",
+          "hint": "Use with open(...) as f for both."
+        }
+      ]
+    },
+    {
+      "id": "counter",
+      "instruction": "Import `Counter` from `collections`. Count the words of `words` into `counts`, and put the two most common into `top` using `most_common(2)`.",
+      "example": "from collections import Counter\nprint(Counter(\"hello\")[\"l\"])   # 2",
+      "hints": [
+        "`from collections import Counter` at the top.",
+        "`Counter(words)` does the whole counting loop for you.",
+        "`counts.most_common(2)` gives a list of (word, count) pairs."
+      ],
+      "solution": "import json\n\ndata = {\"name\": \"Asha\", \"marks\": [72, 85, 90]}\ntext = json.dumps(data)\nback = json.loads(text)\nprint(text)\n\nwith open(\"data.json\", \"w\") as f:\n    json.dump(data, f)\n\nwith open(\"data.json\") as f:\n    loaded = json.load(f)\n\nfrom collections import Counter\n\nwords = \"the cat and the dog and the bird\".split()\ncounts = Counter(words)\ntop = counts.most_common(2)\nprint(top)\n",
+      "tests": [
+        {
+          "label": "counts[\"the\"] is 3",
+          "assert": "counts[\"the\"] == 3 and counts[\"bird\"] == 1",
+          "hint": "Counter(words) counts every word."
+        },
+        {
+          "label": "top is the and then and",
+          "assert": "top == [(\"the\", 3), (\"and\", 2)]",
+          "hint": "most_common(2) lists the two biggest counts, biggest first."
+        },
+        {
+          "label": "Missing words count as 0",
+          "assert": "counts[\"zebra\"] == 0",
+          "hint": "A Counter gives 0 for something never seen."
+        }
+      ]
+    },
+    {
+      "id": "defaultdict",
+      "instruction": "Group the names by their first letter. Use `defaultdict(list)` so a new key starts with an empty list. The result `groups` should be `{\"A\": [\"Asha\", \"Anil\"], \"R\": [\"Ravi\", \"Rohan\"], \"M\": [\"Meena\"]}`.",
+      "example": "from collections import defaultdict\nd = defaultdict(int)\nd[\"a\"] += 1",
+      "hints": [
+        "With `defaultdict(list)` you can append to a key that does not exist yet.",
+        "`name[0]` is the first letter.",
+        "`groups[name[0]].append(name)` inside a `for` loop."
+      ],
+      "solution": "import json\n\ndata = {\"name\": \"Asha\", \"marks\": [72, 85, 90]}\ntext = json.dumps(data)\nback = json.loads(text)\nprint(text)\n\nwith open(\"data.json\", \"w\") as f:\n    json.dump(data, f)\n\nwith open(\"data.json\") as f:\n    loaded = json.load(f)\n\nfrom collections import Counter\n\nwords = \"the cat and the dog and the bird\".split()\ncounts = Counter(words)\ntop = counts.most_common(2)\nprint(top)\n\nfrom collections import defaultdict\n\nnames = [\"Asha\", \"Anil\", \"Ravi\", \"Rohan\", \"Meena\"]\ngroups = defaultdict(list)\nfor name in names:\n    groups[name[0]].append(name)\n",
+      "tests": [
+        {
+          "label": "groups holds the three groups",
+          "assert": "dict(groups) == {\"A\": [\"Asha\", \"Anil\"], \"R\": [\"Ravi\", \"Rohan\"], \"M\": [\"Meena\"]}",
+          "hint": "groups[name[0]].append(name)"
+        },
+        {
+          "label": "It uses defaultdict(list)",
+          "sourceIncludes": "defaultdict(list)",
+          "hint": "defaultdict(list) makes a missing key start as []."
+        }
+      ]
+    },
+    {
+      "id": "deque",
+      "instruction": "A queue at a canteen: people join at the back and leave from the front. Make `queue` a `deque` of `\"Asha\"` and `\"Ravi\"`, add `\"Meena\"` at the back with `append`, and serve the first person with `popleft()` into `served`.",
+      "example": "from collections import deque\nq = deque([1, 2])\nq.popleft()   # 1",
+      "hints": [
+        "`from collections import deque`; `deque([...])` takes a list.",
+        "`append` adds at the right (back); `popleft` removes from the left (front).",
+        "`served = queue.popleft()`"
+      ],
+      "solution": "import json\n\ndata = {\"name\": \"Asha\", \"marks\": [72, 85, 90]}\ntext = json.dumps(data)\nback = json.loads(text)\nprint(text)\n\nwith open(\"data.json\", \"w\") as f:\n    json.dump(data, f)\n\nwith open(\"data.json\") as f:\n    loaded = json.load(f)\n\nfrom collections import Counter\n\nwords = \"the cat and the dog and the bird\".split()\ncounts = Counter(words)\ntop = counts.most_common(2)\nprint(top)\n\nfrom collections import defaultdict\n\nnames = [\"Asha\", \"Anil\", \"Ravi\", \"Rohan\", \"Meena\"]\ngroups = defaultdict(list)\nfor name in names:\n    groups[name[0]].append(name)\n\nfrom collections import deque\n\nqueue = deque([\"Asha\", \"Ravi\"])\nqueue.append(\"Meena\")\nserved = queue.popleft()\n",
+      "tests": [
+        {
+          "label": "Asha was served first",
+          "assert": "served == \"Asha\"",
+          "hint": "popleft() removes and returns the front."
+        },
+        {
+          "label": "Ravi and Meena are still waiting",
+          "assert": "list(queue) == [\"Ravi\", \"Meena\"]",
+          "hint": "The deque keeps the others in order."
+        },
+        {
+          "label": "It uses deque",
+          "sourceIncludes": "deque(",
+          "hint": "Import deque from collections."
+        }
+      ]
+    },
+    {
+      "id": "which-container",
+      "type": "mcq",
+      "instruction": "Choose the right tool.",
+      "hints": [
+        "Which container is designed for taking from the front?",
+        "Counter counts things; a set has no order."
+      ],
+      "spec": {
+        "question": "You are writing a print queue where jobs arrive at the back and the oldest job is taken from the front, thousands of times. Which is the best fit?",
+        "options": [
+          "A list, using pop(0)",
+          "A deque, using popleft()",
+          "A Counter",
+          "A set"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "A deque is built for fast adds and removals at both ends. Removing from the front of a list makes Python shift every other item, which gets slow."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    }
+  ]
+}

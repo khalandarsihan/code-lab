@@ -1,0 +1,242 @@
+{
+  "id": "pya-inheritance",
+  "track": "Python",
+  "course": "python-advanced",
+  "runtime": "python",
+  "title": "Inheritance and dunder methods",
+  "ar": {
+    "title": "الوراثة والدوال الخاصة"
+  },
+  "grade": 10,
+  "story": "A class can start from another class and add or change things: that is inheritance. A `Dog` is an `Animal`, so it gets everything an Animal has, and can do its own `speak`.\n\nMethods with double underscores at both ends, called dunder methods, let your objects work with Python's own syntax: `__str__` is used by `print`, `__add__` by `+`, `__eq__` by `==`.\n\nWorked example: `class Dog(Animal):` means Dog inherits from Animal. `super().__init__(name)` runs the parent's setup.",
+  "learning_objectives": [
+    "Write a subclass that overrides a method",
+    "Use super() in __init__",
+    "Explain which method Python runs",
+    "Write __str__, __add__ and __eq__"
+  ],
+  "starter": "# Type your code below.\n",
+  "tasks": [
+    {
+      "id": "subclass",
+      "instruction": "Make a class `Animal` with `__init__(self, name)` and a method `speak()` that returns `\"...\"`. Make `Dog(Animal)` whose `speak()` returns `\"Woof\"` and `Cat(Animal)` whose `speak()` returns `\"Meow\"`.",
+      "example": "class Bird(Animal):\n    def speak(self):\n        return \"Tweet\"",
+      "hints": [
+        "Put the parent class in brackets: `class Dog(Animal):`.",
+        "A subclass only needs the methods it changes; the rest is inherited.",
+        "Dog gets `__init__` from Animal for free."
+      ],
+      "solution": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        return \"...\"\n\nclass Dog(Animal):\n    def speak(self):\n        return \"Woof\"\n\nclass Cat(Animal):\n    def speak(self):\n        return \"Meow\"\n",
+      "tests": [
+        {
+          "label": "A Dog says Woof",
+          "assert": "Dog(\"Rex\").speak() == \"Woof\"",
+          "hint": "Override speak in Dog."
+        },
+        {
+          "label": "A Cat says Meow",
+          "assert": "Cat(\"Tom\").speak() == \"Meow\"",
+          "hint": "Override speak in Cat."
+        },
+        {
+          "label": "A plain Animal says ...",
+          "assert": "Animal(\"x\").speak() == \"...\"",
+          "hint": "The parent keeps its own version."
+        },
+        {
+          "label": "A Dog is an Animal and keeps its name",
+          "assert": "isinstance(Dog(\"Rex\"), Animal) and Dog(\"Rex\").name == \"Rex\"",
+          "hint": "Dog(Animal) inherits __init__."
+        }
+      ]
+    },
+    {
+      "id": "super",
+      "instruction": "Make `Puppy(Dog)` that also has an `age`. Its `__init__(self, name, age)` must call `super().__init__(name)` and then set `self.age`.",
+      "example": "class B(A):\n    def __init__(self, x, y):\n        super().__init__(x)\n        self.y = y",
+      "hints": [
+        "`super()` means the parent class.",
+        "`super().__init__(name)` runs Animal's setup so the name is stored.",
+        "Then add `self.age = age`."
+      ],
+      "solution": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        return \"...\"\n\nclass Dog(Animal):\n    def speak(self):\n        return \"Woof\"\n\nclass Cat(Animal):\n    def speak(self):\n        return \"Meow\"\n\nclass Puppy(Dog):\n    def __init__(self, name, age):\n        super().__init__(name)\n        self.age = age\n",
+      "tests": [
+        {
+          "label": "A Puppy has a name and an age",
+          "assert": "Puppy(\"Bo\", 1).name == \"Bo\" and Puppy(\"Bo\", 1).age == 1",
+          "hint": "super().__init__(name) sets the name; then set self.age."
+        },
+        {
+          "label": "A Puppy still says Woof",
+          "assert": "Puppy(\"Bo\", 1).speak() == \"Woof\"",
+          "hint": "speak is inherited from Dog."
+        },
+        {
+          "label": "It uses super()",
+          "sourceIncludes": "super().__init__(name)",
+          "hint": "Call super().__init__(name) first."
+        }
+      ]
+    },
+    {
+      "id": "which-speak",
+      "type": "mcq",
+      "instruction": "Which method does Python run?",
+      "hints": [
+        "Python searches upwards from the object's own class.",
+        "It stops at the first match."
+      ],
+      "spec": {
+        "question": "`class Dog(Animal)` overrides `speak`. `Puppy(Dog)` does not define `speak`. What does `Puppy(\"Bo\", 1).speak()` run?",
+        "options": [
+          "Animal's speak, because Animal is the oldest parent",
+          "Dog's speak, because it is the nearest parent that defines it",
+          "Nothing: it is an error",
+          "Both Dog's and Animal's speak"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "Python looks in the object's own class first, then up the chain of parents, and runs the first speak it finds: Dog's."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "str",
+      "instruction": "Give `Player`-like printing to a new class. Make `Point` with `x` and `y` and a `__str__` that returns text like `(3, 4)`, so `print(Point(3, 4))` shows `(3, 4)`. Print `Point(3, 4)`.",
+      "example": "def __str__(self):\n    return \"Dog called \" + self.name",
+      "hints": [
+        "`__str__` takes only `self` and returns a string.",
+        "An f-string is easy: `f\"({self.x}, {self.y})\"`.",
+        "Then `print(Point(3, 4))`."
+      ],
+      "solution": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        return \"...\"\n\nclass Dog(Animal):\n    def speak(self):\n        return \"Woof\"\n\nclass Cat(Animal):\n    def speak(self):\n        return \"Meow\"\n\nclass Puppy(Dog):\n    def __init__(self, name, age):\n        super().__init__(name)\n        self.age = age\n\nclass Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"\n\nprint(Point(3, 4))\n",
+      "tests": [
+        {
+          "label": "str(Point(3, 4)) is (3, 4)",
+          "assert": "str(Point(3, 4)) == \"(3, 4)\"",
+          "hint": "__str__ returns the text to show."
+        },
+        {
+          "label": "__str__ returns, not prints",
+          "assert": "str(Point(-1, 0)) == \"(-1, 0)\"",
+          "hint": "Use return in __str__."
+        },
+        {
+          "label": "print shows (3, 4)",
+          "stdoutMatches": "^\\(3, 4\\)$",
+          "hint": "print(Point(3, 4)) calls __str__ for you."
+        }
+      ]
+    },
+    {
+      "id": "add-eq",
+      "instruction": "Teach `Point` to add and compare. `__add__(self, other)` returns a new `Point` with the sums. `__eq__(self, other)` is true when both `x` and `y` match. Then `Point(1, 2) + Point(3, 4)` should equal `Point(4, 6)`.",
+      "example": "def __eq__(self, other):\n    return self.name == other.name",
+      "hints": [
+        "Both methods take `self` and `other`.",
+        "`__add__` builds and returns a new Point.",
+        "`__eq__` returns `self.x == other.x and self.y == other.y`."
+      ],
+      "solution": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        return \"...\"\n\nclass Dog(Animal):\n    def speak(self):\n        return \"Woof\"\n\nclass Cat(Animal):\n    def speak(self):\n        return \"Meow\"\n\nclass Puppy(Dog):\n    def __init__(self, name, age):\n        super().__init__(name)\n        self.age = age\n\nclass Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"\n\n    def __add__(self, other):\n        return Point(self.x + other.x, self.y + other.y)\n\n    def __eq__(self, other):\n        return self.x == other.x and self.y == other.y\n\nprint(Point(1, 2) + Point(3, 4))\n",
+      "tests": [
+        {
+          "label": "Adding gives (4, 6)",
+          "assert": "Point(1, 2) + Point(3, 4) == Point(4, 6)",
+          "hint": "__add__ returns Point(self.x + other.x, ...)."
+        },
+        {
+          "label": "Different points are not equal",
+          "assert": "Point(1, 2) != Point(1, 3)",
+          "hint": "__eq__ compares both x and y."
+        },
+        {
+          "label": "Equal points are equal",
+          "assert": "Point(5, 5) == Point(5, 5)",
+          "hint": "Same x and y means equal."
+        },
+        {
+          "label": "It prints (4, 6)",
+          "stdoutMatches": "^\\(4, 6\\)$",
+          "hint": "print the sum."
+        }
+      ]
+    },
+    {
+      "id": "dunder-blanks",
+      "type": "fillblanks",
+      "instruction": "Match each action with the dunder method Python calls.",
+      "hints": [
+        "Each name is the short word for the operation.",
+        "print turns an object into text with str()."
+      ],
+      "spec": {
+        "prompt": "Complete the table.",
+        "code": true,
+        "text": "a + b       calls  __{blank:add}__\nlen(x)      calls  __{blank:len}__\nprint(x)    calls  __{blank:str}__\na == b      calls  __{blank:eq}__",
+        "blanks": {
+          "add": {
+            "answers": [
+              "add"
+            ],
+            "options": [
+              "add",
+              "plus",
+              "sum",
+              "join"
+            ],
+            "caseSensitive": true
+          },
+          "len": {
+            "answers": [
+              "len"
+            ],
+            "options": [
+              "len",
+              "size",
+              "count",
+              "length"
+            ],
+            "caseSensitive": true
+          },
+          "str": {
+            "answers": [
+              "str"
+            ],
+            "options": [
+              "str",
+              "print",
+              "text",
+              "show"
+            ],
+            "caseSensitive": true
+          },
+          "eq": {
+            "answers": [
+              "eq"
+            ],
+            "options": [
+              "eq",
+              "same",
+              "equals",
+              "is"
+            ],
+            "caseSensitive": true
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "add": "add",
+          "len": "len",
+          "str": "str",
+          "eq": "eq"
+        }
+      }
+    }
+  ]
+}
