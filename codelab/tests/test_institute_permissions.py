@@ -7,12 +7,23 @@ student. One person (`dual`) is a teacher at A and a student at B. The tests cal
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from codelab import api, institutes as inst
-from codelab.assess import teacher as test_api
+from codelab import api
+from codelab import institutes as inst
 from codelab.assess import student as student_test_api
+from codelab.assess import teacher as test_api
 from codelab.certificates import api as certificate_api
 from codelab.tests.test_permissions import make_attempt, make_progress
-from codelab.tests.utils import as_user, make_class, make_institute, make_lesson, make_member, make_person, make_test, prepare
+from codelab.tests.utils import (
+	as_user,
+	make_class,
+	make_institute,
+	make_lesson,
+	make_member,
+	make_organisation,
+	make_person,
+	make_test,
+	prepare,
+)
 
 LESSON = "ip-lesson"
 
@@ -39,6 +50,7 @@ def make_certificate(student, class_name, status="Draft", suffix="1"):
 				"course": course,
 				"lab_class": class_name,
 				"institute": institute,
+				"organisation": make_organisation(),
 			}
 		)
 		.insert(ignore_permissions=True)
@@ -70,19 +82,23 @@ class InstituteCase(FrappeTestCase):
 		cls.class_a2 = make_class("A2", cls.t2, [cls.s3], institute=cls.A)
 		cls.class_b1 = make_class("B1", cls.t_b, [cls.s_b, cls.dual], institute=cls.B)
 		cls.attempts = {u: make_attempt(u, cls.lesson) for u in (cls.s1, cls.s2, cls.s3, cls.s_b)}
-		cls.dual_attempt = make_attempt(cls.dual, cls.lesson)  # made while the dual user's active institute is A (a teacher there)
+		# the dual user is only a student at B, so their own attempts belong to B whichever institute they have open
+		cls.dual_attempt = make_attempt(cls.dual, cls.lesson)
 		for u in (cls.s1, cls.s3, cls.s_b):
 			make_progress(u, cls.lesson)
-		cls.test_a1 = make_test(cls.t1, [cls.class_a1], title="A1 test")
-		cls.test_a2 = make_test(cls.t2, [cls.class_a2], title="A2 test")
-		cls.test_b1 = make_test(cls.t_b, [cls.class_b1], title="B1 test")
+		cls.test_a1 = make_test(cls.t1, [cls.class_a1], title="A1 test").name
+		cls.test_a2 = make_test(cls.t2, [cls.class_a2], title="A2 test").name
+		cls.test_b1 = make_test(cls.t_b, [cls.class_b1], title="B1 test").name
 		cls.cert_a1 = make_certificate(cls.s1, cls.class_a1, suffix="1")
 		cls.cert_a2 = make_certificate(cls.s3, cls.class_a2, suffix="2")
 		cls.cert_b1 = make_certificate(cls.s_b, cls.class_b1, suffix="3")
 
 	def names(self, doctype, user):
 		with as_user(user):
-			return {r.name for r in frappe.get_list(doctype, fields=["name"], limit_page_length=0)}
+			try:
+				return {r.name for r in frappe.get_list(doctype, fields=["name"], limit_page_length=0)}
+			except frappe.PermissionError:
+				return set()  # no role left at all: nothing readable
 
 
 class TestStampedRows(InstituteCase):
@@ -125,8 +141,8 @@ class TestTeacherScope(InstituteCase):
 					api.set_class_options(other, rewards_enabled=0)
 				with self.assertRaises(frappe.DoesNotExistError):
 					certificate_api.get_class_certificates(other)
-				with self.assertRaises(frappe.DoesNotExistError):
-					certificate_api.download_class_zip(other)
+				with self.assertRaises((frappe.DoesNotExistError, frappe.PermissionError)):
+					certificate_api.download_class_zip(other)  # a teacher is not a manager at all
 
 	def test_a_student_of_another_class_cannot_be_asked_for_through_my_class(self):
 		with as_user(self.t1):
@@ -144,7 +160,7 @@ class TestTeacherScope(InstituteCase):
 
 	def test_frappe_lists_follow_the_same_rules(self):
 		self.assertEqual(self.names("Lab Task Attempt", self.t1), {self.attempts[self.s1].name, self.attempts[self.s2].name})
-		self.assertEqual(self.names("Lab Task Attempt", self.t_b), {self.attempts[self.s_b].name})
+		self.assertEqual(self.names("Lab Task Attempt", self.t_b), {self.attempts[self.s_b].name, self.dual_attempt.name})  # dual is on B1's roster
 		self.assertEqual(self.names("Lab Class", self.t1), {self.class_a1})
 		self.assertEqual(self.names("Lab Test", self.t1), {self.test_a1})
 		self.assertEqual(self.names("Lab Test", self.t_b), {self.test_b1})
@@ -157,7 +173,7 @@ class TestTeacherScope(InstituteCase):
 
 	def test_tests_and_results_stay_inside_the_institute_and_the_owner(self):
 		with as_user(self.t1):
-			self.assertEqual({t["name"] for t in test_api.list_tests()}, {self.test_a1})
+			self.assertEqual({t["id"] for t in test_api.list_tests()}, {self.test_a1})
 			test_api.get_test_results(self.test_a1)
 			for other in (self.test_a2, self.test_b1):
 				with self.assertRaises(frappe.DoesNotExistError):
@@ -192,10 +208,10 @@ class TestInstituteAdminScope(InstituteCase):
 			api.get_class_overview(self.class_a2)
 			with self.assertRaises(frappe.DoesNotExistError):
 				api.get_class_overview(self.class_b1)
-			self.assertEqual({t["name"] for t in test_api.list_tests()}, {self.test_a1, self.test_a2})
+			self.assertEqual({t["id"] for t in test_api.list_tests()}, {self.test_a1, self.test_a2})
 			with self.assertRaises(frappe.DoesNotExistError):
 				test_api.get_test_results(self.test_b1)
-		self.assertEqual(self.names("Lab Task Attempt", self.admin_a), {self.attempts[u].name for u in (self.s1, self.s2, self.s3)} | {self.dual_attempt.name})
+		self.assertEqual(self.names("Lab Task Attempt", self.admin_a), {self.attempts[u].name for u in (self.s1, self.s2, self.s3)})
 		self.assertEqual(self.names("Lab Class", self.admin_a), {self.class_a1, self.class_a2})
 		self.assertEqual(self.names("Lab Certificate", self.admin_a), {self.cert_a1, self.cert_a2})
 
@@ -265,7 +281,7 @@ class TestTwoContexts(InstituteCase):
 			self.assertEqual(session["role"], "teacher")
 			self.assertEqual(session["institute"]["name"], self.A)
 			self.assertEqual({c["name"] for c in api.get_my_classes()}, {self.class_a1})
-		self.assertEqual(self.names("Lab Task Attempt", self.dual), {self.attempts[self.s1].name, self.attempts[self.s2].name, self.dual_attempt.name})
+		self.assertEqual(self.names("Lab Task Attempt", self.dual), {self.attempts[self.s1].name, self.attempts[self.s2].name})
 
 	def test_in_institute_b_they_are_only_a_student(self):
 		inst.set_active_institute(self.B, self.dual)
@@ -280,8 +296,8 @@ class TestTwoContexts(InstituteCase):
 			with self.assertRaises(frappe.PermissionError):
 				test_api.list_tests()
 			self.assertEqual({t["id"] for t in student_test_api.student_tests(self.dual)}, {self.test_b1})
-		# only their own data in B; none of A's students and none of the attempts they made as the A teacher
-		self.assertEqual(self.names("Lab Task Attempt", self.dual), set())
+		# only their own data in B; none of A's students
+		self.assertEqual(self.names("Lab Task Attempt", self.dual), {self.dual_attempt.name})
 		self.assertEqual(self.names("Lab Class", self.dual), set())
 
 	def test_switching_is_checked_on_the_server(self):

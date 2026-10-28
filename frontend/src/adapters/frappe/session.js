@@ -16,6 +16,9 @@ export function getSession() {
       role: info.role,
       image: asUrl(info.image),
       language: info.language ?? null,
+      platformAdmin: Boolean(info.platform_admin),
+      institute: info.institute ?? null, // { name, title }: the institute the person is working in (null for a platform admin who has not picked one)
+      institutes: info.institutes ?? [], // [{ institute, title, roles: ['Teacher', ...], active }]
       local: false,
     }),
     (e) => {
@@ -24,6 +27,16 @@ export function getSession() {
     },
   )
   return session
+}
+
+/**
+ * Change the institute the person works in. The server checks the membership and answers with the new session; nothing is decided here.
+ * Resolves to the new session. Rejects with an ApiError (404 when there is no membership there).
+ */
+export async function switchInstitute(institute) {
+  await post('switch_institute', { institute })
+  session = null
+  return getSession()
 }
 
 /** Forget everything about the current user (cached session, CSRF token). */

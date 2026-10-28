@@ -6,6 +6,7 @@ from frappe.tests.utils import FrappeTestCase
 from codelab import api
 from codelab.certificates import ids, service
 from codelab.certificates.seed import ensure_organisations
+from codelab.institutes import default_institute
 from codelab.tests.utils import (
 	TEST_SIGNING_KEY,
 	as_user,
@@ -14,6 +15,7 @@ from codelab.tests.utils import (
 	make_class,
 	make_course,
 	make_lesson,
+	make_member,
 	make_organisation,
 	make_student,
 	make_teacher,
@@ -327,7 +329,7 @@ class TestPermissionsOnTheDocType(CertificateCase):
 		super().setUp()
 		self.finish(self.students[0])
 		self.name = self.certificate(self.students[0]).name
-		frappe.get_doc({"doctype": "Has Role", "parent": self.manager, "parenttype": "User", "parentfield": "roles", "role": "Code Lab Certificate Manager"}).insert(ignore_permissions=True)
+		make_member(self.manager, default_institute(), "Certificate Manager")  # the role follows from the membership
 		frappe.clear_cache(user=self.manager)
 
 	def test_a_teacher_reads_certificates_of_their_own_classes_including_drafts(self):

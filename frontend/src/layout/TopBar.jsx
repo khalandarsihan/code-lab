@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext.jsx'
 import { canManageCertificates, isTeacherRole, roleHome } from '../auth/routing.js'
 import RewardsChip from '../rewards/RewardsChip.jsx'
 import Logo from '../ui/Logo.jsx'
+import InstituteSwitcher from './InstituteSwitcher.jsx'
 import UserMenu from './UserMenu.jsx'
 
 /** Logo and app name, Home, Courses (and Teacher for teachers), and the user menu. */
@@ -26,6 +27,7 @@ export default function TopBar() {
           {canManageCertificates(session) && <NavLink to="/admin/certificates"><Award size={18} aria-hidden="true" /><span>{t('nav.certificates')}</span></NavLink>}
         </nav>
         <div className="app-topbar-end">
+          <InstituteSwitcher />
           <RewardsChip />
           <UserMenu />
         </div>

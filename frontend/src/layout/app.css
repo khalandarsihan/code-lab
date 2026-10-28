@@ -57,3 +57,16 @@
   .app-nav a { padding-inline: var(--ds-space-3); }
   .user-menu-name { display: none; }
 }
+
+/* the active institute and the person's role there; a menu when they belong to several */
+.institute-switcher { position: relative; }
+.institute-chip { display: inline-flex; align-items: center; gap: var(--ds-space-2); margin: 0; font: inherit; font-size: var(--ds-text-sm, 0.875rem); color: var(--ds-text); background: var(--ds-surface-2); border: 1.5px solid var(--ds-border); border-radius: var(--ds-radius-full); padding: 4px 12px; min-block-size: 36px; max-inline-size: 260px; }
+.institute-button { cursor: pointer; min-block-size: 44px; }
+.institute-button:hover, .institute-button[aria-expanded='true'] { background: var(--ds-surface-3, var(--ds-surface-2)); }
+.institute-title { font-weight: var(--ds-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.institute-role { color: var(--ds-text-muted); font-size: 0.8125rem; white-space: nowrap; }
+.institute-list { position: absolute; inset-block-start: calc(100% + 6px); inset-inline-end: 0; z-index: 30; min-inline-size: 240px; display: flex; flex-direction: column; padding: var(--ds-space-2); background: var(--ds-surface); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-lg); box-shadow: var(--ds-shadow-lg, 0 8px 24px rgb(0 0 0 / 0.18)); }
+.institute-list button { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-3); text-align: start; font: inherit; color: var(--ds-text); background: none; border: 0; border-radius: var(--ds-radius-md); padding: var(--ds-space-2) var(--ds-space-3); min-block-size: 44px; cursor: pointer; }
+.institute-list button:hover, .institute-list button:focus-visible { background: var(--ds-surface-2); }
+.institute-option-text { display: flex; flex-direction: column; }
+@media (max-width: 720px) { .institute-chip .institute-role { display: none; } .institute-chip { max-inline-size: 150px; } }

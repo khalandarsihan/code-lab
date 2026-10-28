@@ -2600,5 +2600,16 @@
     "say": {
       "marked": "Claim {{number}} marked: {{verdict}}."
     }
+  },
+  "institute": {
+    "switch": "Switch institute",
+    "workingIn": "Working in {{title}}",
+    "switchFailed": "We could not switch institute. Try again.",
+    "role": {
+      "instituteAdmin": "Institute admin",
+      "teacher": "Teacher",
+      "student": "Student",
+      "certificateManager": "Certificate manager"
+    }
   }
 }

@@ -2805,5 +2805,16 @@
     "say": {
       "marked": "حُدّد الادّعاء {{number}}: {{verdict}}."
     }
+  },
+  "institute": {
+    "switch": "تبديل المؤسسة",
+    "workingIn": "تعمل الآن في {{title}}",
+    "switchFailed": "تعذّر تبديل المؤسسة. حاول مرة أخرى.",
+    "role": {
+      "instituteAdmin": "مسؤول المؤسسة",
+      "teacher": "معلم",
+      "student": "طالب",
+      "certificateManager": "مدير الشهادات"
+    }
   }
 }

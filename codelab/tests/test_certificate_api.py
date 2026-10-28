@@ -10,8 +10,16 @@ from codelab import api
 from codelab.certificates import api as certificate_api
 from codelab.certificates import ids, service
 from codelab.exceptions import InvalidAttempt
+from codelab.institutes import default_institute
 from codelab.tests.test_certificate_service import ServiceCase
-from codelab.tests.utils import TEST_SIGNING_KEY, as_user, complete_course, make_class, make_student
+from codelab.tests.utils import (
+	TEST_SIGNING_KEY,
+	as_user,
+	complete_course,
+	make_class,
+	make_member,
+	make_student,
+)
 
 NOT_FOUND = "We could not find a certificate with that ID."
 
@@ -23,7 +31,7 @@ class ApiCase(ServiceCase):
 		frappe.cache().delete_keys("codelab:verify")
 		self.manager_user = "Administrator"
 		self.cm = make_student("ce.cm@codelab.test")  # becomes a Certificate Manager below
-		frappe.get_doc({"doctype": "Has Role", "parent": self.cm, "parenttype": "User", "parentfield": "roles", "role": "Code Lab Certificate Manager"}).insert(ignore_permissions=True)
+		make_member(self.cm, default_institute(), "Certificate Manager")  # the role follows from the membership
 		frappe.clear_cache(user=self.cm)
 		self.addCleanup(frappe.set_user, "Administrator")
 
