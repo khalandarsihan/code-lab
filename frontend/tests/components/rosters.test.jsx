@@ -10,7 +10,7 @@ vi.mock('../../src/adapters/rosterAdapter.js', () => ({
   getInstituteAdminOverview: vi.fn(), listMemberships: vi.fn(), saveMembership: vi.fn(), endInstituteMembership: vi.fn(), saveClass: vi.fn(),
   archiveClass: vi.fn(), getAuditLog: vi.fn(), addClassStudents: vi.fn(), removeClassStudent: vi.fn(), moveClassStudent: vi.fn(),
   uploadInstituteImage: vi.fn(), removeInstituteImage: vi.fn(), getCertificateProvider: vi.fn(), saveCertificateProvider: vi.fn(), uploadProviderSignature: vi.fn(), removeProviderSignature: vi.fn(),
-  resetMemberPasswords: vi.fn(), listInstituteStudents: vi.fn(), getInstituteStudentAttempts: vi.fn(), setMembershipAccess: vi.fn(), listCourseChoices: vi.fn(), setMembershipCourses: vi.fn(), searchUsers: vi.fn(),
+  resetMemberPasswords: vi.fn(), getInstituteStudentHeatmap: vi.fn(), getInstituteStudentCell: vi.fn(), listInstituteStudents: vi.fn(), getInstituteStudentAttempts: vi.fn(), setMembershipAccess: vi.fn(), listCourseChoices: vi.fn(), setMembershipCourses: vi.fn(), searchUsers: vi.fn(),
   getRosterCandidates: vi.fn(), getClassPage: vi.fn(), exportUrl: vi.fn((format) => `/api/method/codelab.api.export_institute_data?format=${format}`),
 }))
 vi.mock('../../src/adapters/courseAdapter.js', () => ({ listClasses: vi.fn() }))
@@ -288,6 +288,35 @@ describe('the institute admin page', () => {
     expect(within(screen.getByTestId('students-table')).queryByText('Asha Verma')).toBeNull()
     await userEvent.click(within(screen.getByTestId('students-table')).getByRole('button', { name: /Details of Ravi Kumar/ }))
     await waitFor(() => expect(roster.getInstituteStudentAttempts).toHaveBeenCalledWith('st_ravi'))
+  })
+
+  it('adds ticked students to a class and shows a student heatmap with a course picker', async () => {
+    roster.listInstituteStudents.mockResolvedValue({
+      courses: [{ slug: 'python', title: 'Python Basics', accentColor: 'blue', taskCount: 2 }],
+      students: [{ user: 'st_ravi', fullName: 'Ravi Kumar', image: null, completedTasks: 1, taskCount: 2, completionPercent: 50, courses: { python: { completedTasks: 1, percent: 50 } }, lastActive: null, classes: [], assignedCourses: [], isPractice: false }],
+    })
+    roster.addClassStudents.mockResolvedValue({ added: ['st_ravi'], skipped: [] })
+    roster.getInstituteStudentAttempts.mockResolvedValue([])
+    roster.getInstituteStudentHeatmap.mockResolvedValue({
+      course: 'python', courses: [{ slug: 'python', title: 'Python Basics' }, { slug: 'web', title: 'HTML and CSS' }], thresholds: { stuckAttempts: 5, stuckTimeMultiple: 3 },
+      tasks: [{ lesson: 'l1', lessonTitle: 'Lesson 1', runtime: 'python', taskId: 't1', number: 1 }, { lesson: 'l1', lessonTitle: 'Lesson 1', runtime: 'python', taskId: 't2', number: 2 }],
+      students: [{ user: 'st_ravi', fullName: 'Ravi Kumar', cells: [['passed_first', 1, 30, 0], ['not_started', 0, 0, 0]], completed: 1, completionPercent: 50, stuck: 0 }],
+    })
+    inApp(<InstituteAdminPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: 'Students' }))
+    await screen.findByTestId('students-table')
+    await userEvent.click(screen.getByTestId('student-pick-st_ravi'))
+    await userEvent.click(screen.getByTestId('add-to-class'))
+    await userEvent.click(await screen.findByTestId('confirm-add-to-class'))
+    await waitFor(() => expect(roster.addClassStudents).toHaveBeenCalledWith('C1', ['st_ravi']))
+
+    await userEvent.click(within(screen.getByTestId('students-table')).getByRole('button', { name: /Details of Ravi Kumar/ }))
+    await userEvent.click(await screen.findByRole('tab', { name: 'Heatmap' }))
+    const map = await screen.findByTestId('student-heatmap')
+    expect(roster.getInstituteStudentHeatmap).toHaveBeenCalledWith('st_ravi', { course: undefined })
+    expect(within(map).getByText(/1 of 2 tasks passed/)).toBeInTheDocument()
+    await userEvent.selectOptions(within(map).getByTestId('student-heatmap-course'), 'web')
+    await waitFor(() => expect(roster.getInstituteStudentHeatmap).toHaveBeenCalledWith('st_ravi', { course: 'web' }))
   })
 
   it('suggests people while typing in Add a role', async () => {

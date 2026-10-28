@@ -1423,6 +1423,8 @@ from codelab.institute_api import (  # noqa: E402,F401
 	get_institute,
 	get_institute_admin_overview,
 	get_institute_student_attempts,
+	get_institute_student_cell,
+	get_institute_student_heatmap,
 	get_roster_candidates,
 	list_course_choices,
 	list_institute_students,

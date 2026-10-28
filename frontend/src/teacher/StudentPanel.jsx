@@ -19,7 +19,7 @@ import CodeView from './CodeView.jsx'
  * A read-only side panel for one student: recent attempts, progress by course, and (on request) a submitted solution.
  * A class page loads the attempts through the class; the institute-wide students view passes its own `loadAttempts`.
  */
-export default function StudentPanel({ cls, student, courses, onClose, loadAttempts }) {
+export default function StudentPanel({ cls, student, courses, onClose, loadAttempts, heatmapView }) {
   const { t } = useTranslation()
   const [tab, setTab] = useState('attempts')
   const [codeOf, setCodeOf] = useState(null)
@@ -35,7 +35,7 @@ export default function StudentPanel({ cls, student, courses, onClose, loadAttem
         </div>
       </div>
 
-      <Tabs id="student-tabs" label={t('teacherHome.studentDetails')} value={tab} onChange={setTab} tabs={[{ id: 'attempts', label: t('teacherHome.attemptsTab') }, { id: 'courses', label: t('teacherHome.coursesTab') }]} />
+      <Tabs id="student-tabs" label={t('teacherHome.studentDetails')} value={tab} onChange={setTab} tabs={[{ id: 'attempts', label: t('teacherHome.attemptsTab') }, { id: 'courses', label: t('teacherHome.coursesTab') }, ...(heatmapView ? [{ id: 'heatmap', label: t('instituteAdmin.students.heatmapTab') }] : [])]} />
 
       {tab === 'attempts' && (
         <TabPanel id="student-tabs" tab="attempts">
@@ -77,6 +77,8 @@ export default function StudentPanel({ cls, student, courses, onClose, loadAttem
           </ul>
         </TabPanel>
       )}
+
+      {tab === 'heatmap' && heatmapView && <TabPanel id="student-tabs" tab="heatmap">{heatmapView}</TabPanel>}
 
       {codeOf && <CodeModal attempt={codeOf} onClose={() => setCodeOf(null)} />}
     </Modal>

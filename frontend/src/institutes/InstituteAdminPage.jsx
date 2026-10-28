@@ -51,7 +51,7 @@ export default function InstituteAdminPage() {
           <Tabs id="inst-admin" label={t('instituteAdmin.title')} value={tab} onChange={setTab} tabs={['classes', 'students', 'people', 'import', 'settings', 'activity'].map((id) => ({ id, label: t(`instituteAdmin.tabs.${id}`) }))} />
           <TabPanel id="inst-admin" tab={tab}>
             {tab === 'classes' && <ClassesTab classes={overview.data.classes} reload={overview.reload} />}
-            {tab === 'students' && <StudentsTab />}
+            {tab === 'students' && <StudentsTab classes={overview.data.classes} onChanged={overview.reload} />}
             {tab === 'people' && <PeopleTab onChanged={overview.reload} />}
             {tab === 'import' && <ImportTab onImported={overview.reload} />}
             {tab === 'settings' && <SettingsTab detail={detail} onSaved={() => (detail.reload(), overview.reload())} />}

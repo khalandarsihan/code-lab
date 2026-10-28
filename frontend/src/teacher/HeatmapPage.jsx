@@ -36,7 +36,7 @@ export default function HeatmapPage() {
       {status === 'loading' && !data && <Card padding="md" aria-busy="true"><Skeleton height={26} width="30%" /><br /><Skeleton height={240} /></Card>}
       {status === 'error' && <ErrorState message={errorText(error)} onRetry={reload} />}
       {data && <Heatmap data={data} loading={status === 'loading'} onCourse={setCourse} onThresholds={setThresholds} onOpen={setOpen} />}
-      {open && <CellDrawer classId={classId} student={open.student} task={open.task} onClose={() => setOpen(null)} />}
+      {open && <CellDrawer load={() => getHeatmapCell(classId, open.student.user, open.task.lesson, open.task.taskId)} student={open.student} task={open.task} onClose={() => setOpen(null)} />}
     </div>
   )
 }
@@ -194,9 +194,10 @@ const HeatRow = memo(function HeatRow({ student, columns, onOpen }) {
   )
 })
 
-function CellDrawer({ classId, student, task, onClose }) {
+/** One cell in detail. `load` fetches it (a class heatmap and the institute's per-student heatmap each have their own call). */
+export function CellDrawer({ load, student, task, onClose }) {
   const { t } = useTranslation()
-  const { status, data, error, reload } = useAsync(() => getHeatmapCell(classId, student.user, task.lesson, task.taskId), [classId, student.user, task.lesson, task.taskId])
+  const { status, data, error, reload } = useAsync(load, [student.user, task.lesson, task.taskId])
   const dur = (sec) => {
     const d = splitSeconds(sec)
     return d.hours ? t('heatmap.hm', { h: formatNumber(d.hours), m: formatNumber(d.minutes) }) : d.minutes ? t('heatmap.minutes', { count: d.minutes }) : t('heatmap.seconds', { count: d.seconds })

@@ -653,6 +653,37 @@ def get_institute_student_attempts(student):
 	return app._attempts_payload(found, institute)
 
 
+@frappe.whitelist(allow_guest=True)
+def get_institute_student_heatmap(student, course=None, stuck_attempts=None, stuck_time_multiple=None):
+	"""One student's heatmap across the tasks of a course (the courses they may open): the same cells as the class heatmap, one row."""
+	from codelab import class_heatmap, heatmap
+
+	_user, institute = _require_institute_admin()
+	found = inst.resolve_handle(text_arg(student, "student", 140)) or ""
+	if found not in inst.institute_students(institute):
+		_not_found(_("Student"))
+	try:
+		thresholds = heatmap.clean_thresholds(stuck_attempts, stuck_time_multiple)
+	except ValueError as e:
+		raise InvalidAttempt(str(e)) from None
+	return class_heatmap.one_student_heatmap(found, course, thresholds, inst.course_limit(found))
+
+
+@frappe.whitelist(allow_guest=True)
+def get_institute_student_cell(student, lesson, task_id):
+	"""One cell of a student's heatmap in detail (attempts, time, hints, latest submitted code), for the institute admin."""
+	from codelab import class_heatmap
+
+	_user, institute = _require_institute_admin()
+	found = inst.resolve_handle(text_arg(student, "student", 140)) or ""
+	if found not in inst.institute_students(institute):
+		_not_found(_("Student"))
+	lesson, task_id = text_arg(lesson, "lesson", 140), text_arg(task_id, "task_id", 140)
+	if not frappe.db.exists("Lab Task", {"parent": lesson, "parenttype": "Lab Lesson", "task_id": task_id}):
+		_not_found(_("Task"))
+	return class_heatmap.cell_payload(found, lesson, task_id, institute)
+
+
 def _counts_warnings(institute: str) -> list[str]:
 	return _institute_row(frappe.get_doc("Lab Institute", institute))["warnings"]
 

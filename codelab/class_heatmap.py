@@ -19,6 +19,32 @@ def _own_class(user: str, class_name) -> frappe._dict:
 	return cls
 
 
+def heatmap_courses(limit: set | None = None) -> list:
+	"""Published courses that have lessons (the ones a heatmap can show), limited to `limit` when a student only has some courses."""
+	return [
+		c
+		for c in frappe.get_all("Lab Course", filters={"is_published": 1}, fields=["name", "title"], order_by="sequence asc, title asc")
+		if (limit is None or c.name in limit) and frappe.db.exists("Lab Lesson", {"course": c.name, "is_published": 1})
+	]
+
+
+def one_student_heatmap(student: str, course, thresholds: dict, limit: set | None = None) -> dict:
+	"""The heatmap of one student across the tasks of one course (the first course when none is named), in the class heatmap's shape."""
+	courses = heatmap_courses(limit)
+	if course:
+		course = text_arg(course, "course", 140)
+		if course not in {c.name for c in courses}:
+			frappe.throw(_("Course {0} was not found.").format(course), frappe.DoesNotExistError)
+	elif courses:
+		course = courses[0].name
+	tasks = _course_tasks(course) if course else []
+	handle = handle_for(student)
+	people = frappe.db.get_value("User", student, "full_name") or student
+	rows = {(handle, lesson, task): v for (_s, lesson, task), v in _progress_rows([student], sorted({t["lesson"] for t in tasks})).items()}
+	result = heatmap.build([{"user": handle, "full_name": people}], tasks, rows, thresholds)
+	return {"course": course, "courses": [{"slug": c.name, "title": c.title} for c in courses], "thresholds": thresholds, "tasks": tasks, **result}
+
+
 def _students(class_name: str) -> list[dict]:
 	users = class_roster([class_name])[class_name]
 	people = {u.name: u.full_name for u in frappe.get_all("User", filters={"name": ["in", users or [""]]}, fields=["name", "full_name"])}
@@ -122,22 +148,11 @@ def _progress_rows(students: list[str], lessons: list[str]) -> dict:
 	return rows
 
 
-@frappe.whitelist(allow_guest=True)
-def get_heatmap_cell(class_name, student, lesson, task_id):
-	"""One cell in detail: the student's attempts at the task, time, hints, and the latest submitted code (read-only)."""
-	user = require_teacher()
-	cls = _own_class(user, class_name)
-	student = resolve_handle(text_arg(student, "student", 140)) or ""
-	lesson = text_arg(lesson, "lesson", 140)
-	task_id = text_arg(task_id, "task_id", 140)
-	if student not in {s["_id"] for s in _students(cls.name)}:
-		frappe.throw(_("{0} is not in this class.").format(student), frappe.DoesNotExistError)
-	if not frappe.db.exists("Lab Task", {"parent": lesson, "parenttype": "Lab Lesson", "task_id": task_id}):
-		frappe.throw(_("Task {0} was not found.").format(task_id), frappe.DoesNotExistError)
-
+def cell_payload(student: str, lesson: str, task_id: str, institute: str) -> dict:
+	"""One heatmap cell in detail: the student's attempts at the task, time, hints and the latest submitted code (read-only)."""
 	attempts = frappe.get_all(
 		"Lab Task Attempt",
-		filters={"student": student, "lesson": lesson, "task_id": task_id, "institute": cls.institute},
+		filters={"student": student, "lesson": lesson, "task_id": task_id, "institute": institute},
 		fields=["name", "attempted_on", "passed", "tests_passed", "tests_total", "time_spent_seconds", "hints_used"],
 		order_by="attempted_on asc, creation asc",
 	)
@@ -176,3 +191,19 @@ def get_heatmap_cell(class_name, student, lesson, task_id):
 		"latest_attempt_on": str(latest.attempted_on) if latest else None,
 		**task_view_fields(lesson, task_id),  # an activity: its type and public spec, to show the answer in words
 	}
+
+
+@frappe.whitelist(allow_guest=True)
+def get_heatmap_cell(class_name, student, lesson, task_id):
+	"""One cell in detail: the student's attempts at the task, time, hints, and the latest submitted code (read-only)."""
+	user = require_teacher()
+	cls = _own_class(user, class_name)
+	student = resolve_handle(text_arg(student, "student", 140)) or ""
+	lesson = text_arg(lesson, "lesson", 140)
+	task_id = text_arg(task_id, "task_id", 140)
+	if student not in {s["_id"] for s in _students(cls.name)}:
+		frappe.throw(_("{0} is not in this class.").format(student), frappe.DoesNotExistError)
+	if not frappe.db.exists("Lab Task", {"parent": lesson, "parenttype": "Lab Lesson", "task_id": task_id}):
+		frappe.throw(_("Task {0} was not found.").format(task_id), frappe.DoesNotExistError)
+
+	return cell_payload(student, lesson, task_id, cls.institute)

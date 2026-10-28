@@ -34,6 +34,10 @@ export const setMembershipAccess = async (memberships, endDate) => camelKeys(awa
 export const listInstituteStudents = async (search) => camelKeys(await get('list_institute_students', { search }))
 export const getInstituteStudentAttempts = async (student) => camelKeys(await get('get_institute_student_attempts', { student }))
 
+// One student's heatmap across a course (cells are compact arrays [state, attempts, seconds, hints]) and one cell in detail
+export const getInstituteStudentHeatmap = async (student, { course } = {}) => camelKeys(await get('get_institute_student_heatmap', { student, course }))
+export const getInstituteStudentCell = async (student, lesson, taskId) => camelKeys(await get('get_institute_student_cell', { student, lesson, task_id: taskId }))
+
 // Institute admin
 export const getInstituteAdminOverview = async () => camelKeys(await get('get_institute_admin_overview'))
 export const listMemberships = async ({ role, status, search } = {}) => camelKeys(await get('list_memberships', { role, status, search }))

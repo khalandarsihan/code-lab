@@ -345,6 +345,12 @@ when they were last active. *Students in no class* narrows it to those who are n
 has for a class student: recent attempts, the submitted code and progress by course. Only the institute admin gets this view; a teacher still sees
 only the students of the classes they teach, so a student in no class is invisible to teachers until they are put on a class.
 
+On the **Students** tab you can also tick students and press **Add N selected to a class**, pick a class and confirm: this is how students who were
+imported without a class are enrolled later (students already on that class, or not students of this institute, are skipped and reported). In
+**Details**, the **Heatmap** tab draws one student's tasks for a course as coloured cells, grouped by lesson (the same states as the class heatmap:
+not started, attempted, passed first time, passed later, stuck); a student with several courses picks the course, and a student limited to some
+courses sees only those. Click a cell for the attempts, time, hints and the submitted code.
+
 ### Bringing ended people back, and last days
 
 On *Institute → People* choose **Status: Ended** (or *Any status*), tick the people (or press **Bring back** on a row) and press **Access dates for N

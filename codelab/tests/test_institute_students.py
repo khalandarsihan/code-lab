@@ -88,3 +88,35 @@ class TestInstituteStudents(FrappeTestCase):
 			call(self.teacher, api.get_attempt_code, self.attempt.name)
 		self.assertNotIn(self.loose, inst.student_ids_in_scope(self.teacher))
 		self.assertIn(self.loose, inst.student_ids_in_scope(self.admin))
+
+	def test_a_student_in_no_class_has_a_heatmap_and_cell_detail(self):
+		data = call(self.admin, api.get_institute_student_heatmap, self.handle(self.loose), self.course)
+		self.assertEqual(data["course"], self.course)
+		self.assertEqual(len(data["students"]), 1)
+		states = [cell[0] for cell in data["students"][0]["cells"]]
+		self.assertEqual(len(states), len(data["tasks"]))
+		self.assertIn(states[0], ("passed_first", "passed_later"))  # task1 was completed
+		self.assertEqual(states[1], "not_started")
+		cell = call(self.admin, api.get_institute_student_cell, self.handle(self.loose), self.lesson, "task1")
+		self.assertEqual(cell["status"], "Completed")
+		self.assertEqual(cell["latest_code"], "print('hello')")
+
+	def test_the_heatmap_is_refused_for_other_schools_and_for_teachers(self):
+		with self.assertRaises(frappe.DoesNotExistError):
+			call(self.admin, api.get_institute_student_heatmap, self.handle(self.elsewhere))
+		with self.assertRaises(frappe.DoesNotExistError):
+			call(self.admin, api.get_institute_student_cell, self.handle(self.elsewhere), self.lesson, "task1")
+		with self.assertRaises(frappe.PermissionError):
+			call(self.teacher, api.get_institute_student_heatmap, self.handle(self.loose))
+
+	def test_a_student_with_some_courses_gets_only_those_in_the_picker(self):
+		other = make_course("is-other", "IS Other")
+		make_lesson("is-other-lesson", course=other)
+		membership = frappe.db.get_value("Lab Institute Membership", {"user": self.loose, "institute": self.A, "role_in_institute": inst.STUDENT})
+		import json
+
+		call(self.admin, api.set_membership_courses, json.dumps([membership]), json.dumps([self.course]))
+		data = call(self.admin, api.get_institute_student_heatmap, self.handle(self.loose))
+		self.assertEqual([c["slug"] for c in data["courses"]], [self.course])
+		with self.assertRaises(frappe.DoesNotExistError):
+			call(self.admin, api.get_institute_student_heatmap, self.handle(self.loose), other)

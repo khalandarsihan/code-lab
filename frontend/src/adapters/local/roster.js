@@ -36,3 +36,5 @@ export const resetMemberPasswords = unavailable
 export const setMembershipAccess = unavailable
 export const listInstituteStudents = unavailable
 export const getInstituteStudentAttempts = unavailable
+export const getInstituteStudentHeatmap = unavailable
+export const getInstituteStudentCell = unavailable
