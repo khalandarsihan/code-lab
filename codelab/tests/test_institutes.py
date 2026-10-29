@@ -101,6 +101,15 @@ class TestInstituteModel(FrappeTestCase):
 		self.assertFalse(inst.has_active_membership(user))
 		frappe.db.set_value("Lab Institute", self.a, "status", "Active")
 
+	def test_expire_memberships_never_touches_a_membership_with_no_end_date(self):
+		# Frappe treats an empty date as the oldest date in a "<" filter: an open-ended membership must still stay active.
+		open_ended = make_person("open.ended@codelab.test", self.a, inst.STUDENT)
+		name = frappe.db.get_value("Lab Institute Membership", {"user": open_ended, "institute": self.a})
+		self.assertIsNone(frappe.db.get_value("Lab Institute Membership", name, "end_date"))
+		inst.expire_memberships()
+		self.assertEqual(frappe.db.get_value("Lab Institute Membership", name, "status"), "Active")
+		self.assertTrue(inst.has_active_membership(open_ended, inst.STUDENT, self.a))
+
 	def test_expire_memberships_ends_the_ones_past_their_end_date(self):
 		user = make_person("inst.m5@codelab.test", self.a, inst.STUDENT, end_date=add_days(nowdate(), -2))
 		self.assertEqual(inst.expire_memberships() >= 1, True)

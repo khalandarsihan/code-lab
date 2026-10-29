@@ -536,7 +536,12 @@ def end_membership(name: str) -> None:
 def expire_memberships() -> int:
 	"""Hourly: memberships whose end date has passed become Ended (access was already gone; this keeps the records and roles honest)."""
 	today = nowdate()
-	names = frappe.get_all("Lab Institute Membership", filters={"status": ACTIVE, "end_date": ["<", today]}, pluck="name")
+	# "is set" matters: Frappe reads an empty date as the oldest date in a "<" filter, which would end every open-ended membership.
+	names = frappe.get_all(
+		"Lab Institute Membership",
+		filters=[["status", "=", ACTIVE], ["end_date", "is", "set"], ["end_date", "<", today]],
+		pluck="name",
+	)
 	for name in names:
 		end_membership(name)
 	return len(names)
