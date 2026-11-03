@@ -521,5 +521,29 @@
       "title": "SQL المتقدم",
       "description": "تعابير الجداول المشتركة والاستعلامات التكرارية ودوال النوافذ والعروض والفهارس والمعاملات والمحفزات وتصميم الجداول، وينتهي بمشروع نهائي مع معيار تقييم. يُدرَّس بـ SQLite."
     }
+  },
+  {
+    "slug": "puc2-databases-sql",
+    "title": "Second PUC CS: Databases and SQL",
+    "description": "Class XII Computer Science, database part, taught from the ground up: a story and an everyday picture for every idea, the key terms in plain words, quick checks, and then a hands-on lab. Starts with database concepts (files, DBMS, relations, keys); SQL with MySQL follows.",
+    "grade_band": "Grade 12",
+    "category": "Second PUC",
+    "icon": "database",
+    "accent_color": "teal",
+    "estimated_hours": 3,
+    "sequence": 18,
+    "teacher_review_recommended": true,
+    "tracks": [
+      "second-puc-databases-and-sql"
+    ],
+    "curriculum_tags": [
+      "Topics related to the Class XII Computer Science database chapters (NCERT)"
+    ],
+    "learning_objectives": [
+      "Explain why a database management system is better than a pile of separate files",
+      "Use the key terms of a DBMS: schema, instance, constraint, metadata and query",
+      "Describe a table as a relation: attribute, tuple, domain, degree and cardinality",
+      "Pick candidate, primary, composite and foreign keys for a set of tables"
+    ]
   }
 ]

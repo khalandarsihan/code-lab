@@ -1,0 +1,487 @@
+{
+  "id": "puc-db-04-keys",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "studentattendance",
+  "title": "Keys: how every row gets an identity",
+  "grade": 12,
+  "story": "Two students in a class are both called Ravi Kumar. How does the teacher tell them apart? By **roll number**. But look closer: roll number, admission number, even the mobile number of the parents could each point to exactly one student. They are all **candidates** for the job of \"official ID\". The principal picks **one**; that becomes the **primary key**. The others are the **alternate keys**.\n\nNow the attendance book: a student appears every day and a date repeats for every student, so neither alone is unique, but *(student, date)* together is. That is a **composite** key.\n\nFinally, picture a **library card** that carries your roll number printed on it. The card does not describe you; it just *points* to your row in the student register. That pointer is a **foreign key**.\n\nKeys are the glue of a relational database. After the concepts and key terms, the lab lets you follow the keys through real tables and even create tables with keys yourself.",
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Say why a relation needs a key and name the types: candidate, primary, alternate, composite and foreign",
+    "Choose the keys of the StudentAttendance tables",
+    "Explain why a foreign key may be NULL",
+    "Use a key to look a row up and to follow a foreign key into another table, and write a primary and a foreign key in CREATE TABLE"
+  ],
+  "tasks": [
+    {
+      "id": "candidate-primary-alternate",
+      "type": "mcq",
+      "instruction": "## Concept 1 of 4: candidate, primary and alternate keys\n\nTuples in a relation must be distinct, so some attribute (or attributes) must always hold a unique, non-NULL value.\n\n- **Candidate key**: any attribute that can uniquely identify the tuples. In GUARDIAN, both `GUID` and `GPhone` are never repeated, so both are candidates.\n- **Primary key**: the one candidate the designer **chooses** to identify tuples. Its values can never be repeated or NULL. We choose `GUID` (a phone number can change).\n- **Alternate key**: a candidate that was **not** chosen. Here, `GPhone`.\n\nRemember: *candidates compete, the primary key wins, the rest are alternates.*",
+      "hints": [
+        "It is a candidate key that was not picked as primary."
+      ],
+      "spec": {
+        "question": "In GUARDIAN, GUID and GPhone are both unique. If GUID is chosen as the primary key, what is GPhone?",
+        "options": [
+          "An alternate key",
+          "A foreign key",
+          "A composite key",
+          "A second primary key"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A candidate key that is not chosen as primary key is an alternate key. A relation has only one primary key."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "composite-key",
+      "type": "mcq",
+      "instruction": "## Concept 2 of 4: composite primary key\n\nSometimes no single attribute is unique. In ATTENDANCE:\n\n- `RollNumber` alone repeats: the same student appears on every date.\n- `AttendanceDate` alone repeats: every student appears on the same date.\n- But **RollNumber and AttendanceDate together** never repeat, since a student's attendance is marked once a day.\n\nTwo or more attributes taken together as the primary key form a **composite primary key**. Written: `{RollNumber, AttendanceDate}`.",
+      "hints": [
+        "Which attribute set never repeats?"
+      ],
+      "spec": {
+        "question": "Which is the primary key of ATTENDANCE (AttendanceDate, RollNumber, AttendanceStatus)?",
+        "options": [
+          "AttendanceDate and RollNumber together",
+          "RollNumber alone",
+          "AttendanceDate alone",
+          "AttendanceStatus"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Only the pair (AttendanceDate, RollNumber) is unique for every row. AttendanceStatus has just two values, P and A, so it repeats a lot."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "foreign-key",
+      "type": "mcq",
+      "instruction": "## Concept 3 of 4: foreign key\n\nA **foreign key** is an attribute of one relation that **refers to the primary key of another relation**. It links the two tables, like the roll number printed on a library card.\n\nIn the school database:\n\n- `STUDENT.GUID` is a foreign key. Its values are taken from the primary key `GUARDIAN.GUID`.\n- `ATTENDANCE.RollNumber` is a foreign key. It points to the primary key `STUDENT.RollNumber`.\n\nThe relation that holds the foreign key is the **referencing** (foreign) relation; the one it points to is the **referenced** (primary or master) relation. A foreign key can only hold a value that exists in the referenced primary key. You cannot record attendance for a roll number that does not exist.",
+      "hints": [
+        "Which attribute of STUDENT points to another table?"
+      ],
+      "spec": {
+        "question": "Which attribute in the STUDENT relation (RollNumber, SName, SDateofBirth, GUID) is a foreign key?",
+        "options": [
+          "GUID",
+          "RollNumber",
+          "SName",
+          "SDateofBirth"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "GUID in STUDENT refers to the primary key GUID of GUARDIAN, so it is a foreign key. RollNumber is the primary key of STUDENT."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "fk-null",
+      "type": "mcq",
+      "instruction": "## Concept 4 of 4: can a foreign key be NULL?\n\nYes, if it is **not** part of the table's own primary key. A NULL foreign key means *\"this row does not point to anything (yet)\"*.\n\nExample: a new student joins and the school has not yet recorded the guardian. `STUDENT.GUID` is NULL until the guardian row is created. The student can still exist. A **primary key**, in contrast, can never be NULL, because then the row could not be identified.",
+      "hints": [
+        "What could be true of a student whose guardian is not yet known?"
+      ],
+      "spec": {
+        "question": "Why is a foreign key allowed to be NULL (when it is not part of the primary key)?",
+        "options": [
+          "The row may not be related to any row in the other table yet",
+          "A foreign key does not need a value",
+          "NULL is a valid primary key value",
+          "Because the other table is empty forever"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "NULL says that there is no related row at the moment. The record can still be stored and linked later."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "keys-match",
+      "type": "match",
+      "instruction": "## Key terms: match the key\n\nMatch each key with its meaning.",
+      "hints": [
+        "Alternate keys are the candidates that lost."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "Candidate key",
+            "right": "An attribute (or set) that could uniquely identify the tuples"
+          },
+          {
+            "left": "Primary key",
+            "right": "The candidate key chosen to identify tuples"
+          },
+          {
+            "left": "Alternate key",
+            "right": "A candidate key that was not chosen as the primary key"
+          },
+          {
+            "left": "Composite primary key",
+            "right": "A primary key made of two or more attributes together"
+          },
+          {
+            "left": "Foreign key",
+            "right": "An attribute that refers to the primary key of another relation"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "An attribute (or set) that could uniquely identify the tuples",
+          "1": "The candidate key chosen to identify tuples",
+          "2": "A candidate key that was not chosen as the primary key",
+          "3": "A primary key made of two or more attributes together",
+          "4": "An attribute that refers to the primary key of another relation"
+        }
+      }
+    },
+    {
+      "id": "identify-keys",
+      "type": "sort",
+      "instruction": "## Key terms: spot the key\n\nPut each attribute under the kind of key it is in its table.",
+      "hints": [
+        "The ORDER relation has its own OrderNo as primary key; ItemCode refers to another table."
+      ],
+      "spec": {
+        "buckets": {
+          "Primary key": [
+            "STUDENT: RollNumber",
+            "GUARDIAN: GUID"
+          ],
+          "Foreign key": [
+            "STUDENT: GUID",
+            "ORDERS: ItemCode (each order has its own OrderNo)"
+          ],
+          "Alternate key": [
+            "GUARDIAN: GPhone (while GUID is the primary key)"
+          ],
+          "Composite primary key": [
+            "ATTENDANCE: AttendanceDate and RollNumber together"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "STUDENT: RollNumber": "Primary key",
+          "GUARDIAN: GUID": "Primary key",
+          "STUDENT: GUID": "Foreign key",
+          "ORDERS: ItemCode (each order has its own OrderNo)": "Foreign key",
+          "GUARDIAN: GPhone (while GUID is the primary key)": "Alternate key",
+          "ATTENDANCE: AttendanceDate and RollNumber together": "Composite primary key"
+        }
+      }
+    },
+    {
+      "id": "key-blanks",
+      "type": "fillblanks",
+      "instruction": "## Key terms: fill in the blanks\n\nComplete the sentences with the right kind of key.",
+      "hints": [
+        "Use each word once."
+      ],
+      "spec": {
+        "text": "A key made of two or more attributes together is a {blank:a} primary key. An attribute that refers to the primary key of another relation is a {blank:b} key. If GUID is the primary key of GUARDIAN, then GPhone is the {blank:c} key. The candidate key chosen to identify tuples is the {blank:d} key.",
+        "blanks": {
+          "a": {
+            "answers": [
+              "composite"
+            ],
+            "options": [
+              "candidate",
+              "primary",
+              "alternate",
+              "composite",
+              "foreign"
+            ]
+          },
+          "b": {
+            "answers": [
+              "foreign"
+            ],
+            "options": [
+              "candidate",
+              "primary",
+              "alternate",
+              "composite",
+              "foreign"
+            ]
+          },
+          "c": {
+            "answers": [
+              "alternate"
+            ],
+            "options": [
+              "candidate",
+              "primary",
+              "alternate",
+              "composite",
+              "foreign"
+            ]
+          },
+          "d": {
+            "answers": [
+              "primary"
+            ],
+            "options": [
+              "candidate",
+              "primary",
+              "alternate",
+              "composite",
+              "foreign"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "a": "composite",
+          "b": "foreign",
+          "c": "alternate",
+          "d": "primary"
+        }
+      }
+    },
+    {
+      "id": "find-by-candidate-key",
+      "instruction": "## Lab 1 of 6: a key finds exactly one row\n\n`GPhone` is a candidate key of `guardian`, so one phone number belongs to one guardian. Show every column of the guardian whose `GPhone` is `'5711492685'`. You must get exactly one row.",
+      "hints": [
+        "`WHERE GPhone = '5711492685'` (the number is text, so use quotes)."
+      ],
+      "solution": "SELECT * FROM guardian WHERE GPhone = '5711492685';",
+      "tests": [
+        {
+          "label": "You used WHERE",
+          "sourceIncludes": [
+            "WHERE"
+          ],
+          "hint": "Filter with WHERE GPhone = ..."
+        },
+        {
+          "label": "Exactly one row",
+          "rowCount": 1,
+          "hint": "A key value identifies one tuple."
+        },
+        {
+          "label": "The right guardian",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM guardian WHERE GPhone = '5711492685'"
+          },
+          "hint": "Use * and filter on that phone number."
+        }
+      ]
+    },
+    {
+      "id": "follow-the-arrow-1",
+      "instruction": "## Lab 2 of 6: follow the foreign key, step 1\n\nWe want the guardian of **Ali Shah**. Step 1: in `student`, find his `GUID` (the foreign key). Show only the `GUID` of the student named `'Ali Shah'`.",
+      "hints": [
+        "`SELECT GUID FROM student WHERE SName = 'Ali Shah';`"
+      ],
+      "solution": "SELECT GUID FROM student WHERE SName = 'Ali Shah';",
+      "tests": [
+        {
+          "label": "One column: GUID",
+          "columnsEqual": [
+            "GUID"
+          ],
+          "hint": "Select only the GUID column."
+        },
+        {
+          "label": "The GUID of Ali Shah",
+          "resultEquals": {
+            "solutionQuery": "SELECT GUID FROM student WHERE SName = 'Ali Shah'"
+          },
+          "hint": "Filter on SName = 'Ali Shah'."
+        }
+      ]
+    },
+    {
+      "id": "follow-the-arrow-2",
+      "instruction": "## Lab 3 of 6: follow the foreign key, step 2\n\nStep 2: that `GUID` is the primary key value in `guardian`. Use the value you found in step 1 to show the guardian's full row from `guardian`.",
+      "hints": [
+        "`SELECT * FROM guardian WHERE GUID = '...';` and put the GUID you found inside the quotes."
+      ],
+      "solution": "SELECT * FROM guardian WHERE GUID = '101010101010';",
+      "tests": [
+        {
+          "label": "You used the guardian table",
+          "sourceIncludes": [
+            "guardian"
+          ],
+          "hint": "Look in the guardian table."
+        },
+        {
+          "label": "Exactly one guardian",
+          "rowCount": 1,
+          "hint": "A primary key value matches only one row."
+        },
+        {
+          "label": "Ali's guardian",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM guardian WHERE GUID = '101010101010'"
+          },
+          "hint": "Use the GUID from step 1."
+        }
+      ]
+    },
+    {
+      "id": "follow-the-arrow-both",
+      "instruction": "## Lab 4 of 6: let the DBMS follow the arrow\n\nThe two steps can be done in one. A **join** matches the foreign key to the primary key for every row at once. Show each student's `SName` and their guardian's `GName` for all six students. Here is the pattern:\n\n`SELECT student.SName, guardian.GName FROM student JOIN guardian ON student.GUID = guardian.GUID;`\n\n(Joins come properly in the SQL chapter. This is a peek at why keys matter.)",
+      "hints": [
+        "Copy the pattern from the instruction. `ON` says which two columns must match."
+      ],
+      "solution": "SELECT student.SName, guardian.GName FROM student JOIN guardian ON student.GUID = guardian.GUID;",
+      "tests": [
+        {
+          "label": "You joined the tables on GUID",
+          "sourceIncludes": [
+            "JOIN",
+            "GUID"
+          ],
+          "hint": "Use JOIN ... ON student.GUID = guardian.GUID."
+        },
+        {
+          "label": "Six students, six guardians",
+          "rowCount": 6,
+          "hint": "Every student has a guardian."
+        },
+        {
+          "label": "Each student with their guardian",
+          "resultEquals": {
+            "solutionQuery": "SELECT student.SName, guardian.GName FROM student JOIN guardian ON student.GUID = guardian.GUID"
+          },
+          "hint": "Select SName and GName with the join."
+        }
+      ],
+      "example": "SELECT a.x, b.y FROM a JOIN b ON a.k = b.k;"
+    },
+    {
+      "id": "canteen-item",
+      "instruction": "## Lab 5 of 6: create a table with a primary key\n\nThe school canteen wants an `item` table: `ItemNo` (whole number, **primary key**), `IName` (text, cannot be empty) and `Price` (number). Each item appears once.\n\nIn MySQL the pattern is the same (`INT` instead of `INTEGER`).",
+      "hints": [
+        "`CREATE TABLE item (ItemNo INTEGER PRIMARY KEY, IName TEXT NOT NULL, Price REAL);`"
+      ],
+      "solution": "CREATE TABLE item (ItemNo INTEGER PRIMARY KEY, IName TEXT NOT NULL, Price REAL);",
+      "tests": [
+        {
+          "label": "You used CREATE TABLE and PRIMARY KEY",
+          "sourceIncludes": [
+            "CREATE TABLE",
+            "PRIMARY KEY"
+          ],
+          "hint": "Use CREATE TABLE item (...) and mark ItemNo as the PRIMARY KEY."
+        },
+        {
+          "label": "Columns ItemNo, IName, Price",
+          "afterQuery": {
+            "query": "SELECT group_concat(name) FROM (SELECT name FROM pragma_table_info('item') ORDER BY name)",
+            "expected": [
+              [
+                "IName,ItemNo,Price"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "The three columns should be ItemNo, IName and Price."
+        },
+        {
+          "label": "ItemNo is the primary key",
+          "afterQuery": {
+            "query": "SELECT name FROM pragma_table_info('item') WHERE pk = 1",
+            "expected": [
+              [
+                "ItemNo"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Add PRIMARY KEY after ItemNo INTEGER."
+        }
+      ]
+    },
+    {
+      "id": "canteen-bill",
+      "instruction": "## Lab 6 of 6: a composite and a foreign key\n\nNow the canteen bill. Create `bill` with `BillNo` (whole number), `ItemNo` (whole number) and `Qty` (whole number). The **primary key** is `BillNo` and `ItemNo` **together** (a bill can list many items, but each item once), and `ItemNo` is a **foreign key** to `item(ItemNo)`, so a bill can only be made for an item that exists.",
+      "hints": [
+        "Table-level keys go after the columns: `PRIMARY KEY (BillNo, ItemNo)` and `FOREIGN KEY (ItemNo) REFERENCES item(ItemNo)`.",
+        "Separate everything inside the brackets with commas."
+      ],
+      "solution": "CREATE TABLE bill (BillNo INTEGER, ItemNo INTEGER, Qty INTEGER, PRIMARY KEY (BillNo, ItemNo), FOREIGN KEY (ItemNo) REFERENCES item(ItemNo));",
+      "tests": [
+        {
+          "label": "You used PRIMARY KEY and FOREIGN KEY",
+          "sourceIncludes": [
+            "PRIMARY KEY",
+            "FOREIGN KEY"
+          ],
+          "hint": "Use both PRIMARY KEY (...) and FOREIGN KEY (...) REFERENCES item(ItemNo)."
+        },
+        {
+          "label": "Columns BillNo, ItemNo, Qty",
+          "afterQuery": {
+            "query": "SELECT group_concat(name) FROM (SELECT name FROM pragma_table_info('bill') ORDER BY name)",
+            "expected": [
+              [
+                "BillNo,ItemNo,Qty"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "The three columns should be BillNo, ItemNo and Qty."
+        },
+        {
+          "label": "The primary key is BillNo and ItemNo together",
+          "afterQuery": {
+            "query": "SELECT group_concat(name) FROM (SELECT name FROM pragma_table_info('bill') WHERE pk > 0 ORDER BY name)",
+            "expected": [
+              [
+                "BillNo,ItemNo"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Make both columns the PRIMARY KEY."
+        },
+        {
+          "label": "ItemNo points at item(ItemNo)",
+          "afterQuery": {
+            "query": "SELECT \"from\", \"table\", \"to\" FROM pragma_foreign_key_list('bill')",
+            "expected": [
+              [
+                "ItemNo",
+                "item",
+                "ItemNo"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Add FOREIGN KEY (ItemNo) REFERENCES item(ItemNo)."
+        }
+      ]
+    }
+  ]
+}

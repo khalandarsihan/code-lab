@@ -1,0 +1,402 @@
+{
+  "id": "puc-db-01-file-system-vs-dbms",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "school_office",
+  "title": "Files and databases: why we need a DBMS",
+  "grade": 12,
+  "story": "Imagine a school office with a steel cupboard. Inside are two registers. The **green register** is kept by the office clerk: it lists every student and guardian. The **blue notebook** is kept by the class teacher: it records who was present each day. Both of them write the student's name. Nobody checks that the two spellings match, and if a guardian moves house, the clerk has to remember to tell the teacher.\n\nNow imagine a **librarian** instead. All the school's information sits in one well-organised library. A catalogue says what is where, rules decide who may read and who may write, and you simply *ask* the librarian a question instead of searching the shelves yourself.\n\nThe cupboard is a **file system**. The library with its librarian is a **database managed by a DBMS** (Database Management System). In this lesson you will see what goes wrong with the cupboard and how the librarian fixes it.\n\nEach lesson in this course has four steps: a **story** (you just read it), the **concepts** in plain words, the **key terms** to remember, and a short **lab** where you look at real tables. The names and numbers are invented.",
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Say what a file is and why a program is needed to get data out of files",
+    "Name the six limitations of a file system (access, redundancy, inconsistency, isolation, dependence, controlled sharing)",
+    "Explain how a DBMS removes those limitations",
+    "See redundancy and inconsistency in two real tables and see how a database avoids them"
+  ],
+  "tasks": [
+    {
+      "id": "file-and-program",
+      "type": "mcq",
+      "instruction": "## Concept 1 of 4: what is a file?\n\nA **file** is a *container* that holds data on a storage device. Its contents can be text, program code, comma separated values (CSV), a picture, a sound or a web page.\n\nThink of the school cupboard: the registers can **store** the data, but they cannot **answer** anything. If the principal asks *\"how many students were absent on 1 September?\"*, a person has to open the register and count.\n\nOn a computer, that person is a **program**. A file keeps data; an **application program** has to be written to open the file, search it and print the report. Every new kind of question may need a new program. This is where the trouble starts.",
+      "hints": [
+        "Think about who does the searching: the file, or someone else?"
+      ],
+      "spec": {
+        "question": "The school website must show a monthly attendance report from data kept in files. How is the report produced?",
+        "options": [
+          "The file works it out by itself",
+          "A program is written that opens the files and collects the data",
+          "The files are printed and read aloud",
+          "A database is not needed, so nothing is written"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "Files only store data. To get a report out of them, someone must write an application program that reads the files. A DBMS will later let you simply ask for the data."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "redundancy-inconsistency",
+      "type": "mcq",
+      "instruction": "## Concept 2 of 4: redundancy and inconsistency\n\nIn our school the **office file** (STUDENT) and the **teacher's file** (ATTENDANCE) both store the student's name. Two students, Taleem and Ali, are brothers, so the office file also stores their guardian's name, phone and address *twice*.\n\n- **Data redundancy** means the **same data is stored again and again in different places**. It wastes space and, worse, it causes the next problem.\n- **Data inconsistency** means the **copies no longer match**. If Ali's name is corrected in one file and forgotten in the other, the school now has two different Alis.\n\nAnalogy: you write your phone number on five sticky notes. When your number changes you update four of them and lose the fifth. Which note is right? You can no longer tell.",
+      "hints": [
+        "Redundancy = repeated data. Inconsistency = repeated data that has drifted apart."
+      ],
+      "spec": {
+        "question": "The guardian's name, phone and address are typed once for Taleem and once again for his brother Ali in the same file. What is this called?",
+        "options": [
+          "Data inconsistency",
+          "Data redundancy",
+          "Data isolation",
+          "Data dependence"
+        ],
+        "correct": [
+          1
+        ],
+        "explanation": "Same data stored more than once is redundancy. It becomes inconsistency only when the copies stop matching."
+      },
+      "solution": {
+        "selected": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "isolation-dependence-sharing",
+      "type": "mcq",
+      "instruction": "## Concept 3 of 4: three more limitations\n\n- **Data isolation.** The two files are about the same students, but nothing *links* them. It is like two notebooks in two different languages: to find an absent student's guardian you must read both by hand, and new programs must understand each layout separately.\n- **Data dependence.** A program is written for one exact layout of a file. If the clerk adds a column, or changes the order of columns, every program that reads the file must be edited, or it breaks.\n- **Controlled data sharing.** Parents and the office should be able to *look* at attendance but not *change* it; only the teacher may update it. A plain file has no built-in way to give some people read-only access and others edit access.\n\nAdd **difficulty in access** (every new question needs a new program), **redundancy** and **inconsistency**, and that makes six limitations of a file system.",
+      "hints": [
+        "A layout change that breaks old programs has a special name."
+      ],
+      "spec": {
+        "question": "The clerk adds a new column to the STUDENT file and the attendance report program stops working. Which limitation is this?",
+        "options": [
+          "Data dependence",
+          "Data redundancy",
+          "Controlled data sharing",
+          "Difficulty in access"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Programs depend on the exact structure of the file. Changing the structure forces every program to change. That is data dependence."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "what-is-dbms",
+      "type": "mcq",
+      "instruction": "## Concept 4 of 4: the librarian, the DBMS\n\nA **database** is a collection of logically related data kept in **tables**. A **Database Management System (DBMS)** is the software that creates and manages databases. Examples: **MySQL, Oracle, PostgreSQL, SQL Server, MongoDB**. In this course we use MySQL.\n\nThe DBMS is the **librarian** standing between you and the shelves:\n\n- It lets you create a database, store, update and fetch data.\n- It **hides** how the data is physically stored: you ask for what you want, not where it is.\n- It acts as the **interface** between the database and users or programs. Asking for data is called **querying**.\n\nHow does it fix our cupboard? Each fact is stored **once** and tables are **linked** by a common column (less redundancy, no isolation, fewer inconsistencies). Rules and permissions are built in. One shared copy is used by the office and the teacher at the same time.\n\nIt is not free: the school pays for software and hardware, for training, and for regular backups.",
+      "hints": [
+        "Pick the answer that is software for managing databases."
+      ],
+      "spec": {
+        "question": "Which of these is a DBMS?",
+        "options": [
+          "MySQL",
+          "A register kept in a steel cupboard",
+          "A CSV file on a pen drive",
+          "A text document"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "MySQL is a DBMS, software that creates and manages databases. A register, a CSV file and a document are files, not database management systems."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "terms-match",
+      "type": "match",
+      "instruction": "## Key terms: the six limitations\n\nMatch each limitation of the file system to what it means.",
+      "hints": [
+        "Redundancy and inconsistency are about repeated data. Isolation, dependence and sharing are about links, layouts and access."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "Difficulty in access",
+            "right": "Every new question needs a new program"
+          },
+          {
+            "left": "Data redundancy",
+            "right": "The same data is stored in many places"
+          },
+          {
+            "left": "Data inconsistency",
+            "right": "Copies of the same data no longer match"
+          },
+          {
+            "left": "Data isolation",
+            "right": "Related files have no link between them"
+          },
+          {
+            "left": "Data dependence",
+            "right": "Changing a file layout breaks the programs that read it"
+          },
+          {
+            "left": "Controlled data sharing",
+            "right": "Hard to give some users read-only access and others edit access"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Every new question needs a new program",
+          "1": "The same data is stored in many places",
+          "2": "Copies of the same data no longer match",
+          "3": "Related files have no link between them",
+          "4": "Changing a file layout breaks the programs that read it",
+          "5": "Hard to give some users read-only access and others edit access"
+        }
+      }
+    },
+    {
+      "id": "which-problem",
+      "type": "sort",
+      "instruction": "## Key terms: spot the problem\n\nPut each situation under the limitation it shows.",
+      "hints": [
+        "Ask: is something repeated, did copies drift apart, are files not linked, or did a layout change?"
+      ],
+      "spec": {
+        "buckets": {
+          "Redundancy": [
+            "A guardian's address is typed again for each of his two children",
+            "Every row of the attendance file repeats the student name"
+          ],
+          "Inconsistency": [
+            "A student name is spelled in two different ways in two files",
+            "A guardian moved but only one of the two files has the new address"
+          ],
+          "Isolation": [
+            "Finding the guardian of an absent student means reading two unconnected files by hand",
+            "Two files about the same students have different layouts and nothing links them"
+          ],
+          "Dependence": [
+            "A new column is added and the report program stops working",
+            "The date format is changed and every old program has to be edited"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "A guardian's address is typed again for each of his two children": "Redundancy",
+          "Every row of the attendance file repeats the student name": "Redundancy",
+          "A student name is spelled in two different ways in two files": "Inconsistency",
+          "A guardian moved but only one of the two files has the new address": "Inconsistency",
+          "Finding the guardian of an absent student means reading two unconnected files by hand": "Isolation",
+          "Two files about the same students have different layouts and nothing links them": "Isolation",
+          "A new column is added and the report program stops working": "Dependence",
+          "The date format is changed and every old program has to be edited": "Dependence"
+        }
+      }
+    },
+    {
+      "id": "recap-blanks",
+      "type": "fillblanks",
+      "instruction": "## Key terms: fill in the blanks\n\nComplete the summary using the key terms.",
+      "hints": [
+        "Use the words you just matched."
+      ],
+      "spec": {
+        "text": "A {blank:dbms} is the software used to create and manage databases. Storing the same data in many places is called data {blank:red}. When the copies of the data do not match, we have data {blank:inc}. A {blank:q} is a request made to the database to get or change data.",
+        "blanks": {
+          "dbms": {
+            "answers": [
+              "DBMS",
+              "database management system"
+            ],
+            "options": [
+              "DBMS",
+              "file",
+              "query",
+              "schema"
+            ]
+          },
+          "red": {
+            "answers": [
+              "redundancy"
+            ],
+            "options": [
+              "redundancy",
+              "inconsistency",
+              "isolation",
+              "dependence"
+            ]
+          },
+          "inc": {
+            "answers": [
+              "inconsistency"
+            ],
+            "options": [
+              "redundancy",
+              "inconsistency",
+              "isolation",
+              "dependence"
+            ]
+          },
+          "q": {
+            "answers": [
+              "query"
+            ],
+            "options": [
+              "query",
+              "file",
+              "schema",
+              "tuple"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "dbms": "DBMS",
+          "red": "redundancy",
+          "inc": "inconsistency",
+          "q": "query"
+        }
+      }
+    },
+    {
+      "id": "open-the-files",
+      "instruction": "## Lab 1 of 4: open the files\n\nThe office clerk's file is the table `student_file`; the teacher's file is `attendance_file`. In this lab we use SQL (you will learn it properly in the next chapter) as a viewer that shows what is inside.\n\nShow **every row and column** of `student_file`. The star `*` means *all columns*.",
+      "hints": [
+        "Start with `SELECT`, then `*`, then `FROM` and the table name.",
+        "Finish with a semicolon `;`."
+      ],
+      "solution": "SELECT * FROM student_file;",
+      "tests": [
+        {
+          "label": "You used SELECT and FROM",
+          "sourceIncludes": [
+            "SELECT",
+            "FROM"
+          ],
+          "hint": "Every question starts with SELECT and names the table after FROM."
+        },
+        {
+          "label": "You see all 6 students",
+          "rowCount": 6,
+          "hint": "Show every row: do not add a WHERE."
+        },
+        {
+          "label": "Every column of student_file",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM student_file"
+          },
+          "hint": "Use * to get every column from student_file."
+        }
+      ],
+      "example": "SELECT * FROM attendance_file;"
+    },
+    {
+      "id": "see-redundancy",
+      "instruction": "## Lab 2 of 4: see the redundancy\n\nTaleem Shah and Ali Shah are brothers; their guardian is *Himanshu Shah*. Show the `SName`, `GName`, `GPhone` and `GAddress` of every row of `student_file` whose `GName` is `'Himanshu Shah'`.\n\nLook at your answer: the guardian's name, phone and address appear **twice**. That is redundancy.",
+      "hints": [
+        "Add `WHERE GName = 'Himanshu Shah'` after the table name.",
+        "Text goes in single quotes."
+      ],
+      "solution": "SELECT SName, GName, GPhone, GAddress FROM student_file WHERE GName = 'Himanshu Shah';",
+      "tests": [
+        {
+          "label": "You used WHERE",
+          "sourceIncludes": [
+            "WHERE"
+          ],
+          "hint": "Use WHERE to keep only the rows you want."
+        },
+        {
+          "label": "The columns are SName, GName, GPhone, GAddress",
+          "columnsEqual": [
+            "SName",
+            "GName",
+            "GPhone",
+            "GAddress"
+          ],
+          "hint": "Choose the four columns, in that order."
+        },
+        {
+          "label": "Two rows: the same guardian twice",
+          "rowCount": 2,
+          "hint": "There should be exactly two rows."
+        }
+      ],
+      "example": "SELECT SName FROM student_file WHERE RollNumber = 1;"
+    },
+    {
+      "id": "see-inconsistency",
+      "instruction": "## Lab 3 of 4: see the inconsistency\n\nShow **every row** of `attendance_file` for roll number **5** (all its columns).\n\nRead the `SName` column of your answer. The student is the same, but is the name written the same way on both days? Two files, or two rows, that store the same fact can drift apart: that is inconsistency.",
+      "hints": [
+        "Use `WHERE RollNumber = 5`.",
+        "A number needs no quotes."
+      ],
+      "solution": "SELECT * FROM attendance_file WHERE RollNumber = 5;",
+      "tests": [
+        {
+          "label": "You used WHERE",
+          "sourceIncludes": [
+            "WHERE"
+          ],
+          "hint": "Filter with WHERE RollNumber = 5."
+        },
+        {
+          "label": "Two rows, one for each day",
+          "rowCount": 2,
+          "hint": "Roll number 5 has one row on each day."
+        },
+        {
+          "label": "All columns of roll number 5",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM attendance_file WHERE RollNumber = 5"
+          },
+          "hint": "Use * and keep only roll number 5."
+        }
+      ]
+    },
+    {
+      "id": "see-the-fix",
+      "instruction": "## Lab 4 of 4: how a database fixes it\n\nThe same facts are also kept as a **database**: a `guardian` table (each guardian stored **once**), a `student` table that carries the guardian's `GUID` (an identity number), and an `attendance` table that no longer repeats the student's name.\n\nShow every row of the `guardian` table whose `GName` is `'Himanshu Shah'`.\n\nIn Lab 2 he appeared twice. Now he appears **once**, and both brothers point to him through the same `GUID`.",
+      "hints": [
+        "Same idea as Lab 2, but `FROM guardian`.",
+        "`WHERE GName = 'Himanshu Shah'`"
+      ],
+      "solution": "SELECT * FROM guardian WHERE GName = 'Himanshu Shah';",
+      "tests": [
+        {
+          "label": "You used the guardian table",
+          "sourceIncludes": [
+            "guardian"
+          ],
+          "hint": "Look in the guardian table this time."
+        },
+        {
+          "label": "Only one row now",
+          "rowCount": 1,
+          "hint": "Himanshu Shah is stored once in guardian."
+        },
+        {
+          "label": "The guardian row",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM guardian WHERE GName = 'Himanshu Shah'"
+          },
+          "hint": "Use * and filter on GName."
+        }
+      ]
+    }
+  ]
+}

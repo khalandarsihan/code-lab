@@ -1,0 +1,373 @@
+{
+  "id": "puc-db-02-dbms-key-concepts",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "studentattendance",
+  "title": "Inside a DBMS: schema, instance, constraints and metadata",
+  "grade": 12,
+  "story": "Walk into a big library and look around.\n\n- The **building plan** and the labels on the shelves (\"Science\", \"History\") tell you how the library is *designed*. That is the **schema**.\n- Rules such as *\"one membership card per person\"* and *\"no two books share a number\"* keep the records trustworthy. Those are **constraints**.\n- The **card catalogue** describes the books: titles, shelf numbers. It is information *about* the library's information. That is **metadata**.\n- The books actually sitting on the shelves **today** are the **instance**. Tomorrow some are borrowed and the instance changes, while the plan stays the same.\n- The **librarian** who looks after everything is the **DBMS**, and *\"please find me a book on rivers\"* is a **query**.\n\nKeep this picture in mind: every term in this lesson is a part of the library. The lab uses the school's StudentAttendance database.",
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Say what a DBMS does and where databases are used",
+    "Explain schema, data constraint, metadata (data dictionary), database instance and query",
+    "Tell a schema statement from an instance statement",
+    "Look at the catalogue of a real database and watch an instance change while the schema stays put"
+  ],
+  "tasks": [
+    {
+      "id": "dbms-job",
+      "type": "mcq",
+      "instruction": "## Concept 1 of 4: the DBMS stands in the middle\n\nThe **DBMS** is the interface between the **users or programs** and the **database**. Users never touch the shelves; they hand a request to the librarian.\n\nTwo ideas to remember:\n\n- **Abstract view.** The DBMS hides *how* data is stored. You say *what* you want.\n- **Query.** A **query** is a request to the database to retrieve data or to change it (insert, delete, update). Queries are written in the language **SQL**.\n\nDatabases are everywhere: a **bank** (accounts, loans, transactions), **crop loans** (farmer data, land, repayments), **inventory** (products, orders, deliveries), **HR** (employees, salaries) and **online shopping** (items, user preferences).",
+      "hints": [
+        "A query is a question you ask the database, and it can also be an instruction to change data."
+      ],
+      "spec": {
+        "question": "What is a query?",
+        "options": [
+          "A request to the database to get or change data",
+          "A table with rows and columns",
+          "A rule that a column must obey",
+          "The design of the database"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A query is a request to a database, written in SQL, to retrieve or to change (insert, update, delete) data."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "schema-instance",
+      "type": "mcq",
+      "instruction": "## Concept 2 of 4: schema and instance\n\n**Database schema** is the *design* of the database: the table names, their columns, the type of data each column holds, the constraints and the relationships between tables. It is the **skeleton**, also called the *logical architecture*. A new database has a schema but is empty.\n\n**Database instance** is the *snapshot* of the data stored **at one moment**. Add, change or delete a row and you get a new instance, but the schema is still the same.\n\nAnalogy: the **seating chart template** of a classroom (rows, desks, names of columns) is the schema. **Who is sitting where on Monday morning** is an instance. On Tuesday the instance is different; the template is not.",
+      "hints": [
+        "Does the statement describe the design, or the data on one particular day?"
+      ],
+      "spec": {
+        "question": "Which statement is about the schema and not about an instance?",
+        "options": [
+          "The STUDENT table has the columns RollNumber, SName, SDateofBirth and GUID",
+          "Today the STUDENT table has 6 rows",
+          "Roll number 3 is Taleem Shah",
+          "On 2 September roll number 4 was absent"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Which columns a table has is part of the design (schema). How many rows it holds today, and what they say, describes one snapshot (instance)."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "constraint-metadata",
+      "type": "mcq",
+      "instruction": "## Concept 3 of 4: constraints and metadata\n\n**Data constraint.** A restriction placed on a column when the table is created, so that only sensible data gets in. Examples: *RollNumber must be NOT NULL and UNIQUE* (every student has one roll number and no two are equal); *a mobile number must have exactly ten digits*. Constraints protect the **accuracy and reliability** of data, like a gate that only lets valid entries through.\n\n**Metadata (data dictionary).** The schema and constraints are kept by the DBMS in its own **catalogue**. Metadata is simply **data about the data**: not Taleem's date of birth, but the fact that `SDateofBirth` is a date column. It is the card catalogue of our library.",
+      "hints": [
+        "Metadata describes the data. It is not the data itself."
+      ],
+      "spec": {
+        "question": "Which of these is metadata?",
+        "options": [
+          "\"SDateofBirth is a DATE column of the STUDENT table\"",
+          "Taleem Shah was born on 2002-02-28",
+          "Roll number 5 was present on 2 September",
+          "Danny Dsouza lives in Daman"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "The other three are data stored in the tables. Metadata is information about that data: its table, column names and types."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "costs-and-benefits",
+      "type": "mcq",
+      "instruction": "## Concept 4 of 4: is a DBMS always the answer?\n\nA DBMS gives one **shared, central** copy of the data that many users (the office, the teacher, the principal) can use at the same time, with rules and permissions.\n\nBut shifting from files to a DBMS has a **cost**: buying better hardware and software, **training** people to write queries, and the recurring cost of regular **backup** and recovery.\n\nSo a school of ten students may be happy with a register; a school of ten thousand needs a database.",
+      "hints": [
+        "One of these is a cost, not a benefit."
+      ],
+      "spec": {
+        "question": "Which of these is a cost of moving from a file system to a DBMS?",
+        "options": [
+          "Training users to query the database",
+          "Duplicate data is reduced",
+          "Many users can share one copy of the data",
+          "Rules can be applied to the data"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Training, better hardware and software, and regular backups are the costs. The other three are benefits."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "terms-match",
+      "type": "match",
+      "instruction": "## Key terms: match the term\n\nMatch each term to its meaning.",
+      "hints": [
+        "Schema is design; instance is a snapshot."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "Database schema",
+            "right": "The design (skeleton) of a database"
+          },
+          {
+            "left": "Data constraint",
+            "right": "A rule limiting what a column may hold"
+          },
+          {
+            "left": "Metadata",
+            "right": "Data about the data, kept in the data dictionary"
+          },
+          {
+            "left": "Database instance",
+            "right": "The snapshot of the data at one moment"
+          },
+          {
+            "left": "Query",
+            "right": "A request to the database to get or change data"
+          },
+          {
+            "left": "DBMS",
+            "right": "Software that creates and manages databases"
+          }
+        ],
+        "distractors": [
+          "A copy of the database on a pen drive"
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "The design (skeleton) of a database",
+          "1": "A rule limiting what a column may hold",
+          "2": "Data about the data, kept in the data dictionary",
+          "3": "The snapshot of the data at one moment",
+          "4": "A request to the database to get or change data",
+          "5": "Software that creates and manages databases"
+        }
+      }
+    },
+    {
+      "id": "schema-or-instance",
+      "type": "sort",
+      "instruction": "## Key terms: schema or instance?\n\nPut each statement under **Schema** or **Instance**.",
+      "hints": [
+        "Design and rules = schema. What is stored today = instance."
+      ],
+      "spec": {
+        "buckets": {
+          "Schema": [
+            "RollNumber in STUDENT must be unique and not NULL",
+            "GUID in STUDENT refers to GUID in GUARDIAN",
+            "The GUARDIAN table has four columns"
+          ],
+          "Instance": [
+            "GUARDIAN currently holds 5 rows",
+            "Himanshu Shah is the guardian of Taleem and Ali",
+            "Roll number 4 was absent on 2 September"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "RollNumber in STUDENT must be unique and not NULL": "Schema",
+          "GUID in STUDENT refers to GUID in GUARDIAN": "Schema",
+          "The GUARDIAN table has four columns": "Schema",
+          "GUARDIAN currently holds 5 rows": "Instance",
+          "Himanshu Shah is the guardian of Taleem and Ali": "Instance",
+          "Roll number 4 was absent on 2 September": "Instance"
+        }
+      }
+    },
+    {
+      "id": "terms-blanks",
+      "type": "fillblanks",
+      "instruction": "## Key terms: fill in the blanks\n\nUse the terms of this lesson.",
+      "hints": [
+        "The library picture helps: plan, rules, catalogue, books on the shelf."
+      ],
+      "spec": {
+        "text": "The {blank:s} is the design of a database. The snapshot of the data at one moment is the database {blank:i}. Data about the data is called {blank:m}. A {blank:c} restricts the values a column can take.",
+        "blanks": {
+          "s": {
+            "answers": [
+              "schema"
+            ],
+            "options": [
+              "schema",
+              "instance",
+              "metadata",
+              "constraint"
+            ]
+          },
+          "i": {
+            "answers": [
+              "instance"
+            ],
+            "options": [
+              "schema",
+              "instance",
+              "metadata",
+              "constraint"
+            ]
+          },
+          "m": {
+            "answers": [
+              "metadata",
+              "meta-data"
+            ],
+            "options": [
+              "schema",
+              "instance",
+              "metadata",
+              "constraint"
+            ]
+          },
+          "c": {
+            "answers": [
+              "constraint",
+              "data constraint"
+            ],
+            "options": [
+              "schema",
+              "instance",
+              "metadata",
+              "constraint"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "s": "schema",
+          "i": "instance",
+          "m": "metadata",
+          "c": "constraint"
+        }
+      }
+    },
+    {
+      "id": "list-tables",
+      "instruction": "## Lab 1 of 3: read the catalogue\n\nEvery DBMS keeps a catalogue of its own tables. The database in your browser (SQLite) keeps it in a table called `sqlite_master`. Show the `name` of every table: those rows whose `type` is `'table'`.\n\nThat is **metadata**: data about the database. (In MySQL you would type `SHOW TABLES;`.)",
+      "hints": [
+        "`SELECT name FROM sqlite_master WHERE type = 'table';`"
+      ],
+      "solution": "SELECT name FROM sqlite_master WHERE type = 'table';",
+      "tests": [
+        {
+          "label": "You read sqlite_master",
+          "sourceIncludes": [
+            "sqlite_master"
+          ],
+          "hint": "The catalogue table is called sqlite_master."
+        },
+        {
+          "label": "Three tables: guardian, student, attendance",
+          "rowCount": 3,
+          "hint": "The database has three tables."
+        },
+        {
+          "label": "The table names",
+          "resultEquals": {
+            "solutionQuery": "SELECT name FROM sqlite_master WHERE type = 'table'"
+          },
+          "hint": "Filter with WHERE type = 'table'."
+        }
+      ]
+    },
+    {
+      "id": "list-columns",
+      "instruction": "## Lab 2 of 3: the schema of one table\n\nShow the **columns** of the `student` table as the catalogue knows them. Use the built-in `pragma_table_info`:\n\n`SELECT name, type FROM pragma_table_info('guardian');`\n\nChange it so it describes `student`. You are reading the **schema** (column names and data types). In MySQL the command is `DESCRIBE student;`.",
+      "hints": [
+        "Replace `'guardian'` with `'student'`."
+      ],
+      "solution": "SELECT name, type FROM pragma_table_info('student');",
+      "tests": [
+        {
+          "label": "You used pragma_table_info",
+          "sourceIncludes": [
+            "pragma_table_info"
+          ],
+          "hint": "Use pragma_table_info('student')."
+        },
+        {
+          "label": "Four columns",
+          "rowCount": 4,
+          "hint": "STUDENT has four columns."
+        },
+        {
+          "label": "Names and types",
+          "resultEquals": {
+            "solutionQuery": "SELECT name, type FROM pragma_table_info('student')"
+          },
+          "hint": "Ask for name and type of the student table."
+        }
+      ]
+    },
+    {
+      "id": "instance-changes",
+      "instruction": "## Lab 3 of 3: change the instance, keep the schema\n\nA new student, roll number **7**, **Imran Qureshi**, born **2003-01-20**, guardian **444444444444** joins the class. Add the row to `student`.\n\n`INSERT INTO student VALUES (7, 'Imran Qureshi', '2003-01-20', '444444444444');`\n\nThe table now has 7 rows (a new **instance**) but still the same four columns (the same **schema**). Press Run, then try `SELECT * FROM student;` to see it.",
+      "hints": [
+        "Copy the statement from the instruction. Text values are in single quotes."
+      ],
+      "solution": "INSERT INTO student VALUES (7, 'Imran Qureshi', '2003-01-20', '444444444444');",
+      "tests": [
+        {
+          "label": "You used INSERT INTO",
+          "sourceIncludes": [
+            "INSERT INTO"
+          ],
+          "hint": "Use INSERT INTO student VALUES (...)."
+        },
+        {
+          "label": "There are 7 students now",
+          "afterQuery": {
+            "query": "SELECT COUNT(*) FROM student",
+            "expected": [
+              [
+                7
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "The student table should have 7 rows."
+        },
+        {
+          "label": "The schema did not change (still 4 columns)",
+          "afterQuery": {
+            "query": "SELECT COUNT(*) FROM pragma_table_info('student')",
+            "expected": [
+              [
+                4
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Add one row only: the columns stay the same."
+        }
+      ]
+    }
+  ]
+}

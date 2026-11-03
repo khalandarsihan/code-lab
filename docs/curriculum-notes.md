@@ -129,3 +129,12 @@ No tag is given for CBSE, Kerala SCERT, Cambridge or the Omani and Saudi curricu
 * **Grade bands** (9-11 and 10-12) are suggestions for how hard the tasks are.
 * **SQLite is taught, not MySQL/MariaDB.** See the teacher note in the README.
 * **Needs a human eye:** the Arabic titles (`docs/translation-review.md`), the wording of the quiz tasks and hints, the final-test questions in `codelab/data/sql_final_tests.json`, and the final project rubric.
+
+## Added with Second PUC CS: Databases and SQL (lessons 1-4, Chapter 8 concepts)
+
+| Course | Tag | Why it is there | What is NOT claimed |
+| --- | --- | --- | --- |
+| Second PUC CS: Databases and SQL | Topics related to the Class XII Computer Science database chapters (NCERT) | The four lessons follow the order and terms of the Class XII Computer Science book's "Database Concepts" chapter (file system limitations, DBMS, relational model, keys) | That it matches the Karnataka Second PUC syllabus, scheme of marking or question papers; a teacher must check this |
+
+* The tables use the book's StudentAttendance example with invented names and numbers. In `school_office` the teacher's typo `Ali Sha` is deliberate (data inconsistency).
+* Labs run SQLite in the browser; the lessons give the MySQL spelling where it differs (`SHOW TABLES`, `DESCRIBE`, `INT`). The SQL chapter lessons will use MySQL as in the book.

@@ -1,0 +1,385 @@
+{
+  "id": "puc-db-03-relational-model",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "studentattendance",
+  "title": "The relational model: relations, tuples and attributes",
+  "grade": 12,
+  "story": "Open the class **attendance register**. Look at one page: a ruled table with a heading on top of every column (*Roll no*, *Name*, *Date of birth*), and one line for each student. Nobody writes two names in one box. If a phone number is not known, the box is simply left empty. Nobody would keep a page with two identical lines or two columns with the same heading.\n\nThat well-behaved page is exactly the **relational model**: data kept in **tables**, where each table follows a few clear rules. A table is called a **relation**. A database built on this idea is a **relational database**, and the software that manages it is an **RDBMS** (MySQL is one).\n\nComputer Science loves its own words for ordinary things, so this lesson is mostly *vocabulary*: attribute, tuple, domain, degree, cardinality. Each one is a part of that register page.",
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Name the parts of a relation: attribute, tuple, domain, degree and cardinality",
+    "State the three properties that make a relation different from a plain table or file",
+    "Explain what NULL means",
+    "Read degree, cardinality, column order, row order and NULLs from a real table"
+  ],
+  "tasks": [
+    {
+      "id": "parts-of-a-relation",
+      "type": "mcq",
+      "instruction": "## Concept 1 of 4: the parts of a relation\n\nTake the GUARDIAN table (GUID, GName, GPhone, GAddress) with 5 guardians.\n\n- **Relation** = the whole table.\n- **Attribute** = a column, also called a *field*. GUID, GName, GPhone and GAddress are attributes. Each column is headed by a name that explains the data.\n- **Tuple** = a row, also called a *record*. One tuple holds the facts about one real thing (one guardian).\n- **Domain** = the set of values an attribute may take. The domain of RollNumber is whole numbers; of SName it is text.\n- **Degree** = the **number of attributes** (columns). GUARDIAN has degree **4**.\n- **Cardinality** = the **number of tuples** (rows). GUARDIAN has cardinality **5**.\n\nTo remember: *degree is how wide, cardinality is how long*.",
+      "hints": [
+        "Count the columns for degree and the rows for cardinality."
+      ],
+      "spec": {
+        "question": "A relation has 4 attributes and 5 tuples. What are its degree and cardinality?",
+        "options": [
+          "Degree 4, cardinality 5",
+          "Degree 5, cardinality 4",
+          "Degree 9, cardinality 9",
+          "Degree 20, cardinality 4"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Degree counts the attributes (columns) = 4. Cardinality counts the tuples (rows) = 5."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "three-properties",
+      "type": "mcq",
+      "instruction": "## Concept 2 of 4: three rules that make a relation\n\nA relation is not just any table. It follows three properties:\n\n1. **About attributes.** Every attribute has a **unique name**, and the **order of attributes does not matter**.\n2. **About tuples.** Every tuple is **distinct** (no two rows are identical in all values), and the **order of tuples does not matter**.\n3. **About values.** All values in a column come from the **same domain**; every value is **atomic** (one meaningful piece, not a list); and an unknown or non-applicable value is stored as **NULL**.\n\nAnalogy: swapping two columns of the register or sorting the lines by name does not change the information, so the relation is the same. But writing *two phone numbers in one box* breaks the rules.",
+      "hints": [
+        "Reordering is harmless. Duplicate rows and several values in one cell are not."
+      ],
+      "spec": {
+        "question": "Which of these is NOT allowed in a relation?",
+        "options": [
+          "Two identical tuples",
+          "Attributes listed in a different order",
+          "Tuples listed in a different order",
+          "NULL in an attribute whose value is unknown"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Property 2: every tuple must be distinct. The order of columns or rows does not matter, and NULL is the proper way to show an unknown value."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "null-and-atomic",
+      "type": "mcq",
+      "instruction": "## Concept 3 of 4: NULL and atomic values\n\n**NULL** is a special marker that means *the value is unknown, or does not apply*. It is **not** zero and **not** a blank text; it means *nothing is recorded*. In our data John Dsouza's guardian has not shared a phone number, so GPhone is NULL.\n\n**Atomic** means a value cannot be split into smaller meaningful pieces within the relation. One phone number in `GPhone` is atomic. A cell holding `5711492685, 9810012345` is two values squeezed into one, so it is not allowed. If a guardian has two numbers, they need two cells in a different design.",
+      "hints": [
+        "Zero is a number; NULL means no value is stored."
+      ],
+      "spec": {
+        "question": "The school does not know the phone number of John's guardian. What should be stored in GPhone?",
+        "options": [
+          "NULL",
+          "0",
+          "A blank space",
+          "The number of the previous guardian"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "NULL marks an unknown value. 0 would pretend it is a real number, and copying another guardian's number would be wrong data."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "flat-and-atomic-check",
+      "type": "mcq",
+      "instruction": "## Concept 4 of 4: relation vs ordinary table\n\nSo what makes a relation different from a spreadsheet page or a plain file? The relation insists on the three properties: unique column names, distinct rows, one atomic value of the right domain in every cell, with NULL for unknown. That discipline is what lets a DBMS find and link data reliably.\n\nA relation is therefore a **flat** table: every row has the same number of columns, and each cell holds exactly one value.",
+      "hints": [
+        "Think of a table where one cell holds several phone numbers."
+      ],
+      "spec": {
+        "question": "Which cell value breaks the rule that values must be atomic?",
+        "options": [
+          "Phone: 5711492685, 9810012345",
+          "Phone: NULL",
+          "Date of birth: 2003-05-15",
+          "Name: Manika P."
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Two phone numbers in one cell mean that the value can be split into two meaningful values, so it is not atomic."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "terms-match",
+      "type": "match",
+      "instruction": "## Key terms: match the term\n\nMatch each relational term with the everyday word.",
+      "hints": [
+        "Relation is the whole table. Degree and cardinality are counts."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "Relation",
+            "right": "A table"
+          },
+          {
+            "left": "Attribute",
+            "right": "A column or field"
+          },
+          {
+            "left": "Tuple",
+            "right": "A row or record"
+          },
+          {
+            "left": "Domain",
+            "right": "The set of values an attribute may take"
+          },
+          {
+            "left": "Degree",
+            "right": "The number of attributes"
+          },
+          {
+            "left": "Cardinality",
+            "right": "The number of tuples"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "A table",
+          "1": "A column or field",
+          "2": "A row or record",
+          "3": "The set of values an attribute may take",
+          "4": "The number of attributes",
+          "5": "The number of tuples"
+        }
+      }
+    },
+    {
+      "id": "property-sort",
+      "type": "sort",
+      "instruction": "## Key terms: three properties\n\nPut each rule under the property it belongs to.",
+      "hints": [
+        "Property 1 is about columns, 2 about rows, 3 about the values inside the cells."
+      ],
+      "spec": {
+        "buckets": {
+          "Property 1 (attributes)": [
+            "Every column has its own unique name",
+            "The left-to-right order of columns does not matter"
+          ],
+          "Property 2 (tuples)": [
+            "No two rows are identical",
+            "The top-to-bottom order of rows does not matter"
+          ],
+          "Property 3 (values)": [
+            "Every value in a column comes from the same domain",
+            "Every cell holds one atomic value",
+            "Unknown values are stored as NULL"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "Every column has its own unique name": "Property 1 (attributes)",
+          "The left-to-right order of columns does not matter": "Property 1 (attributes)",
+          "No two rows are identical": "Property 2 (tuples)",
+          "The top-to-bottom order of rows does not matter": "Property 2 (tuples)",
+          "Every value in a column comes from the same domain": "Property 3 (values)",
+          "Every cell holds one atomic value": "Property 3 (values)",
+          "Unknown values are stored as NULL": "Property 3 (values)"
+        }
+      }
+    },
+    {
+      "id": "table-facts",
+      "type": "fillblanks",
+      "instruction": "## Key terms: read a relation\n\nThe `student` table has the columns RollNumber, SName, SDateofBirth and GUID, and holds the records of 6 students.",
+      "hints": [
+        "Count columns for degree and rows for cardinality."
+      ],
+      "spec": {
+        "text": "The STUDENT relation has degree {blank:deg} and cardinality {blank:card}. The special value {blank:nul} stands for an unknown value.",
+        "blanks": {
+          "deg": {
+            "answers": [
+              "4",
+              "four"
+            ]
+          },
+          "card": {
+            "answers": [
+              "6",
+              "six"
+            ]
+          },
+          "nul": {
+            "answers": [
+              "NULL"
+            ],
+            "options": [
+              "NULL",
+              "0",
+              "blank",
+              "none"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "deg": "4",
+          "card": "6",
+          "nul": "NULL"
+        }
+      }
+    },
+    {
+      "id": "view-relation",
+      "instruction": "## Lab 1 of 5: look at a relation\n\nShow every row and column of the `guardian` relation. Count its attributes (degree) and its tuples (cardinality) in your result. They should be 4 and 5.",
+      "hints": [
+        "`SELECT * FROM guardian;`"
+      ],
+      "solution": "SELECT * FROM guardian;",
+      "tests": [
+        {
+          "label": "You used SELECT and FROM",
+          "sourceIncludes": [
+            "SELECT",
+            "FROM"
+          ],
+          "hint": "Use SELECT * FROM guardian."
+        },
+        {
+          "label": "Cardinality is 5: five rows",
+          "rowCount": 5,
+          "hint": "You should see all five guardians."
+        },
+        {
+          "label": "All four attributes",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM guardian"
+          },
+          "hint": "Use * to see every attribute."
+        }
+      ]
+    },
+    {
+      "id": "column-order",
+      "instruction": "## Lab 2 of 5: the order of attributes does not matter\n\nProperty 1 says the order of attributes is immaterial. Show `GName` first and then `GUID` from `guardian`. It is the same relation, just looked at in another order.",
+      "hints": [
+        "`SELECT GName, GUID FROM guardian;` lists columns in the order you write them."
+      ],
+      "solution": "SELECT GName, GUID FROM guardian;",
+      "tests": [
+        {
+          "label": "The columns are GName, then GUID",
+          "columnsEqual": [
+            "GName",
+            "GUID"
+          ],
+          "hint": "Write the column names in that order after SELECT."
+        },
+        {
+          "label": "All 5 guardians",
+          "rowCount": 5,
+          "hint": "Do not filter the rows."
+        }
+      ]
+    },
+    {
+      "id": "row-order",
+      "instruction": "## Lab 3 of 5: the order of tuples does not matter\n\nProperty 2 says the order of tuples is immaterial. Show all students (every column) sorted by name, from A to Z. Same six tuples, a new order, and still the same relation.\n\n`ORDER BY SName` sorts by that column.",
+      "hints": [
+        "`SELECT * FROM student ORDER BY SName;`"
+      ],
+      "solution": "SELECT * FROM student ORDER BY SName;",
+      "tests": [
+        {
+          "label": "You used ORDER BY",
+          "sourceIncludes": [
+            "ORDER BY"
+          ],
+          "hint": "Sort with ORDER BY SName."
+        },
+        {
+          "label": "The same six students",
+          "rowCount": 6,
+          "hint": "Sorting does not remove any row."
+        },
+        {
+          "label": "Sorted by name",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM student ORDER BY SName"
+          },
+          "hint": "Add ORDER BY SName at the end."
+        }
+      ]
+    },
+    {
+      "id": "find-null",
+      "instruction": "## Lab 4 of 5: find the NULL\n\nShow the `GName` of every guardian whose `GPhone` is **NULL** (unknown).\n\nCareful: a test for NULL is not `= NULL`. Write `IS NULL`.",
+      "hints": [
+        "`WHERE GPhone IS NULL`"
+      ],
+      "solution": "SELECT GName FROM guardian WHERE GPhone IS NULL;",
+      "tests": [
+        {
+          "label": "You used IS NULL",
+          "sourceIncludes": [
+            "IS NULL"
+          ],
+          "hint": "Test for NULL with IS NULL."
+        },
+        {
+          "label": "Exactly one guardian",
+          "rowCount": 1,
+          "hint": "Only one guardian has no phone number."
+        },
+        {
+          "label": "The right guardian",
+          "resultEquals": {
+            "solutionQuery": "SELECT GName FROM guardian WHERE GPhone IS NULL"
+          },
+          "hint": "Select GName where GPhone IS NULL."
+        }
+      ]
+    },
+    {
+      "id": "cardinality",
+      "instruction": "## Lab 5 of 5: ask the database for the cardinality\n\nThe `attendance` relation has two dates for six students. Count its tuples: `COUNT(*)` counts rows. Show that single number.",
+      "hints": [
+        "`SELECT COUNT(*) FROM attendance;`"
+      ],
+      "solution": "SELECT COUNT(*) FROM attendance;",
+      "tests": [
+        {
+          "label": "You used COUNT",
+          "sourceIncludes": [
+            "COUNT"
+          ],
+          "hint": "COUNT(*) counts rows."
+        },
+        {
+          "label": "The cardinality is 12",
+          "resultEquals": {
+            "solutionQuery": "SELECT COUNT(*) FROM attendance",
+            "ignoreColumnNames": true
+          },
+          "hint": "Count the rows of attendance."
+        }
+      ]
+    }
+  ]
+}
