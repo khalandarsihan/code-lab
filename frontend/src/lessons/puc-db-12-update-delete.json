@@ -1,0 +1,372 @@
+{
+  "id": "puc-db-12-update-delete",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "sa_siblings_mysql",
+  "title": "UPDATE and DELETE: correcting and removing, with care",
+  "grade": 12,
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Change values with UPDATE ... SET ... WHERE, for one or many columns",
+    "Remove rows with DELETE FROM ... WHERE",
+    "Explain what happens when WHERE is forgotten, and look first with SELECT",
+    "Tell ALTER, UPDATE, DELETE and DROP apart"
+  ],
+  "story": "A teacher finds a wrong phone number in the register. She does not tear out the page. She rubs out the one entry and writes the right one. When a child leaves the school, she strikes out **one line**, not the whole register.\n\n`UPDATE` and `DELETE` do the same for a table, and, like an eraser, they are powerful. The important word is `WHERE`: it decides **which** lines are touched. This lesson ends with the habit that saves tables: *look first, then change*.",
+  "tasks": [
+    {
+      "id": "update",
+      "type": "mcq",
+      "instruction": "## Concept 1 of 3: UPDATE corrects a line in the register\n\nA phone number changed. A name was spelt wrongly. The teacher does not write a new line: she rubs out the old entry and writes the right one on the **same** line. In SQL:\n\n`UPDATE tablename SET column = value WHERE condition;`\n\nTo fill the missing guardian of Taleem Shah (roll 3), who is the sibling of Ali Shah:\n\n`UPDATE STUDENT SET GUID = '101010101010' WHERE RollNumber = 3;`\n\nSeveral columns at once are separated by commas: `UPDATE GUARDIAN SET GAddress = '...', GPhone = '...' WHERE GUID = '466444444666';`\n\n**Caution:** if you forget the `WHERE`, **every row** changes. MySQL tells you `Rows matched` and `Changed`; read those numbers.",
+      "hints": [
+        "No WHERE means no filter."
+      ],
+      "spec": {
+        "question": "What happens if you run `UPDATE STUDENT SET GUID = '101010101010';` with no WHERE?",
+        "options": [
+          "The GUID of every student becomes 101010101010",
+          "Nothing, WHERE is required",
+          "Only the first row changes",
+          "MySQL asks which row to change"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Without WHERE, UPDATE applies to all rows. This is the most common and costly mistake."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "delete",
+      "type": "mcq",
+      "instruction": "## Concept 2 of 3: DELETE removes rows\n\nRoll number 2 has left the school. We remove that **one row**:\n\n`DELETE FROM STUDENT WHERE RollNumber = 2;`\n\n**Caution again:** `DELETE FROM STUDENT;` with no WHERE removes **all** the rows (the table stays, empty).\n\nA good habit is to **look before you cut**: run `SELECT * FROM STUDENT WHERE RollNumber = 2;` first. If the rows shown are the ones you mean, put `DELETE` in place of `SELECT *` and run it.\n\nKeys protect you too. If other rows still point to the row (for example a guardian who has students), MySQL refuses with `ERROR 1451 Cannot delete or update a parent row`. Delete the child rows first.",
+      "hints": [
+        "Look before you cut."
+      ],
+      "spec": {
+        "question": "A good habit before DELETE or UPDATE is to:",
+        "options": [
+          "Run a SELECT with the same WHERE first, to see which rows are affected",
+          "Drop the table and create it again",
+          "Delete all rows and insert the needed ones",
+          "Remove the primary key"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A SELECT with the same WHERE shows exactly what the change will touch."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "four-differences",
+      "type": "mcq",
+      "instruction": "## Concept 3 of 3: four statements that sound alike\n\nThink of a cupboard of files:\n\n- **ALTER** changes the **structure** (adding a shelf). **UPDATE** changes the **data** in existing rows (correcting an entry).\n- **DELETE** removes **rows** (taking out some files) and the table stays. **DROP** removes the **whole table** with its structure (taking away the cupboard).\n\nA question that often comes in the exam is exactly this: *differentiate between ALTER and UPDATE, DELETE and DROP*.",
+      "hints": [
+        "The table stays, the rows go."
+      ],
+      "spec": {
+        "question": "Which statement removes some rows but keeps the table?",
+        "options": [
+          "DELETE",
+          "DROP",
+          "ALTER",
+          "UPDATE"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "DELETE removes rows. DROP removes the whole table. ALTER changes the structure. UPDATE changes values."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "dml-terms",
+      "type": "match",
+      "instruction": "## Key terms\n\nMatch each statement to its job.",
+      "hints": [
+        "UPDATE and DELETE change data. ALTER and DROP change structure."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "UPDATE",
+            "right": "Changes values in existing rows"
+          },
+          {
+            "left": "SET",
+            "right": "Names the column and its new value"
+          },
+          {
+            "left": "DELETE FROM",
+            "right": "Removes rows from a table"
+          },
+          {
+            "left": "WHERE",
+            "right": "Limits which rows are changed or deleted"
+          },
+          {
+            "left": "ALTER TABLE",
+            "right": "Changes the structure of a table"
+          },
+          {
+            "left": "DROP TABLE",
+            "right": "Removes a table completely"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Changes values in existing rows",
+          "1": "Names the column and its new value",
+          "2": "Removes rows from a table",
+          "3": "Limits which rows are changed or deleted",
+          "4": "Changes the structure of a table",
+          "5": "Removes a table completely"
+        }
+      }
+    },
+    {
+      "id": "data-or-structure",
+      "type": "sort",
+      "instruction": "## Quick check: data or structure?\n\nWhat does each statement change?",
+      "hints": [
+        "INSERT, UPDATE and DELETE are about rows. CREATE, ALTER and DROP are about tables."
+      ],
+      "spec": {
+        "buckets": {
+          "The data (rows)": [
+            "UPDATE STUDENT SET SName = 'Ali' WHERE RollNumber = 5;",
+            "DELETE FROM STUDENT WHERE RollNumber = 6;",
+            "INSERT INTO STUDENT VALUES (...);"
+          ],
+          "The structure (columns, tables)": [
+            "ALTER TABLE STUDENT ADD Email VARCHAR(30);",
+            "DROP TABLE ATTENDANCE;",
+            "CREATE TABLE FEES (...);"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "UPDATE STUDENT SET SName = 'Ali' WHERE RollNumber = 5;": "The data (rows)",
+          "DELETE FROM STUDENT WHERE RollNumber = 6;": "The data (rows)",
+          "INSERT INTO STUDENT VALUES (...);": "The data (rows)",
+          "ALTER TABLE STUDENT ADD Email VARCHAR(30);": "The structure (columns, tables)",
+          "DROP TABLE ATTENDANCE;": "The structure (columns, tables)",
+          "CREATE TABLE FEES (...);": "The structure (columns, tables)"
+        }
+      }
+    },
+    {
+      "id": "lab12-1",
+      "instruction": "## Lab 1 of 5: one row\n\nThe database has the students and guardians of the book. Taleem Shah (roll **3**) has no guardian yet. Set his `GUID` to `101010101010` (the guardian of his brother Ali Shah). Use `WHERE`!",
+      "hints": [
+        "`UPDATE STUDENT SET GUID = '101010101010' WHERE RollNumber = 3;`"
+      ],
+      "solution": "UPDATE STUDENT\nSET GUID = '101010101010'\nWHERE RollNumber = 3;",
+      "tests": [
+        {
+          "label": "You used UPDATE, SET and WHERE",
+          "sourceIncludes": [
+            "UPDATE",
+            "SET",
+            "WHERE"
+          ],
+          "hint": "UPDATE STUDENT SET GUID = ... WHERE RollNumber = 3;"
+        },
+        {
+          "label": "Taleem now has the GUID",
+          "afterQuery": {
+            "query": "SELECT GUID FROM STUDENT WHERE RollNumber = 3",
+            "expected": [
+              [
+                "101010101010"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Set GUID for roll 3."
+        },
+        {
+          "label": "Only one row changed (the others kept their GUID)",
+          "afterQuery": {
+            "query": "SELECT COUNT(*) FROM STUDENT WHERE GUID = '101010101010'",
+            "expected": [
+              [
+                2
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Two students share this guardian now: roll 3 and roll 5. Did you forget WHERE?"
+        }
+      ]
+    },
+    {
+      "id": "lab12-2",
+      "instruction": "## Lab 2 of 5: two columns at once\n\nThe guardian with GUID `466444444666` has moved. Change `GAddress` to `WZ - 68, Azad Avenue, Bijnour, MP` and `GPhone` to `9010810547` in **one** statement.",
+      "hints": [
+        "`UPDATE GUARDIAN SET GAddress = '...', GPhone = '...' WHERE GUID = '466444444666';`"
+      ],
+      "solution": "UPDATE GUARDIAN\nSET GAddress = 'WZ - 68, Azad Avenue, Bijnour, MP', GPhone = '9010810547'\nWHERE GUID = '466444444666';",
+      "tests": [
+        {
+          "label": "The new address and phone",
+          "afterQuery": {
+            "query": "SELECT GAddress, GPhone FROM GUARDIAN WHERE GUID = '466444444666'",
+            "expected": [
+              [
+                "WZ - 68, Azad Avenue, Bijnour, MP",
+                "9010810547"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Separate the two assignments with a comma."
+        },
+        {
+          "label": "The other guardians are unchanged",
+          "afterQuery": {
+            "query": "SELECT GPhone FROM GUARDIAN WHERE GUID = '444444444444'",
+            "expected": [
+              [
+                "5711492685"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Use WHERE GUID = ..."
+        }
+      ]
+    },
+    {
+      "id": "lab12-3",
+      "instruction": "## Lab 3 of 5: look before you cut\n\nRoll 2 (Daizy Bhutia) has left. First **look**: select the row with roll number 2 from `STUDENT`. (No change yet.)",
+      "hints": [
+        "`SELECT * FROM STUDENT WHERE RollNumber = 2;`"
+      ],
+      "solution": "SELECT * FROM STUDENT WHERE RollNumber = 2;",
+      "tests": [
+        {
+          "label": "You used SELECT, WHERE",
+          "sourceIncludes": [
+            "SELECT",
+            "WHERE"
+          ],
+          "hint": "Use SELECT and WHERE."
+        },
+        {
+          "label": "The one row of roll 2",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM STUDENT WHERE RollNumber = 2"
+          },
+          "hint": "SELECT * FROM STUDENT WHERE RollNumber = 2;"
+        },
+        {
+          "label": "Nothing was deleted",
+          "dataUnchanged": [
+            "STUDENT"
+          ],
+          "hint": "This task only looks: use SELECT."
+        }
+      ]
+    },
+    {
+      "id": "lab12-4",
+      "instruction": "## Lab 4 of 5: delete\n\nIt was the right row. Delete the student with roll number 2.",
+      "hints": [
+        "`DELETE FROM STUDENT WHERE RollNumber = 2;`"
+      ],
+      "solution": "DELETE FROM STUDENT WHERE RollNumber = 2;",
+      "tests": [
+        {
+          "label": "You used DELETE FROM and WHERE",
+          "sourceIncludes": [
+            "DELETE FROM",
+            "WHERE"
+          ],
+          "hint": "DELETE FROM STUDENT WHERE RollNumber = 2;"
+        },
+        {
+          "label": "Five students remain",
+          "afterQuery": {
+            "query": "SELECT COUNT(*) FROM STUDENT",
+            "expected": [
+              [
+                5
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Only roll 2 should go."
+        },
+        {
+          "label": "Roll 2 is gone",
+          "afterQuery": {
+            "query": "SELECT COUNT(*) FROM STUDENT WHERE RollNumber = 2",
+            "expected": [
+              [
+                0
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Delete the row with RollNumber = 2."
+        }
+      ]
+    },
+    {
+      "id": "lab12-5",
+      "instruction": "## Lab 5 of 5: a safe cleanup\n\nNow remove every student **born before 2002-06-01** (look at the dates first if you wish). Then show the students that remain.",
+      "hints": [
+        "`DELETE FROM STUDENT WHERE SDateofBirth < '2002-06-01';` then `SELECT * FROM STUDENT;`"
+      ],
+      "solution": "DELETE FROM STUDENT WHERE SDateofBirth < '2002-06-01';\nSELECT * FROM STUDENT;",
+      "tests": [
+        {
+          "label": "You used DELETE and a date in quotes",
+          "sourceIncludes": [
+            "DELETE FROM",
+            "WHERE"
+          ],
+          "hint": "Compare the date: SDateofBirth < '2002-06-01'."
+        },
+        {
+          "label": "Three students remain",
+          "afterQuery": {
+            "query": "SELECT COUNT(*) FROM STUDENT",
+            "expected": [
+              [
+                3
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Rolls 3 and 6 were born before 2002-06-01. Atharv, John and Ali should remain. Check your condition."
+        },
+        {
+          "label": "The result shows the remaining students",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM STUDENT WHERE SDateofBirth >= '2002-06-01'"
+          },
+          "hint": "End with SELECT * FROM STUDENT;"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,378 @@
+{
+  "id": "puc-db-10-select-where",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "office_mysql",
+  "title": "SELECT and WHERE: asking the librarian the right question",
+  "grade": 12,
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Write SELECT with chosen columns, *, aliases, calculations and DISTINCT",
+    "Filter rows with WHERE, comparison operators, AND, OR and NOT",
+    "Use BETWEEN for a range and IN / NOT IN for a list",
+    "Say what each part of a SELECT does"
+  ],
+  "story": "In a library you do not read every book to find what you want. You ask: \"Show me the **titles** and **authors** of the **Class 9 books**.\" You named the columns (titles, authors), the shelf (books) and the kind of row (Class 9).\n\n`SELECT` works like this question. It is the most used statement of SQL, because storing data is only useful when we can get exactly the part we need. We practise on a small OFFICE database with ten employees.",
+  "tasks": [
+    {
+      "id": "select-shape",
+      "type": "mcq",
+      "instruction": "## Concept 1 of 3: SELECT is a question to the librarian\n\n\"Please show me the **titles** and **authors** of the **Class 9 books**.\" You said which columns (titles, authors), which shelf (books), and which rows (Class 9). SELECT has the same three parts:\n\n`SELECT column1, column2 FROM tablename WHERE condition;`\n\n- `SELECT *` means *all columns*. `WHERE` is optional: without it, every row comes.\n- **Alias**: `SELECT Ename AS Name FROM EMPLOYEE;` renames a column in the output only. A name with a space needs quotes: `AS 'Annual Income'`.\n- **Calculation**: `SELECT Ename, Salary*12 FROM EMPLOYEE;`. The result is shown, not stored.\n- **DISTINCT** removes repeated rows: `SELECT DISTINCT DeptId FROM EMPLOYEE;` gives each department once.\n\nWe use the OFFICE database: the table `EMPLOYEE(EmpNo, Ename, Salary, Bonus, DeptId)` with ten employees.",
+      "hints": [
+        "Which word removes repeats?"
+      ],
+      "spec": {
+        "question": "Which query shows each department number only once?",
+        "options": [
+          "SELECT DISTINCT DeptId FROM EMPLOYEE;",
+          "SELECT UNIQUE DeptId FROM EMPLOYEE;",
+          "SELECT DeptId ONCE FROM EMPLOYEE;",
+          "SELECT * DISTINCT FROM EMPLOYEE;"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "DISTINCT comes right after SELECT and removes duplicate rows from the result."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "select-where",
+      "type": "mcq",
+      "instruction": "## Concept 2 of 3: WHERE chooses the rows\n\n`WHERE` keeps only the rows for which the condition is true.\n\n- Comparison operators: `=`, `<`, `<=`, `>`, `>=`, `!=` (not equal).\n- Text is in quotes: `WHERE DeptId = 'D01'`. Numbers are not.\n- Combine conditions with **AND** (both true), **OR** (at least one true) and **NOT** (reverses).\n- A range: `Salary BETWEEN 20000 AND 50000` means `Salary >= 20000 AND Salary <= 50000`. **Both ends are included.**\n\nExample: details of employees of D04 who earn more than 5000:\n\n`SELECT * FROM EMPLOYEE WHERE Salary > 5000 AND DeptId = 'D04';`",
+      "hints": [
+        "Check whether the ends are included."
+      ],
+      "spec": {
+        "question": "Which employees does `WHERE Salary BETWEEN 20000 AND 50000` choose?",
+        "options": [
+          "Salary from 20000 up to and including 50000",
+          "Salary strictly between 20000 and 50000, both excluded",
+          "Salary 20000 or 50000 only",
+          "Salary below 20000 or above 50000"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "BETWEEN includes the boundary values."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "select-in",
+      "type": "mcq",
+      "instruction": "## Concept 3 of 3: IN, a list of allowed values\n\nTo find employees of D01, D02 or D04 you could write `DeptId = 'D01' OR DeptId = 'D02' OR DeptId = 'D04'`. The membership operator **IN** says the same thing shorter:\n\n`SELECT * FROM EMPLOYEE WHERE DeptId IN ('D01', 'D02', 'D04');`\n\nTo exclude those departments, put **NOT** in front: `WHERE DeptId NOT IN ('D01', 'D02')`.\n\nThink of the guest list at a function: IN means \"is on the list\", NOT IN means \"is not on the list\".",
+      "hints": [
+        "The answer has both NOT and IN."
+      ],
+      "spec": {
+        "question": "Which query lists the employees who are NOT in D01 or D02?",
+        "options": [
+          "SELECT * FROM EMPLOYEE WHERE DeptId NOT IN ('D01', 'D02');",
+          "SELECT * FROM EMPLOYEE WHERE DeptId IN ('D01', 'D02');",
+          "SELECT * FROM EMPLOYEE WHERE DeptId != ('D01', 'D02');",
+          "SELECT * FROM EMPLOYEE WHERE NOT DeptId;"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "NOT IN (list) keeps the rows whose value is not in the list."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "select-terms",
+      "type": "match",
+      "instruction": "## Key terms\n\nMatch each keyword to what it does.",
+      "hints": [
+        "SELECT picks columns, WHERE picks rows."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "SELECT",
+            "right": "Says which columns to show"
+          },
+          {
+            "left": "FROM",
+            "right": "Names the table to read"
+          },
+          {
+            "left": "WHERE",
+            "right": "Keeps only the rows that satisfy a condition"
+          },
+          {
+            "left": "AS",
+            "right": "Gives a column a different name in the output"
+          },
+          {
+            "left": "DISTINCT",
+            "right": "Removes repeated rows from the result"
+          },
+          {
+            "left": "BETWEEN",
+            "right": "A range check that includes both ends"
+          },
+          {
+            "left": "IN",
+            "right": "True when the value is in a list"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Says which columns to show",
+          "1": "Names the table to read",
+          "2": "Keeps only the rows that satisfy a condition",
+          "3": "Gives a column a different name in the output",
+          "4": "Removes repeated rows from the result",
+          "5": "A range check that includes both ends",
+          "6": "True when the value is in a list"
+        }
+      }
+    },
+    {
+      "id": "select-sort",
+      "type": "sort",
+      "instruction": "## Quick check: pick the right operator\n\nPut each request under the operator that does it best.",
+      "hints": [
+        "Both true: AND. At least one: OR. A range: BETWEEN. A list: IN. Everything except: NOT."
+      ],
+      "spec": {
+        "buckets": {
+          "AND": [
+            "Employees of D04 who earn more than 5000"
+          ],
+          "OR": [
+            "Employees of D01 or of D05"
+          ],
+          "BETWEEN": [
+            "Salary from 20000 to 50000"
+          ],
+          "IN": [
+            "DeptId is one of D01, D02, D04"
+          ],
+          "NOT": [
+            "Every employee except Aaliya"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "Employees of D04 who earn more than 5000": "AND",
+          "Employees of D01 or of D05": "OR",
+          "Salary from 20000 to 50000": "BETWEEN",
+          "DeptId is one of D01, D02, D04": "IN",
+          "Every employee except Aaliya": "NOT"
+        }
+      }
+    },
+    {
+      "id": "lab10-1",
+      "instruction": "## Lab 1 of 7: choose columns\n\nShow the employee number and the name (`EmpNo`, `Ename`) of **all** employees.",
+      "hints": [
+        "`SELECT EmpNo, Ename FROM EMPLOYEE;`"
+      ],
+      "solution": "SELECT EmpNo, Ename FROM EMPLOYEE;",
+      "tests": [
+        {
+          "label": "Columns: EmpNo, Ename",
+          "columnsEqual": [
+            "EmpNo",
+            "Ename"
+          ],
+          "hint": "Check the columns you select (and their order)."
+        },
+        {
+          "label": "All ten employees, two columns",
+          "resultEquals": {
+            "solutionQuery": "SELECT EmpNo, Ename FROM EMPLOYEE"
+          },
+          "hint": "Name the two columns after SELECT."
+        }
+      ]
+    },
+    {
+      "id": "lab10-2",
+      "instruction": "## Lab 2 of 7: renaming and calculating (Example 9.3)\n\nShow each employee's name as **Name** and the annual income (`Salary*12`) as **Annual Income**. A column name with a space is written in quotes.",
+      "hints": [
+        "`SELECT Ename AS Name, Salary*12 AS 'Annual Income' FROM EMPLOYEE;`"
+      ],
+      "solution": "SELECT Ename AS Name, Salary*12 AS 'Annual Income'\nFROM EMPLOYEE;",
+      "tests": [
+        {
+          "label": "You used AS",
+          "sourceIncludes": [
+            "AS"
+          ],
+          "hint": "Use AS."
+        },
+        {
+          "label": "Columns: Name, Annual Income",
+          "columnsEqual": [
+            "Name",
+            "Annual Income"
+          ],
+          "hint": "Check the columns you select (and their order)."
+        },
+        {
+          "label": "Right names and amounts",
+          "resultEquals": {
+            "solutionQuery": "SELECT Ename AS Name, Salary*12 AS 'Annual Income' FROM EMPLOYEE"
+          },
+          "hint": "Multiply Salary by 12 and use AS for both columns."
+        }
+      ]
+    },
+    {
+      "id": "lab10-3",
+      "instruction": "## Lab 3 of 7: DISTINCT\n\nList the department numbers in use, **each once**.",
+      "hints": [
+        "`SELECT DISTINCT DeptId FROM EMPLOYEE;`"
+      ],
+      "solution": "SELECT DISTINCT DeptId FROM EMPLOYEE;",
+      "tests": [
+        {
+          "label": "You used DISTINCT",
+          "sourceIncludes": [
+            "DISTINCT"
+          ],
+          "hint": "Use DISTINCT."
+        },
+        {
+          "label": "Columns: DeptId",
+          "columnsEqual": [
+            "DeptId"
+          ],
+          "hint": "Check the columns you select (and their order)."
+        },
+        {
+          "label": "Five departments, no repeats",
+          "resultEquals": {
+            "solutionQuery": "SELECT DISTINCT DeptId FROM EMPLOYEE"
+          },
+          "hint": "Put DISTINCT after SELECT."
+        }
+      ]
+    },
+    {
+      "id": "lab10-4",
+      "instruction": "## Lab 4 of 7: AND (Example 9.4)\n\nShow all details of the employees of department `D04` who earn **more than 5000**.",
+      "hints": [
+        "`SELECT * FROM EMPLOYEE WHERE Salary > 5000 AND DeptId = 'D04';`"
+      ],
+      "solution": "SELECT * FROM EMPLOYEE\nWHERE Salary > 5000 AND DeptId = 'D04';",
+      "tests": [
+        {
+          "label": "You used WHERE, AND",
+          "sourceIncludes": [
+            "WHERE",
+            "AND"
+          ],
+          "hint": "Use WHERE and AND."
+        },
+        {
+          "label": "Gurpreet and Daribha",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM EMPLOYEE WHERE Salary > 5000 AND DeptId = 'D04'"
+          },
+          "hint": "Join the two conditions with AND; text is in quotes."
+        }
+      ]
+    },
+    {
+      "id": "lab10-5",
+      "instruction": "## Lab 5 of 7: BETWEEN (Example 9.6)\n\nShow the name and department (`Ename`, `DeptId`) of employees who earn between 20000 and 50000 (both included). Use `BETWEEN`.",
+      "hints": [
+        "`SELECT Ename, DeptId FROM EMPLOYEE WHERE Salary BETWEEN 20000 AND 50000;`"
+      ],
+      "solution": "SELECT Ename, DeptId FROM EMPLOYEE\nWHERE Salary BETWEEN 20000 AND 50000;",
+      "tests": [
+        {
+          "label": "You used BETWEEN",
+          "sourceIncludes": [
+            "BETWEEN"
+          ],
+          "hint": "Use BETWEEN."
+        },
+        {
+          "label": "Columns: Ename, DeptId",
+          "columnsEqual": [
+            "Ename",
+            "DeptId"
+          ],
+          "hint": "Check the columns you select (and their order)."
+        },
+        {
+          "label": "Six employees",
+          "resultEquals": {
+            "solutionQuery": "SELECT Ename, DeptId FROM EMPLOYEE WHERE Salary BETWEEN 20000 AND 50000"
+          },
+          "hint": "BETWEEN 20000 AND 50000 includes both ends."
+        }
+      ]
+    },
+    {
+      "id": "lab10-6",
+      "instruction": "## Lab 6 of 7: IN (Example 9.7)\n\nShow all details of the employees who work in `D01`, `D02` or `D04`. Use `IN`.",
+      "hints": [
+        "`SELECT * FROM EMPLOYEE WHERE DeptId IN ('D01', 'D02', 'D04');`"
+      ],
+      "solution": "SELECT * FROM EMPLOYEE\nWHERE DeptId IN ('D01', 'D02', 'D04');",
+      "tests": [
+        {
+          "label": "You used IN",
+          "sourceIncludes": [
+            "IN"
+          ],
+          "hint": "Use IN."
+        },
+        {
+          "label": "Seven employees",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM EMPLOYEE WHERE DeptId IN ('D01', 'D02', 'D04')"
+          },
+          "hint": "List the three codes in quotes inside IN (...)."
+        }
+      ]
+    },
+    {
+      "id": "lab10-7",
+      "instruction": "## Lab 7 of 7: NOT IN (Example 9.8)\n\nShow all details of the employees **except** those in `D01` or `D02`.",
+      "hints": [
+        "`SELECT * FROM EMPLOYEE WHERE DeptId NOT IN ('D01', 'D02');`"
+      ],
+      "solution": "SELECT * FROM EMPLOYEE\nWHERE DeptId NOT IN ('D01', 'D02');",
+      "tests": [
+        {
+          "label": "You used NOT IN",
+          "sourceIncludes": [
+            "NOT IN"
+          ],
+          "hint": "Use NOT IN."
+        },
+        {
+          "label": "Five employees",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM EMPLOYEE WHERE DeptId NOT IN ('D01', 'D02')"
+          },
+          "hint": "Use NOT IN with the two codes."
+        }
+      ]
+    }
+  ]
+}

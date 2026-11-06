@@ -193,3 +193,25 @@ test('errors are worded like MySQL, with the plain-English tip kept', () => {
   assert.match(e('INSERT INTO t VALUES (1, \'x\');').message, /^ERROR 1062/)
   assert.match(run(blank(), 'SHOW TABLES;').error.tip, /USE databasename/)
 })
+
+test('MySQL divides as decimals, TRIM(x FROM y) removes the whole text, ADD(col type) works, dates may use slashes', () => {
+  const db = school()
+  const one = (sql) => rows(db, sql)[0][0]
+  assert.equal(one('SELECT 12/100*5000'), 600)
+  assert.equal(one('SELECT 7/2'), 3.5)
+  assert.equal(one("SELECT 'a/b'"), 'a/b')
+  assert.equal(one('SELECT 8 /* a/b */ / 2'), 4)
+  assert.equal(one("SELECT TRIM('.com' FROM 'gur@yahoo.com')"), 'gur@yahoo')
+  assert.equal(one("SELECT TRIM(LEADING 'x' FROM 'xxabcx')"), 'abcx')
+  assert.equal(one("SELECT TRIM(TRAILING 'x' FROM 'xxabcx')"), 'xxabc')
+  assert.equal(one('SELECT YEAR("1979/11/26")'), 1979)
+  assert.equal(one('SELECT ROUND(342.9234,-1)'), 340)
+  assert.equal(run(db, 'ALTER TABLE t ADD(FinalPrice Numeric(10,1));').error, null)
+  assert.deepEqual(rows(db, 'DESCRIBE t;').pop(), ['FinalPrice', 'decimal(10,1)', 'YES', '', null, ''])
+})
+
+test('a foreign key that blocks a DELETE is worded as MySQL error 1451, one that blocks an INSERT as 1452', () => {
+  const db = createDatabase(SQL, '-- mysql: s\nCREATE TABLE p (id INT PRIMARY KEY); CREATE TABLE c (id INT PRIMARY KEY, pid INT, FOREIGN KEY (pid) REFERENCES p(id)); INSERT INTO p VALUES (1); INSERT INTO c VALUES (1, 1);')
+  assert.match(run(db, 'DELETE FROM p WHERE id = 1;').error.message, /ERROR 1451/)
+  assert.match(run(db, 'INSERT INTO c VALUES (2, 9);').error.message, /ERROR 1452/)
+})

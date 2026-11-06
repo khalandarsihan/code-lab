@@ -1,0 +1,378 @@
+{
+  "id": "puc-db-16-revision-lab",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "movies_mysql",
+  "title": "Revision lab: exam-style questions on the whole chapter",
+  "grade": 12,
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Answer the \"differentiate\" and \"output\" questions of the chapter exercise",
+    "Write exam-style queries: calculated columns, DISTINCT, ranges, IN, IS NULL, GROUP BY and HAVING"
+  ],
+  "story": "Before an exam the best practice is the kind of question that will actually be asked. This lesson has no new idea. It is the **revision lab**: first the \"differentiate\" and \"what is the output\" questions, then the **MOVIE table** question of the book's exercise, part by part.\n\nTry each part on your own first. The hints are there only if you get stuck, and every answer can be checked by running it.",
+  "tasks": [
+    {
+      "id": "exam-differences",
+      "type": "match",
+      "instruction": "## Revision 1: differentiate (Exercise 1)\n\nMatch each statement or clause to its purpose.",
+      "hints": [
+        "Revise the lessons: sorting, grouping, functions, products and removal."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "ORDER BY",
+            "right": "Shows the result in ascending or descending order of a column"
+          },
+          {
+            "left": "GROUP BY",
+            "right": "Puts rows with equal values in one group so an aggregate works on each group"
+          },
+          {
+            "left": "Single row function",
+            "right": "Works on one row and gives one result per row"
+          },
+          {
+            "left": "Aggregate function",
+            "right": "Works on a set of rows and gives one result for the set"
+          },
+          {
+            "left": "Cartesian product",
+            "right": "Pairs every row of one table with every row of the other"
+          },
+          {
+            "left": "DELETE",
+            "right": "Removes rows, the table stays"
+          },
+          {
+            "left": "DROP",
+            "right": "Removes the whole table"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Shows the result in ascending or descending order of a column",
+          "1": "Puts rows with equal values in one group so an aggregate works on each group",
+          "2": "Works on one row and gives one result per row",
+          "3": "Works on a set of rows and gives one result for the set",
+          "4": "Pairs every row of one table with every row of the other",
+          "5": "Removes rows, the table stays",
+          "6": "Removes the whole table"
+        }
+      }
+    },
+    {
+      "id": "exam-power",
+      "type": "mcq",
+      "instruction": "## Revision 2: what is the output? (Exercise 2)\n\nWork out the answers by hand, then check them in the labs if you like.\n\n`SELECT POW(2,3);`",
+      "hints": [
+        "2 to the power 3."
+      ],
+      "spec": {
+        "question": "What is the output of `SELECT POW(2,3);`?",
+        "options": [
+          "8",
+          "6",
+          "9",
+          "23"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "POW(X, Y) is X to the power Y: 2 x 2 x 2 = 8."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "exam-round",
+      "type": "mcq",
+      "instruction": "## Revision 2 (continued)\n\n`SELECT ROUND(342.9234, -1);`  A negative number of places rounds to tens, hundreds, and so on.",
+      "hints": [
+        "Round to the nearest ten."
+      ],
+      "spec": {
+        "question": "What is the output of `SELECT ROUND(342.9234, -1);`?",
+        "options": [
+          "340",
+          "342.9",
+          "343",
+          "300"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "-1 rounds to the nearest ten: 342.9234 is nearest to 340."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "exam-outputs",
+      "type": "match",
+      "instruction": "## Revision 2 (continued)\n\nMatch each statement to its output.",
+      "hints": [
+        "Count the characters, including the space."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "LENGTH(\"Informatics Practices\")",
+            "right": "21"
+          },
+          {
+            "left": "YEAR(\"1979/11/26\")",
+            "right": "1979"
+          },
+          {
+            "left": "MONTHNAME(\"1979/11/26\")",
+            "right": "November"
+          },
+          {
+            "left": "LEFT(\"INDIA\", 3)",
+            "right": "IND"
+          },
+          {
+            "left": "RIGHT(\"Computer Science\", 4)",
+            "right": "ence"
+          },
+          {
+            "left": "MID(\"Informatics\", 3, 4)",
+            "right": "form"
+          },
+          {
+            "left": "SUBSTR(\"Practices\", 3)",
+            "right": "actices"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "21",
+          "1": "1979",
+          "2": "November",
+          "3": "IND",
+          "4": "ence",
+          "5": "form",
+          "6": "actices"
+        }
+      }
+    },
+    {
+      "id": "lab16-1",
+      "instruction": "## Exam lab (Exercise 3): the MOVIE table\n\nThe table `MOVIE(MovieID, MovieName, Category, ReleaseDate, ProductionCost, BusinessCost)` has six movies; two are not released yet (no ReleaseDate and no BusinessCost).\n\n**(a)** Display all the information from the MOVIE table.",
+      "hints": [
+        "`SELECT * FROM MOVIE;`"
+      ],
+      "solution": "SELECT * FROM MOVIE;",
+      "tests": [
+        {
+          "label": "All six movies, all columns",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM MOVIE"
+          },
+          "hint": "SELECT * FROM MOVIE;"
+        }
+      ]
+    },
+    {
+      "id": "lab16-2",
+      "instruction": "## Exam lab (b)\n\nList the business done by the movies, showing only `MovieID`, `MovieName` and `Total_Earning`. `Total_Earning` is the sum of `ProductionCost` and `BusinessCost`.",
+      "hints": [
+        "`SELECT MovieID, MovieName, ProductionCost + BusinessCost AS Total_Earning FROM MOVIE;`"
+      ],
+      "solution": "SELECT MovieID, MovieName, ProductionCost + BusinessCost AS Total_Earning\nFROM MOVIE;",
+      "tests": [
+        {
+          "label": "Columns: MovieID, MovieName, Total_Earning",
+          "columnsEqual": [
+            "MovieID",
+            "MovieName",
+            "Total_Earning"
+          ],
+          "hint": "Check the columns you select (and their order)."
+        },
+        {
+          "label": "Six rows (two have NULL as the sum)",
+          "resultEquals": {
+            "solutionQuery": "SELECT MovieID, MovieName, ProductionCost + BusinessCost AS Total_Earning FROM MOVIE"
+          },
+          "hint": "Add the two columns and name the result Total_Earning."
+        }
+      ]
+    },
+    {
+      "id": "lab16-3",
+      "instruction": "## Exam lab (c)\n\nList the **different categories** of movies.",
+      "hints": [
+        "`SELECT DISTINCT Category FROM MOVIE;`"
+      ],
+      "solution": "SELECT DISTINCT Category FROM MOVIE;",
+      "tests": [
+        {
+          "label": "You used DISTINCT",
+          "sourceIncludes": [
+            "DISTINCT"
+          ],
+          "hint": "Use DISTINCT."
+        },
+        {
+          "label": "Columns: Category",
+          "columnsEqual": [
+            "Category"
+          ],
+          "hint": "Check the columns you select (and their order)."
+        },
+        {
+          "label": "Five categories",
+          "resultEquals": {
+            "solutionQuery": "SELECT DISTINCT Category FROM MOVIE"
+          },
+          "hint": "Use DISTINCT."
+        }
+      ]
+    },
+    {
+      "id": "lab16-4",
+      "instruction": "## Exam lab (d)\n\nFind the net profit of each movie showing `MovieID`, `MovieName` and `NetProfit`. `NetProfit` is `BusinessCost` minus `ProductionCost`.",
+      "hints": [
+        "`SELECT MovieID, MovieName, BusinessCost - ProductionCost AS NetProfit FROM MOVIE;`"
+      ],
+      "solution": "SELECT MovieID, MovieName, BusinessCost - ProductionCost AS NetProfit\nFROM MOVIE;",
+      "tests": [
+        {
+          "label": "Columns: MovieID, MovieName, NetProfit",
+          "columnsEqual": [
+            "MovieID",
+            "MovieName",
+            "NetProfit"
+          ],
+          "hint": "Check the columns you select (and their order)."
+        },
+        {
+          "label": "Six rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT MovieID, MovieName, BusinessCost - ProductionCost AS NetProfit FROM MOVIE"
+          },
+          "hint": "BusinessCost - ProductionCost AS NetProfit"
+        }
+      ]
+    },
+    {
+      "id": "lab16-5",
+      "instruction": "## Exam lab (e)\n\nList `MovieID`, `MovieName` and the production cost (as `Cost`) of all movies with `ProductionCost` **greater than 10,000 and less than 100,000**.",
+      "hints": [
+        "`SELECT MovieID, MovieName, ProductionCost AS Cost FROM MOVIE WHERE ProductionCost > 10000 AND ProductionCost < 100000;`"
+      ],
+      "solution": "SELECT MovieID, MovieName, ProductionCost AS Cost\nFROM MOVIE\nWHERE ProductionCost > 10000 AND ProductionCost < 100000;",
+      "tests": [
+        {
+          "label": "You used WHERE",
+          "sourceIncludes": [
+            "WHERE"
+          ],
+          "hint": "Use WHERE."
+        },
+        {
+          "label": "Columns: MovieID, MovieName, Cost",
+          "columnsEqual": [
+            "MovieID",
+            "MovieName",
+            "Cost"
+          ],
+          "hint": "Check the columns you select (and their order)."
+        },
+        {
+          "label": "Two movies",
+          "resultEquals": {
+            "solutionQuery": "SELECT MovieID, MovieName, ProductionCost AS Cost FROM MOVIE WHERE ProductionCost > 10000 AND ProductionCost < 100000"
+          },
+          "hint": "ProductionCost > 10000 AND ProductionCost < 100000"
+        }
+      ]
+    },
+    {
+      "id": "lab16-6",
+      "instruction": "## Exam lab (f)\n\nList all details of the movies in the category **Comedy** or **Action**.",
+      "hints": [
+        "`... WHERE Category IN ('Comedy', 'Action');`"
+      ],
+      "solution": "SELECT * FROM MOVIE\nWHERE Category IN ('Comedy', 'Action');",
+      "tests": [
+        {
+          "label": "You used WHERE",
+          "sourceIncludes": [
+            "WHERE"
+          ],
+          "hint": "Use WHERE."
+        },
+        {
+          "label": "Three movies",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM MOVIE WHERE Category IN ('Comedy', 'Action')"
+          },
+          "hint": "Category = 'Comedy' OR Category = 'Action', or IN."
+        }
+      ]
+    },
+    {
+      "id": "lab16-7",
+      "instruction": "## Exam lab (g)\n\nList all details of the movies that have **not been released yet** (no release date).",
+      "hints": [
+        "`SELECT * FROM MOVIE WHERE ReleaseDate IS NULL;`"
+      ],
+      "solution": "SELECT * FROM MOVIE WHERE ReleaseDate IS NULL;",
+      "tests": [
+        {
+          "label": "You used IS NULL",
+          "sourceIncludes": [
+            "IS NULL"
+          ],
+          "hint": "Use IS NULL."
+        },
+        {
+          "label": "Two movies",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM MOVIE WHERE ReleaseDate IS NULL"
+          },
+          "hint": "IS NULL, not = NULL"
+        }
+      ]
+    },
+    {
+      "id": "lab16-8",
+      "instruction": "## Exam lab (extra): your own question\n\nUse a function with GROUP BY. Show each `Category` with the **number of movies** in it, only for categories that have **more than one** movie.",
+      "hints": [
+        "`SELECT Category, COUNT(*) FROM MOVIE GROUP BY Category HAVING COUNT(*) > 1;`"
+      ],
+      "solution": "SELECT Category, COUNT(*)\nFROM MOVIE\nGROUP BY Category\nHAVING COUNT(*) > 1;",
+      "tests": [
+        {
+          "label": "You used GROUP BY, HAVING",
+          "sourceIncludes": [
+            "GROUP BY",
+            "HAVING"
+          ],
+          "hint": "Use GROUP BY and HAVING."
+        },
+        {
+          "label": "Only Action",
+          "resultEquals": {
+            "solutionQuery": "SELECT Category, COUNT(*) FROM MOVIE GROUP BY Category HAVING COUNT(*) > 1"
+          },
+          "hint": "GROUP BY Category HAVING COUNT(*) > 1"
+        }
+      ]
+    }
+  ]
+}

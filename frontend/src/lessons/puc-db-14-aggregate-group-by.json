@@ -1,0 +1,358 @@
+{
+  "id": "puc-db-14-aggregate-group-by",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "carshowroom_mysql",
+  "title": "Aggregate functions, GROUP BY and HAVING: one answer from many rows",
+  "grade": 12,
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Use MAX, MIN, AVG, SUM and COUNT, and say how COUNT(*) and COUNT(column) differ",
+    "Group rows with GROUP BY and count or total each group",
+    "Choose between WHERE (rows) and HAVING (groups)"
+  ],
+  "story": "At the end of an exam the teacher asks three questions. *What is the highest mark? What is the class average? How many passed?* Each question looks at **all the rows** and gives **one answer**. Then she asks the same for each section: 9A, 9B, 9C. Now she sorts the answer sheets into **piles**, one pile per section, and answers for each pile.\n\nThat is what aggregate functions and `GROUP BY` do. The car showroom's SALE table is our pile of answer sheets.",
+  "tasks": [
+    {
+      "id": "aggregate",
+      "type": "mcq",
+      "instruction": "## Concept 1 of 3: aggregate functions give one answer for many rows\n\n\"What is the total of the class's marks?\" \"Who scored the highest?\" Each question looks at **all the rows together** and gives **one answer**. Such functions are called **aggregate** (or multiple row) functions:\n\n- `MAX(col)`: largest. `MIN(col)`: smallest.\n- `AVG(col)`: average. `SUM(col)`: total.\n- `COUNT(*)`: number of **rows**. `COUNT(col)`: number of rows where col is **not NULL**. `COUNT(DISTINCT col)`: number of different values.\n\n`SELECT MAX(Price) FROM INVENTORY;` and `SELECT COUNT(*) FROM INVENTORY WHERE Model = 'VXI';`\n\nA single row function gives one result **per row**; an aggregate gives one result **per group of rows**, and it is used in the SELECT list (not in WHERE).",
+      "hints": [
+        "COUNT(column) skips NULL."
+      ],
+      "spec": {
+        "question": "A table MANAGER has 4 rows; in column MEMNAME one value is NULL. What does `SELECT COUNT(MEMNAME) FROM MANAGER;` give if only one name is present?",
+        "options": [
+          "1: COUNT(column) ignores NULL",
+          "4: it counts all rows",
+          "0",
+          "NULL"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "COUNT(column) counts only the non-NULL values. COUNT(*) counts every row."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "group-by",
+      "type": "mcq",
+      "instruction": "## Concept 2 of 3: GROUP BY makes pigeonholes\n\nA post office sorts letters into pigeonholes by PIN code, and then counts the letters in each. `GROUP BY` does the same: rows with the same value in a column are put in one group, and an aggregate function is worked out **for each group**.\n\n`SELECT CustId, COUNT(*) \"Number of Cars\" FROM SALE GROUP BY CustId;`\n\ngives one line per customer, with the number of cars each bought. Without GROUP BY, the same query would give one line for the whole table.\n\nGood rule: every column in SELECT that is **not** inside an aggregate function should be in the GROUP BY.",
+      "hints": [
+        "One line per pigeonhole."
+      ],
+      "spec": {
+        "question": "What does `SELECT PaymentMode, COUNT(*) FROM SALE GROUP BY PaymentMode;` show?",
+        "options": [
+          "One row for each payment mode with the number of sales",
+          "One row with the total number of sales",
+          "Every sale, sorted by payment mode",
+          "Only the payment modes used more than once"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "GROUP BY makes one group for each payment mode, and COUNT(*) counts the rows in each."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "having",
+      "type": "mcq",
+      "instruction": "## Concept 3 of 3: HAVING filters the groups\n\n`WHERE` chooses **rows** before they are grouped. To keep only some **groups**, for example the customers who bought more than one car, we need a rule on the *count*. That is `HAVING`, which comes after GROUP BY:\n\n`SELECT CustId, COUNT(*) FROM SALE GROUP BY CustId HAVING COUNT(*) > 1;`\n\nThe order of the parts is fixed: `SELECT ... FROM ... WHERE ... GROUP BY ... HAVING ... ORDER BY ...`\n\n- WHERE: filters rows, cannot use aggregates.\n- HAVING: filters groups, can use aggregates.",
+      "hints": [
+        "Conditions on groups."
+      ],
+      "spec": {
+        "question": "Which clause can use `COUNT(*) > 1` as a condition?",
+        "options": [
+          "HAVING",
+          "WHERE",
+          "FROM",
+          "SELECT DISTINCT"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Conditions on aggregate results go in HAVING, after GROUP BY. WHERE works on single rows."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "agg-terms",
+      "type": "match",
+      "instruction": "## Key terms\n\nMatch each term to its meaning.",
+      "hints": [
+        "WHERE is for rows, HAVING for groups."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "Aggregate function",
+            "right": "Gives one result for a group of rows"
+          },
+          {
+            "left": "COUNT(*)",
+            "right": "Number of rows"
+          },
+          {
+            "left": "COUNT(col)",
+            "right": "Number of non-NULL values in col"
+          },
+          {
+            "left": "GROUP BY",
+            "right": "Puts rows with equal values in one group"
+          },
+          {
+            "left": "HAVING",
+            "right": "A condition on the groups, after GROUP BY"
+          },
+          {
+            "left": "WHERE",
+            "right": "A condition on single rows, before grouping"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Gives one result for a group of rows",
+          "1": "Number of rows",
+          "2": "Number of non-NULL values in col",
+          "3": "Puts rows with equal values in one group",
+          "4": "A condition on the groups, after GROUP BY",
+          "5": "A condition on single rows, before grouping"
+        }
+      }
+    },
+    {
+      "id": "where-or-having",
+      "type": "sort",
+      "instruction": "## Quick check: WHERE or HAVING?\n\nWhere does each condition belong?",
+      "hints": [
+        "Does the condition use COUNT, SUM or AVG? Then it belongs to HAVING."
+      ],
+      "spec": {
+        "buckets": {
+          "WHERE": [
+            "Model = 'LXI'",
+            "SalePrice > 600000",
+            "PaymentMode = 'Online'"
+          ],
+          "HAVING": [
+            "COUNT(*) > 1",
+            "SUM(SalePrice) > 1000000",
+            "AVG(SalePrice) < 600000"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "Model = 'LXI'": "WHERE",
+          "SalePrice > 600000": "WHERE",
+          "PaymentMode = 'Online'": "WHERE",
+          "COUNT(*) > 1": "HAVING",
+          "SUM(SalePrice) > 1000000": "HAVING",
+          "AVG(SalePrice) < 600000": "HAVING"
+        }
+      }
+    },
+    {
+      "id": "lab14-1",
+      "instruction": "## Lab 1 of 7: the highest and the lowest\n\nIn one query show the **highest** and the **lowest** `Price` in `INVENTORY` (`MAX` and `MIN`).",
+      "hints": [
+        "`SELECT MAX(Price), MIN(Price) FROM INVENTORY;`"
+      ],
+      "solution": "SELECT MAX(Price), MIN(Price) FROM INVENTORY;",
+      "tests": [
+        {
+          "label": "You used MAX, MIN",
+          "sourceIncludes": [
+            "MAX",
+            "MIN"
+          ],
+          "hint": "Use MAX and MIN."
+        },
+        {
+          "label": "One row: the highest and lowest price",
+          "resultEquals": {
+            "solutionQuery": "SELECT MAX(Price), MIN(Price) FROM INVENTORY"
+          },
+          "hint": "MAX(Price), MIN(Price)"
+        }
+      ]
+    },
+    {
+      "id": "lab14-2",
+      "instruction": "## Lab 2 of 7: average of some (Example 9.22 c)\n\nShow the **average price** of all cars of model `LXI`.",
+      "hints": [
+        "`SELECT AVG(Price) FROM INVENTORY WHERE Model = 'LXI';`"
+      ],
+      "solution": "SELECT AVG(Price) FROM INVENTORY WHERE Model = 'LXI';",
+      "tests": [
+        {
+          "label": "You used AVG, WHERE",
+          "sourceIncludes": [
+            "AVG",
+            "WHERE"
+          ],
+          "hint": "Use AVG and WHERE."
+        },
+        {
+          "label": "The average of the LXI cars",
+          "resultEquals": {
+            "solutionQuery": "SELECT AVG(Price) FROM INVENTORY WHERE Model = 'LXI'"
+          },
+          "hint": "AVG(Price) with WHERE Model = 'LXI'"
+        }
+      ]
+    },
+    {
+      "id": "lab14-3",
+      "instruction": "## Lab 3 of 7: counting (Example 9.22 a, b)\n\nHow many **different models** of cars are in `INVENTORY`? Count each model once: `COUNT(DISTINCT Model)`.",
+      "hints": [
+        "`SELECT COUNT(DISTINCT Model) FROM INVENTORY;`"
+      ],
+      "solution": "SELECT COUNT(DISTINCT Model) FROM INVENTORY;",
+      "tests": [
+        {
+          "label": "You used COUNT, DISTINCT",
+          "sourceIncludes": [
+            "COUNT",
+            "DISTINCT"
+          ],
+          "hint": "Use COUNT and DISTINCT."
+        },
+        {
+          "label": "Six different models",
+          "resultEquals": {
+            "solutionQuery": "SELECT COUNT(DISTINCT Model) FROM INVENTORY"
+          },
+          "hint": "COUNT(DISTINCT Model)"
+        }
+      ]
+    },
+    {
+      "id": "lab14-4",
+      "instruction": "## Lab 4 of 7: a total (Activity 9.14)\n\nShow the total of `SalePrice` of the cars bought by customer `C0001` from `SALE`.",
+      "hints": [
+        "`SELECT SUM(SalePrice) FROM SALE WHERE CustId = 'C0001';`"
+      ],
+      "solution": "SELECT SUM(SalePrice) FROM SALE WHERE CustId = 'C0001';",
+      "tests": [
+        {
+          "label": "You used SUM, WHERE",
+          "sourceIncludes": [
+            "SUM",
+            "WHERE"
+          ],
+          "hint": "Use SUM and WHERE."
+        },
+        {
+          "label": "The total for C0001",
+          "resultEquals": {
+            "solutionQuery": "SELECT SUM(SalePrice) FROM SALE WHERE CustId = 'C0001'"
+          },
+          "hint": "SUM(SalePrice) with WHERE CustId = 'C0001'"
+        }
+      ]
+    },
+    {
+      "id": "lab14-5",
+      "instruction": "## Lab 5 of 7: GROUP BY (Example 9.23 a)\n\nShow each customer id and the number of cars bought, with the column named **Number of Cars**.",
+      "hints": [
+        "`SELECT CustId, COUNT(*) AS 'Number of Cars' FROM SALE GROUP BY CustId;`"
+      ],
+      "solution": "SELECT CustId, COUNT(*) AS 'Number of Cars'\nFROM SALE\nGROUP BY CustId;",
+      "tests": [
+        {
+          "label": "You used GROUP BY",
+          "sourceIncludes": [
+            "GROUP BY"
+          ],
+          "hint": "Use GROUP BY."
+        },
+        {
+          "label": "Columns: CustId, Number of Cars",
+          "columnsEqual": [
+            "CustId",
+            "Number of Cars"
+          ],
+          "hint": "Check the columns you select (and their order)."
+        },
+        {
+          "label": "Four customers with their counts",
+          "resultEquals": {
+            "solutionQuery": "SELECT CustId, COUNT(*) AS 'Number of Cars' FROM SALE GROUP BY CustId"
+          },
+          "hint": "GROUP BY CustId"
+        }
+      ]
+    },
+    {
+      "id": "lab14-6",
+      "instruction": "## Lab 6 of 7: HAVING (Example 9.23 b)\n\nShow the customer id and number of cars for customers who bought **more than one** car.",
+      "hints": [
+        "`... GROUP BY CustId HAVING COUNT(*) > 1;`"
+      ],
+      "solution": "SELECT CustId, COUNT(*) FROM SALE\nGROUP BY CustId\nHAVING COUNT(*) > 1;",
+      "tests": [
+        {
+          "label": "You used GROUP BY, HAVING",
+          "sourceIncludes": [
+            "GROUP BY",
+            "HAVING"
+          ],
+          "hint": "Use GROUP BY and HAVING."
+        },
+        {
+          "label": "Two customers",
+          "resultEquals": {
+            "solutionQuery": "SELECT CustId, COUNT(*) FROM SALE GROUP BY CustId HAVING COUNT(*) > 1"
+          },
+          "hint": "HAVING COUNT(*) > 1"
+        }
+      ]
+    },
+    {
+      "id": "lab14-7",
+      "instruction": "## Lab 7 of 7: group, filter, order (Example 9.23 d)\n\nShow each payment mode and the number of payments made with it, only for modes used **more than once**, in the order of `PaymentMode`.",
+      "hints": [
+        "`SELECT PaymentMode, COUNT(*) FROM SALE GROUP BY PaymentMode HAVING COUNT(*) > 1 ORDER BY PaymentMode;`"
+      ],
+      "solution": "SELECT PaymentMode, COUNT(*)\nFROM SALE\nGROUP BY PaymentMode\nHAVING COUNT(*) > 1\nORDER BY PaymentMode;",
+      "tests": [
+        {
+          "label": "You used GROUP BY, HAVING, ORDER BY",
+          "sourceIncludes": [
+            "GROUP BY",
+            "HAVING",
+            "ORDER BY"
+          ],
+          "hint": "Use GROUP BY and HAVING and ORDER BY."
+        },
+        {
+          "label": "Bank Finance and Credit Card, in order",
+          "resultEquals": {
+            "solutionQuery": "SELECT PaymentMode, COUNT(*) FROM SALE GROUP BY PaymentMode HAVING COUNT(*) > 1 ORDER BY PaymentMode"
+          },
+          "hint": "GROUP BY, HAVING and then ORDER BY."
+        }
+      ]
+    }
+  ]
+}

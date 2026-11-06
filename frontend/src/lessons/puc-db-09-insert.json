@@ -1,0 +1,368 @@
+{
+  "id": "puc-db-09-insert",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "sa_empty_mysql",
+  "title": "INSERT: adding rows to a table",
+  "grade": 12,
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Add a full row with INSERT INTO ... VALUES and a partial row with a column list",
+    "Write NULL for a missing value, and quotes for text and dates",
+    "Fill parent tables before child tables, and read the key errors",
+    "Check the rows with SELECT *"
+  ],
+  "story": "When a new student joins, the class teacher writes one more line at the bottom of the register. Nobody redraws the register. The teacher only **adds a line**.\n\nYour tables from the last lessons are like register pages with only headings. `INSERT INTO` is the pen that writes the lines. In this lesson you fill the StudentAttendance database, in the right order, with the real data of the textbook.",
+  "tasks": [
+    {
+      "id": "insert-all",
+      "type": "mcq",
+      "instruction": "## Concept 1 of 3: INSERT puts a new row in the register\n\nA new student joins the class, and the teacher writes one new line at the bottom of the register. In SQL a new row is added with `INSERT INTO`. Creating a table only builds the empty register; it has no rows until we insert them.\n\n`INSERT INTO tablename VALUES (value1, value2, ...);`\n\nThe values must come **in the same order as the columns** of the table, and there must be one for every column:\n\n`INSERT INTO GUARDIAN VALUES ('444444444444', 'Amit Ahuja', '5711492685', 'G-35, Ashok Vihar, Delhi');`\n\n**Text and dates go in single quotes.** Numbers do not need them. MySQL answers `Query OK, 1 row affected`. To see the rows, run `SELECT * FROM GUARDIAN;`.",
+      "hints": [
+        "Count the columns and the values."
+      ],
+      "spec": {
+        "question": "GUARDIAN has four columns: GUID, GName, GPhone, GAddress. Which statement adds a full row correctly?",
+        "options": [
+          "INSERT INTO GUARDIAN VALUES ('999999999999', 'Ravi Menon', '9876543210', 'Kochi');",
+          "INSERT INTO GUARDIAN VALUES ('999999999999', 'Ravi Menon', 'Kochi');",
+          "INSERT GUARDIAN ('999999999999', 'Ravi Menon', '9876543210', 'Kochi');",
+          "ADD INTO GUARDIAN VALUES ('999999999999', 'Ravi Menon', '9876543210', 'Kochi');"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "INSERT INTO table VALUES (...) with one value for each column, in the order of the columns. The second option has only three values."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "insert-some",
+      "type": "mcq",
+      "instruction": "## Concept 2 of 3: only some columns\n\nSometimes a value is not known: Danny Dsouza's guardian has no phone. Then we **name the columns** we are filling, and the rest become `NULL` (or their default):\n\n`INSERT INTO GUARDIAN (GUID, GName, GAddress) VALUES ('333333333333', 'Danny Dsouza', 'S -13, Ashok Village, Daman');`\n\nThe values must follow the **same order as the names in the brackets**, not the order of the table. This form is also the safe one when you do not remember the column order.\n\nYou can also write `NULL` yourself, which is **required** when you do not name the columns:\n\n`INSERT INTO STUDENT VALUES (3, 'Taleem Shah', '2002-02-28', NULL);`\n\n(A column marked `NOT NULL` can never be left out. `GAddress` in GUARDIAN is NOT NULL, `GPhone` is not.)",
+      "hints": [
+        "Which one names exactly the columns it gives values for?"
+      ],
+      "spec": {
+        "question": "A student's guardian is not known yet. Which statement adds roll 3, Taleem Shah, born 2002-02-28, with no GUID?",
+        "options": [
+          "INSERT INTO STUDENT (RollNumber, SName, SDateofBirth) VALUES (3, 'Taleem Shah', '2002-02-28');",
+          "INSERT INTO STUDENT VALUES (3, 'Taleem Shah', '2002-02-28');",
+          "INSERT INTO STUDENT (RollNumber, SName) VALUES (3, 'Taleem Shah', '2002-02-28');",
+          "INSERT INTO STUDENT VALUES (3, Taleem Shah, 2002-02-28, NULL);"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Name the three columns you fill; GUID becomes NULL. The second needs a fourth value, the third has more values than columns, and the fourth forgot the quotes."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "insert-order",
+      "type": "mcq",
+      "instruction": "## Concept 3 of 3: parents first, and what the keys do\n\nA foreign key must point to a row that exists. A student's `GUID` must already be in GUARDIAN. So, just like you cannot admit a child to a school that does not exist, **fill the referenced (parent) table first**: GUARDIAN, then STUDENT, then ATTENDANCE.\n\nThe keys also protect the table:\n\n- A second row with an existing primary key gives `ERROR 1062 (23000): Duplicate entry`.\n- A foreign key value that is not in the parent table gives `ERROR 1452 (23000): Cannot add or update a child row`.\n- Leaving out a NOT NULL column gives an error too.\n\nAn error means the row was **not** inserted. Nothing is half done.",
+      "hints": [
+        "Think of the rule a foreign key enforces."
+      ],
+      "spec": {
+        "question": "You insert a STUDENT whose GUID is not in GUARDIAN. What happens?",
+        "options": [
+          "MySQL refuses with a foreign key error and the row is not added",
+          "The row is added and the GUID is changed to NULL",
+          "The GUARDIAN row is created automatically",
+          "The row is added but marked wrong"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A foreign key value must exist in the referenced table (or be NULL). Otherwise the insert fails."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "insert-terms",
+      "type": "match",
+      "instruction": "## Key terms\n\nMatch each piece to its meaning.",
+      "hints": [
+        "VALUES lists data. The column list names where the data goes."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "INSERT INTO",
+            "right": "Adds a new row to a table"
+          },
+          {
+            "left": "VALUES",
+            "right": "Lists the values of the new row"
+          },
+          {
+            "left": "Column list",
+            "right": "Names of the columns being filled, in brackets after the table name"
+          },
+          {
+            "left": "NULL",
+            "right": "A missing or unknown value"
+          },
+          {
+            "left": "Single quotes",
+            "right": "Surround text and date values"
+          },
+          {
+            "left": "Parent table first",
+            "right": "Rows that foreign keys point to must be inserted before the rows that point to them"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Adds a new row to a table",
+          "1": "Lists the values of the new row",
+          "2": "Names of the columns being filled, in brackets after the table name",
+          "3": "A missing or unknown value",
+          "4": "Surround text and date values",
+          "5": "Rows that foreign keys point to must be inserted before the rows that point to them"
+        }
+      }
+    },
+    {
+      "id": "insert-sort",
+      "type": "sort",
+      "instruction": "## Quick check: why did it fail?\n\nThe table GUARDIAN (GUID, GName, GPhone, GAddress) already holds a row with GUID '111111111111'. Put each failed statement under its reason.",
+      "hints": [
+        "Which column is NOT NULL? Which value repeats an existing key?"
+      ],
+      "spec": {
+        "buckets": {
+          "Too few values for the columns": [
+            "INSERT INTO GUARDIAN VALUES ('222222222222', 'Ravi Menon', 'Kochi');"
+          ],
+          "Duplicate primary key": [
+            "INSERT INTO GUARDIAN VALUES ('111111111111', 'Ravi Menon', '9876543210', 'Kochi');"
+          ],
+          "A NOT NULL column was left out": [
+            "INSERT INTO GUARDIAN (GUID, GName) VALUES ('222222222222', 'Ravi Menon');"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "INSERT INTO GUARDIAN VALUES ('222222222222', 'Ravi Menon', 'Kochi');": "Too few values for the columns",
+          "INSERT INTO GUARDIAN VALUES ('111111111111', 'Ravi Menon', '9876543210', 'Kochi');": "Duplicate primary key",
+          "INSERT INTO GUARDIAN (GUID, GName) VALUES ('222222222222', 'Ravi Menon');": "A NOT NULL column was left out"
+        }
+      }
+    },
+    {
+      "id": "lab9-1",
+      "instruction": "## Lab 1 of 5: the first guardian\n\nStudentAttendance has its three tables with all the keys, but no rows. Add the first row of Table 9.6 to `GUARDIAN`: GUID `444444444444`, name `Amit Ahuja`, phone `5711492685`, address `G-35, Ashok Vihar, Delhi`.",
+      "hints": [
+        "`INSERT INTO GUARDIAN VALUES ('444444444444', 'Amit Ahuja', '5711492685', 'G-35, Ashok Vihar, Delhi');`"
+      ],
+      "solution": "INSERT INTO GUARDIAN\nVALUES ('444444444444', 'Amit Ahuja', '5711492685', 'G-35, Ashok Vihar, Delhi');",
+      "tests": [
+        {
+          "label": "You used INSERT INTO and VALUES",
+          "sourceIncludes": [
+            "INSERT INTO",
+            "VALUES"
+          ],
+          "hint": "INSERT INTO GUARDIAN VALUES (...);"
+        },
+        {
+          "label": "Amit Ahuja is in GUARDIAN",
+          "afterQuery": {
+            "query": "SELECT GUID, GName, GPhone, GAddress FROM GUARDIAN",
+            "expected": [
+              [
+                "444444444444",
+                "Amit Ahuja",
+                "5711492685",
+                "G-35, Ashok Vihar, Delhi"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "One row with the four values of Table 9.6."
+        }
+      ]
+    },
+    {
+      "id": "lab9-2",
+      "instruction": "## Lab 2 of 5: a missing phone number\n\nInsert the guardian `333333333333`, `Danny Dsouza`, address `S -13, Ashok Village, Daman`. His phone number is not known, so **name the columns** and leave `GPhone` out.",
+      "hints": [
+        "`INSERT INTO GUARDIAN (GUID, GName, GAddress) VALUES (...);`"
+      ],
+      "solution": "INSERT INTO GUARDIAN (GUID, GName, GAddress)\nVALUES ('333333333333', 'Danny Dsouza', 'S -13, Ashok Village, Daman');",
+      "tests": [
+        {
+          "label": "You named the columns",
+          "sourceIncludes": [
+            "INSERT INTO",
+            "GUID, GName, GAddress"
+          ],
+          "hint": "Put (GUID, GName, GAddress) after the table name."
+        },
+        {
+          "label": "Danny Dsouza has a NULL phone",
+          "afterQuery": {
+            "query": "SELECT GName, GPhone FROM GUARDIAN WHERE GUID = '333333333333'",
+            "expected": [
+              [
+                "Danny Dsouza",
+                null
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "GPhone must be NULL for this row."
+        }
+      ]
+    },
+    {
+      "id": "lab9-3",
+      "instruction": "## Lab 3 of 5: the other three guardians (Activity 9.6)\n\nInsert the remaining three rows of Table 9.6:\n\n- `111111111111`, Baichung Bhutia, `3612967082`, Flat no. 5, Darjeeling Appt., Shimla\n- `101010101010`, Himanshu Shah, `4726309212`, 26/77, West Patel Nagar, Ahmedabad\n- `466444444666`, Sujata P., `3801923168`, HNO-13, B- block, Preet Vihar, Madurai\n\nThree statements, or one statement with three rows separated by commas, both are fine.",
+      "hints": [
+        "Use INSERT INTO GUARDIAN VALUES (...); once for each row, or `VALUES (...), (...), (...);`"
+      ],
+      "solution": "INSERT INTO GUARDIAN VALUES ('111111111111', 'Baichung Bhutia', '3612967082', 'Flat no. 5, Darjeeling Appt., Shimla');\nINSERT INTO GUARDIAN VALUES ('101010101010', 'Himanshu Shah', '4726309212', '26/77, West Patel Nagar, Ahmedabad');\nINSERT INTO GUARDIAN VALUES ('466444444666', 'Sujata P.', '3801923168', 'HNO-13, B- block, Preet Vihar, Madurai');",
+      "tests": [
+        {
+          "label": "Five guardians in all",
+          "afterQuery": {
+            "query": "SELECT COUNT(*) FROM GUARDIAN",
+            "expected": [
+              [
+                5
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "After the first two lab tasks, add three more rows."
+        },
+        {
+          "label": "The right names are there",
+          "afterQuery": {
+            "query": "SELECT GName FROM GUARDIAN",
+            "expected": [
+              [
+                "Amit Ahuja"
+              ],
+              [
+                "Danny Dsouza"
+              ],
+              [
+                "Baichung Bhutia"
+              ],
+              [
+                "Himanshu Shah"
+              ],
+              [
+                "Sujata P."
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Check the names against Table 9.6."
+        }
+      ]
+    },
+    {
+      "id": "lab9-4",
+      "instruction": "## Lab 4 of 5: the students (Activity 9.7)\n\nInsert the six students of Table 9.7 into `STUDENT`. Taleem Shah (roll 3) has no guardian recorded yet, so his `GUID` is `NULL`.\n\n- 1, Atharv Ahuja, 2003-05-15, 444444444444\n- 2, Daizy Bhutia, 2002-02-28, 111111111111\n- 3, Taleem Shah, 2002-02-28, NULL\n- 4, John Dsouza, 2003-08-18, 333333333333\n- 5, Ali Shah, 2003-07-05, 101010101010\n- 6, Manika P., 2002-03-10, 466444444666",
+      "hints": [
+        "Write `NULL` (no quotes) for Taleem's GUID, or leave GUID out and name the other columns."
+      ],
+      "solution": "INSERT INTO STUDENT VALUES (1, 'Atharv Ahuja', '2003-05-15', '444444444444');\nINSERT INTO STUDENT VALUES (2, 'Daizy Bhutia', '2002-02-28', '111111111111');\nINSERT INTO STUDENT VALUES (3, 'Taleem Shah', '2002-02-28', NULL);\nINSERT INTO STUDENT VALUES (4, 'John Dsouza', '2003-08-18', '333333333333');\nINSERT INTO STUDENT VALUES (5, 'Ali Shah', '2003-07-05', '101010101010');\nINSERT INTO STUDENT VALUES (6, 'Manika P.', '2002-03-10', '466444444666');",
+      "tests": [
+        {
+          "label": "Six students",
+          "afterQuery": {
+            "query": "SELECT COUNT(*) FROM STUDENT",
+            "expected": [
+              [
+                6
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Insert all six rows of Table 9.7."
+        },
+        {
+          "label": "Taleem Shah has no GUID",
+          "afterQuery": {
+            "query": "SELECT SName, GUID FROM STUDENT WHERE RollNumber = 3",
+            "expected": [
+              [
+                "Taleem Shah",
+                null
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "GUID must be NULL for roll 3."
+        },
+        {
+          "label": "Dates are right",
+          "afterQuery": {
+            "query": "SELECT SName, SDateofBirth FROM STUDENT WHERE RollNumber IN (1, 5)",
+            "expected": [
+              [
+                "Atharv Ahuja",
+                "2003-05-15"
+              ],
+              [
+                "Ali Shah",
+                "2003-07-05"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Dates are written in quotes as 'YYYY-MM-DD'."
+        }
+      ]
+    },
+    {
+      "id": "lab9-5",
+      "instruction": "## Lab 5 of 5: look at your work\n\nShow everything in `STUDENT`, to check that all six rows went in.",
+      "hints": [
+        "`SELECT * FROM STUDENT;`"
+      ],
+      "solution": "SELECT * FROM STUDENT;",
+      "tests": [
+        {
+          "label": "Columns: RollNumber, SName, SDateofBirth, GUID",
+          "columnsEqual": [
+            "RollNumber",
+            "SName",
+            "SDateofBirth",
+            "GUID"
+          ],
+          "hint": "Check the columns you select (and their order)."
+        },
+        {
+          "label": "All six students, all four columns",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM STUDENT"
+          },
+          "hint": "SELECT * FROM STUDENT; has no WHERE."
+        }
+      ]
+    }
+  ]
+}

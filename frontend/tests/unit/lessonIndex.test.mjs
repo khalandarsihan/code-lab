@@ -14,5 +14,5 @@ test('the index holds facts only: no lesson text, no solutions, no hidden task d
     assert.equal('story' in lesson, false)
   }
   assert.ok(!/"solution"|"hints"|"spec"/.test(text))
-  assert.ok(text.length < 100 * 1024, `the index is ${text.length} bytes: it is meant to stay small (the limit was 60 kB until the two web courses added 19 lessons, then 80 kB, then 90 kB until the Second PUC database course passed 8 lessons)`)
+  assert.ok(text.length < 120 * 1024, `the index is ${text.length} bytes: it is meant to stay small (the limit was 60 kB until the two web courses added 19 lessons, then 80 kB, then 90 kB, then 100 kB until the Second PUC database course passed 12 lessons)`)
 })

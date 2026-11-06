@@ -46,7 +46,7 @@ const pad = (n) => String(n).padStart(2, '0')
 /** 'YYYY-MM-DD' (or a date-time) -> a UTC Date, or null when it is not a date. */
 function toDate(v) {
   if (v === null || v === undefined) return null
-  const m = /^\s*(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(v))
+  const m = /^\s*(\d{4})[-/](\d{1,2})[-/](\d{1,2})/.exec(String(v))
   if (!m) return null
   const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]))
   return Number.isNaN(d.getTime()) || d.getUTCMonth() !== +m[2] - 1 ? null : d
@@ -114,6 +114,16 @@ function registerFunctions(db) {
     return x && y ? Math.round((x - y) / 86400000) : null
   })
   f('DATABASE', () => db.mysql.current)
+  // TRIM('.com' FROM email): remove the whole text from the ends (SQLite's trim(x, y) removes single characters).
+  f('MYSQL_TRIM', (mode, rem, str) => {
+    if (isNull(rem) || isNull(str)) return null
+    let out = String(str)
+    const r = String(rem)
+    if (!r) return out
+    if (mode !== 'TRAILING') while (out.startsWith(r)) out = out.slice(r.length)
+    if (mode !== 'LEADING') while (out.endsWith(r)) out = out.slice(0, -r.length)
+    return out
+  })
 }
 
 // ---- splitting the student's code into statements ------------------------
@@ -290,6 +300,7 @@ function alterTable(db, tableName, clause) {
     return c
   }
   let m
+  clause = clause.replace(/^ADD\s*\((\s*[A-Za-z_`][^()]*(?:\([^)]*\))?[^()]*)\)$/is, 'ADD $1')
   if ((m = /^ADD\s+PRIMARY\s+KEY\s*\(([^)]*)\)$/i.exec(clause))) {
     if (model.pk.length) throw fail(1068, '42000', 'Multiple primary key defined')
     model.pk = names(m[1]).map((n) => col(n).name)
@@ -356,7 +367,7 @@ function describe(db, name) {
     const inPk = model.pk.includes(c.name)
     const single = model.uniques.some((u) => u.length === 1 && u[0] === c.name)
     const key = inPk ? 'PRI' : single ? 'UNI' : model.fks.some((f) => f.cols.includes(c.name)) ? 'MUL' : ''
-    const type = lower(c.type).replace(/^integer$/, 'int').replace(/^text$/, 'text').replace(/\s+/g, '')
+    const type = lower(c.type).replace(/^integer$/, 'int').replace(/^numeric/, 'decimal').replace(/\s+/g, '')
     const dflt = c.dflt === null ? null : String(c.dflt).replace(/^'(.*)'$/s, '$1').replace(/''/g, "'")
     return [c.name, type, inPk || c.notNull ? 'NO' : 'YES', key, dflt, '']
   })
@@ -376,6 +387,7 @@ function needDatabase(db) {
 export function planStatement(db, text) {
   const s = squash(text)
   const st = db.mysql
+  st.last = s
   let m
   if ((m = /^USE\s+`?([A-Za-z0-9_$]+)`?$/i.exec(s))) {
     const name = lower(m[1])
@@ -432,10 +444,47 @@ export function planStatement(db, text) {
     // MySQL compares text without regard to case; SQLite needs COLLATE NOCASE on the column to do the same.
     const sql = text.replace(CHAR_TYPE, '$& COLLATE NOCASE').replace(/\bTEXT\b(?!\s+COLLATE)/gi, '$& COLLATE NOCASE')
     const name = /^CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?([A-Za-z0-9_$]+)`?/i.exec(s)?.[1]
-    return { sql: withPrimaryKeysNotNull(sql), after: () => makePrimaryKeysNotNull(db, name) }
+    return { sql: withPrimaryKeysNotNull(mysqlNative(sql)), after: () => makePrimaryKeysNotNull(db, name) }
   }
   if (/^DROP\s+TABLE\b/i.test(s)) needDatabase(db)
-  return { sql: text }
+  return { sql: mysqlNative(text) }
+}
+
+/**
+ * MySQL's `/` always divides as decimals (12/100 is 0.12); SQLite divides whole numbers as whole numbers (12/100 is 0).
+ * `a/b` becomes `a*1.0/b`, which keeps the order of the calculation. Also MySQL's TRIM('x' FROM text).
+ */
+function mysqlNative(sql) {
+  let out = ''
+  for (let i = 0; i < sql.length; i++) {
+    const c = sql[i]
+    const two = sql.slice(i, i + 2)
+    if (two === '--' || c === '#') {
+      const end = sql.indexOf('\n', i)
+      const stop = end === -1 ? sql.length : end
+      out += sql.slice(i, stop)
+      i = stop - 1
+    } else if (two === '/*') {
+      const end = sql.indexOf('*/', i + 2)
+      const stop = end === -1 ? sql.length : end + 2
+      out += sql.slice(i, stop)
+      i = stop - 1
+    } else if (c === "'" || c === '"' || c === '`') {
+      let j = i + 1
+      while (j < sql.length) {
+        if (sql[j] === '\\' && c !== '`') j++
+        else if (sql[j] === c) {
+          if (sql[j + 1] === c) j++
+          else break
+        }
+        j++
+      }
+      out += sql.slice(i, j + 1)
+      i = j
+    } else if (c === '/') out += '*1.0/'
+    else out += c
+  }
+  return out.replace(/\bTRIM\s*\(\s*(?:(BOTH|LEADING|TRAILING)\s+)?('(?:[^']|'')*'|"(?:[^"]|"")*")\s+FROM\s+/gi, (_, mode, lit) => `MYSQL_TRIM('${(mode ?? 'BOTH').toUpperCase()}', ${lit}, `)
 }
 
 /** A PRIMARY KEY column is NOT NULL in MySQL; SQLite lets NULL in unless it says so. Done for `col TYPE PRIMARY KEY` in the column list. */
@@ -464,6 +513,7 @@ export function mysqlMessage(message, db) {
   if ((m = /no such column: (?:\w+\.)?(.+)/i.exec(message))) return `ERROR 1054 (42S22): Unknown column '${m[1]}' in 'field list'`
   if ((m = /UNIQUE constraint failed: (.+)/i.exec(message))) return `ERROR 1062 (23000): Duplicate entry for key '${m[1]}'`
   if ((m = /NOT NULL constraint failed: (?:\w+\.)?(.+)/i.exec(message))) return `ERROR 1048 (23000): Column '${m[1]}' cannot be null`
+  if (/FOREIGN KEY constraint failed/i.test(message) && /^(DELETE|UPDATE)\b/i.test(db?.mysql?.last ?? '')) return 'ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (other rows still point to this one)'
   if (/FOREIGN KEY constraint failed/i.test(message)) return 'ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails'
   if ((m = /no such function: (.+)/i.exec(message))) return `ERROR 1305 (42000): FUNCTION ${m[1]} does not exist`
   if (/(\d+) values for (\d+) columns|has (\d+) columns but (\d+) values/i.test(message)) return "ERROR 1136 (21S01): Column count doesn't match value count"

@@ -1,0 +1,353 @@
+{
+  "id": "puc-db-15-union-product-join",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "schooluniform_mysql",
+  "title": "Using two tables: union, product, JOIN and NATURAL JOIN",
+  "grade": 12,
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Combine two tables with UNION, INTERSECT and MINUS (EXCEPT)",
+    "Work out the degree and cardinality of a Cartesian product",
+    "Join related tables with JOIN ... ON and NATURAL JOIN, using table aliases",
+    "Say how many joins N tables need"
+  ],
+  "story": "A school has a **Dance** club and a **Music** club. The teacher asks: *who is in either club? who is in both? who is only in Music?* Then the uniform shop has one list of **items** and another list of **prices**, and the shopkeeper must put the right price next to each item.\n\nReal databases keep facts in several tables, so most useful questions need **two tables at once**. Here you learn the ways to bring them together.",
+  "tasks": [
+    {
+      "id": "set-operations",
+      "type": "mcq",
+      "instruction": "## Concept 1 of 4: two clubs, three questions\n\nThe school has a **Dance** club and a **Music** club. Some students are in both. The teacher asks three different questions:\n\n- **Union**: who is in *either* club? Everyone from both lists, a student in both shown **once**.\n- **Intersection**: who is in *both* clubs?\n- **Minus** (set difference): who is in Dance but **not** in Music?\n\n`SELECT * FROM DANCE UNION SELECT * FROM MUSIC;`\n\nThese work only if both queries have the **same number of columns** and matching data types. (Newer MySQL writes the last two as `INTERSECT` and `EXCEPT`; the textbook calls the last one `MINUS`.)",
+      "hints": [
+        "Union shows a repeated row only once."
+      ],
+      "spec": {
+        "question": "DANCE has 4 rows, MUSIC has 5, and 2 students are in both. How many rows does the UNION have?",
+        "options": [
+          "7",
+          "9",
+          "2",
+          "5"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "4 + 5 = 9, but the 2 students in both are shown once, so 9 - 2 = 7."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "cartesian",
+      "type": "mcq",
+      "instruction": "## Concept 2 of 4: the Cartesian product, every pair\n\nA school has 3 shirts and 2 pants in its uniform list. How many different **outfits** can be made if every shirt goes with every pant? 3 x 2 = 6. This is the **Cartesian product**: each row of the first table paired with each row of the second.\n\n`SELECT * FROM DANCE, MUSIC;` (table names separated by a comma)\n\n- **Degree** (columns) = degree of the first + degree of the second: 3 + 3 = 6.\n- **Cardinality** (rows) = cardinality of the first x cardinality of the second: 4 x 5 = 20.\n\nMost of the pairs are meaningless, so we keep only the useful ones with a condition: `SELECT * FROM DANCE D, MUSIC M WHERE D.Name = M.Name;` (`D` and `M` are **table aliases**, short names valid only in this query).",
+      "hints": [
+        "Columns add, rows multiply."
+      ],
+      "spec": {
+        "question": "Table A has 5 columns and 6 rows; table B has 3 columns and 4 rows. What are the degree and cardinality of A x B?",
+        "options": [
+          "Degree 8 and cardinality 24",
+          "Degree 15 and cardinality 10",
+          "Degree 8 and cardinality 10",
+          "Degree 15 and cardinality 24"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Degrees add (5 + 3 = 8). Cardinalities multiply (6 x 4 = 24)."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "join",
+      "type": "mcq",
+      "instruction": "## Concept 3 of 4: JOIN keeps only the matching pairs\n\nTable UNIFORM lists *what* the uniform items are (Shirt, Pant, Tie). Table COST lists the *price* of each item by size, using the code `UCode`. `UCode` is the **primary key** of UNIFORM and a **foreign key** in COST. To see each item with its prices, we match rows whose UCode is equal:\n\n`SELECT * FROM UNIFORM U JOIN COST C ON U.UCode = C.UCode;`\n\nThis does what the Cartesian product plus a WHERE did, but says clearly that it is a join. Because UCode is in both tables, we write the table alias in front (`U.UCode`) so SQL knows which one we mean.\n\nThink of matching **name tags**: each row of UNIFORM looks for the rows of COST that wear the same tag.",
+      "hints": [
+        "Which column is in both tables?"
+      ],
+      "spec": {
+        "question": "Which condition in the JOIN ... ON clause matches the rows of the two tables?",
+        "options": [
+          "U.UCode = C.UCode",
+          "U.UName = C.Price",
+          "U.UColor = C.Size",
+          "U.UCode > C.Price"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "UCode is the common attribute: the primary key in UNIFORM and the foreign key in COST."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "natural-join",
+      "type": "mcq",
+      "instruction": "## Concept 4 of 4: NATURAL JOIN removes the repeated column\n\nThe result of the JOIN above shows `UCode` **twice**, with identical values. `NATURAL JOIN` joins on the common column automatically and shows it **once**:\n\n`SELECT * FROM UNIFORM NATURAL JOIN COST;`\n\nPoints to remember:\n\n- Joining on an equal condition: use `JOIN ... ON` or `NATURAL JOIN`.\n- To join **N tables** on equality you need **N - 1** joins.\n- With `JOIN ... ON` you may use any comparison operator, not only `=`.",
+      "hints": [
+        "N minus 1."
+      ],
+      "spec": {
+        "question": "How many joins are needed to combine 4 tables on equality conditions?",
+        "options": [
+          "3",
+          "4",
+          "2",
+          "1"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "N tables need N - 1 joins, so 4 tables need 3."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "join-terms",
+      "type": "match",
+      "instruction": "## Key terms\n\nMatch each term to its meaning.",
+      "hints": [
+        "Product pairs everything; join pairs only the matches."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "Union",
+            "right": "All rows of both tables, repeats shown once"
+          },
+          {
+            "left": "Intersection",
+            "right": "Rows that are in both tables"
+          },
+          {
+            "left": "Minus",
+            "right": "Rows of the first table that are not in the second"
+          },
+          {
+            "left": "Cartesian product",
+            "right": "Every row of one table paired with every row of the other"
+          },
+          {
+            "left": "JOIN ... ON",
+            "right": "Pairs only the rows that satisfy a condition"
+          },
+          {
+            "left": "NATURAL JOIN",
+            "right": "Joins on the common column and shows it once"
+          },
+          {
+            "left": "Table alias",
+            "right": "A short name for a table, used in one query"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "All rows of both tables, repeats shown once",
+          "1": "Rows that are in both tables",
+          "2": "Rows of the first table that are not in the second",
+          "3": "Every row of one table paired with every row of the other",
+          "4": "Pairs only the rows that satisfy a condition",
+          "5": "Joins on the common column and shows it once",
+          "6": "A short name for a table, used in one query"
+        }
+      }
+    },
+    {
+      "id": "lab15-1",
+      "instruction": "## Lab 1 of 7: union\n\nShow every student who is in the Dance club or the Music club, a student in both clubs only once: `DANCE` `UNION` `MUSIC`, all columns.",
+      "hints": [
+        "`SELECT * FROM DANCE UNION SELECT * FROM MUSIC;`"
+      ],
+      "solution": "SELECT * FROM DANCE\nUNION\nSELECT * FROM MUSIC;",
+      "tests": [
+        {
+          "label": "You used UNION",
+          "sourceIncludes": [
+            "UNION"
+          ],
+          "hint": "Use UNION."
+        },
+        {
+          "label": "Seven students",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM DANCE UNION SELECT * FROM MUSIC"
+          },
+          "hint": "SELECT * FROM DANCE UNION SELECT * FROM MUSIC;"
+        }
+      ]
+    },
+    {
+      "id": "lab15-2",
+      "instruction": "## Lab 2 of 7: both clubs\n\nShow the students who are in **both** clubs (same row in DANCE and in MUSIC). Use `INTERSECT`.",
+      "hints": [
+        "`SELECT * FROM DANCE INTERSECT SELECT * FROM MUSIC;`"
+      ],
+      "solution": "SELECT * FROM DANCE\nINTERSECT\nSELECT * FROM MUSIC;",
+      "tests": [
+        {
+          "label": "You used INTERSECT",
+          "sourceIncludes": [
+            "INTERSECT"
+          ],
+          "hint": "Use INTERSECT."
+        },
+        {
+          "label": "Mahira and Sanjay",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM DANCE INTERSECT SELECT * FROM MUSIC"
+          },
+          "hint": "SELECT * FROM DANCE INTERSECT SELECT * FROM MUSIC;"
+        }
+      ]
+    },
+    {
+      "id": "lab15-3",
+      "instruction": "## Lab 3 of 7: only music\n\nShow the students who are in **MUSIC but not in DANCE**. The textbook calls this MINUS; in MySQL write `EXCEPT` (first the table you keep).",
+      "hints": [
+        "`SELECT * FROM MUSIC EXCEPT SELECT * FROM DANCE;`"
+      ],
+      "solution": "SELECT * FROM MUSIC\nEXCEPT\nSELECT * FROM DANCE;",
+      "tests": [
+        {
+          "label": "You used EXCEPT",
+          "sourceIncludes": [
+            "EXCEPT"
+          ],
+          "hint": "Use EXCEPT."
+        },
+        {
+          "label": "Mehak, Lavanya and Abhay",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM MUSIC EXCEPT SELECT * FROM DANCE"
+          },
+          "hint": "SELECT * FROM MUSIC EXCEPT SELECT * FROM DANCE;"
+        }
+      ]
+    },
+    {
+      "id": "lab15-4",
+      "instruction": "## Lab 4 of 7: every pair (Example 9.24 a)\n\nShow the Cartesian product of `DANCE` and `MUSIC`: all columns, all pairs. Write the two table names separated by a comma.",
+      "hints": [
+        "`SELECT * FROM DANCE, MUSIC;`"
+      ],
+      "solution": "SELECT * FROM DANCE, MUSIC;",
+      "tests": [
+        {
+          "label": "Twenty rows (4 x 5)",
+          "rowCount": 20,
+          "hint": "Without any condition you get 4 x 5 = 20 rows."
+        },
+        {
+          "label": "All twenty pairs",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM DANCE, MUSIC"
+          },
+          "hint": "SELECT * FROM DANCE, MUSIC;"
+        }
+      ]
+    },
+    {
+      "id": "lab15-5",
+      "instruction": "## Lab 5 of 7: only the useful pairs (Example 9.24 b)\n\nUse table aliases `D` for DANCE and `M` for MUSIC, and show only the pairs where the two `Name` values are the same.",
+      "hints": [
+        "`SELECT * FROM DANCE D, MUSIC M WHERE D.Name = M.Name;`"
+      ],
+      "solution": "SELECT * FROM DANCE D, MUSIC M\nWHERE D.Name = M.Name;",
+      "tests": [
+        {
+          "label": "You used WHERE",
+          "sourceIncludes": [
+            "WHERE"
+          ],
+          "hint": "Use WHERE."
+        },
+        {
+          "label": "Mahira and Sanjay",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM DANCE D, MUSIC M WHERE D.Name = M.Name"
+          },
+          "hint": "WHERE D.Name = M.Name"
+        }
+      ]
+    },
+    {
+      "id": "lab15-6",
+      "instruction": "## Lab 6 of 7: JOIN ... ON (Example 9.25 b)\n\nShow all columns of the `UNIFORM` items with their `COST` rows, using `JOIN` and `ON` and the aliases `U` and `C`.",
+      "hints": [
+        "`SELECT * FROM UNIFORM U JOIN COST C ON U.UCode = C.UCode;`"
+      ],
+      "solution": "SELECT * FROM UNIFORM U JOIN COST C\nON U.UCode = C.UCode;",
+      "tests": [
+        {
+          "label": "You used JOIN, ON",
+          "sourceIncludes": [
+            "JOIN",
+            "ON"
+          ],
+          "hint": "Use JOIN and ON."
+        },
+        {
+          "label": "Four matching pairs",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM UNIFORM U JOIN COST C ON U.UCode = C.UCode"
+          },
+          "hint": "UNIFORM U JOIN COST C ON U.UCode = C.UCode"
+        }
+      ]
+    },
+    {
+      "id": "lab15-7",
+      "instruction": "## Lab 7 of 7: NATURAL JOIN (Example 9.25 c)\n\nShow the same result with `NATURAL JOIN`. Notice that `UCode` appears **once**.",
+      "hints": [
+        "`SELECT * FROM UNIFORM NATURAL JOIN COST;`"
+      ],
+      "solution": "SELECT * FROM UNIFORM NATURAL JOIN COST;",
+      "tests": [
+        {
+          "label": "Five columns: UCode appears once",
+          "columnsEqual": [
+            "UCode",
+            "UName",
+            "UColor",
+            "Size",
+            "Price"
+          ],
+          "hint": "NATURAL JOIN shows the common column once."
+        },
+        {
+          "label": "You used NATURAL JOIN",
+          "sourceIncludes": [
+            "NATURAL JOIN"
+          ],
+          "hint": "Use NATURAL JOIN."
+        },
+        {
+          "label": "Four rows",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM UNIFORM NATURAL JOIN COST"
+          },
+          "hint": "SELECT * FROM UNIFORM NATURAL JOIN COST;"
+        }
+      ]
+    }
+  ]
+}

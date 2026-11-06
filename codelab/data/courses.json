@@ -525,12 +525,12 @@
   {
     "slug": "puc2-databases-sql",
     "title": "Second PUC CS: Databases and SQL",
-    "description": "Class XII Computer Science, database part, taught from the ground up: a story and an everyday picture for every idea, the key terms in plain words, quick checks, and then a hands-on lab. Starts with database concepts (files, DBMS, relations, keys), then SQL in MySQL, exactly as in the textbook: data types, constraints, CREATE, ALTER and DROP. Inserting, querying and joining follow.",
+    "description": "Class XII Computer Science, database part, taught from the ground up: a story and an everyday picture for every idea, the key terms in plain words, quick checks, and then a hands-on lab. Starts with database concepts (files, DBMS, relations, keys), then all of SQL in MySQL exactly as in the textbook: data types, CREATE, ALTER, INSERT, SELECT, UPDATE, DELETE, functions, GROUP BY, joins and an exam-style revision lab.",
     "grade_band": "Grade 12",
     "category": "Second PUC",
     "icon": "database",
     "accent_color": "teal",
-    "estimated_hours": 6,
+    "estimated_hours": 10,
     "sequence": 18,
     "teacher_review_recommended": true,
     "tracks": [
@@ -545,7 +545,9 @@
       "Describe a table as a relation: attribute, tuple, domain, degree and cardinality",
       "Pick candidate, primary, composite and foreign keys for a set of tables",
       "Choose data types and constraints, and build a database and its tables in MySQL",
-      "Change a table with ALTER TABLE and remove things safely with DROP"
+      "Change a table with ALTER TABLE and remove things safely with DROP",
+      "Insert, query, update and delete rows, with WHERE, ORDER BY, NULL tests and LIKE patterns",
+      "Use single row and aggregate functions, GROUP BY and HAVING, and combine two tables with JOIN"
     ]
   }
 ]

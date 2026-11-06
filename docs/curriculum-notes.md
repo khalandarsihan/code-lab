@@ -145,3 +145,10 @@ No tag is given for CBSE, Kerala SCERT, Cambridge or the Omani and Saudi curricu
 * The browser runs SQLite, the book teaches MySQL. A database file that starts with `-- mysql:` (`sa_mysql`, `sa_bare_mysql`, `mysql_blank`) switches on `frontend/src/runners/mysqlCompat.js`, which runs the statements SQLite lacks (`CREATE DATABASE`, `USE`, `SHOW DATABASES`, `SHOW TABLES`, `DESCRIBE`, the `ALTER TABLE` forms of the book) and the MySQL functions of the chapter, compares text without regard to case as MySQL does, and words the errors the MySQL way. Every other lesson still runs on plain SQLite.
 * A "database" in the lab is a name only: the lab keeps one set of tables. `SHOW DATABASES` lists MySQL's own databases plus the ones the student creates.
 * Not covered by the layer: `AUTO_INCREMENT`, stored programs, users and privileges, and MySQL's exact output formatting (`Query OK, 1 row affected`).
+
+## Added with Second PUC CS: Databases and SQL (lessons 9-16, Chapter 9 second half: data manipulation, queries, functions, joins)
+
+* Lessons 9-16 complete the SQL chapter in the book's order: INSERT, SELECT with WHERE / BETWEEN / IN, ORDER BY / NULL / LIKE, UPDATE and DELETE, single row functions, aggregate functions with GROUP BY and HAVING, set operations / Cartesian product / JOIN / NATURAL JOIN, and a revision lab built on Exercise 3 (MOVIE table).
+* New lab databases, all with the book's data and invented names: `sa_empty_mysql`, `sa_siblings_mysql`, `office_mysql`, `carshowroom_mysql`, `schooluniform_mysql`, `movies_mysql`.
+* The MySQL layer also makes `/` divide as decimals (12/100 is 0.12, as in MySQL), accepts `TRIM('.com' FROM x)`, `ADD(column type)` and dates written with slashes, and words a foreign key that blocks a DELETE as error 1451.
+* The textbook's MINUS is taught with MySQL's `EXCEPT`, and INTERSECT/EXCEPT need MySQL 8.0.31 or later; the lesson says so.

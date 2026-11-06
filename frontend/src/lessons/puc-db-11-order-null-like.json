@@ -1,0 +1,335 @@
+{
+  "id": "puc-db-11-order-null-like",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "office_mysql",
+  "title": "ORDER BY, NULL and LIKE: sorting, missing values and patterns",
+  "grade": 12,
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Sort results with ORDER BY, ascending and descending",
+    "Say what NULL means, and test it with IS NULL and IS NOT NULL",
+    "Search for patterns with LIKE, % and _"
+  ],
+  "story": "A teacher sorts the class list by marks. Some children were absent for the test, so their box is **empty**. Is it a zero? No, they did not write the test; the marks are *unknown*. And when you type \"Ra\" in a phone's contact list, it shows every name that starts with Ra, even though you gave only a part of the name.\n\nThree ideas for the same OFFICE table: **ordering** the answer, handling **missing values**, and **pattern search**.",
+  "tasks": [
+    {
+      "id": "order-by",
+      "type": "mcq",
+      "instruction": "## Concept 1 of 3: ORDER BY arranges the answer\n\nA class list is easier to use when it is in order of roll number, or marks, or name. `ORDER BY` sorts the rows of the result by a column:\n\n`SELECT * FROM EMPLOYEE ORDER BY Salary;` is **ascending** (smallest first), the default.\n\n`SELECT * FROM EMPLOYEE ORDER BY Salary DESC;` is **descending** (largest first).\n\nWith two columns, rows are sorted by the first, and rows that tie are sorted by the second: `ORDER BY DeptId, Salary DESC`. `ORDER BY` always comes **last** in the statement. It changes only the order shown, never the table.",
+      "hints": [
+        "DESC means descending."
+      ],
+      "spec": {
+        "question": "Which query lists the highest salary first?",
+        "options": [
+          "SELECT * FROM EMPLOYEE ORDER BY Salary DESC;",
+          "SELECT * FROM EMPLOYEE ORDER BY Salary;",
+          "SELECT * FROM EMPLOYEE ORDER DESC Salary;",
+          "SELECT * FROM EMPLOYEE SORT Salary;"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "DESC after the column name gives descending order. Without it the order is ascending."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "null",
+      "type": "mcq",
+      "instruction": "## Concept 2 of 3: NULL is \"nobody wrote anything\"\n\nIn a school register, an empty box in the *marks* column does not mean the child scored 0. It means the marks are **missing or unknown**. SQL writes this as `NULL`.\n\n- NULL is **not** 0 and **not** an empty text.\n- Any calculation with NULL gives NULL: `5 + NULL` is `NULL`.\n- You cannot test it with `=`. Use **IS NULL** and **IS NOT NULL**.\n\n`SELECT * FROM EMPLOYEE WHERE Bonus IS NULL;` finds the employees with no bonus recorded.\n\n`SELECT Ename FROM EMPLOYEE WHERE Bonus IS NOT NULL AND DeptId = 'D01';`",
+      "hints": [
+        "Which operator checks for a missing value?"
+      ],
+      "spec": {
+        "question": "Which query finds the employees whose bonus is missing?",
+        "options": [
+          "SELECT * FROM EMPLOYEE WHERE Bonus IS NULL;",
+          "SELECT * FROM EMPLOYEE WHERE Bonus = NULL;",
+          "SELECT * FROM EMPLOYEE WHERE Bonus = 0;",
+          "SELECT * FROM EMPLOYEE WHERE Bonus = '';"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "NULL is tested with IS NULL. `= NULL` is never true, and 0 or '' are real values, not missing ones."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "like",
+      "type": "mcq",
+      "instruction": "## Concept 3 of 3: LIKE finds a pattern\n\nWhen you type \"Ra\" in the contact list of a phone, it shows every name that starts with Ra. You do not know the full name, only a part. `=` needs an exact match, so SQL has **LIKE** with two wild cards:\n\n- `%` stands for **any number of characters** (even none)\n- `_` stands for **exactly one character**\n\n- `Ename LIKE 'K%'`: starts with K\n- `Ename LIKE '%a'`: ends with a\n- `Ename LIKE '%se%'`: has *se* anywhere\n- `Ename LIKE '_a%'`: second letter is a\n- `Ename LIKE '_ANYA'`: exactly five letters, ending in ANYA\n\nIn MySQL, LIKE does not mind capital or small letters.",
+      "hints": [
+        "One letter, then ANYA."
+      ],
+      "spec": {
+        "question": "Which pattern matches names with exactly 5 letters whose last four letters are ANYA (Sanya, Tanya)?",
+        "options": [
+          "'_ANYA'",
+          "'%ANYA'",
+          "'ANYA%'",
+          "'_ANYA%'"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "_ is exactly one character, so '_ANYA' has 5 letters. '%ANYA' also matches 'ANYA' or longer names."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "like-match",
+      "type": "match",
+      "instruction": "## Key terms\n\nMatch each pattern to the names it finds in EMPLOYEE.",
+      "hints": [
+        "Try each pattern in your head against the ten names."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "'K%'",
+            "right": "Kritika"
+          },
+          {
+            "left": "'%a' (ends with a)",
+            "right": "Aaliya, Kritika, Sanya, Tanya"
+          },
+          {
+            "left": "'_ANYA'",
+            "right": "Sanya, Tanya"
+          },
+          {
+            "left": "'%se%'",
+            "right": "Joseph, Vergese"
+          },
+          {
+            "left": "IS NULL",
+            "right": "Rows where the value is missing"
+          },
+          {
+            "left": "ORDER BY ... DESC",
+            "right": "Largest value first"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Kritika",
+          "1": "Aaliya, Kritika, Sanya, Tanya",
+          "2": "Sanya, Tanya",
+          "3": "Joseph, Vergese",
+          "4": "Rows where the value is missing",
+          "5": "Largest value first"
+        }
+      }
+    },
+    {
+      "id": "null-sort",
+      "type": "sort",
+      "instruction": "## Quick check: NULL or not?\n\nPut each fact in the right group.",
+      "hints": [
+        "NULL is not a value like 0. It is the absence of one."
+      ],
+      "spec": {
+        "buckets": {
+          "True about NULL": [
+            "It means missing or unknown",
+            "5 + NULL gives NULL",
+            "It is tested with IS NULL"
+          ],
+          "False about NULL": [
+            "It is the same as 0",
+            "It is tested with = NULL",
+            "It is the same as an empty text"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "It means missing or unknown": "True about NULL",
+          "5 + NULL gives NULL": "True about NULL",
+          "It is tested with IS NULL": "True about NULL",
+          "It is the same as 0": "False about NULL",
+          "It is tested with = NULL": "False about NULL",
+          "It is the same as an empty text": "False about NULL"
+        }
+      }
+    },
+    {
+      "id": "lab11-1",
+      "instruction": "## Lab 1 of 6: ascending and descending\n\nShow all employees, **lowest salary first**. Then (as a second statement) show all employees, **highest salary first**. Run both; the checker looks at the last result.",
+      "hints": [
+        "`SELECT * FROM EMPLOYEE ORDER BY Salary;` then `SELECT * FROM EMPLOYEE ORDER BY Salary DESC;`"
+      ],
+      "solution": "SELECT * FROM EMPLOYEE ORDER BY Salary;\nSELECT * FROM EMPLOYEE ORDER BY Salary DESC;",
+      "tests": [
+        {
+          "label": "You used ORDER BY, DESC",
+          "sourceIncludes": [
+            "ORDER BY",
+            "DESC"
+          ],
+          "hint": "Use ORDER BY and DESC."
+        },
+        {
+          "label": "Highest salary first (Kritika, 60000, on top)",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM EMPLOYEE ORDER BY Salary DESC"
+          },
+          "hint": "ORDER BY Salary DESC in the last statement."
+        }
+      ]
+    },
+    {
+      "id": "lab11-2",
+      "instruction": "## Lab 2 of 6: missing bonus (Example 9.11)\n\nShow all details of the employees who have **not** been given a bonus.",
+      "hints": [
+        "`SELECT * FROM EMPLOYEE WHERE Bonus IS NULL;`"
+      ],
+      "solution": "SELECT * FROM EMPLOYEE WHERE Bonus IS NULL;",
+      "tests": [
+        {
+          "label": "You used IS NULL",
+          "sourceIncludes": [
+            "IS NULL"
+          ],
+          "hint": "Use IS NULL."
+        },
+        {
+          "label": "Vergese, Nachaobi and Daribha",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM EMPLOYEE WHERE Bonus IS NULL"
+          },
+          "hint": "Use IS NULL, not = NULL."
+        }
+      ]
+    },
+    {
+      "id": "lab11-3",
+      "instruction": "## Lab 3 of 6: has a bonus (Example 9.12)\n\nShow the names (`Ename`) of employees who **have** a bonus and work in department `D01`.",
+      "hints": [
+        "`SELECT Ename FROM EMPLOYEE WHERE Bonus IS NOT NULL AND DeptId = 'D01';`"
+      ],
+      "solution": "SELECT Ename FROM EMPLOYEE\nWHERE Bonus IS NOT NULL AND DeptId = 'D01';",
+      "tests": [
+        {
+          "label": "You used IS NOT NULL",
+          "sourceIncludes": [
+            "IS NOT NULL"
+          ],
+          "hint": "Use IS NOT NULL."
+        },
+        {
+          "label": "Columns: Ename",
+          "columnsEqual": [
+            "Ename"
+          ],
+          "hint": "Check the columns you select (and their order)."
+        },
+        {
+          "label": "Kritika and Shabbir",
+          "resultEquals": {
+            "solutionQuery": "SELECT Ename FROM EMPLOYEE WHERE Bonus IS NOT NULL AND DeptId = 'D01'"
+          },
+          "hint": "IS NOT NULL AND DeptId = ..."
+        }
+      ]
+    },
+    {
+      "id": "lab11-4",
+      "instruction": "## Lab 4 of 6: starts with (Example 9.13)\n\nShow all details of employees whose name starts with `K`.",
+      "hints": [
+        "`SELECT * FROM EMPLOYEE WHERE Ename LIKE 'K%';`"
+      ],
+      "solution": "SELECT * FROM EMPLOYEE WHERE Ename LIKE 'K%';",
+      "tests": [
+        {
+          "label": "You used LIKE",
+          "sourceIncludes": [
+            "LIKE"
+          ],
+          "hint": "Use LIKE."
+        },
+        {
+          "label": "Kritika",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM EMPLOYEE WHERE Ename LIKE 'K%'"
+          },
+          "hint": "Use LIKE 'K%'."
+        }
+      ]
+    },
+    {
+      "id": "lab11-5",
+      "instruction": "## Lab 5 of 6: ends with, and one more condition (Example 9.14)\n\nShow all details of employees whose name ends with `a` **and** who earn more than 45000.",
+      "hints": [
+        "`... WHERE Ename LIKE '%a' AND Salary > 45000;`"
+      ],
+      "solution": "SELECT * FROM EMPLOYEE\nWHERE Ename LIKE '%a' AND Salary > 45000;",
+      "tests": [
+        {
+          "label": "You used LIKE, AND",
+          "sourceIncludes": [
+            "LIKE",
+            "AND"
+          ],
+          "hint": "Use LIKE and AND."
+        },
+        {
+          "label": "Kritika, Sanya and Tanya",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM EMPLOYEE WHERE Ename LIKE '%a' AND Salary > 45000"
+          },
+          "hint": "LIKE '%a' AND Salary > 45000"
+        }
+      ]
+    },
+    {
+      "id": "lab11-6",
+      "instruction": "## Lab 6 of 6: the single-character wild card (Examples 9.15 to 9.17)\n\nShow the names (`Ename`) of employees whose name has `a` as the **second** letter.",
+      "hints": [
+        "`LIKE '_a%'`: one letter, then a, then anything."
+      ],
+      "solution": "SELECT Ename FROM EMPLOYEE WHERE Ename LIKE '_a%';",
+      "tests": [
+        {
+          "label": "You used LIKE",
+          "sourceIncludes": [
+            "LIKE"
+          ],
+          "hint": "Use LIKE."
+        },
+        {
+          "label": "Columns: Ename",
+          "columnsEqual": [
+            "Ename"
+          ],
+          "hint": "Check the columns you select (and their order)."
+        },
+        {
+          "label": "Aaliya, Sanya, Nachaobi, Daribha, Tanya",
+          "resultEquals": {
+            "solutionQuery": "SELECT Ename FROM EMPLOYEE WHERE Ename LIKE '_a%'"
+          },
+          "hint": "Use the pattern '_a%'."
+        }
+      ]
+    }
+  ]
+}

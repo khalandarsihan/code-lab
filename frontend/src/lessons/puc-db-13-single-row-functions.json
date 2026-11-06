@@ -1,0 +1,399 @@
+{
+  "id": "puc-db-13-single-row-functions",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "carshowroom_mysql",
+  "title": "Single row functions: small machines for numbers, text and dates",
+  "grade": 12,
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Say what a function is, and what a single row function returns",
+    "Use POWER, ROUND and MOD",
+    "Use UCASE, LCASE, LENGTH, LEFT, RIGHT, MID, INSTR and TRIM",
+    "Use NOW, DAY, MONTH, YEAR, MONTHNAME and DAYNAME, also inside WHERE"
+  ],
+  "story": "A juicer takes in a fruit and gives out juice. A calculator takes in two numbers and gives out the sum. Each is a small **machine** with an input and an output.\n\nSQL has hundreds of such machines called **functions**: some work on numbers, some on text and some on dates. They save you from doing by hand what the database can do for every row in a blink. We practise on a car showroom's records.",
+  "tasks": [
+    {
+      "id": "function-idea",
+      "type": "mcq",
+      "instruction": "## Concept 1 of 4: a function is a small machine\n\nA juicer takes fruit in and gives juice out. A **function** takes a value in (the **argument**) and gives a value back. You write its name and put the input in brackets: `UCASE('hello')` gives `HELLO`.\n\nSQL functions come in two kinds:\n\n- **Single row functions** work on **one value at a time** and give one result for each row. They can be used in SELECT, WHERE and ORDER BY. There are three groups: **math**, **string** and **date**.\n- **Aggregate functions** work on a **group of rows** and give one result for the group. They come in the next lesson.\n\nThis lesson uses the CARSHOWROOM database: INVENTORY, CUSTOMER, EMPLOYEE and SALE.",
+      "hints": [
+        "Single row means one result per row."
+      ],
+      "spec": {
+        "question": "A single row function applied to a column with 8 rows gives:",
+        "options": [
+          "8 results, one for each row",
+          "1 result for the whole column",
+          "No result",
+          "Only the first row's result"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A single row function works on each row separately. An aggregate function gives one result for many rows."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "math-functions",
+      "type": "mcq",
+      "instruction": "## Concept 2 of 4: math functions\n\n- `POWER(X, Y)` (or `POW`): X to the power Y. `SELECT POWER(2,3);` gives `8`.\n- `ROUND(N, D)`: rounds N to D decimal places. `ROUND(2912.564, 1)` gives `2912.6`. `ROUND(283.2)` (D = 0) gives `283`. A negative D rounds to tens, hundreds: `ROUND(342.9234, -1)` gives `340`.\n- `MOD(A, B)`: the remainder when A is divided by B. `MOD(21, 2)` gives `1`.\n\nUse them inside a query, on a column: GST at 12 per cent of the price, rounded to one decimal place:\n\n`SELECT ROUND(12/100*Price, 1) \"GST\" FROM INVENTORY;`",
+      "hints": [
+        "MOD is the remainder."
+      ],
+      "spec": {
+        "question": "What does `SELECT MOD(21, 2);` give?",
+        "options": [
+          "1",
+          "10",
+          "0",
+          "2"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "21 divided by 2 is 10 with remainder 1. MOD gives the remainder."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "string-functions",
+      "type": "mcq",
+      "instruction": "## Concept 3 of 4: string functions\n\n- `UCASE(s)` / `UPPER(s)`: capital letters. `LCASE(s)` / `LOWER(s)`: small letters.\n- `LENGTH(s)`: number of characters. `LENGTH('Informatics')` gives `11`.\n- `LEFT(s, n)` / `RIGHT(s, n)`: the first / last n characters. `LEFT('Computer', 4)` gives `Comp`; `RIGHT('SCIENCE', 3)` gives `NCE`.\n- `MID(s, pos, n)` (also `SUBSTR` or `SUBSTRING`): n characters from position pos (the first character is position 1). `MID('Informatics', 3, 4)` gives `form`. Without n, it goes to the end: `MID('Informatics', 7)` gives `atics`.\n- `INSTR(s, sub)`: the position where sub first appears, or 0. `INSTR('Informatics', 'ma')` gives `6`.\n- `LTRIM`, `RTRIM`, `TRIM`: remove spaces at the left, the right, or both ends. `TRIM('.com' FROM Email)` removes a given text from the ends.",
+      "hints": [
+        "I=1, n=2, f=3."
+      ],
+      "spec": {
+        "question": "What does `SELECT MID('Informatics', 3, 4);` give?",
+        "options": [
+          "form",
+          "Info",
+          "nfor",
+          "mati"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Start at position 3 (the second n is position 2, so position 3 is f) and take 4 characters: f-o-r-m."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "date-functions",
+      "type": "mcq",
+      "instruction": "## Concept 4 of 4: date functions\n\nA date such as `'2003-11-28'` holds three facts. Date functions pick them out:\n\n- `NOW()`: today's date and time. `DATE(NOW())`: only the date part.\n- `DAY(d)`, `MONTH(d)`, `YEAR(d)`: the day, month number and year. `YEAR('2003-10-03')` gives `2003`.\n- `MONTHNAME(d)`: the name of the month. `MONTHNAME('2003-11-28')` gives `November`.\n- `DAYNAME(d)`: the weekday. `DAYNAME('2019-07-11')` gives `Thursday`.\n\nThey can be used in WHERE too: `WHERE DAYNAME(DOJ) != 'Sunday'`.",
+      "hints": [
+        "The one with NAME and DAY."
+      ],
+      "spec": {
+        "question": "Which function gives the name of the weekday of a date?",
+        "options": [
+          "DAYNAME",
+          "DAY",
+          "MONTHNAME",
+          "WEEK"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "DAYNAME gives Monday, Tuesday and so on. DAY gives the day of the month as a number."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "function-groups",
+      "type": "sort",
+      "instruction": "## Key terms: which group?\n\nPut each function in its group.",
+      "hints": [
+        "Math: numbers. String: text. Date: dates and time."
+      ],
+      "spec": {
+        "buckets": {
+          "Math": [
+            "POWER()",
+            "ROUND()",
+            "MOD()"
+          ],
+          "String": [
+            "UCASE()",
+            "LENGTH()",
+            "MID()",
+            "INSTR()",
+            "TRIM()"
+          ],
+          "Date": [
+            "NOW()",
+            "YEAR()",
+            "MONTHNAME()",
+            "DAYNAME()"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "POWER()": "Math",
+          "ROUND()": "Math",
+          "MOD()": "Math",
+          "UCASE()": "String",
+          "LENGTH()": "String",
+          "MID()": "String",
+          "INSTR()": "String",
+          "TRIM()": "String",
+          "NOW()": "Date",
+          "YEAR()": "Date",
+          "MONTHNAME()": "Date",
+          "DAYNAME()": "Date"
+        }
+      }
+    },
+    {
+      "id": "function-results",
+      "type": "match",
+      "instruction": "## Quick check: what is the output?\n\nMatch each call to what it returns.",
+      "hints": [
+        "Work out each one by hand."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "POWER(2, 3)",
+            "right": "8"
+          },
+          {
+            "left": "ROUND(2912.564, 1)",
+            "right": "2912.6"
+          },
+          {
+            "left": "LEFT('Computer', 4)",
+            "right": "Comp"
+          },
+          {
+            "left": "RIGHT('SCIENCE', 3)",
+            "right": "NCE"
+          },
+          {
+            "left": "INSTR('Informatics', 'ma')",
+            "right": "6"
+          },
+          {
+            "left": "DAYNAME('2019-07-11')",
+            "right": "Thursday"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "8",
+          "1": "2912.6",
+          "2": "Comp",
+          "3": "NCE",
+          "4": "6",
+          "5": "Thursday"
+        }
+      }
+    },
+    {
+      "id": "lab13-1",
+      "instruction": "## Lab 1 of 7: math (Example 9.18)\n\nShow the GST of each car as 12 per cent of `Price`, rounded to **one** decimal place, as a column named **GST** (use `AS`). Show `CarId` and `GST`.",
+      "hints": [
+        "`SELECT CarId, ROUND(12/100*Price, 1) AS GST FROM INVENTORY;`"
+      ],
+      "solution": "SELECT CarId, ROUND(12/100*Price, 1) AS GST\nFROM INVENTORY;",
+      "tests": [
+        {
+          "label": "You used ROUND",
+          "sourceIncludes": [
+            "ROUND"
+          ],
+          "hint": "Use ROUND."
+        },
+        {
+          "label": "Columns: CarId, GST",
+          "columnsEqual": [
+            "CarId",
+            "GST"
+          ],
+          "hint": "Check the columns you select (and their order)."
+        },
+        {
+          "label": "Eight cars with the right GST",
+          "resultEquals": {
+            "solutionQuery": "SELECT CarId, ROUND(12/100*Price, 1) AS GST FROM INVENTORY"
+          },
+          "hint": "12/100*Price, rounded to 1 decimal place."
+        }
+      ]
+    },
+    {
+      "id": "lab13-2",
+      "instruction": "## Lab 2 of 7: power and remainder\n\nIn one `SELECT` with no table, show `POWER(2, 5)` and `MOD(21, 2)`.",
+      "hints": [
+        "`SELECT POWER(2, 5), MOD(21, 2);`"
+      ],
+      "solution": "SELECT POWER(2, 5), MOD(21, 2);",
+      "tests": [
+        {
+          "label": "You used POWER, MOD",
+          "sourceIncludes": [
+            "POWER",
+            "MOD"
+          ],
+          "hint": "Use POWER and MOD."
+        },
+        {
+          "label": "The answers are 32 and 1",
+          "resultEquals": {
+            "solutionQuery": "SELECT POWER(2, 5), MOD(21, 2)"
+          },
+          "hint": "SELECT POWER(2, 5), MOD(21, 2);"
+        }
+      ]
+    },
+    {
+      "id": "lab13-3",
+      "instruction": "## Lab 3 of 7: upper and lower (Example 9.20 a)\n\nFrom `CUSTOMER` show the customer name in **small letters** and the e-mail in **capital letters**.",
+      "hints": [
+        "`SELECT LOWER(CustName), UPPER(Email) FROM CUSTOMER;`"
+      ],
+      "solution": "SELECT LOWER(CustName), UPPER(Email) FROM CUSTOMER;",
+      "tests": [
+        {
+          "label": "You used FROM CUSTOMER",
+          "sourceIncludes": [
+            "FROM CUSTOMER"
+          ],
+          "hint": "Use FROM CUSTOMER."
+        },
+        {
+          "label": "Four customers",
+          "resultEquals": {
+            "solutionQuery": "SELECT LOWER(CustName), UPPER(Email) FROM CUSTOMER"
+          },
+          "hint": "LOWER(CustName), UPPER(Email)"
+        }
+      ]
+    },
+    {
+      "id": "lab13-4",
+      "instruction": "## Lab 4 of 7: length and a piece of text (Example 9.20 b)\n\nFor every customer show the **length of the e-mail** and the part of the e-mail **before the `@`** (do not show the `@`). Hint: `INSTR` finds the position of `@`, and `LEFT` takes that many characters minus one.",
+      "hints": [
+        "`SELECT LENGTH(Email), LEFT(Email, INSTR(Email, '@')-1) FROM CUSTOMER;`"
+      ],
+      "solution": "SELECT LENGTH(Email), LEFT(Email, INSTR(Email, '@')-1)\nFROM CUSTOMER;",
+      "tests": [
+        {
+          "label": "You used LENGTH, LEFT, INSTR",
+          "sourceIncludes": [
+            "LENGTH",
+            "LEFT",
+            "INSTR"
+          ],
+          "hint": "Use LENGTH and LEFT and INSTR."
+        },
+        {
+          "label": "Lengths and the names before @",
+          "resultEquals": {
+            "solutionQuery": "SELECT LENGTH(Email), LEFT(Email, INSTR(Email, '@')-1) FROM CUSTOMER"
+          },
+          "hint": "LEFT(Email, INSTR(Email, '@')-1)"
+        }
+      ]
+    },
+    {
+      "id": "lab13-5",
+      "instruction": "## Lab 5 of 7: the middle of a number (Example 9.20 c)\n\nThe four-digit area code is in the mobile number from position 3. Show the area code (`MID(Phone, 3, 4)`) of the customer who lives in **Rohini** (the address contains `Rohini`).",
+      "hints": [
+        "`SELECT MID(Phone, 3, 4) FROM CUSTOMER WHERE CustAdd LIKE '%Rohini%';`"
+      ],
+      "solution": "SELECT MID(Phone, 3, 4) FROM CUSTOMER\nWHERE CustAdd LIKE '%Rohini%';",
+      "tests": [
+        {
+          "label": "You used MID, LIKE",
+          "sourceIncludes": [
+            "MID",
+            "LIKE"
+          ],
+          "hint": "Use MID and LIKE."
+        },
+        {
+          "label": "One customer: Charvi Nayyar",
+          "resultEquals": {
+            "solutionQuery": "SELECT MID(Phone, 3, 4) FROM CUSTOMER WHERE CustAdd LIKE '%Rohini%'"
+          },
+          "hint": "MID(Phone, 3, 4) and LIKE with %."
+        }
+      ]
+    },
+    {
+      "id": "lab13-6",
+      "instruction": "## Lab 6 of 7: dates (Example 9.21 a)\n\nFrom `EMPLOYEE` show the day, month number and year of joining (`DOJ`) of everyone.",
+      "hints": [
+        "`SELECT DAY(DOJ), MONTH(DOJ), YEAR(DOJ) FROM EMPLOYEE;`"
+      ],
+      "solution": "SELECT DAY(DOJ), MONTH(DOJ), YEAR(DOJ) FROM EMPLOYEE;",
+      "tests": [
+        {
+          "label": "You used DAY, MONTH, YEAR",
+          "sourceIncludes": [
+            "DAY",
+            "MONTH",
+            "YEAR"
+          ],
+          "hint": "Use DAY and MONTH and YEAR."
+        },
+        {
+          "label": "Seven employees",
+          "resultEquals": {
+            "solutionQuery": "SELECT DAY(DOJ), MONTH(DOJ), YEAR(DOJ) FROM EMPLOYEE"
+          },
+          "hint": "DAY, MONTH and YEAR of DOJ."
+        }
+      ]
+    },
+    {
+      "id": "lab13-7",
+      "instruction": "## Lab 7 of 7: functions in WHERE (Example 9.21 b)\n\nShow the weekday name, day, month name and year of joining (`DAYNAME(DOJ)`, `DAY(DOJ)`, `MONTHNAME(DOJ)`, `YEAR(DOJ)`) for the employees whose day of joining is **not a Sunday**.",
+      "hints": [
+        "Add `WHERE DAYNAME(DOJ) != 'Sunday'`."
+      ],
+      "solution": "SELECT DAYNAME(DOJ), DAY(DOJ), MONTHNAME(DOJ), YEAR(DOJ)\nFROM EMPLOYEE\nWHERE DAYNAME(DOJ) != 'Sunday';",
+      "tests": [
+        {
+          "label": "You used DAYNAME, WHERE",
+          "sourceIncludes": [
+            "DAYNAME",
+            "WHERE"
+          ],
+          "hint": "Use DAYNAME and WHERE."
+        },
+        {
+          "label": "The employees who did not join on a Sunday",
+          "resultEquals": {
+            "solutionQuery": "SELECT DAYNAME(DOJ), DAY(DOJ), MONTHNAME(DOJ), YEAR(DOJ) FROM EMPLOYEE WHERE DAYNAME(DOJ) != 'Sunday'"
+          },
+          "hint": "WHERE DAYNAME(DOJ) != 'Sunday'"
+        }
+      ]
+    }
+  ]
+}
