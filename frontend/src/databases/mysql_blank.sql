@@ -1,0 +1,2 @@
+-- mysql:
+-- Blank MySQL practice database: no database is chosen yet, so the student runs CREATE DATABASE and USE, as in the textbook.

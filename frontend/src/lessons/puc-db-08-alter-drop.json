@@ -1,0 +1,453 @@
+{
+  "id": "puc-db-08-alter-drop",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "sa_bare_mysql",
+  "title": "Change and remove: ALTER TABLE and DROP",
+  "grade": 12,
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Add a primary key, a foreign key, a UNIQUE rule or a column with ALTER TABLE",
+    "Change a column with MODIFY, and remove one with DROP",
+    "Remove a primary key, then put one back",
+    "Explain why DROP TABLE and DROP DATABASE must be used with great care"
+  ],
+  "story": "A classroom is built, but life moves on. The class needs a lock on the cupboard, a new shelf for sports kits, a bigger shelf for the register. You do not demolish the room each time. You **alter** it.\n\n`ALTER TABLE` does that for a table: it adds keys and columns, resizes columns and removes things. It is the safe way to change a design. `DROP` is different: it is demolition, and there is no undo. This lesson teaches both, and ends with a safe practice drop.",
+  "tasks": [
+    {
+      "id": "alter-keys",
+      "type": "mcq",
+      "instruction": "## Concept 1 of 3: ALTER adds locks to the cupboard\n\nAfter building a classroom you may need to add a lock, a new shelf, or resize a shelf. For a table, the statement that changes its structure is `ALTER TABLE`. The first group of changes adds **keys and uniqueness**:\n\n- **Primary key**: `ALTER TABLE GUARDIAN ADD PRIMARY KEY (GUID);`. A composite key lists all its columns: `ALTER TABLE ATTENDANCE ADD PRIMARY KEY (AttendanceDate, RollNumber);`\n- **Foreign key**: `ALTER TABLE STUDENT ADD FOREIGN KEY (GUID) REFERENCES GUARDIAN(GUID);`\n- **Unique**: `ALTER TABLE GUARDIAN ADD UNIQUE (GPhone);`\n\nThree rules for a foreign key: the referenced table must **already exist**, the referenced column must be a **primary key** there, and the two columns must have the **same data type and size**.",
+      "hints": [
+        "A foreign key refers to a primary key somewhere else."
+      ],
+      "spec": {
+        "question": "Which must be true before you add `FOREIGN KEY (GUID) REFERENCES GUARDIAN(GUID)` to STUDENT?",
+        "options": [
+          "GUARDIAN exists and GUID is its primary key",
+          "GUARDIAN must be empty",
+          "STUDENT must be dropped first",
+          "GUID must be NOT NULL in STUDENT"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "A foreign key can only point to a primary key of a table that already exists."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "alter-columns",
+      "type": "mcq",
+      "instruction": "## Concept 2 of 3: ALTER changes the columns\n\n- **Add a column**: `ALTER TABLE GUARDIAN ADD income INT;`. The principal wants scholarship data, so a new column appears for every guardian (empty at first).\n- **Change a data type or size**: `ALTER TABLE GUARDIAN MODIFY GAddress VARCHAR(40);`\n- **Remove a column**: `ALTER TABLE GUARDIAN DROP income;`\n- **Remove the primary key**: `ALTER TABLE ATTENDANCE DROP PRIMARY KEY;`. Every table should have a primary key, so add one again afterwards.\n\n`MODIFY` needs the column name **and the full data type**, even if only the size changes.",
+      "hints": [
+        "Which word changes an existing column?"
+      ],
+      "spec": {
+        "question": "Which statement makes `GAddress` hold up to 40 characters?",
+        "options": [
+          "ALTER TABLE GUARDIAN MODIFY GAddress VARCHAR(40);",
+          "ALTER TABLE GUARDIAN ADD GAddress VARCHAR(40);",
+          "ALTER TABLE GUARDIAN DROP GAddress VARCHAR(40);",
+          "MODIFY TABLE GUARDIAN GAddress 40;"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "MODIFY changes the definition of an existing column: name, then the new data type."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "alter-constraints",
+      "type": "mcq",
+      "instruction": "## Concept 3 of 3: constraints and DROP\n\n`MODIFY` also adds or removes a column's constraints. Always repeat the data type:\n\n- **NOT NULL**: `ALTER TABLE STUDENT MODIFY SName VARCHAR(20) NOT NULL;`\n- **DEFAULT**: `ALTER TABLE STUDENT MODIFY SDateofBirth DATE DEFAULT '2000-05-15';`\n\nTo remove a whole table or database, use `DROP`:\n\n- `DROP TABLE tablename;`\n- `DROP DATABASE databasename;` (this also removes **all its tables**)\n\n**Be very careful.** DROP removes the table or database permanently, with all its data, and it cannot be undone. Think of it as burning the file, not moving it to a cupboard.",
+      "hints": [
+        "DROP is permanent."
+      ],
+      "spec": {
+        "question": "What happens to the rows of a table when you run `DROP TABLE`?",
+        "options": [
+          "The table and all its rows are removed permanently",
+          "Only the rows are removed, the table stays",
+          "The rows move to a backup table",
+          "Nothing, DROP only hides the table"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "DROP TABLE deletes the structure and the data, and it cannot be undone."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "alter-terms",
+      "type": "match",
+      "instruction": "## Key terms\n\nMatch each statement to its effect.",
+      "hints": [
+        "ADD brings something new, MODIFY changes, DROP removes."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "ALTER TABLE ... ADD PRIMARY KEY (c)",
+            "right": "Makes column c (or a group of columns) the primary key"
+          },
+          {
+            "left": "ALTER TABLE ... ADD FOREIGN KEY (c) REFERENCES t(c)",
+            "right": "Links the column to the primary key of table t"
+          },
+          {
+            "left": "ALTER TABLE ... ADD col datatype",
+            "right": "Adds a new column"
+          },
+          {
+            "left": "ALTER TABLE ... MODIFY col datatype",
+            "right": "Changes the data type or constraint of a column"
+          },
+          {
+            "left": "ALTER TABLE ... DROP col",
+            "right": "Removes a column"
+          },
+          {
+            "left": "DROP TABLE",
+            "right": "Permanently removes a table and its data"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Makes column c (or a group of columns) the primary key",
+          "1": "Links the column to the primary key of table t",
+          "2": "Adds a new column",
+          "3": "Changes the data type or constraint of a column",
+          "4": "Removes a column",
+          "5": "Permanently removes a table and its data"
+        }
+      }
+    },
+    {
+      "id": "add-modify-drop",
+      "type": "sort",
+      "instruction": "## Quick check: ADD, MODIFY or DROP?\n\nSort the changes by the keyword that does them.",
+      "hints": [
+        "Is something new being put in, an existing column being redefined, or something being taken out?"
+      ],
+      "spec": {
+        "buckets": {
+          "ADD": [
+            "Put a PRIMARY KEY on GUID",
+            "A new column called income",
+            "Make GPhone UNIQUE"
+          ],
+          "MODIFY": [
+            "Change GAddress to VARCHAR(40)",
+            "Make SName NOT NULL"
+          ],
+          "DROP": [
+            "Remove the column income",
+            "Remove the primary key of ATTENDANCE"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "Put a PRIMARY KEY on GUID": "ADD",
+          "A new column called income": "ADD",
+          "Make GPhone UNIQUE": "ADD",
+          "Change GAddress to VARCHAR(40)": "MODIFY",
+          "Make SName NOT NULL": "MODIFY",
+          "Remove the column income": "DROP",
+          "Remove the primary key of ATTENDANCE": "DROP"
+        }
+      }
+    },
+    {
+      "id": "lab8-1",
+      "instruction": "## Lab 1 of 6: primary keys\n\nThe three tables of Activity 9.4 exist, and `STUDENT` already has its primary key. Add a primary key to `GUARDIAN` (`GUID`), and the **composite** primary key to `ATTENDANCE` (`AttendanceDate` and `RollNumber`).",
+      "hints": [
+        "`ALTER TABLE GUARDIAN ADD PRIMARY KEY (GUID);`",
+        "`ALTER TABLE ATTENDANCE ADD PRIMARY KEY (AttendanceDate, RollNumber);`"
+      ],
+      "solution": "ALTER TABLE GUARDIAN ADD PRIMARY KEY (GUID);\nALTER TABLE ATTENDANCE\n  ADD PRIMARY KEY (AttendanceDate, RollNumber);",
+      "tests": [
+        {
+          "label": "You used ALTER TABLE and PRIMARY KEY",
+          "sourceIncludes": [
+            "ALTER TABLE",
+            "ADD PRIMARY KEY"
+          ],
+          "hint": "ALTER TABLE tablename ADD PRIMARY KEY (columns);"
+        },
+        {
+          "schemaHas": {
+            "primaryKey": {
+              "guardian": [
+                "GUID"
+              ],
+              "attendance": [
+                "AttendanceDate",
+                "RollNumber"
+              ]
+            }
+          },
+          "label": "GUARDIAN and ATTENDANCE have the right primary keys",
+          "hint": "GUARDIAN: GUID. ATTENDANCE: AttendanceDate and RollNumber together."
+        }
+      ]
+    },
+    {
+      "id": "lab8-2",
+      "instruction": "## Lab 2 of 6: Activity 9.5, the foreign keys\n\nLink the tables:\n\n- `STUDENT.GUID` refers to `GUARDIAN(GUID)`\n- `ATTENDANCE.RollNumber` refers to `STUDENT(RollNumber)`",
+      "hints": [
+        "`ALTER TABLE STUDENT ADD FOREIGN KEY (GUID) REFERENCES GUARDIAN(GUID);`",
+        "`ALTER TABLE ATTENDANCE ADD FOREIGN KEY (RollNumber) REFERENCES STUDENT(RollNumber);`"
+      ],
+      "solution": "ALTER TABLE STUDENT\n  ADD FOREIGN KEY (GUID) REFERENCES GUARDIAN(GUID);\nALTER TABLE ATTENDANCE\n  ADD FOREIGN KEY (RollNumber) REFERENCES STUDENT(RollNumber);",
+      "tests": [
+        {
+          "label": "You used FOREIGN KEY and REFERENCES",
+          "sourceIncludes": [
+            "FOREIGN KEY",
+            "REFERENCES"
+          ],
+          "hint": "ALTER TABLE t ADD FOREIGN KEY (c) REFERENCES other(c);"
+        },
+        {
+          "label": "Both foreign keys exist",
+          "schemaHas": {
+            "foreignKeys": [
+              {
+                "table": "student",
+                "column": "GUID",
+                "references": "guardian.GUID"
+              },
+              {
+                "table": "attendance",
+                "column": "RollNumber",
+                "references": "student.RollNumber"
+              }
+            ]
+          },
+          "hint": "STUDENT(GUID) and ATTENDANCE(RollNumber) must both be foreign keys."
+        }
+      ]
+    },
+    {
+      "id": "lab8-3",
+      "instruction": "## Lab 3 of 6: unique and a new column\n\nMake `GPhone` of `GUARDIAN` **UNIQUE**, and add a new column `income` of type `INT` to `GUARDIAN`. Then describe `GUARDIAN` to check.",
+      "hints": [
+        "`ALTER TABLE GUARDIAN ADD UNIQUE (GPhone);`",
+        "`ALTER TABLE GUARDIAN ADD income INT;`",
+        "`DESCRIBE GUARDIAN;`"
+      ],
+      "solution": "ALTER TABLE GUARDIAN ADD UNIQUE (GPhone);\nALTER TABLE GUARDIAN ADD income INT;\nDESCRIBE GUARDIAN;",
+      "tests": [
+        {
+          "label": "GUARDIAN now has an income column and a UNIQUE GPhone",
+          "afterQuery": {
+            "query": "DESCRIBE GUARDIAN",
+            "expected": [
+              [
+                "GUID",
+                "char(12)",
+                "NO",
+                "PRI",
+                null,
+                ""
+              ],
+              [
+                "GName",
+                "varchar(20)",
+                "YES",
+                "",
+                null,
+                ""
+              ],
+              [
+                "GPhone",
+                "char(10)",
+                "YES",
+                "UNI",
+                null,
+                ""
+              ],
+              [
+                "GAddress",
+                "varchar(30)",
+                "YES",
+                "",
+                null,
+                ""
+              ],
+              [
+                "income",
+                "int",
+                "YES",
+                "",
+                null,
+                ""
+              ]
+            ],
+            "ignoreRowOrder": false
+          },
+          "hint": "Add UNIQUE (GPhone) and a column income INT."
+        }
+      ]
+    },
+    {
+      "id": "lab8-4",
+      "instruction": "## Lab 4 of 6: modify\n\nDo three changes:\n\n1. `GAddress` of `GUARDIAN` should hold up to **40** characters.\n2. `SName` of `STUDENT` must be **NOT NULL** (keep `VARCHAR(20)`).\n3. `SDateofBirth` of `STUDENT` should have the **default** `'2000-05-15'`.",
+      "hints": [
+        "`ALTER TABLE GUARDIAN MODIFY GAddress VARCHAR(40);`",
+        "`ALTER TABLE STUDENT MODIFY SName VARCHAR(20) NOT NULL;`",
+        "`ALTER TABLE STUDENT MODIFY SDateofBirth DATE DEFAULT '2000-05-15';`"
+      ],
+      "solution": "ALTER TABLE GUARDIAN MODIFY GAddress VARCHAR(40);\nALTER TABLE STUDENT MODIFY SName VARCHAR(20) NOT NULL;\nALTER TABLE STUDENT MODIFY SDateofBirth DATE DEFAULT '2000-05-15';",
+      "tests": [
+        {
+          "label": "You used MODIFY",
+          "sourceIncludes": [
+            "MODIFY"
+          ],
+          "hint": "ALTER TABLE t MODIFY column datatype ...;"
+        },
+        {
+          "label": "GAddress is VARCHAR(40)",
+          "afterQuery": {
+            "query": "SELECT name, lower(type) FROM pragma_table_info('GUARDIAN') WHERE name = 'GAddress'",
+            "expected": [
+              [
+                "GAddress",
+                "varchar(40)"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "MODIFY GAddress VARCHAR(40);"
+        },
+        {
+          "label": "SName is NOT NULL",
+          "schemaHas": {
+            "notNull": {
+              "student": [
+                "SName"
+              ]
+            }
+          },
+          "hint": "MODIFY SName VARCHAR(20) NOT NULL;"
+        },
+        {
+          "label": "SDateofBirth has the default 2000-05-15",
+          "afterQuery": {
+            "query": "SELECT name, dflt_value FROM pragma_table_info('STUDENT') WHERE name = 'SDateofBirth'",
+            "expected": [
+              [
+                "SDateofBirth",
+                "'2000-05-15'"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "MODIFY SDateofBirth DATE DEFAULT '2000-05-15';"
+        }
+      ]
+    },
+    {
+      "id": "lab8-5",
+      "instruction": "## Lab 5 of 6: drop and put back\n\n1. Remove the column `income` from `GUARDIAN`.\n2. Remove the primary key of `ATTENDANCE`, then add it back as `AttendanceDate` and `RollNumber` together (a table should always have a primary key).",
+      "hints": [
+        "`ALTER TABLE GUARDIAN DROP income;`",
+        "`ALTER TABLE ATTENDANCE DROP PRIMARY KEY;`",
+        "`ALTER TABLE ATTENDANCE ADD PRIMARY KEY (AttendanceDate, RollNumber);`"
+      ],
+      "solution": "ALTER TABLE GUARDIAN DROP income;\nALTER TABLE ATTENDANCE DROP PRIMARY KEY;\nALTER TABLE ATTENDANCE ADD PRIMARY KEY (AttendanceDate, RollNumber);",
+      "tests": [
+        {
+          "label": "You used DROP and DROP PRIMARY KEY",
+          "sourceIncludes": [
+            "DROP",
+            "DROP PRIMARY KEY"
+          ],
+          "hint": "ALTER TABLE t DROP column; and ALTER TABLE t DROP PRIMARY KEY;"
+        },
+        {
+          "label": "GUARDIAN has no income column",
+          "schemaHas": {
+            "lacksColumns": {
+              "guardian": [
+                "income"
+              ]
+            }
+          },
+          "hint": "ALTER TABLE GUARDIAN DROP income;"
+        },
+        {
+          "label": "ATTENDANCE has its composite primary key again",
+          "schemaHas": {
+            "primaryKey": {
+              "attendance": [
+                "AttendanceDate",
+                "RollNumber"
+              ]
+            }
+          },
+          "hint": "Add the primary key back with both columns."
+        }
+      ]
+    },
+    {
+      "id": "lab8-6",
+      "instruction": "## Lab 6 of 6: DROP TABLE, carefully\n\nPractise on a scratch table, never on real data. Create a table `TRIAL` with one column `Note` of type `VARCHAR(10)`, check that `SHOW TABLES` lists it, then drop it. At the end only the three real tables should remain.",
+      "hints": [
+        "`CREATE TABLE TRIAL (Note VARCHAR(10));`",
+        "`SHOW TABLES;`",
+        "`DROP TABLE TRIAL;`"
+      ],
+      "solution": "CREATE TABLE TRIAL(Note VARCHAR(10));\nSHOW TABLES;\nDROP TABLE TRIAL;",
+      "tests": [
+        {
+          "label": "You used CREATE TABLE and DROP TABLE",
+          "sourceIncludes": [
+            "CREATE TABLE",
+            "DROP TABLE"
+          ],
+          "hint": "Create TRIAL, then DROP TABLE TRIAL;"
+        },
+        {
+          "label": "TRIAL is gone, the real tables stay",
+          "afterQuery": {
+            "query": "SHOW TABLES",
+            "expected": [
+              [
+                "attendance"
+              ],
+              [
+                "guardian"
+              ],
+              [
+                "student"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "DROP TABLE TRIAL; and nothing else."
+        }
+      ]
+    }
+  ]
+}

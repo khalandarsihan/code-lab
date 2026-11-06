@@ -1,0 +1,359 @@
+{
+  "id": "puc-db-05-meet-sql",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "sa_mysql",
+  "title": "Meet SQL and MySQL: asking a database for what you want",
+  "grade": 12,
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Say what SQL is and why it states what is wanted, not how to get it",
+    "Tell DDL, DML and query statements apart",
+    "Use the four basic rules: not case sensitive, end with a semicolon, many lines allowed, quotes for text and dates",
+    "Run SHOW DATABASES, SHOW TABLES and a first SELECT in MySQL"
+  ],
+  "story": "You walk into a restaurant and say, \"One masala dosa, please.\" You do not walk into the kitchen to grind the batter and heat the tawa. You say **what** you want, and the kitchen takes care of **how**.\n\nThat is the big idea of **SQL**. In the last chapter we learnt that a database stores data in tables. SQL is the language we use to talk to it: to build the tables, to fill them, and to ask questions. This lesson introduces the language and the free software we will practise on, **MySQL**.",
+  "tasks": [
+    {
+      "id": "what-not-how",
+      "type": "mcq",
+      "instruction": "## Concept 1 of 3: SQL says *what*, not *how*\n\nAt a restaurant you tell the waiter **what** you want: \"one masala dosa\". You do not explain **how** to grind the batter, heat the tawa or spread the chutney. The kitchen works that out.\n\nA database works the same way. In a file system, someone has to write a whole program to find the data. With a database management system we use a special **query language** instead, and the best known one is **SQL**, the **Structured Query Language**. We write *what* data we want, and the DBMS finds it.\n\n- SQL is used by almost every relational DBMS: MySQL, Oracle, SQL Server, PostgreSQL.\n- Its statements are made of ordinary English words, so it is easy to read.\n- Although it is called a *query* language, it can do much more: it defines the structure of data, puts data in, changes it, sets rules (constraints) and retrieves it.",
+      "hints": [
+        "Think of the waiter and the dosa."
+      ],
+      "spec": {
+        "question": "Which sentence describes SQL best?",
+        "options": [
+          "You write what data you want and the DBMS works out how to get it",
+          "You write every step the computer must follow to search the files",
+          "It is a program that draws pictures of databases",
+          "It only works with MySQL"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "SQL is declarative: we state the result we want. Many different RDBMS software understand SQL."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "three-families",
+      "type": "mcq",
+      "instruction": "## Concept 2 of 3: building, filling and asking\n\nThink of a school office cupboard.\n\n- **Building the cupboard**: choosing its shelves and what goes on each. In SQL this is the **Data Definition Language (DDL)**: `CREATE`, `ALTER`, `DROP`. It defines or changes the *structure*: tables, columns, data types and constraints.\n- **Putting things in, taking them out, correcting labels**: the **Data Manipulation Language (DML)**: `INSERT`, `UPDATE`, `DELETE`. It changes the *data* inside the tables.\n- **Looking something up**: the **query**, written with `SELECT`. It reads data and changes nothing.\n\nChapter 9 follows exactly this order: define, then manipulate, then query.",
+      "hints": [
+        "Is the structure changing, or only the rows?"
+      ],
+      "spec": {
+        "question": "A teacher wants to add a new column called `Email` to the STUDENT table. Which family does this belong to?",
+        "options": [
+          "DDL: it changes the structure",
+          "DML: it changes the data",
+          "A query: it only reads data",
+          "None, SQL cannot do this"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Adding a column changes the structure of the table, so it is DDL (the statement is ALTER TABLE)."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "mysql-rules",
+      "type": "mcq",
+      "instruction": "## Concept 3 of 3: MySQL and four small rules\n\n**MySQL** is a free, open source RDBMS. After you install it and start its service, you see the prompt `mysql>`. That prompt means \"I am ready for a statement\".\n\nKeep these rules in mind:\n\n1. SQL is **not case sensitive**: `SELECT`, `select` and `Select` are the same, and so are the column names `salary` and `SALARY`.\n2. **Always end a statement with a semicolon** `;`.\n3. A long statement may be typed over many lines. Do **not** put `;` at the end of the first line. Press Enter, and the prompt changes from `mysql>` to `->` to show the statement continues. Put `;` after the last line.\n4. Text and dates go inside **single quotes**, like `'Delhi'` or `'2003-05-15'`.\n\n(On Linux, database and table names are case sensitive, on Windows they are not. A good habit: always write a name exactly as you created it.)",
+      "hints": [
+        "The arrow appears when a statement is still open."
+      ],
+      "spec": {
+        "question": "In the MySQL shell you type the first line of a long query and press Enter. The prompt now shows `->`. What does it mean?",
+        "options": [
+          "The statement is not finished yet: MySQL is waiting for the rest and the semicolon",
+          "The statement has an error",
+          "The statement has run successfully",
+          "MySQL has stopped"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "-> is the continuation prompt. MySQL runs the statement only after it sees the semicolon."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "sql-terms",
+      "type": "match",
+      "instruction": "## Key terms\n\nMatch each term to its meaning.",
+      "hints": [
+        "DDL and DML differ in whether they change the structure or the data."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "SQL",
+            "right": "The language used to define, change and query data in a relational database"
+          },
+          {
+            "left": "RDBMS",
+            "right": "Software that manages data stored in related tables, such as MySQL"
+          },
+          {
+            "left": "DDL",
+            "right": "Statements that create or change the structure: CREATE, ALTER, DROP"
+          },
+          {
+            "left": "DML",
+            "right": "Statements that change the data: INSERT, UPDATE, DELETE"
+          },
+          {
+            "left": "Query",
+            "right": "A SELECT statement that retrieves data"
+          },
+          {
+            "left": "Semicolon",
+            "right": "The mark that ends an SQL statement"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "The language used to define, change and query data in a relational database",
+          "1": "Software that manages data stored in related tables, such as MySQL",
+          "2": "Statements that create or change the structure: CREATE, ALTER, DROP",
+          "3": "Statements that change the data: INSERT, UPDATE, DELETE",
+          "4": "A SELECT statement that retrieves data",
+          "5": "The mark that ends an SQL statement"
+        }
+      }
+    },
+    {
+      "id": "classify-statements",
+      "type": "sort",
+      "instruction": "## Quick check: structure, data or question?\n\nPut each statement in the right group.",
+      "hints": [
+        "CREATE, ALTER and DROP are DDL. INSERT, UPDATE and DELETE are DML. SELECT is the query."
+      ],
+      "spec": {
+        "buckets": {
+          "DDL (structure)": [
+            "CREATE TABLE STUDENT (...)",
+            "ALTER TABLE GUARDIAN ADD income INT",
+            "DROP TABLE ATTENDANCE"
+          ],
+          "DML (data)": [
+            "INSERT INTO STUDENT VALUES (...)",
+            "UPDATE STUDENT SET SName = 'Ali' WHERE RollNumber = 5",
+            "DELETE FROM STUDENT WHERE RollNumber = 6"
+          ],
+          "Query": [
+            "SELECT * FROM STUDENT",
+            "SELECT SName FROM STUDENT WHERE RollNumber = 1"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "CREATE TABLE STUDENT (...)": "DDL (structure)",
+          "ALTER TABLE GUARDIAN ADD income INT": "DDL (structure)",
+          "DROP TABLE ATTENDANCE": "DDL (structure)",
+          "INSERT INTO STUDENT VALUES (...)": "DML (data)",
+          "UPDATE STUDENT SET SName = 'Ali' WHERE RollNumber = 5": "DML (data)",
+          "DELETE FROM STUDENT WHERE RollNumber = 6": "DML (data)",
+          "SELECT * FROM STUDENT": "Query",
+          "SELECT SName FROM STUDENT WHERE RollNumber = 1": "Query"
+        }
+      }
+    },
+    {
+      "id": "recap-blanks-5",
+      "type": "fillblanks",
+      "instruction": "## Quick check: fill in the blanks\n\nComplete the summary.",
+      "hints": [
+        "Use the words from the concepts above."
+      ],
+      "spec": {
+        "text": "SQL stands for {blank:s}. In SQL we say {blank:w} data we want, not how to get it. Every statement ends with a {blank:semi}. SQL keywords are {blank:case} sensitive. {blank:ddl} statements such as CREATE define the structure of tables.",
+        "blanks": {
+          "s": {
+            "answers": [
+              "Structured Query Language"
+            ],
+            "options": [
+              "Structured Query Language",
+              "Simple Question Language",
+              "Standard Quick Logic",
+              "System Query List"
+            ]
+          },
+          "w": {
+            "answers": [
+              "what"
+            ],
+            "options": [
+              "what",
+              "how",
+              "when",
+              "why"
+            ]
+          },
+          "semi": {
+            "answers": [
+              "semicolon"
+            ],
+            "options": [
+              "semicolon",
+              "comma",
+              "colon",
+              "full stop"
+            ]
+          },
+          "case": {
+            "answers": [
+              "not"
+            ],
+            "options": [
+              "not",
+              "always",
+              "only",
+              "very"
+            ]
+          },
+          "ddl": {
+            "answers": [
+              "DDL"
+            ],
+            "options": [
+              "DDL",
+              "DML",
+              "RDBMS",
+              "Query"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "s": "Structured Query Language",
+          "w": "what",
+          "semi": "semicolon",
+          "case": "not",
+          "ddl": "DDL"
+        }
+      }
+    },
+    {
+      "id": "lab5-1",
+      "instruction": "## Lab 1 of 4: which databases does MySQL know?\n\nThe school computer already has MySQL running, with the **StudentAttendance** database ready. MySQL itself keeps a few databases of its own as well. Ask it to list **all the databases**: `SHOW DATABASES;`",
+      "hints": [
+        "`SHOW DATABASES;`"
+      ],
+      "solution": "SHOW DATABASES;",
+      "tests": [
+        {
+          "label": "You used SHOW DATABASES",
+          "sourceIncludes": [
+            "SHOW DATABASES"
+          ],
+          "hint": "The statement is SHOW DATABASES; with a semicolon."
+        },
+        {
+          "label": "The list contains studentattendance",
+          "resultEquals": {
+            "solutionQuery": "SHOW DATABASES"
+          },
+          "hint": "Run SHOW DATABASES; and read the list."
+        }
+      ]
+    },
+    {
+      "id": "lab5-2",
+      "instruction": "## Lab 2 of 4: which tables are in it?\n\nStudentAttendance is already in use. List its **tables**.",
+      "hints": [
+        "`SHOW TABLES;`"
+      ],
+      "solution": "SHOW TABLES;",
+      "tests": [
+        {
+          "label": "You used SHOW TABLES",
+          "sourceIncludes": [
+            "SHOW TABLES"
+          ],
+          "hint": "The statement is SHOW TABLES;"
+        },
+        {
+          "label": "Three tables are listed",
+          "resultEquals": {
+            "solutionQuery": "SHOW TABLES"
+          },
+          "hint": "The result should list guardian, student and attendance."
+        }
+      ]
+    },
+    {
+      "id": "lab5-3",
+      "instruction": "## Lab 3 of 4: your first query\n\nShow **everything** in the `STUDENT` table. The star `*` means \"all columns\".",
+      "hints": [
+        "`SELECT * FROM STUDENT;`"
+      ],
+      "solution": "SELECT * FROM STUDENT;",
+      "tests": [
+        {
+          "label": "All four columns",
+          "columnsEqual": [
+            "RollNumber",
+            "SName",
+            "SDateofBirth",
+            "GUID"
+          ],
+          "hint": "Use * to get every column."
+        },
+        {
+          "label": "All six students",
+          "resultEquals": {
+            "solutionQuery": "SELECT * FROM STUDENT"
+          },
+          "hint": "SELECT * FROM STUDENT; has no WHERE, so every row comes back."
+        }
+      ]
+    },
+    {
+      "id": "lab5-4",
+      "instruction": "## Lab 4 of 4: a statement over many lines, in small letters\n\nExample 9.2 of the book asks for the name and date of birth of the student with roll number 1. Write it **over three lines** (no `;` until the end), and use **small letters** for the keywords to prove that SQL does not mind. Show `SName` and `SDateofBirth`.",
+      "hints": [
+        "`select SName, SDateofBirth` on the first line, `from STUDENT` on the second, `where RollNumber = 1;` on the third."
+      ],
+      "solution": "select SName, SDateofBirth\nfrom STUDENT\nwhere RollNumber = 1;",
+      "tests": [
+        {
+          "label": "Two columns: SName, SDateofBirth",
+          "columnsEqual": [
+            "SName",
+            "SDateofBirth"
+          ],
+          "hint": "Select only the name and the date of birth."
+        },
+        {
+          "label": "Only Atharv Ahuja is shown",
+          "resultEquals": {
+            "solutionQuery": "SELECT SName, SDateofBirth FROM STUDENT WHERE RollNumber = 1"
+          },
+          "hint": "Filter with WHERE RollNumber = 1."
+        }
+      ]
+    }
+  ]
+}

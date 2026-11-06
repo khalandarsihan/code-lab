@@ -1,0 +1,326 @@
+{
+  "id": "puc-db-06-datatypes-constraints",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "sa_mysql",
+  "title": "Data types and constraints: boxes of the right shape and the gate rules",
+  "grade": 12,
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Choose CHAR, VARCHAR, INT, FLOAT or DATE for an attribute and say why",
+    "Explain NOT NULL, UNIQUE, DEFAULT, PRIMARY KEY and FOREIGN KEY",
+    "Read a table design with DESCRIBE: Field, Type, Null and Key",
+    "Say what NULL means"
+  ],
+  "story": "Fill in a school admission form. The PIN code has exactly six boxes. The name has a long line, and each letter takes one place. The date of birth has little boxes for dd-mm-yyyy. Each space is built for one kind of answer, and the office also has **rules**: the name cannot be left blank, two children cannot have the same admission number.\n\nA table in MySQL is the same kind of form. Every column has a **data type** (the shape of its boxes) and may have **constraints** (the office rules). Before we create tables, we learn how to choose both.",
+  "tasks": [
+    {
+      "id": "data-types",
+      "type": "mcq",
+      "instruction": "## Concept 1 of 3: data types are boxes of the right shape\n\nThink of a form with boxes. The **PIN code** has exactly six boxes. The **name** has one long line that fits as many letters as you need, up to a limit. The **date of birth** has the boxes dd-mm-yyyy. Each box is built for one kind of data. That is a **data type**: it says what kind of value a column can hold, and so which operations make sense (you can add numbers, but you cannot add names).\n\nThe common MySQL data types:\n\n- `CHAR(n)`: text of **fixed** length n (0 to 255). `CHAR(10)` always reserves 10 characters; a shorter value is padded with spaces on the right.\n- `VARCHAR(n)`: text of **variable** length, at most n characters (up to 65535). `'city'` in `VARCHAR(30)` takes only the space of 4 characters.\n- `INT`: whole numbers, 4 bytes each (up to about 4,294,967,295 if unsigned). Larger values need `BIGINT` (8 bytes).\n- `FLOAT`: numbers with a decimal point, 4 bytes.\n- `DATE`: a date written `'YYYY-MM-DD'`, from `'1000-01-01'` to `'9999-12-31'`.",
+      "hints": [
+        "Do all names have the same length?"
+      ],
+      "spec": {
+        "question": "A column will hold names of different lengths, up to 20 letters. Which data type fits best?",
+        "options": [
+          "VARCHAR(20)",
+          "CHAR(20)",
+          "INT",
+          "DATE"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Names differ in length, so a variable-length type is best. CHAR(20) would waste space for short names."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "choosing-types",
+      "type": "mcq",
+      "instruction": "## Concept 2 of 3: choosing the type\n\nTo choose a type, ask two questions: *how long is it?* and *will I calculate with it?*\n\nFor the STUDENT table:\n\n- `RollNumber` is a number of at most 3 digits that we may count and sort: `INT`.\n- `SName` is text of varying length, at most 20 characters: `VARCHAR(20)`.\n- `SDateofBirth` is a date: `DATE`.\n- `GUID` is the guardian's **12 digit Aadhaar number**. It is always exactly 12 digits, and we will never add or average Aadhaar numbers, so it is stored as `CHAR(12)`, not as a number.\n\nThe same reasoning applies to a phone number: always the same length, never used in calculations, so `CHAR(10)`.",
+      "hints": [
+        "Would adding two phone numbers mean anything?"
+      ],
+      "spec": {
+        "question": "Why is a 10 digit mobile number stored as `CHAR(10)` and not as `INT`?",
+        "options": [
+          "It has a fixed length and we never calculate with it (and it is too big for a 4 byte INT)",
+          "Because numbers cannot be stored in MySQL",
+          "Because CHAR is faster than every other type",
+          "Because a phone number is a date"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Identifiers like phone and Aadhaar numbers are labels, not quantities. A 10 digit number can also exceed the INT range."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "constraints",
+      "type": "mcq",
+      "instruction": "## Concept 3 of 3: constraints are the gate rules\n\nA school gate lets in only students who show a card; two students may not have the same card number; if you forget the card, a default pass is issued. **Constraints** are such rules for the values of a column. They keep the data correct. They are optional, and by default every column may hold `NULL` (a missing, unknown or not applicable value), except the primary key.\n\n- `NOT NULL`: the column can never be empty.\n- `UNIQUE`: no two rows may have the same value in the column.\n- `DEFAULT`: the value used when none is given.\n- `PRIMARY KEY`: the column that identifies each row (unique and never NULL).\n- `FOREIGN KEY`: the column whose values must exist as the primary key of another table.\n\nIn GUARDIAN, `GPhone` is `UNIQUE` but may be NULL: two guardians cannot share a phone, but a guardian may have none.",
+      "hints": [
+        "Which constraint is about repeated values?"
+      ],
+      "spec": {
+        "question": "Which constraint stops two guardians from having the same phone number?",
+        "options": [
+          "UNIQUE",
+          "NOT NULL",
+          "DEFAULT",
+          "FOREIGN KEY"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "UNIQUE makes all the values in the column distinct. NOT NULL is about empty values, not repeated ones."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "type-terms",
+      "type": "match",
+      "instruction": "## Key terms\n\nMatch each data type or constraint to its meaning.",
+      "hints": [
+        "Only CHAR and VARCHAR are for text. One keeps a fixed length, the other varies."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "CHAR(n)",
+            "right": "Text of fixed length n, padded with spaces"
+          },
+          {
+            "left": "VARCHAR(n)",
+            "right": "Text of variable length, at most n characters"
+          },
+          {
+            "left": "INT",
+            "right": "Whole numbers, 4 bytes"
+          },
+          {
+            "left": "FLOAT",
+            "right": "Numbers with a decimal point"
+          },
+          {
+            "left": "DATE",
+            "right": "A date written YYYY-MM-DD"
+          },
+          {
+            "left": "NOT NULL",
+            "right": "The column can never be empty"
+          },
+          {
+            "left": "UNIQUE",
+            "right": "No two rows may repeat a value in this column"
+          },
+          {
+            "left": "DEFAULT",
+            "right": "The value used when none is given"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Text of fixed length n, padded with spaces",
+          "1": "Text of variable length, at most n characters",
+          "2": "Whole numbers, 4 bytes",
+          "3": "Numbers with a decimal point",
+          "4": "A date written YYYY-MM-DD",
+          "5": "The column can never be empty",
+          "6": "No two rows may repeat a value in this column",
+          "7": "The value used when none is given"
+        }
+      }
+    },
+    {
+      "id": "choose-types-match",
+      "type": "match",
+      "instruction": "## Quick check: pick the data type\n\nMatch each attribute to the best data type.",
+      "hints": [
+        "Fixed length text: CHAR. Text that varies: VARCHAR. Numbers you calculate with: INT or FLOAT."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "Roll number (1 to 100)",
+            "right": "INT"
+          },
+          {
+            "left": "Student name (up to 20 letters)",
+            "right": "VARCHAR(20)"
+          },
+          {
+            "left": "Date of birth",
+            "right": "DATE"
+          },
+          {
+            "left": "12 digit Aadhaar number",
+            "right": "CHAR(12)"
+          },
+          {
+            "left": "Marks with decimals, such as 78.5",
+            "right": "FLOAT"
+          },
+          {
+            "left": "Attendance status, 'P' or 'A'",
+            "right": "CHAR(1)"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "INT",
+          "1": "VARCHAR(20)",
+          "2": "DATE",
+          "3": "CHAR(12)",
+          "4": "FLOAT",
+          "5": "CHAR(1)"
+        }
+      }
+    },
+    {
+      "id": "constraint-sort",
+      "type": "sort",
+      "instruction": "## Quick check: which rule is it?\n\nPut each situation under the constraint that solves it.",
+      "hints": [
+        "Look at the verb: must exist (foreign), cannot repeat (unique), cannot be empty (not null), used if missing (default), identifies a row (primary)."
+      ],
+      "spec": {
+        "buckets": {
+          "NOT NULL": [
+            "Every student must have a name",
+            "Every attendance row must say P or A"
+          ],
+          "UNIQUE": [
+            "No two guardians may share a phone number"
+          ],
+          "DEFAULT": [
+            "If no date of birth is typed, use 2000-05-15"
+          ],
+          "PRIMARY KEY": [
+            "Each roll number identifies exactly one student"
+          ],
+          "FOREIGN KEY": [
+            "A student's GUID must belong to a guardian that exists"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "Every student must have a name": "NOT NULL",
+          "Every attendance row must say P or A": "NOT NULL",
+          "No two guardians may share a phone number": "UNIQUE",
+          "If no date of birth is typed, use 2000-05-15": "DEFAULT",
+          "Each roll number identifies exactly one student": "PRIMARY KEY",
+          "A student's GUID must belong to a guardian that exists": "FOREIGN KEY"
+        }
+      }
+    },
+    {
+      "id": "lab6-1",
+      "instruction": "## Lab 1 of 4: read the table's design\n\n`DESCRIBE` shows the data type and constraints of every column. Describe the `STUDENT` table and read the columns **Field**, **Type**, **Null** and **Key**.\n\nNotice: `NO` under Null means the column cannot be NULL, and `PRI` under Key marks the primary key.",
+      "hints": [
+        "`DESCRIBE STUDENT;` (or `DESC STUDENT;`)"
+      ],
+      "solution": "DESCRIBE STUDENT;",
+      "tests": [
+        {
+          "label": "Six columns of information about 4 attributes",
+          "columnsEqual": [
+            "Field",
+            "Type",
+            "Null",
+            "Key",
+            "Default",
+            "Extra"
+          ],
+          "hint": "DESCRIBE gives Field, Type, Null, Key, Default and Extra."
+        },
+        {
+          "label": "The structure of STUDENT",
+          "resultEquals": {
+            "solutionQuery": "DESCRIBE STUDENT"
+          },
+          "hint": "Describe the STUDENT table."
+        }
+      ]
+    },
+    {
+      "id": "lab6-2",
+      "instruction": "## Lab 2 of 4: read GUARDIAN\n\nDescribe the `GUARDIAN` table. Find out: which column is the primary key, and which one is `UNI` (UNIQUE)?",
+      "hints": [
+        "`DESCRIBE GUARDIAN;`"
+      ],
+      "solution": "DESCRIBE GUARDIAN;",
+      "tests": [
+        {
+          "label": "You described GUARDIAN",
+          "resultEquals": {
+            "solutionQuery": "DESCRIBE GUARDIAN"
+          },
+          "hint": "DESCRIBE GUARDIAN;"
+        }
+      ]
+    },
+    {
+      "id": "lab6-3",
+      "instruction": "## Lab 3 of 4: a composite key\n\nDescribe `ATTENDANCE`. How many columns have `PRI` in the Key column? That is the composite primary key.",
+      "hints": [
+        "`DESCRIBE ATTENDANCE;`"
+      ],
+      "solution": "DESCRIBE ATTENDANCE;",
+      "tests": [
+        {
+          "label": "You described ATTENDANCE",
+          "resultEquals": {
+            "solutionQuery": "DESCRIBE ATTENDANCE"
+          },
+          "hint": "DESCRIBE ATTENDANCE;"
+        }
+      ]
+    },
+    {
+      "id": "lab6-4",
+      "instruction": "## Lab 4 of 4: NULL means missing\n\n`GPhone` may be NULL. Show the **name and phone** of every guardian (`GName`, `GPhone`) and find the guardian whose phone number is missing.",
+      "hints": [
+        "`SELECT GName, GPhone FROM GUARDIAN;`"
+      ],
+      "solution": "SELECT GName, GPhone FROM GUARDIAN;",
+      "tests": [
+        {
+          "label": "Two columns: GName, GPhone",
+          "columnsEqual": [
+            "GName",
+            "GPhone"
+          ],
+          "hint": "Select GName and GPhone only."
+        },
+        {
+          "label": "All five guardians",
+          "resultEquals": {
+            "solutionQuery": "SELECT GName, GPhone FROM GUARDIAN"
+          },
+          "hint": "No WHERE is needed."
+        }
+      ]
+    }
+  ]
+}

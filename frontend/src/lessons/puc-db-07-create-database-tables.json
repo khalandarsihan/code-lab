@@ -1,0 +1,499 @@
+{
+  "id": "puc-db-07-create-database-tables",
+  "track": "Second PUC Databases and SQL",
+  "course": "puc2-databases-sql",
+  "runtime": "sql",
+  "database": "mysql_blank",
+  "title": "Create the database and its tables: the building, then the classrooms",
+  "grade": 12,
+  "starter": "-- Write your SQL below\n",
+  "teacher_review_recommended": true,
+  "learning_objectives": [
+    "Create and choose a database with CREATE DATABASE and USE",
+    "Write CREATE TABLE with columns, data types and a primary key",
+    "Check the work with SHOW DATABASES, SHOW TABLES and DESCRIBE",
+    "Say what the degree of a table is"
+  ],
+  "story": "When a new school is planned, nobody starts by buying desks. First the **building** is put up. Then people walk in, and one **classroom** after another is set up, each with its own benches and board.\n\nA MySQL database is built in the same order. First `CREATE DATABASE`, then `USE` to walk inside, then `CREATE TABLE` for every classroom. In this lesson you build the whole StudentAttendance database of the textbook from nothing.",
+  "tasks": [
+    {
+      "id": "create-database",
+      "type": "mcq",
+      "instruction": "## Concept 1 of 3: first the school building, then the classrooms\n\nTo start a new school, you first get a plot and put up the **building**. Then you walk in and add **classrooms**. A DBMS can hold many databases at once, so we work in this order:\n\n1. `CREATE DATABASE StudentAttendance;` builds an empty database.\n2. `SHOW DATABASES;` lists all databases, so we can check it is there.\n3. `USE StudentAttendance;` says \"I am working in this one now\". MySQL answers `Database changed`.\n4. `SHOW TABLES;` lists the tables of the database in use. A new database answers `Empty set`.\n\nPlan before you create: how many tables, which columns in each, the data type of each column and its constraints.",
+      "hints": [
+        "Which statement walks you into the building?"
+      ],
+      "spec": {
+        "question": "You created a database, but `CREATE TABLE` gives the error `No database selected`. What did you forget?",
+        "options": [
+          "USE databasename;",
+          "SHOW TABLES;",
+          "A comma at the end",
+          "DROP DATABASE"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "CREATE DATABASE only builds the database. USE tells MySQL to work inside it. Without USE, MySQL does not know where to put the table."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "create-table",
+      "type": "mcq",
+      "instruction": "## Concept 2 of 3: CREATE TABLE\n\nA table is made by listing its columns, each with a name, a data type and (if wanted) a constraint:\n\n`CREATE TABLE tablename (`\n`  attributename1 datatype constraint,`\n`  attributename2 datatype constraint,`\n`  ... );`\n\nExample 9.1 from the book:\n\n`CREATE TABLE STUDENT (RollNumber INT, SName VARCHAR(20), SDateofBirth DATE, GUID CHAR(12), PRIMARY KEY (RollNumber));`\n\n- The number of columns is the **degree** of the relation.\n- Columns are separated by **commas**, but there is **no comma after the last item**.\n- The brackets must open and close, and the statement ends with `;`.\n- Without constraints, every column may be NULL, except the primary key.",
+      "hints": [
+        "Count the columns, not the constraints."
+      ],
+      "spec": {
+        "question": "What is the degree of the table created by Example 9.1 (RollNumber, SName, SDateofBirth, GUID)?",
+        "options": [
+          "4",
+          "5",
+          "1",
+          "3"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "Degree is the number of attributes (columns). The table has four columns, and PRIMARY KEY (RollNumber) is a rule, not a fifth column."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "describe-table",
+      "type": "mcq",
+      "instruction": "## Concept 3 of 3: DESCRIBE\n\nHow do we check what we built? `DESCRIBE STUDENT;` (or the short form `DESC STUDENT;`) prints the structure of the table, one row for each column:\n\n- **Field**: the column name\n- **Type**: the data type, such as `int` or `varchar(20)`\n- **Null**: `YES` if the column may be NULL, `NO` if not\n- **Key**: `PRI` for a primary key column, `UNI` for unique, `MUL` for a foreign key\n- **Default**: the default value (NULL if none)\n- **Extra**: extra notes\n\n`SHOW TABLES;` is for the whole database, and `DESCRIBE` is for one table.",
+      "hints": [
+        "Which statement has the table's name after it?"
+      ],
+      "spec": {
+        "question": "Which statement shows the columns and data types of the table STUDENT?",
+        "options": [
+          "DESCRIBE STUDENT;",
+          "SHOW TABLES;",
+          "SHOW DATABASES;",
+          "USE STUDENT;"
+        ],
+        "correct": [
+          0
+        ],
+        "explanation": "DESCRIBE (or DESC) shows one table's structure. SHOW TABLES only lists table names."
+      },
+      "solution": {
+        "selected": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "order-the-steps",
+      "type": "sort",
+      "instruction": "## Quick check: the right order\n\nThe statements below are shuffled. Put each under the step number in which it must be run.",
+      "hints": [
+        "Build the database, enter it, create the table, then check it."
+      ],
+      "spec": {
+        "buckets": {
+          "Step 1": [
+            "CREATE DATABASE StudentAttendance;"
+          ],
+          "Step 2": [
+            "USE StudentAttendance;"
+          ],
+          "Step 3": [
+            "CREATE TABLE STUDENT (...);"
+          ],
+          "Step 4": [
+            "DESCRIBE STUDENT;"
+          ]
+        }
+      },
+      "solution": {
+        "placement": {
+          "CREATE DATABASE StudentAttendance;": "Step 1",
+          "USE StudentAttendance;": "Step 2",
+          "CREATE TABLE STUDENT (...);": "Step 3",
+          "DESCRIBE STUDENT;": "Step 4"
+        }
+      }
+    },
+    {
+      "id": "ddl-terms",
+      "type": "match",
+      "instruction": "## Key terms\n\nMatch each statement to what it does.",
+      "hints": [
+        "SHOW lists. CREATE builds. USE chooses. DESCRIBE examines one table."
+      ],
+      "spec": {
+        "pairs": [
+          {
+            "left": "CREATE DATABASE",
+            "right": "Makes a new, empty database"
+          },
+          {
+            "left": "SHOW DATABASES",
+            "right": "Lists the databases"
+          },
+          {
+            "left": "USE",
+            "right": "Chooses the database to work in"
+          },
+          {
+            "left": "SHOW TABLES",
+            "right": "Lists the tables of the database in use"
+          },
+          {
+            "left": "CREATE TABLE",
+            "right": "Defines a table with its columns, types and constraints"
+          },
+          {
+            "left": "DESCRIBE",
+            "right": "Shows the structure of one table"
+          }
+        ]
+      },
+      "solution": {
+        "matches": {
+          "0": "Makes a new, empty database",
+          "1": "Lists the databases",
+          "2": "Chooses the database to work in",
+          "3": "Lists the tables of the database in use",
+          "4": "Defines a table with its columns, types and constraints",
+          "5": "Shows the structure of one table"
+        }
+      }
+    },
+    {
+      "id": "recap-blanks-7",
+      "type": "fillblanks",
+      "instruction": "## Quick check: fill in the blanks\n\nComplete the summary.",
+      "hints": [
+        "Think back to the three concepts."
+      ],
+      "spec": {
+        "text": "Before creating a table we must choose a database with {blank:use}. The columns of a table are separated by {blank:comma}. The number of columns is called the {blank:degree}. To see the structure of a table we use {blank:desc}.",
+        "blanks": {
+          "use": {
+            "answers": [
+              "USE"
+            ],
+            "options": [
+              "USE",
+              "OPEN",
+              "SELECT",
+              "SHOW"
+            ]
+          },
+          "comma": {
+            "answers": [
+              "commas",
+              "comma"
+            ],
+            "options": [
+              "commas",
+              "colons",
+              "dots",
+              "brackets"
+            ]
+          },
+          "degree": {
+            "answers": [
+              "degree"
+            ],
+            "options": [
+              "degree",
+              "cardinality",
+              "domain",
+              "schema"
+            ]
+          },
+          "desc": {
+            "answers": [
+              "DESCRIBE",
+              "DESC"
+            ],
+            "options": [
+              "DESCRIBE",
+              "LIST",
+              "OPEN",
+              "VIEW"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "blanks": {
+          "use": "USE",
+          "comma": "commas",
+          "degree": "degree",
+          "desc": "DESCRIBE"
+        }
+      }
+    },
+    {
+      "id": "lab7-1",
+      "instruction": "## Lab 1 of 5: build the database\n\nThis lab starts empty: no database is chosen yet. Create the database **StudentAttendance**.",
+      "hints": [
+        "`CREATE DATABASE StudentAttendance;`"
+      ],
+      "solution": "CREATE DATABASE StudentAttendance;",
+      "tests": [
+        {
+          "label": "You used CREATE DATABASE",
+          "sourceIncludes": [
+            "CREATE DATABASE"
+          ],
+          "hint": "CREATE DATABASE StudentAttendance;"
+        },
+        {
+          "label": "studentattendance exists",
+          "afterQuery": {
+            "query": "SHOW DATABASES",
+            "expected": [
+              [
+                "information_schema"
+              ],
+              [
+                "mysql"
+              ],
+              [
+                "performance_schema"
+              ],
+              [
+                "studentattendance"
+              ],
+              [
+                "sys"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Run SHOW DATABASES; to see your database listed."
+        }
+      ]
+    },
+    {
+      "id": "lab7-2",
+      "instruction": "## Lab 2 of 5: walk in and look around\n\nChoose the database with `USE`, then ask for its tables. A new database has none, so the result is empty.",
+      "hints": [
+        "`USE StudentAttendance;` then `SHOW TABLES;`"
+      ],
+      "solution": "USE StudentAttendance;\nSHOW TABLES;",
+      "tests": [
+        {
+          "label": "You used USE and SHOW TABLES",
+          "sourceIncludes": [
+            "USE",
+            "SHOW TABLES"
+          ],
+          "hint": "Two statements: USE StudentAttendance; and SHOW TABLES;"
+        },
+        {
+          "label": "StudentAttendance is the database in use",
+          "afterQuery": {
+            "query": "SELECT DATABASE()",
+            "expected": [
+              [
+                "studentattendance"
+              ]
+            ],
+            "ignoreRowOrder": true
+          },
+          "hint": "Run USE StudentAttendance; first."
+        },
+        {
+          "label": "No tables yet",
+          "rowCount": 0,
+          "hint": "The database is new, so SHOW TABLES gives an empty set."
+        }
+      ]
+    },
+    {
+      "id": "lab7-3",
+      "instruction": "## Lab 3 of 5: create STUDENT (Example 9.1)\n\nCreate the table `STUDENT`:\n\n- `RollNumber`: whole number\n- `SName`: text of up to 20 characters\n- `SDateofBirth`: date\n- `GUID`: 12 characters (fixed)\n- `RollNumber` is the primary key.",
+      "hints": [
+        "`CREATE TABLE STUDENT (RollNumber INT, SName VARCHAR(20), SDateofBirth DATE, GUID CHAR(12), PRIMARY KEY (RollNumber));`"
+      ],
+      "solution": "CREATE TABLE STUDENT(\n  RollNumber INT,\n  SName VARCHAR(20),\n  SDateofBirth DATE,\n  GUID CHAR(12),\n  PRIMARY KEY (RollNumber));",
+      "tests": [
+        {
+          "label": "You used CREATE TABLE and PRIMARY KEY",
+          "sourceIncludes": [
+            "CREATE TABLE",
+            "PRIMARY KEY"
+          ],
+          "hint": "CREATE TABLE STUDENT (...); with PRIMARY KEY (RollNumber)."
+        },
+        {
+          "label": "The structure matches Example 9.1",
+          "afterQuery": {
+            "query": "DESCRIBE STUDENT",
+            "expected": [
+              [
+                "RollNumber",
+                "int",
+                "NO",
+                "PRI",
+                null,
+                ""
+              ],
+              [
+                "SName",
+                "varchar(20)",
+                "YES",
+                "",
+                null,
+                ""
+              ],
+              [
+                "SDateofBirth",
+                "date",
+                "YES",
+                "",
+                null,
+                ""
+              ],
+              [
+                "GUID",
+                "char(12)",
+                "YES",
+                "",
+                null,
+                ""
+              ]
+            ],
+            "ignoreRowOrder": false
+          },
+          "hint": "Check each name and data type. Run DESCRIBE STUDENT; to compare."
+        }
+      ]
+    },
+    {
+      "id": "lab7-4",
+      "instruction": "## Lab 4 of 5: Activity 9.4: the other two tables\n\nCreate `GUARDIAN` and `ATTENDANCE` using the data types in the book. Do **not** add any constraints yet.\n\n- `GUARDIAN`: `GUID` (12 characters, fixed), `GName` (up to 20 characters), `GPhone` (10 characters, fixed), `GAddress` (up to 30 characters)\n- `ATTENDANCE`: `AttendanceDate` (date), `RollNumber` (whole number), `AttendanceStatus` (1 character, fixed)",
+      "hints": [
+        "`CREATE TABLE GUARDIAN (GUID CHAR(12), GName VARCHAR(20), GPhone CHAR(10), GAddress VARCHAR(30));`",
+        "`CREATE TABLE ATTENDANCE (AttendanceDate DATE, RollNumber INT, AttendanceStatus CHAR(1));`"
+      ],
+      "solution": "CREATE TABLE GUARDIAN(\n  GUID CHAR(12),\n  GName VARCHAR(20),\n  GPhone CHAR(10),\n  GAddress VARCHAR(30));\nCREATE TABLE ATTENDANCE(\n  AttendanceDate DATE,\n  RollNumber INT,\n  AttendanceStatus CHAR(1));",
+      "tests": [
+        {
+          "label": "GUARDIAN has the right columns and types",
+          "afterQuery": {
+            "query": "DESCRIBE GUARDIAN",
+            "expected": [
+              [
+                "GUID",
+                "char(12)",
+                "YES",
+                "",
+                null,
+                ""
+              ],
+              [
+                "GName",
+                "varchar(20)",
+                "YES",
+                "",
+                null,
+                ""
+              ],
+              [
+                "GPhone",
+                "char(10)",
+                "YES",
+                "",
+                null,
+                ""
+              ],
+              [
+                "GAddress",
+                "varchar(30)",
+                "YES",
+                "",
+                null,
+                ""
+              ]
+            ],
+            "ignoreRowOrder": false
+          },
+          "hint": "Compare with Table 9.4. Run DESCRIBE GUARDIAN; to check."
+        },
+        {
+          "label": "ATTENDANCE has the right columns and types",
+          "afterQuery": {
+            "query": "DESCRIBE ATTENDANCE",
+            "expected": [
+              [
+                "AttendanceDate",
+                "date",
+                "YES",
+                "",
+                null,
+                ""
+              ],
+              [
+                "RollNumber",
+                "int",
+                "YES",
+                "",
+                null,
+                ""
+              ],
+              [
+                "AttendanceStatus",
+                "char(1)",
+                "YES",
+                "",
+                null,
+                ""
+              ]
+            ],
+            "ignoreRowOrder": false
+          },
+          "hint": "Compare with Table 9.5. Run DESCRIBE ATTENDANCE; to check."
+        }
+      ]
+    },
+    {
+      "id": "lab7-5",
+      "instruction": "## Lab 5 of 5: check the whole database\n\nList the tables of StudentAttendance. You should see all three. (MySQL shows table names in small letters.)",
+      "hints": [
+        "`SHOW TABLES;`"
+      ],
+      "solution": "SHOW TABLES;",
+      "tests": [
+        {
+          "label": "You used SHOW TABLES",
+          "sourceIncludes": [
+            "SHOW TABLES"
+          ],
+          "hint": "SHOW TABLES;"
+        },
+        {
+          "label": "Three tables: attendance, guardian, student",
+          "resultEquals": {
+            "solutionQuery": "SHOW TABLES"
+          },
+          "hint": "You should have created STUDENT, GUARDIAN and ATTENDANCE."
+        },
+        {
+          "label": "The column heading names the database",
+          "columnsEqual": [
+            "Tables_in_studentattendance"
+          ],
+          "hint": "The database in use is StudentAttendance."
+        }
+      ]
+    }
+  ]
+}

@@ -159,7 +159,7 @@ for (const { file, data: l } of lessons) {
         if (!SQL_CONDITIONS.some((k) => test[k] !== undefined)) problem(where, 'has no condition')
         if (test.resultEquals && typeof test.resultEquals.solutionQuery !== 'string') problem(where, 'resultEquals needs a solutionQuery')
         for (const a of [test.afterQuery].flat().filter(Boolean)) {
-          if (typeof a.query !== 'string' || !/^\s*(SELECT|WITH|PRAGMA)\b/i.test(a.query)) problem(where, 'afterQuery.query must be a read-only SELECT')
+          if (typeof a.query !== 'string' || !/^\s*(SELECT|WITH|PRAGMA|DESCRIBE|DESC|SHOW)\b/i.test(a.query)) problem(where, 'afterQuery.query must be a read-only SELECT')
           if (!Array.isArray(a.expected)) problem(where, 'afterQuery.expected must be a list of rows')
         }
         if (test.schemaHas !== undefined && (!test.schemaHas || typeof test.schemaHas !== 'object' || Array.isArray(test.schemaHas))) problem(where, 'schemaHas must be an object')

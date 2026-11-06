@@ -138,3 +138,10 @@ No tag is given for CBSE, Kerala SCERT, Cambridge or the Omani and Saudi curricu
 
 * The tables use the book's StudentAttendance example with invented names and numbers. In `school_office` the teacher's typo `Ali Sha` is deliberate (data inconsistency).
 * Labs run SQLite in the browser; the lessons give the MySQL spelling where it differs (`SHOW TABLES`, `DESCRIBE`, `INT`). The SQL chapter lessons will use MySQL as in the book.
+
+## Added with Second PUC CS: Databases and SQL (lessons 5-8, Chapter 9 first half: data definition)
+
+* Lessons 5-8 follow the book's SQL chapter in order: SQL and MySQL basics, data types and constraints, CREATE DATABASE / USE / CREATE TABLE / DESCRIBE, and ALTER TABLE / DROP.
+* The browser runs SQLite, the book teaches MySQL. A database file that starts with `-- mysql:` (`sa_mysql`, `sa_bare_mysql`, `mysql_blank`) switches on `frontend/src/runners/mysqlCompat.js`, which runs the statements SQLite lacks (`CREATE DATABASE`, `USE`, `SHOW DATABASES`, `SHOW TABLES`, `DESCRIBE`, the `ALTER TABLE` forms of the book) and the MySQL functions of the chapter, compares text without regard to case as MySQL does, and words the errors the MySQL way. Every other lesson still runs on plain SQLite.
+* A "database" in the lab is a name only: the lab keeps one set of tables. `SHOW DATABASES` lists MySQL's own databases plus the ones the student creates.
+* Not covered by the layer: `AUTO_INCREMENT`, stored programs, users and privileges, and MySQL's exact output formatting (`Query OK, 1 row affected`).

@@ -2,6 +2,7 @@
 // Used by the web worker in the browser and by verify-lessons in Node, so
 // lessons are verified with exactly the code students use.
 import { compareResults, valueKey } from './sqlCompare.js'
+import { mysqlMessage, mysqlSeed, planStatement, setupMysql, splitStatements } from './mysqlCompat.js'
 
 const MAX_ROWS_KEPT = 5000 // safety cap for one result set
 export const MAX_ROWS_SHOWN = 200
@@ -19,8 +20,9 @@ export const DEFAULT_LIMITS = { maxRows: 20000, maxMillis: 3000 }
 /** A fresh database built from the text of a .sql file. */
 export function createDatabase(SQL, sqlText) {
   const db = new SQL.Database()
-  db.run(sqlText)
+  db.run(mysqlSeed(sqlText))
   db.run('PRAGMA foreign_keys = ON')
+  setupMysql(db, sqlText) // only when the file starts with "-- mysql:"; see mysqlCompat.js
   return db
 }
 
@@ -63,7 +65,12 @@ const TIPS = [
   [/unrecognized token|unterminated|incomplete input/i, () => 'A quote mark is probably missing. Text needs a quote at the start and at the end, like \'Kochi\'.'],
   [/ambiguous column name: (.+)/i, (m) => `More than one table has a column called ${m[1]}. Put the table name first, like students.${m[1]}.`],
   [/aggregate functions are not allowed in the WHERE|misuse of aggregate/i, () => 'WHERE cannot use COUNT, SUM or AVG. Use HAVING after GROUP BY instead.'],
-  [/no such function: (.+)/i, (m) => `SQLite does not know a function called ${m[1]}. Check the spelling.`],
+  [/no such function: (.+)/i, (m) => `There is no function called ${m[1]}. Check the spelling.`],
+  [/No database selected/i, () => 'Choose a database first: USE databasename; (SHOW DATABASES; lists them, CREATE DATABASE databasename; makes a new one).'],
+  [/Unknown database '(.+)'/i, (m) => `There is no database called ${m[1]}. Make it with CREATE DATABASE ${m[1]}; or check the spelling with SHOW DATABASES;`],
+  [/database exists/i, () => 'That database is already there. Use it with USE databasename;'],
+  [/Multiple primary key/i, () => 'A table can have only one primary key. A composite key lists all its columns in one ADD PRIMARY KEY (a, b).'],
+  [/Cannot add foreign key constraint/i, () => 'Create the referenced table first, and point at its primary key column (same data type and size).'],
   [/UNIQUE constraint failed/i, () => 'That value is already in the table, but this column must be different for every row (like an ID).'],
   [/FOREIGN KEY constraint failed/i, () => 'A foreign key must point to a row that exists. Check the ID you used, or whether other rows still use this row.'],
   [/NOT NULL constraint failed: (.+)/i, (m) => `The column ${m[1]} cannot be empty. Give it a value.`],
@@ -78,13 +85,14 @@ const TIPS = [
 ]
 
 /** { message, tip } - the SQLite message plus a plain-English tip for common mistakes. */
-export function friendlySqlError(err) {
+export function friendlySqlError(err, db = null) {
   const message = String(err?.message ?? err).replace(/^Error:\s*/, '')
+  const shown = db?.mysql ? mysqlMessage(message, db) : message // MySQL lessons show MySQL's wording
   for (const [pattern, tip] of TIPS) {
     const m = pattern.exec(message)
-    if (m) return { message, tip: tip(m) }
+    if (m) return { message: shown, tip: tip(m) }
   }
-  return { message, tip: null }
+  return { message: shown, tip: null }
 }
 
 // ---- running statements ------------------------------------------------
@@ -120,33 +128,61 @@ export function runStatements(db, code, limits = DEFAULT_LIMITS) {
   let last = null
   let error = null
   let current = ''
-  try {
-    for (const stmt of db.iterateStatements(code)) {
-      current = stmt.getSQL().trim()
-      try {
-      const columns = stmt.getColumnNames()
-      if (columns.length > 0) {
-        const rows = []
-        let total = 0
-        while (stmt.step()) {
-          total++
-          if (rows.length < MAX_ROWS_KEPT) rows.push(stmt.get())
-          if (total > maxRows) throw new LimitError('rows', maxRows)
-          if (total % 500 === 0 && Date.now() - started > maxMillis) throw new LimitError('time', maxMillis)
-        }
-        last = { columns, rows, total }
-        log.push({ sql: current, kind: 'rows', rowCount: total })
-      } else {
-        stmt.step()
-        if (CHANGING.test(current)) log.push({ sql: current, kind: 'changes', changes: db.getRowsModified() })
-        else log.push({ sql: current, kind: 'ok' })
+
+  // One statement SQLite has prepared: read its rows, or step it once.
+  const execute = (stmt) => {
+    const columns = stmt.getColumnNames()
+    if (columns.length > 0) {
+      const rows = []
+      let total = 0
+      while (stmt.step()) {
+        total++
+        if (rows.length < MAX_ROWS_KEPT) rows.push(stmt.get())
+        if (total > maxRows) throw new LimitError('rows', maxRows)
+        if (total % 500 === 0 && Date.now() - started > maxMillis) throw new LimitError('time', maxMillis)
       }
-      } finally {
-        stmt.free?.()
+      last = { columns, rows, total }
+      log.push({ sql: current, kind: 'rows', rowCount: total })
+    } else {
+      stmt.step()
+      if (CHANGING.test(current)) log.push({ sql: current, kind: 'changes', changes: db.getRowsModified() })
+      else log.push({ sql: current, kind: 'ok' })
+    }
+  }
+
+  try {
+    if (db.mysql) {
+      // A MySQL lesson: MySQL-only statements are carried out by mysqlCompat, everything else is run by SQLite.
+      for (const text of splitStatements(code)) {
+        current = text
+        const plan = planStatement(db, text)
+        if (plan.rows) {
+          last = { columns: plan.rows.columns, rows: plan.rows.rows, total: plan.rows.rows.length }
+          log.push({ sql: current, kind: 'rows', rowCount: last.total })
+        } else if (plan.done) {
+          log.push({ sql: current, kind: 'ok' })
+        } else {
+          const stmt = db.prepare(plan.sql)
+          try {
+            execute(stmt)
+          } finally {
+            stmt.free?.()
+          }
+          plan.after?.()
+        }
+      }
+    } else {
+      for (const stmt of db.iterateStatements(code)) {
+        current = stmt.getSQL().trim()
+        try {
+          execute(stmt)
+        } finally {
+          stmt.free?.()
+        }
       }
     }
   } catch (e) {
-    error = e instanceof LimitError ? { ...e.friendly(), sql: current } : { ...friendlySqlError(e), sql: current }
+    error = e instanceof LimitError ? { ...e.friendly(), sql: current } : { ...friendlySqlError(e, db), sql: current }
     last = null
   }
   return { log, last, error }

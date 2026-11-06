@@ -525,12 +525,12 @@
   {
     "slug": "puc2-databases-sql",
     "title": "Second PUC CS: Databases and SQL",
-    "description": "Class XII Computer Science, database part, taught from the ground up: a story and an everyday picture for every idea, the key terms in plain words, quick checks, and then a hands-on lab. Starts with database concepts (files, DBMS, relations, keys); SQL with MySQL follows.",
+    "description": "Class XII Computer Science, database part, taught from the ground up: a story and an everyday picture for every idea, the key terms in plain words, quick checks, and then a hands-on lab. Starts with database concepts (files, DBMS, relations, keys), then SQL in MySQL, exactly as in the textbook: data types, constraints, CREATE, ALTER and DROP. Inserting, querying and joining follow.",
     "grade_band": "Grade 12",
     "category": "Second PUC",
     "icon": "database",
     "accent_color": "teal",
-    "estimated_hours": 3,
+    "estimated_hours": 6,
     "sequence": 18,
     "teacher_review_recommended": true,
     "tracks": [
@@ -543,7 +543,9 @@
       "Explain why a database management system is better than a pile of separate files",
       "Use the key terms of a DBMS: schema, instance, constraint, metadata and query",
       "Describe a table as a relation: attribute, tuple, domain, degree and cardinality",
-      "Pick candidate, primary, composite and foreign keys for a set of tables"
+      "Pick candidate, primary, composite and foreign keys for a set of tables",
+      "Choose data types and constraints, and build a database and its tables in MySQL",
+      "Change a table with ALTER TABLE and remove things safely with DROP"
     ]
   }
 ]
