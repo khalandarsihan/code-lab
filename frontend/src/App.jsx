@@ -13,6 +13,7 @@ import Spinner from './ui/Spinner.jsx'
 
 // The lab (editors, Pyodide, SQL) and the teacher pages are only loaded when someone opens them.
 const LabPage = lazy(() => import('./components/LabPage.jsx'))
+const PlaygroundPage = lazy(() => import('./pages/PlaygroundPage.jsx'))
 const ParentTipsPage = lazy(() => import('./pages/ParentTipsPage.jsx'))
 const TeacherPage = lazy(() => import('./pages/TeacherPage.jsx'))
 const TestsListPage = lazy(() => import('./teacher/TestsListPage.jsx'))
@@ -40,7 +41,7 @@ const loading = (
 // Everything sits inside the route guard (auth/RequireAuth.jsx): it sends guests to /login,
 // signed-in people to their own home, and keeps students out of the teacher area.
 //
-//   /login   /home   /courses   /course/:slug   /path/:path   /course/:slug/lesson/:lessonId   /teacher
+//   /login   /home   /courses   /playground (free SQL practice)   /course/:slug   /path/:path   /course/:slug/lesson/:lessonId   /teacher
 //   /test/:testId (intro)   /test/:testId/take (the timed test)   /test/:testId/result
 //   /certificates (a student's own)   /teacher/class/:classId/certificates (read only)   /admin/certificates (managers)
 //   /teacher/class/:classId (the class page: roster, progress, tests)   /admin/institutes (platform admin)   /admin/institute (institute admin)
@@ -64,6 +65,7 @@ export default function App() {
           <Route element={<AppShell />}>
             <Route path="/home" element={<HomePage />} />
             <Route path="/courses" element={<CoursesPage />} />
+            <Route path="/playground" element={<PlaygroundPage />} />
             <Route path="/course/:slug" element={<CoursePage />} />
             <Route path="/path/:path" element={<PathPage />} />
             <Route path="/test/:testId" element={<TestIntroPage />} />

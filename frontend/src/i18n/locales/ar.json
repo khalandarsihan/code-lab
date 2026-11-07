@@ -189,6 +189,7 @@
     "institutes": "المؤسسات",
     "institute": "المؤسسة",
     "main": "التنقل الرئيسي",
+    "playground": "ملعب SQL",
     "home": "الرئيسية",
     "courses": "الدورات",
     "teacher": "المعلّم",
@@ -667,6 +668,28 @@
     "weeklyCaption": "الفحوصات في كل يوم، آخر 7 أيام",
     "day": "اليوم",
     "checks": "الفحوصات"
+  },
+  "playground": {
+    "title": "ملعب SQL",
+    "intro": "تدرّب على SQL بحرية. اختر قاعدة بيانات، واكتب أي أوامر ثم اضغط تشغيل. لا يُصحَّح شيء هنا ولا يُحفظ في تقدّمك، ولا يمكنك إتلاف شيء: زر إعادة ضبط القاعدة يعيد الجداول.",
+    "database": "قاعدة البيانات",
+    "startAgain": "ابدأ من جديد",
+    "noteMysql": "بكلمات MySQL كما في كتابك المدرسي.",
+    "noteSqlite": "SQLite (SQL عادية، بدون SHOW أو DESCRIBE).",
+    "group": { "mysql": "MySQL (كتاب الصف الثاني عشر)", "sqlite": "قواعد بيانات SQLite للتدريب" },
+    "db": {
+      "mysql_blank": "فارغة (ابنِ قاعدتك بنفسك)",
+      "sa_mysql": "StudentAttendance",
+      "office_mysql": "OFFICE (الموظفون)",
+      "carshowroom_mysql": "CARSHOWROOM",
+      "schooluniform_mysql": "الرقص والموسيقى والزيّ المدرسي",
+      "movies_mysql": "MOVIE",
+      "school": "المدرسة",
+      "shop": "المتجر",
+      "cricket": "الكريكيت",
+      "family": "العائلة",
+      "campus": "الحرم المدرسي"
+    }
   },
   "lab": {
     "skip": "انتقل إلى مساحة العمل",

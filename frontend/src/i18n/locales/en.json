@@ -592,6 +592,7 @@
     "institutes": "Institutes",
     "institute": "Institute",
     "main": "Main",
+    "playground": "SQL Playground",
     "home": "Home",
     "courses": "Courses",
     "teacher": "Teacher",
@@ -1024,6 +1025,28 @@
     "weeklyCaption": "Checks per day, last 7 days",
     "day": "Day",
     "checks": "Checks"
+  },
+  "playground": {
+    "title": "SQL Playground",
+    "intro": "Practise SQL freely. Pick a database, write any statements and press Run. Nothing here is marked or saved to your progress, and you cannot break anything: Reset database brings the tables back.",
+    "database": "Database",
+    "startAgain": "Start again",
+    "noteMysql": "MySQL words, as in your textbook.",
+    "noteSqlite": "SQLite (plain SQL, no SHOW or DESCRIBE).",
+    "group": { "mysql": "MySQL (Class XII textbook)", "sqlite": "SQLite practice databases" },
+    "db": {
+      "mysql_blank": "Empty (build your own database)",
+      "sa_mysql": "StudentAttendance",
+      "office_mysql": "OFFICE (employees)",
+      "carshowroom_mysql": "CARSHOWROOM",
+      "schooluniform_mysql": "Dance, Music and Uniform",
+      "movies_mysql": "MOVIE",
+      "school": "School",
+      "shop": "Shop",
+      "cricket": "Cricket",
+      "family": "Family",
+      "campus": "Campus"
+    }
   },
   "lab": {
     "skip": "Skip to the workspace",
